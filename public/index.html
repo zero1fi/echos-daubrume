@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Échos d'Aubrume</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="party" class="frame"></div>
+  <div id="mini" class="frame"><div class="zone"></div><canvas width="176" height="132"></canvas><div class="online"></div></div>
+  <div id="chat" class="frame"><div class="log"></div><form><input maxlength="100" placeholder="Entrée pour écrire..."><button>Envoyer</button></form></div>
+  <div id="hotbar" class="frame">
+    <button data-w="team"><kbd>E</kbd>Équipe</button>
+    <button data-w="bag"><kbd>I</kbd>Sac</button>
+    <button data-w="rec"><kbd>R</kbd>Classement</button>
+    <button data-w="credits"><kbd>C</kbd>Crédits</button>
+    <button data-w="son"><kbd>M</kbd>Son</button>
+  </div>
+</div>
+
+<div id="dialog" class="frame hidden"><img class="face" alt=""><div class="body"><div class="who"></div><div class="text"></div></div><span class="next">▼</span></div>
+
+<div id="win" class="hidden"><div class="panel frame"><div class="wtitle"><span></span><button class="x" aria-label="Fermer">✕</button></div><div class="wbody"></div></div></div>
+
+<div id="battle" class="hidden">
+  <div class="bframe frame">
+    <div class="scene">
+      <canvas id="bcv" width="768" height="324"></canvas>
+      <div class="plate foe"><div class="nm"><span></span><em></em></div><div class="types"></div><div class="hp"><i></i></div><div class="dots"></div></div>
+      <div class="plate me"><div class="nm"><span></span><em></em></div><div class="hp"><i></i></div><div class="num"></div><div class="xp"><i></i></div></div>
+      <div class="floor"></div>
+    </div>
+    <div class="bbottom"><div id="bmsg"></div><div id="bact"></div></div>
+  </div>
+</div>
+
+<div id="title" class="hidden">
+  <div class="logo">ÉCHOS<span>d'Aubrume</span></div>
+  <div class="tbody"></div>
+  <p class="credit">Monstres, personnages et fonds : projet libre Tuxemon (CC BY-SA 4.0 et CC BY), voir les crédits.</p>
+</div>
+<div id="chest" class="hidden"><div class="rays"></div><div class="confetti"></div><div class="tier"></div><canvas width="16" height="16"></canvas><div class="loot"></div></div>
+<div id="floortitle"></div>
+<div id="fade"></div>
+<script src="game.js"></script>
+<script src="extra.js"></script>
+</body>
+</html>

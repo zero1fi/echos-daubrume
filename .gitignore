@@ -1,0 +1,7 @@
+node_modules/
+records.json
+.claude/
+.impeccable/
+.playwright-mcp/
+captures/
+.env

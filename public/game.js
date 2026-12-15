@@ -1,0 +1,895 @@
+'use strict';
+// =================== Échos d'Aubrume ===================
+const $ = s => document.querySelector(s);
+const cv = $('#cv'), g = cv.getContext('2d');
+const bcv = $('#bcv'), bg = bcv.getContext('2d');
+const FONT = '"Pixelify Sans", monospace';
+
+// ---------- outils
+const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const until = f => new Promise(r => { const i = setInterval(() => { if (f()) { clearInterval(i); r(); } }, 30); });
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const mkCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const IMG = {};
+const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => { IMG[src] = i; r(); }; i.onerror = () => r(); i.src = 'img/' + src + '.png'; });
+
+// ---------- types
+const TYPES = { normal: ['Normal', '#8f8a6a'], feu: ['Feu', '#e0622a'], eau: ['Eau', '#3f74d8'], plante: ['Plante', '#4a9e3a'], foudre: ['Foudre', '#c9a012'], roche: ['Roche', '#8f7848'], vent: ['Vent', '#3f9fb0'], ombre: ['Ombre', '#6a4a98'] };
+const STRONG = { feu: ['plante'], eau: ['feu', 'roche'], plante: ['eau', 'roche'], foudre: ['eau', 'vent'], roche: ['feu', 'foudre'], vent: ['plante', 'ombre'], ombre: ['foudre', 'normal'], normal: [] };
+function eff(at, defs) { let m = 1; for (const d of defs) { if (STRONG[at].includes(d)) m *= 2; else if (STRONG[d].includes(at)) m *= .5; } return m; }
+const tags = types => types.map(t => `<span class="tag" style="background:${TYPES[t][1]}">${TYPES[t][0]}</span>`).join('');
+
+// ---------- attaques [nom, type, puissance, précision, effet]
+const MOVES = {
+  charge: ['Charge', 'normal', 40, 100], griffe: ['Griffure', 'normal', 50, 95],
+  cri: ['Cri perçant', 'normal', 0, 100, 'foe-atk'], durcir: ['Carapace', 'normal', 0, 100, 'me+def'], concentr: ['Concentration', 'normal', 0, 100, 'me+atk'],
+  flammeche: ['Flammèche', 'feu', 40, 100], brasier: ['Brasier', 'feu', 70, 95], fournaise: ['Fournaise', 'feu', 95, 85],
+  bulle: ['Bulle', 'eau', 40, 100], vague: ['Vague', 'eau', 70, 95], deluge: ['Déluge', 'eau', 95, 85],
+  feuille: ['Feuille vive', 'plante', 40, 100], liane: ['Liane', 'plante', 70, 95], ronces: ['Ronces royales', 'plante', 95, 85],
+  etincelle: ['Étincelle', 'foudre', 40, 100], eclair: ['Éclair', 'foudre', 70, 95], orage: ['Orage', 'foudre', 95, 85],
+  caillou: ['Jet de pierres', 'roche', 45, 95], eboulis: ['Éboulis', 'roche', 75, 90],
+  souffle: ['Souffle', 'vent', 40, 100], rafale: ['Rafale', 'vent', 70, 95], tornade: ['Tornade', 'vent', 95, 85],
+  morsure: ['Morsure', 'ombre', 60, 100], griffombre: ["Griffe d'ombre", 'ombre', 70, 95], voile: ['Voile de brume', 'ombre', 90, 85],
+};
+
+// ---------- Échos (sprites : projet libre Tuxemon)
+const SP = {};
+function sp(id, name, art, types, st, learn, o = {}) {
+  SP[id] = { id, name, art, types: types.split('/'), st, evo: o.evo, rate: o.rate ?? .5, xp: o.xp || 60, desc: o.desc || '',
+    learn: learn.split(' ').map(s => { const m = s.match(/^([a-z]+)(\d+)$/); return [+m[2], m[1]]; }) };
+}
+sp('braisille', 'Braisille', 'agnite', 'feu', [39, 52, 43, 65], 'charge1 flammeche1 cri4 morsure11 brasier15 fournaise30', { evo: ['brasilard', 16], rate: .4, xp: 65, desc: "Une braise tombée de la tour qui a refusé de s'éteindre." });
+sp('brasilard', 'Brasilard', 'agnidon', 'feu/roche', [68, 84, 70, 80], 'charge1 flammeche1 morsure11 brasier15 eboulis22 fournaise30', { rate: .2, xp: 140 });
+sp('ondelin', 'Ondelin', 'kroki', 'eau', [44, 48, 65, 43], 'charge1 bulle1 durcir4 morsure11 vague15 deluge30', { evo: ['ondoral', 16], rate: .4, xp: 65, desc: "Né d'une flaque où la lune s'est reflétée trop longtemps." });
+sp('ondoral', 'Ondoral', 'krokivip', 'eau', [79, 70, 90, 60], 'charge1 bulle1 morsure11 vague15 deluge30', { rate: .2, xp: 140 });
+sp('pousson', 'Pousson', 'anoleaf', 'plante', [45, 49, 49, 45], 'charge1 feuille1 cri4 durcir10 liane14 ronces30', { evo: ['ronceroi', 16], rate: .4, xp: 65, desc: 'Un lézard-feuille qui a poussé en une seule nuit, au pied de la tour.' });
+sp('ronceroi', 'Ronceroi', 'gectile', 'plante/ombre', [80, 82, 83, 55], 'charge1 feuille1 liane14 griffombre22 ronces30', { rate: .2, xp: 140 });
+sp('pipeau', 'Pipeau', 'chickadee', 'vent/normal', [40, 45, 40, 56], 'charge1 souffle4 concentr9 rafale15 tornade28', { evo: ['rafaleau', 14], rate: .75, xp: 50 });
+sp('rafaleau', 'Rafaleau', 'birdee', 'vent/normal', [70, 75, 65, 90], 'charge1 souffle1 concentr9 rafale14 tornade28', { rate: .3, xp: 120 });
+sp('musaraille', 'Musaraille', 'pickoon', 'normal', [30, 56, 35, 72], 'charge1 cri2 griffe5 morsure10', { evo: ['musarou', 18], rate: .8, xp: 45 });
+sp('musarou', 'Musarou', 'raccscal', 'normal/ombre', [60, 86, 60, 97], 'charge1 griffe1 morsure10 griffombre20', { rate: .3, xp: 110 });
+sp('grignon', 'Grignon', 'turnipper', 'plante', [40, 40, 50, 30], 'charge1 feuille4 durcir8 liane16', { rate: .75, xp: 45 });
+sp('flaquette', 'Flaquette', 'squink', 'eau', [40, 40, 45, 55], 'bulle1 cri4 vague16', { rate: .75, xp: 50 });
+sp('zinzelle', 'Zinzelle', 'pythwire', 'foudre', [35, 55, 40, 90], 'charge1 etincelle4 cri8 eclair15 orage30', { rate: .45, xp: 70 });
+sp('caillouche', 'Caillouche', 'rockitten', 'roche', [40, 60, 80, 20], 'charge1 durcir3 caillou6 eboulis16', { evo: ['rocalpin', 18], rate: .6, xp: 55 });
+sp('rocalpin', 'Rocalpin', 'rockat', 'roche', [70, 95, 115, 35], 'charge1 caillou1 durcir1 eboulis16', { rate: .25, xp: 130 });
+sp('brumelin', 'Brumelin', 'noctula', 'ombre', [35, 50, 40, 70], 'griffe1 morsure5 cri9 griffombre14 voile24', { evo: ['nocturne', 20], rate: .5, xp: 65 });
+sp('nocturne', 'Nocturne', 'noctalo', 'ombre/vent', [65, 90, 60, 105], 'griffe1 morsure1 griffombre14 rafale20 voile24', { rate: .2, xp: 140 });
+sp('lampyre', 'Lampyre', 'cardiling', 'feu/vent', [45, 55, 45, 65], 'flammeche1 souffle5 brasier14 rafale20', { rate: .5, xp: 70 });
+sp('siffloune', 'Siffloune', 'bumbulus', 'vent', [50, 50, 50, 60], 'souffle1 concentr6 rafale14 tornade26', { rate: .5, xp: 60 });
+sp('galetor', 'Galetor', 'tigrock', 'roche/foudre', [90, 95, 115, 45], 'caillou1 eclair1 durcir1 eboulis1', { rate: .1, xp: 200 });
+sp('brumatre', 'Brumâtre', 'lendos', 'ombre/vent', [106, 100, 90, 95], 'griffombre1 tornade1 concentr1 voile1', { rate: .04, xp: 260 });
+const STARTERS = ['braisille', 'ondelin', 'pousson'];
+
+const ST = { hp: 0, atk: 1, def: 2, spd: 3 };
+const xpFor = l => l * l * l;
+const stat = (m, k) => { const b = SP[m.id].st[ST[k]]; return (k === 'hp' ? Math.floor(2 * b * m.lvl / 100) + m.lvl + 10 : Math.floor(2 * b * m.lvl / 100) + 5) + (m.bon?.[k] || 0); };
+const nm = m => SP[m.id].name;
+function mkMon(id, lvl) {
+  const moves = [...new Set(SP[id].learn.filter(([l]) => l <= lvl).map(x => x[1]))].slice(-4);
+  const m = { id, lvl, xp: xpFor(lvl), moves }; m.hp = stat(m, 'hp'); return m;
+}
+
+// planche d'Écho 128x88 : face (0,0) et dos (64,0), 64x64
+const monSheet = id => IMG['mon/' + SP[id].art];
+const SIL = {};
+function silhouette(id) {
+  if (SIL[id]) return SIL[id];
+  const c = mkCanvas(64, 64), x = c.getContext('2d'); x.drawImage(monSheet(id), 0, 0, 64, 64, 0, 0, 64, 64);
+  x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, 64, 64); return SIL[id] = c;
+}
+const ICON = {};
+function icon(id) { if (ICON[id]) return ICON[id]; const c = mkCanvas(64, 64); c.getContext('2d').drawImage(monSheet(id), 0, 0, 64, 64, 0, 0, 64, 64); return ICON[id] = c.toDataURL(); }
+
+// personnages : planche 48x128 (3 images x 4 directions, 16x32)
+const SKINS = ['adventurer', 'adventurer_red', 'adventurer_green', 'adventurer_yellow', 'heroine', 'heroine_red', 'heroine_black', 'heroine_brown'];
+const ROW = { down: 0, left: 1, right: 2, up: 3 };
+function drawChar(ctx, skin, dir, frame, x, y, s) { const im = IMG['walk/' + skin]; if (im) ctx.drawImage(im, frame * 16, ROW[dir] * 32, 16, 32, x, y, 16 * s, 32 * s); }
+const SKINURL = {};
+function skinURL(skin) { if (SKINURL[skin]) return SKINURL[skin]; const c = mkCanvas(16, 32); drawChar(c.getContext('2d'), skin, 'down', 1, 0, 0, 1); return SKINURL[skin] = c.toDataURL(); }
+const FACEURL = {};
+function faceURL(f) { if (!f || !IMG['face/' + f]) return ''; if (FACEURL[f]) return FACEURL[f]; const c = mkCanvas(64, 64); c.getContext('2d').drawImage(IMG['face/' + f], 64, 0, 64, 64, 0, 0, 64, 64); return FACEURL[f] = c.toDataURL(); }
+
+// ---------- décors (tuiles du projet libre Tuxemon : CC BY, CC BY-SA, CC0)
+function blit(ctx, sheet, sx, sy, sw, sh, dx, dy, k) { const im = sheetFor(sheet); if (im) ctx.drawImage(im, sx, sy, sw, sh, dx, dy, sw * k, sh * k); }
+const tile = (ctx, sheet, c, r, dx, dy, k) => blit(ctx, sheet, c * 16, r * 16, 16, 16, dx, dy, k);
+const OBJ = {
+  tree: ['nature', 768, 0, 32, 48], pine: ['nature', 704, 0, 32, 48], treeY: ['nature', 768, 64, 32, 48], pineD: ['nature', 704, 64, 32, 48],
+  rock: ['nature', 672, 32, 32, 32], stone: ['nature', 672, 96, 32, 32],
+  cabin1: ['houses', 112, 304, 80, 96], cabin2: ['houses', 192, 304, 80, 96], cabin3: ['houses', 272, 304, 80, 96],
+  tower: ['big', 243, 6, 138, 202],
+};
+const TREES = ['tree', 'tree', 'pine', 'treeY', 'pineD'];
+const TALL = (() => { const c = mkCanvas(16, 16), x = c.getContext('2d'); for (const [a, b] of [[1, 2], [6, 0], [11, 3], [3, 8], [8, 7], [13, 9], [0, 12], [6, 12], [11, 13]]) { x.fillStyle = '#1f6b47'; x.fillRect(a, b + 1, 1, 3); x.fillRect(a + 2, b + 1, 1, 3); x.fillStyle = '#7ed99a'; x.fillRect(a + 1, b, 1, 4); x.fillStyle = '#2e8a5a'; x.fillRect(a, b + 4, 3, 1); } return c; })();
+const WALK = '.,=F';
+const MINICOL = { '.': '#4fb77a', ',': '#2e8a5a', '=': '#e2c98e', '~': '#3f6fd2', T: '#1f5a3a', F: '#7fd890', S: '#b88a50' };
+const hsh = (x, y) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
+function drawGround(ctx, m, ch, x, y, dx, dy, k, wf) {
+  if (m.inside) return drawInside(ctx, m, ch, x, y, dx, dy, k);
+  const at = (a, b) => m.rows[clamp(b, 0, m.h - 1)][clamp(a, 0, m.w - 1)];
+  const h = hsh(x, y), gr = [[1, 3], [2, 3]][h % 2];
+  if (ch === '=') { const P2 = (a, b) => at(a, b) === '='; return tile(ctx, 'nature', 19, 23, dx, dy, k); }
+  if (ch === '~') {
+    const Wt = (a, b) => at(a, b) === '~';
+    tile(ctx, 'outdoor', (x + y + wf) & 1 ? 19 : 22, 25, dx, dy, k);
+    const c = !Wt(x - 1, y) ? 16 : !Wt(x + 1, y) ? 18 : 17, r = !Wt(x, y - 1) ? 15 : !Wt(x, y + 1) ? 17 : 16;
+    if (c !== 17 || r !== 16) tile(ctx, 'outdoor', c, r, dx, dy, k); return;
+  }
+  if (ch === 'F') return tile(ctx, 'outdoor', 6 + (x & 1), y & 1, dx, dy, k);
+  tile(ctx, 'outdoor', gr[0], gr[1], dx, dy, k);
+  if (ch === ',') ctx.drawImage(TALL, dx, dy, 16 * k, 16 * k);
+  else if (ch === 'S') blit(ctx, 'signs', 0, 0, 16, 16, dx, dy, k);
+}
+
+// ---------- cartes
+const MAPS = {
+  bourg: { name: 'Cendrebourg', bg: 'grass', rows: [
+    'TTTTTTTTTTT==TTTTTTTTTTT', 'TTT........==........TTT', 'TT.........==.........TT', 'T..........==..........T', 'T..........==..........T', 'T..........==..........T',
+    'T..........==..........T', 'T..........==..........T', 'T....==....==.....==...T', 'T======================T', 'T..........==..........T',
+    'T.FF..S....==.....FF...T', 'T..........==..........T', 'T.~~~~~....==..........T', 'T.~~~~~....==...FF.....T', 'T.~~~~~....==..........T', 'TT.........==.........TT', 'TTTTTTTTTTTTTTTTTTTTTTTT'],
+    objs: [{ k: 'cabin2', x: 3, y: 2, door: [3, 5], act: 'ysolde' }, { k: 'cabin1', x: 15, y: 2, door: [3, 5], act: 'home' }],
+    warp: (x, y) => y === 0 ? ['route', x - 2, 19, 'up'] : null,
+    signs: { '6,11': "Cendrebourg. Ici, la brume s'arrête au portail." } },
+  route: { name: 'Route 1', bg: 'forest', rows: [
+    'TTTTTTTTT==TTTTTTTTT', 'T,,,,....==....,,,,T', 'T,,,,....==....,,,,T', 'T........==........T', 'TTTTT....==....TTTTT',
+    'T,,,,,,,,==,,,,,,,,T', 'T,,,,,,,,==,,,,,,,,T', 'T,,,,,,,,==,,,,,,,,T', 'T........==........T', 'T..S.....==........T',
+    'T~~~~~~..==..TTTTTTT', 'T~~~~~~..==..,,,,,,T', 'T........==..,,,,,,T', 'T,,,,,...==..,,,,,,T', 'T,,,,,...==........T',
+    'T,,,,,...==....FF..T', 'TTTTTT...==...TTTTTT', 'T,,,,,,,,==,,,,,,,,T', 'T,,,,,,,,==,,,,,,,,T', 'T........==........T', 'TTTTTTTTT==TTTTTTTTT'],
+    objs: [{ k: 'rock', x: 15, y: 8 }, { k: 'stone', x: 2, y: 14 }],
+    warp: (x, y) => y === 20 ? ['bourg', x + 2, 1, 'down'] : y === 0 ? ['tour', x + 2, 19, 'up'] : null,
+    signs: { '3,9': "Route 1. Au nord, la Tour de Brume. Les herbes hautes sont pleines d'Échos." },
+    wild: y => y > 12 ? [['musaraille', 2, 4], ['pipeau', 2, 4], ['grignon', 2, 4], ['flaquette', 3, 4], ['caillouche', 3, 4]] : [['musaraille', 4, 6], ['pipeau', 4, 6], ['grignon', 4, 6], ['zinzelle', 4, 6], ['caillouche', 4, 6], ['lampyre', 5, 6], ['brumelin', 5, 7], ['siffloune', 4, 6]] },
+  tour: { name: 'Pied de la Tour', bg: 'night_forest', rows: [
+    'TTTTTTTTTTTTTTTTTTTTTTTT', 'TT....................TT', 'TT....................TT', 'T......................T', 'T......................T', 'T......................T', 'T......................T',
+    'T......................T', 'T......................T', 'T......................T', 'T......................T', 'T......................T', 'T......................T', 'T......................T',
+    'T..........==..........T', 'T.FF.......==......FF..T', 'T......S...==..........T', 'T..........==..........T', 'T..........==..........T', 'TT.........==.........TT', 'TTTTTTTTTTT==TTTTTTTTTTT'],
+    objs: [{ k: 'tower', x: 7, y: 1, door: [4, 12], act: 'tower' }],
+    warp: (x, y) => y === 20 ? ['route', x - 2, 1, 'down'] : null,
+    signs: { '7,16': "Tour de Brume. Personne ne sait combien elle a d'étages." } },
+};
+function prepMap(m) {
+  m.w = Math.max(...m.rows.map(r => r.length)); m.rows = m.rows.map(r => r.padEnd(m.w, 'T')); m.h = m.rows.length;
+  m.block = new Set(); m.doors = {}; m.objs ||= [];
+  for (const o of m.objs) {
+    const s = OBJ[o.k]; o.w = Math.ceil(s[3] / 16); o.h = Math.ceil(s[4] / 16);
+    for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) { m.block.add((o.x + x) + ',' + (o.y + y)); if (o.act && !o.door) m.doors[(o.x + x) + ',' + (o.y + y)] = o.act; }
+    if (o.door) m.doors[(o.x + o.door[0]) + ',' + (o.y + o.door[1])] = o.act;
+  }
+}
+for (const m of Object.values(MAPS)) prepMap(m);
+
+const RIVAL = { braisille: 'ondelin', ondelin: 'pousson', pousson: 'braisille' };
+const NPCS = {
+  bourg: [
+    { id: 'ysolde', name: 'Ysolde', skin: 'magician', x: 8, y: 8, dir: 'down', talk: async () => {
+      save.bag.lanterne = Math.max(save.bag.lanterne, 5); save.bag.potion = Math.max(save.bag.potion, 5); healAll();
+      await say(`Ysolde : Te revoilà, ${save.name}. Je soigne tes Échos et je remplis ton sac.`);
+      await say(save.best ? `Ysolde : Étage ${save.best} de la tour... Plus haut que moi à ton âge.` : 'Ysolde : La tour est au nord, après la Route 1. Ne la fais pas attendre.');
+    } },
+    { id: 'vieux', name: 'Vieil Armand', skin: 'monk', x: 20, y: 12, dir: 'left', lines: ["Vieil Armand : Quand j'étais petit, la brume s'arrêtait à la rivière.", "Vieil Armand : Maintenant elle touche nos portes. Il faut que quelqu'un monte là-haut."] },
+    { id: 'enfant', name: 'Lou', skin: 'childactor', x: 14, y: 15, dir: 'up', lines: ["Lou : Ma sœur dit que le feu craint l'eau, que l'eau craint la plante et que la plante craint le feu.", "Lou : Et l'ombre ? Elle craint le vent, je crois."] },
+  ],
+  route: [
+    { id: 'lina', name: 'Pêcheuse Lina', skin: 'fisher', x: 12, y: 12, dir: 'left', trainer: true, team: () => [['flaquette', 5], ['flaquette', 5]],
+      pre: 'Tu as fait fuir tout le poisson ! Tu vas me le payer.', post: "D'accord, d'accord... Va pêcher ailleurs." },
+  ],
+  tour: [
+    { id: 'veilleur', name: 'Veilleur Aubin', skin: 'knight', x: 14, y: 15, dir: 'down', talk: async () => { healAll(); await say('Veilleur Aubin : Repose-toi. Tes Échos sont soignés. La tour ne dort jamais, elle.'); } },
+    { id: 'mira', name: 'Mira', skin: 'florist', x: 5, y: 17, dir: 'right', lines: ["Mira : Dix étages, chacun avec sa lumière. Une seule sauvegarde : au sommet.", 'Mira : Ouvre les coffres. Certains rendent fou de joie, d\'autres mordent.', 'Mira : Les autres dresseurs que tu croises ici grimpent aussi. Regarde le classement.'] },
+  ],
+};
+const FACES = { 'Noé': 'rogue', 'Dame Brindille': 'florist', 'Marchand Gus': 'miner', 'Coach Théo': 'postboy', 'Veilleuse Ida': 'monk' };
+for (const list of Object.values(NPCS)) for (const n of list) FACES[n.name] = n.skin;
+
+// ---------- sauvegarde
+let save = null;
+const SAVE_KEY = 'echos_save_v2';
+function loadSave() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { return null; } }
+function store() { if (save && save.team.length) localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }
+function healAll() { for (const m of save.team) m.hp = stat(m, 'hp'); store(); }
+const ITEMS = { potion: ['Potion', 'Soigne 20 PV'], super: ['Super Potion', 'Soigne 60 PV'], plume: ["Plume d'aube", 'Ranime un Écho K.O.'], lanterne: ['Lanterne', 'Capture un Écho sauvage'], grande: ['Grande Lanterne', 'Capture deux fois mieux'], eclat: ['Éclat de brume', 'Un Écho gagne un niveau'] };
+
+// ---------- entrées
+const KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', z: 'up', s: 'down', q: 'left', a: 'left', d: 'right', ' ': 'a', Enter: 'enter', x: 'b', Escape: 'b', Backspace: 'b', Shift: 'run', e: 'w_team', i: 'w_bag', r: 'w_rec', c: 'w_credits', m: 'w_son' };
+const keyOf = e => KEYMAP[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+const keys = {}, pressed = {};
+function press(k) {
+  if (k === 'enter') { if (msg || curMenu || mode !== 'world') k = 'a'; else { $('#chat input').focus(); return; } }
+  if (msg) { if (k === 'a' || k === 'b') advance(); return; }
+  if (curMenu) { curMenu.key(k); return; }
+  if (k === 'b' && !$('#win').classList.contains('hidden')) return closeWin();
+  if (k === 'w_son') return toggleSound();
+  if (k.startsWith('w_') && mode === 'world' && !lock) return openInfo(k.slice(2));
+  pressed[k] = true;
+}
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') { if (e.key === 'Escape') e.target.blur(); return; }
+  const k = keyOf(e); if (!k) return;
+  e.preventDefault(); if (!e.repeat) press(k); keys[k] = true;
+  if (['up', 'down', 'left', 'right'].includes(k)) { P.path = null; P.goal = null; }
+});
+addEventListener('keyup', e => { const k = keyOf(e); if (k) keys[k] = false; });
+$('#dialog').addEventListener('pointerdown', () => press('a'));
+$('#bmsg').addEventListener('pointerdown', () => press('a'));
+const hit = k => { if (pressed[k]) { pressed[k] = false; return true; } return false; };
+
+// ---------- texte (boîte de dialogue ou message de combat)
+let msg = null;
+const battleOpen = () => !$('#battle').classList.contains('hidden');
+async function say(text, auto = 0) {
+  const inBattle = battleOpen(), host = inBattle ? $('#bmsg') : $('#dialog');
+  let who = '', body = text; const m = text.match(/^(.{2,24}?) : (.*)$/);
+  if (m && !inBattle) { who = m[1]; body = m[2]; }
+  await new Promise(res => { msg = { host, who, text: body, n: 0, res, auto, done: false }; renderMsg(); });
+}
+function renderMsg() {
+  const d = $('#dialog');
+  if (msg.host === d) {
+    d.classList.remove('hidden');
+    const f = msg.who && msg.who === save?.name ? (save.skin.startsWith('heroine') ? 'heroine' : 'adventurer') : FACES[msg.who];
+    d.querySelector('.face').src = faceURL(f); d.querySelector('.who').textContent = msg.who;
+    msg.el = d.querySelector('.text'); msg.el.textContent = ''; d.querySelector('.next').style.visibility = 'hidden';
+  } else { msg.host.innerHTML = '<div class="t"></div><span class="next">▼</span>'; msg.el = msg.host.querySelector('.t'); msg.host.querySelector('.next').style.visibility = 'hidden'; }
+}
+function advance() { if (!msg) return; if (!msg.done) { msg.n = msg.text.length; return; } finishMsg(); }
+function finishMsg() { if (!msg) return; clearTimeout(msg.timer); const r = msg.res, host = msg.host; msg = null; if (host === $('#dialog')) host.classList.add('hidden'); r(); }
+
+// ---------- menus et fenêtres
+let curMenu = null;
+function openWin(title, closable = true, wide = false) {
+  const w = $('#win'); w.classList.remove('hidden'); w.classList.toggle('wide', wide);
+  w.querySelector('.wtitle span').textContent = title; w.querySelector('.x').style.display = closable ? '' : 'none';
+  w.querySelector('.x').onclick = () => curMenu ? curMenu.key('b') : closeWin();
+  return w.querySelector('.wbody');
+}
+function closeWin() { $('#win').classList.add('hidden'); }
+function menu(items, { cols = 2, cancel = false, title = '', wide = false } = {}) {
+  return new Promise(res => {
+    const inBattle = battleOpen();
+    const host = inBattle ? $('#bact') : openWin(title || 'Choix', cancel, wide);
+    host.innerHTML = '';
+    if (inBattle && title) { const t = document.createElement('div'); t.style.cssText = 'grid-column:1/-1;color:#f3c64a'; t.textContent = title; host.append(t); }
+    let grid = host;
+    if (!inBattle) { grid = document.createElement('div'); grid.className = 'grid'; grid.style.gridTemplateColumns = `repeat(${cols},1fr)`; host.append(grid); }
+    const btns = items.map(it => {
+      const b = document.createElement('button'); b.className = 'btn ' + (it.cls || ''); b.innerHTML = it.html || esc(it.label); b.disabled = !!it.disabled;
+      if (it.style) b.style.cssText = it.style; b.onclick = () => done(it.value); grid.append(b); return b;
+    });
+    if (cancel) { const b = document.createElement('button'); b.className = 'btn center back'; b.textContent = 'Retour'; b.onclick = () => done(null); host.append(b); }
+    const c = inBattle ? 2 : cols;
+    let sel = Math.max(0, items.findIndex(i => !i.disabled));
+    const upd = () => btns.forEach((b, i) => b.classList.toggle('sel', i === sel)); upd();
+    const move = d => { const n = sel + d; if (n >= 0 && n < items.length) sel = n; upd(); };
+    curMenu = { key(k) {
+      if (k === 'left') move(-1); else if (k === 'right') move(1); else if (k === 'up') move(-c); else if (k === 'down') move(c);
+      else if (k === 'a' && !items[sel].disabled) done(items[sel].value); else if (k === 'b' && cancel) done(null);
+    } };
+    function done(v) { if (!curMenu) return; curMenu = null; sfx('menu.ogg', .25); if (inBattle) host.innerHTML = ''; else closeWin(); res(v); }
+  });
+}
+const monBtn = m => `<img src="${icon(m.id)}" alt=""><span>${esc(nm(m))} <small>N.${m.lvl}, ${m.hp}/${stat(m, 'hp')} PV</small></span>`;
+function pickMon(title, cancel = true, ok = m => m.hp > 0) {
+  return menu(save.team.map((m, i) => ({ html: monBtn(m), value: i, disabled: !ok(m, i) })), { cols: 2, cancel, title });
+}
+
+// ---------- état général
+let mode = 'title', tick = 0, lock = 0, flash = 0, hover = null, marker = null;
+const P = { x: 0, y: 0, tx: 0, ty: 0, prog: 0, moving: false, dir: 'down', step: 0, path: null, goal: null };
+const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const OPP = { up: 'down', down: 'up', left: 'right', right: 'left' };
+const dirTo = (dx, dy) => Object.keys(DIRS).find(k => DIRS[k][0] === dx && DIRS[k][1] === dy);
+const map = () => MAPS[save.map];
+const npcs = () => NPCS[save.map] || [];
+const npcAt = (x, y) => npcs().find(n => n.x === x && n.y === y);
+const tileAt = (x, y) => map().rows[y]?.[x] || 'T';
+const walkable = (x, y) => WALK.includes(tileAt(x, y)) && !map().block.has(x + ',' + y) && !npcAt(x, y) && !dunAt(x, y);
+
+async function script(fn) { lock++; P.path = null; P.goal = null; try { await fn(); } finally { lock--; store(); updateHUD(true); } }
+async function fade(fn) { $('#fade').classList.add('on'); await sleep(260); await fn(); $('#fade').classList.remove('on'); }
+function place(mapId, x, y, dir) {
+  Object.assign(save, { map: mapId, x, y, dir }); Object.assign(P, { x, y, tx: x, ty: y, prog: 0, moving: false, dir, path: null, goal: null });
+  $('#mini .zone').textContent = MAPS[mapId].name; if (mapId === 'bourg') refreshFarm(); if (mode !== 'battle') music(mapMusic()); store(); netSend(true); drawMini(true);
+}
+
+// ---------- déplacement (clavier + clic)
+function findPath(tx, ty, adj) {
+  const m = map(), key = (x, y) => y * 1000 + x, prev = new Map([[key(P.x, P.y), -1]]), q = [[P.x, P.y]];
+  while (q.length) {
+    const [x, y] = q.shift();
+    if (adj ? Math.abs(x - tx) + Math.abs(y - ty) === 1 : x === tx && y === ty) {
+      const path = []; let k = key(x, y); while (prev.get(k) !== -1) { path.unshift([k % 1000, Math.floor(k / 1000)]); k = prev.get(k); } return path;
+    }
+    for (const [dx, dy] of Object.values(DIRS)) {
+      const nx = x + dx, ny = y + dy, k = key(nx, ny);
+      if (nx < 0 || ny < 0 || nx >= m.w || ny >= m.h || prev.has(k) || !walkable(nx, ny)) continue;
+      prev.set(k, key(x, y)); q.push([nx, ny]);
+    }
+  }
+  return null;
+}
+function screenToTile(e) {
+  const r = cv.getBoundingClientRect(), dpr = cv.width / r.width;
+  return [Math.floor(((e.clientX - r.left) * dpr + cam.x) / (16 * Z)), Math.floor(((e.clientY - r.top) * dpr + cam.y) / (16 * Z))];
+}
+const isTarget = (x, y) => !!(npcAt(x, y) || dunAt(x, y) || map().signs?.[x + ',' + y] || map().doors[x + ',' + y]);
+cv.addEventListener('pointermove', e => { if (mode !== 'world' || !save?.team.length) return; hover = screenToTile(e); cv.style.cursor = isTarget(...hover) ? 'help' : 'pointer'; });
+cv.addEventListener('pointerdown', e => {
+  if (msg) return press('a');
+  if (mode !== 'world' || lock || curMenu || !save?.team.length) return;
+  $('#chat input').blur();
+  const [tx, ty] = screenToTile(e);
+  if (tx < 0 || ty < 0 || tx >= map().w || ty >= map().h) return;
+  const pl = Object.values(net.others).find(o => o.map === netMap() && Math.round(o.px / 16) === tx && Math.round(o.py / 16) === ty);
+  if (pl) return script(() => playerMenu(pl));
+  const target = isTarget(tx, ty);
+  const path = target ? findPath(tx, ty, true) : walkable(tx, ty) ? findPath(tx, ty, false) : null;
+  if (!path) return;
+  P.path = path; P.goal = target ? [tx, ty] : null; marker = { x: tx, y: ty, t: tick };
+});
+
+function worldUpdate() {
+  if (DG && save.map === 'donjon' && mobTick()) return;
+  if (P.moving) {
+    P.prog += keys.run ? 2.4 : 1.45;
+    if (P.prog >= 16) { P.x = P.tx; P.y = P.ty; P.prog = 0; P.moving = false; save.x = P.x; save.y = P.y; arrived(); }
+    return;
+  }
+  if (hit('a')) return interact();
+  let d = ['up', 'down', 'left', 'right'].find(k => keys[k]), nx, ny;
+  if (d) { nx = P.x + DIRS[d][0]; ny = P.y + DIRS[d][1]; }
+  else if (P.path?.length) {
+    [nx, ny] = P.path[0]; d = dirTo(nx - P.x, ny - P.y);
+    if (!d || !walkable(nx, ny)) { P.path = null; return; }
+    P.path.shift();
+  } else if (P.goal) {
+    const [gx, gy] = P.goal; P.goal = null;
+    P.dir = dirTo(gx - P.x, gy - P.y) || P.dir;
+    return interact();
+  } else return;
+  P.dir = d; save.dir = d;
+  if (walkable(nx, ny)) { P.tx = nx; P.ty = ny; P.moving = true; P.step++; } else P.path = null;
+}
+function arrived() {
+  if (DG && save.map === 'donjon' && P.x === DG.stairs[0] && P.y === DG.stairs[1]) return script(stairsEvent);
+  if (save.map === 'halte' && P.x === HALTE_PORTAL[0] && P.y === HALTE_PORTAL[1]) return script(haltePortal);
+  const w = map().warp(P.x, P.y);
+  if (w) { lock++; fade(() => place(...w)).then(() => lock--); return; }
+  const n = spotted();
+  if (n) return script(() => trainerEvent(n, true));
+  P.calm = (P.calm || 0) + 1;
+  if (tileAt(P.x, P.y) === ',' && P.calm > 6 && Math.random() < .07 && map().wild) {
+    P.calm = 0;
+    const [id, a, b] = pick(map().wild(P.y));
+    script(() => fight({ wild: mkMon(id, rand(a, b)) }));
+  }
+}
+function spotted() {
+  for (const n of npcs()) if (n.trainer && !save.flags[n.id]) {
+    const [dx, dy] = DIRS[n.dir];
+    for (let i = 1; i <= 5; i++) { const x = n.x + dx * i, y = n.y + dy * i; if (x === P.x && y === P.y) return n; if (!walkable(x, y)) break; }
+  }
+}
+function interact() {
+  const fx = P.x + DIRS[P.dir][0], fy = P.y + DIRS[P.dir][1], n = npcAt(fx, fy), t = tileAt(fx, fy);
+  if (n) return script(async () => {
+    n.dir = OPP[P.dir];
+    if (n.trainer && !save.flags[n.id]) return trainerEvent(n, false);
+    if (n.trainer) return say(`${n.name} : ${n.post}`);
+    if (n.talk) return n.talk();
+    for (const l of n.lines) await say(l);
+  });
+  const d = dunAt(fx, fy);
+  if (d) return script(() => d.sp ? mobFight(d) : openChest(d));
+  const sign = map().signs?.[fx + ',' + fy];
+  if (sign) return script(() => say(sign));
+  const door = map().doors[fx + ',' + fy];
+  if (door === 'tower') return script(towerDoor);
+  if (door === 'help') return script(hutEvent);
+  if (door === 'home') { sfx('ok.ogg', .4); return script(() => fade(() => place('maison', 5, 8, 'up'))); }
+  if (door === 'lit' || door === 'soin') return script(async () => { healAll(); sfx('niveau.ogg', .35); if (door === 'lit') save.heal = { map: 'bourg', x: 18, y: 8 }; await say(door === 'lit' ? 'Tu fais une sieste. Tes Échos sont soignés.' : 'Une veilleuse soigne tes Échos sans un mot.'); });
+  if (door === 'boutique') return script(shop);
+  if (door === 'projets') return script(projects);
+  if (door === 'ferme') return script(farmEvent);
+  if (door === 'pc') return script(async () => { if (!save.home?.pc) return say("Le PC est éteint. Construis-le avec une clé de maison dans ton carnet de projets."); openPC(); });
+  if (door === 'altar') return script(altarEvent);
+  if (door) return script(async () => { healAll(); save.heal = { map: save.map, x: P.x, y: P.y }; await say(door === 'ysolde' ? "C'est la maison d'Ysolde. Tu te reposes un moment. Tes Échos sont soignés." : 'Ta maison. Tu fais une sieste rapide. Tes Échos sont soignés.'); });
+}
+async function trainerEvent(n, seen) {
+  if (seen) { n.alert = tick; await sleep(800); P.dir = OPP[n.dir]; }
+  n.dir = OPP[P.dir];
+  await say(`${n.name} : ${n.pre}`);
+  const r = await fight({ trainer: { name: n.name, team: n.team().map(([id, l]) => mkMon(id, l)) } });
+  if (r === 'win') { save.flags[n.id] = 1; await say(`${n.name} : ${n.post}`); }
+}
+async function fight(o) {
+  const r = await battle(o);
+  await evolutions();
+  closeBattle();
+  if (r === 'lose') {
+    healAll(); const h = save.heal || { map: 'bourg', x: 18, y: 8 };
+    await fade(() => place(h.map, h.x, h.y, 'down'));
+    await say(`${save.name} revient en courant se mettre à l'abri. Tes Échos sont soignés.`);
+  }
+  store(); return r;
+}
+
+// ---------- combat
+let B = null, E = null;
+const lbl = s => s === 'me' ? nm(B.me) : `${nm(B.foe)} ${B.wild ? 'sauvage' : 'ennemi'}`;
+function openBattle() { $('#battle').classList.remove('hidden'); }
+function closeBattle() { $('#battle').classList.add('hidden'); $('#bmsg').innerHTML = ''; $('#bact').innerHTML = ''; B = null; E = null; mode = 'world'; netSend(true); music(mapMusic()); }
+async function battle(o) {
+  const team = save.team;
+  B = { wild: !o.trainer, tr: o.trainer, foeTeam: o.trainer ? o.trainer.team : [o.wild], fi: 0, ally: o.ally, mi: team.findIndex(m => m.hp > 0), st: { me: { atk: 0, def: 0 }, foe: { atk: 0, def: 0 } },
+    dh: {}, anim: {}, noRun: o.noRun, boss: o.boss, floor: o.floor, hideMe: true, hideFoe: false, bg: o.bg || (o.floor ? (o.boss ? 'cavern' : 'night_forest') : map().bg) };
+  B.foe = B.foeTeam[0]; B.me = team[B.mi]; seen(B.foe.id); music(o.boss ? 'boss' : 'combat'); B.dh.foe = B.foe.hp; B.dh.me = B.me.hp;
+  mode = 'battle'; P.path = null;
+  await fade(async () => { openBattle(); B.t0 = tick; });
+  netSend(true);
+  await sleep(500);
+  if (B.boss) await say(`Le gardien ${nm(B.foe)} bloque l'escalier !`);
+  else if (B.wild) await say(`Un ${nm(B.foe)} sauvage apparaît !`);
+  else { await say(`${B.tr.name} veut se battre !`); await say(`${B.tr.name} envoie ${nm(B.foe)} !`, 700); }
+  await sendOut(B.mi);
+  let res;
+  while (!res) { const act = await chooseAction(); if (act) res = await runTurn(act); }
+  if (res === 'win' && B.tr && !o.floor) { save.bag.potion++; await say(`${B.tr.name} te donne une Potion.`, 1000); }
+  await sleep(250);
+  return res;
+}
+async function sendOut(i) {
+  B.mi = i; B.me = save.team[i]; B.dh.me = B.me.hp; B.st.me = { atk: 0, def: 0 }; B.anim = {}; B.hideMe = false; B.inT = tick;
+  await say(`Vas-y, ${nm(B.me)} !`, 600);
+}
+async function chooseAction() {
+  $('#bmsg').innerHTML = `<div class="t">Que doit faire ${esc(nm(B.me))} ?</div>`;
+  const c = await menu([{ label: 'Attaque', value: 'fight', cls: 'c-red center' }, { label: 'Sac', value: 'bag', cls: 'c-yel center' }, { label: 'Échos', value: 'mons', cls: 'c-grn center' }, { label: 'Fuite', value: 'run', cls: 'c-blu center' }]);
+  if (c === 'fight') {
+    const mv = await menu(B.me.moves.map(k => { const [n, t, p] = MOVES[k]; return { html: `<span>${esc(n)}<small style="color:#fffc">${TYPES[t][0]}, ${p ? 'puissance ' + p : 'effet'}</small></span>`, value: k, style: `background:${TYPES[t][1]};border-color:#fff6` }; }), { cancel: true });
+    return mv && { kind: 'move', move: mv };
+  }
+  if (c === 'bag') {
+    const its = Object.keys(ITEMS).filter(k => save.bag[k] > 0 && k !== 'eclat');
+    if (!its.length) { await say('Ton sac est vide.', 900); return null; }
+    const it = await menu(its.map(k => ({ html: `<span>${ITEMS[k][0]} x${save.bag[k]}<small>${ITEMS[k][1]}</small></span>`, value: k })), { cancel: true });
+    if (!it) return null;
+    if (it === 'lanterne' || it === 'grande') { if (!B.wild) { await say("On ne capture pas l'Écho d'un dresseur !", 1200); return null; } return { kind: 'item', it }; }
+    const ti = await pickMon('Sur qui ?', true, it === 'plume' ? m => m.hp <= 0 : m => m.hp > 0 && m.hp < stat(m, 'hp'));
+    return ti === null ? null : { kind: 'item', it, ti };
+  }
+  if (c === 'mons') { const i = await pickMon('Changer pour qui ?', true, (m, i) => m.hp > 0 && i !== B.mi); return i === null ? null : { kind: 'switch', i }; }
+  if (c === 'run') return { kind: 'run' };
+}
+const sm = s => s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
+const speed = s => stat(s === 'me' ? B.me : B.foe, 'spd');
+function aiPick() {
+  const f = B.foe, types = SP[B.me.id].types;
+  const sc = f.moves.map(k => { const [, t, p, a] = MOVES[k]; return [k, p ? p * eff(t, types) * (SP[f.id].types.includes(t) ? 1.5 : 1) * a / 100 : 25 + Math.random() * 20]; });
+  sc.sort((a, b) => b[1] - a[1]);
+  return Math.random() < .7 ? sc[0][0] : pick(f.moves);
+}
+async function runTurn(act) {
+  const fm = aiPick();
+  if (act.kind === 'run') {
+    if (B.tr || B.noRun) { await say(B.tr ? 'Impossible de fuir un combat de dresseur !' : 'La brume bloque la sortie !', 1100); return; }
+    if (Math.random() < .5 + speed('me') / speed('foe') * .4) { await say('Tu prends la fuite !', 800); return 'run'; }
+    await say('Impossible de fuir !', 800);
+  } else if (act.kind === 'switch') {
+    await say(`Reviens, ${nm(B.me)} !`, 500); B.hideMe = true; await sleep(250); await sendOut(act.i);
+  } else if (act.kind === 'item') {
+    const r = await useItem(act); if (r) return r;
+  } else {
+    const meFirst = speed('me') > speed('foe') || (speed('me') === speed('foe') && Math.random() < .5);
+    for (const s of meFirst ? ['me', 'foe'] : ['foe', 'me']) { const r = await doMove(s, s === 'me' ? act.move : fm); if (r === 'next') return; if (r) return r; }
+    if (B.ally && B.foe.hp > 0) return allyHit();
+    return;
+  }
+  const r = await doMove('foe', fm); if (r === 'next') return; return r;
+}
+async function useItem({ it, ti }) {
+  save.bag[it]--;
+  if (it === 'lanterne' || it === 'grande') return throwLantern(it === 'grande' ? 2 : 1);
+  const m = save.team[ti], mx = stat(m, 'hp');
+  if (it === 'plume') { m.hp = Math.floor(mx / 2); await say(`${nm(m)} se relève !`, 900); return; }
+  const before = m.hp; m.hp = Math.min(mx, m.hp + (it === 'super' ? 60 : 20));
+  await until(() => m !== B.me || B.dh.me === m.hp);
+  await say(`${nm(m)} récupère ${m.hp - before} PV.`, 900);
+}
+async function throwLantern(mult) {
+  await say(`Tu lances une ${mult > 1 ? 'Grande Lanterne' : 'Lanterne'} !`, 500);
+  B.anim.throw = tick; sfx('throw.ogg', .5); await sleep(560); B.lant = true; B.hideFoe = true; flash = tick; await sleep(400);
+  const f = B.foe, mx = stat(f, 'hp');
+  const p = clamp((3 * mx - 2 * f.hp) / (3 * mx) * SP[f.id].rate * mult * 1.3, .02, 1), ok = Math.random() < p, shakes = ok ? 3 : rand(0, 2);
+  for (let i = 0; i < shakes; i++) { B.anim.shake = tick; await sleep(700); }
+  if (ok) {
+    B.lantDone = true; seen(f.id, 3); sfx('recrue.ogg', .5); await say(`Et voilà ! ${nm(f)} est capturé !`);
+    f.hp = Math.max(1, f.hp);
+    if (save.team.length < 6) { save.team.push(f); await say(`${nm(f)} rejoint ton équipe.`, 900); } else { save.box.push(f); await say(`Ton équipe est pleine. ${nm(f)} part dans ta réserve.`, 1200); }
+    return 'caught';
+  }
+  B.lant = false; B.hideFoe = false; flash = tick;
+  await say(shakes ? 'Raté ! Il y était presque...' : `${nm(f)} s'est échappé tout de suite !`, 900);
+}
+async function doMove(side, key) {
+  const A = side === 'me' ? B.me : B.foe, D = side === 'me' ? B.foe : B.me, os = side === 'me' ? 'foe' : 'me', mv = MOVES[key];
+  await say(`${lbl(side)} utilise ${mv[0]} !`, 550);
+  if (Math.random() * 100 >= mv[3]) { await say('Mais ça rate !', 700); return; }
+  if (mv[4]) {
+    const [who, stt] = mv[4].split(/[+-]/), up = mv[4].includes('+'), tgt = who === 'me' ? side : os;
+    const cur = B.st[tgt][stt];
+    if ((up && cur >= 6) || (!up && cur <= -6)) { await say('Ça ne fait plus rien.', 700); return; }
+    B.st[tgt][stt] += up ? 1 : -1; B.anim.stat = { side: tgt, up, t: tick };
+    await say(`${tgt === 'me' ? nm(B.me) : lbl('foe')} : ${stt === 'atk' ? 'Attaque' : 'Défense'} ${up ? 'augmente' : 'baisse'} !`, 800); return;
+  }
+  B.anim.lunge = { side, t: tick }; await sleep(180);
+  const e = eff(mv[1], SP[D.id].types), crit = Math.random() < 1 / 16;
+  const atk = stat(A, 'atk') * sm(B.st[side].atk), def = stat(D, 'def') * sm(B.st[os].def);
+  let d = ((2 * A.lvl / 5 + 2) * mv[2] * atk / def) / 50 + 2;
+  if (SP[A.id].types.includes(mv[1])) d *= 1.5;
+  d = Math.max(1, Math.floor(d * e * (crit ? 1.5 : 1) * (.85 + Math.random() * .15)));
+  B.anim.hit = { side: os, t: tick, type: mv[1] }; sfx(TYPE_SFX[mv[1]], .5); D.hp = Math.max(0, D.hp - d);
+  await until(() => B.dh[os] === D.hp);
+  if (crit) await say('Coup critique !', 650);
+  if (e > 1) await say("C'est super efficace !", 750); else if (e < 1) await say("Ce n'est pas très efficace...", 750);
+  if (D.hp <= 0) return faint(os);
+}
+async function faint(side) {
+  B.anim.faint = { side, t: tick }; sfx('faint.ogg', .45); await sleep(450);
+  if (side === 'foe') {
+    B.hideFoe = true; seen(B.foe.id, 2); await say(`${lbl('foe')} est K.O. !`, 700);
+    await gainXp();
+    if (B.tr && B.fi < B.foeTeam.length - 1) {
+      B.fi++; B.foe = B.foeTeam[B.fi]; B.dh.foe = B.foe.hp; B.st.foe = { atk: 0, def: 0 }; B.anim = {}; B.hideFoe = false; B.inF = tick;
+      seen(B.foe.id); await say(`${B.tr.name} envoie ${nm(B.foe)} !`, 700); return 'next';
+    }
+    if (B.tr) await say(`Tu as battu ${B.tr.name} !`);
+    return 'win';
+  }
+  B.hideMe = true; await say(`${nm(B.me)} est K.O. !`, 700);
+  if (!save.team.some(m => m.hp > 0)) { await say("Tu n'as plus d'Écho en état de se battre..."); return 'lose'; }
+  const i = await pickMon('Qui envoyer ?', false); await sendOut(i); return 'next';
+}
+async function gainXp() {
+  const f = B.foe, m = B.me;
+  const g2 = Math.max(1, Math.floor(SP[f.id].xp * f.lvl / 5 * (B.tr ? 1.5 : 1) * clamp((f.lvl / m.lvl) ** 1.5, .5, 3) * (1 + (save.run?.xp || 0) * .25 + (save.home?.dojo ? .2 : 0))));
+  await say(`${nm(m)} gagne ${g2} points d'expérience !`, 700);
+  m.xp += g2;
+  while (m.lvl < 100 && m.xp >= xpFor(m.lvl + 1)) await levelUp(m);
+}
+async function levelUp(m) {
+  const oh = stat(m, 'hp'); m.lvl++; m.hp += stat(m, 'hp') - oh; if (B && m === B.me) B.dh.me = m.hp;
+  m.xp = Math.max(m.xp, xpFor(m.lvl));
+  sfx('niveau.ogg', .35); await say(`${nm(m)} passe au niveau ${m.lvl} !`, 900);
+  for (const [l, k] of SP[m.id].learn) if (l === m.lvl) await learn(m, k);
+}
+async function learn(m, k) {
+  if (m.moves.includes(k)) return;
+  if (m.moves.length < 4) { m.moves.push(k); return say(`${nm(m)} apprend ${MOVES[k][0]} !`, 900); }
+  await say(`${nm(m)} veut apprendre ${MOVES[k][0]}. Quelle attaque oublier ?`, 600);
+  const i = await menu([...m.moves.map((mk, i) => ({ html: `<span>${esc(MOVES[mk][0])}<small>${TYPES[MOVES[mk][1]][0]}, ${MOVES[mk][2] || 'effet'}</small></span>`, value: i })), { label: 'Garder mes attaques', value: -1 }], { title: `Nouvelle : ${MOVES[k][0]} (${TYPES[MOVES[k][1]][0]}, ${MOVES[k][2] || 'effet'})` });
+  if (i < 0) return say(`${nm(m)} n'apprend pas ${MOVES[k][0]}.`, 900);
+  const old = MOVES[m.moves[i]][0]; m.moves[i] = k; await say(`${nm(m)} oublie ${old} et apprend ${MOVES[k][0]} !`, 1100);
+}
+async function evolutions() {
+  for (const m of save.team) {
+    const ev = SP[m.id].evo; if (!ev || m.lvl < ev[1] || m.hp <= 0) continue;
+    openBattle(); E = { from: m.id, to: ev[0], t0: tick + 9999 };
+    await say(`Quoi ? ${nm(m)} réagit à la brume !`);
+    E.t0 = tick; await sleep(3200);
+    const old = nm(m), oh = stat(m, 'hp'); m.id = ev[0]; m.hp += stat(m, 'hp') - oh; E.done = true; flash = tick;
+    await say(`${old} est devenu ${nm(m)} !`);
+    E = null;
+  }
+}
+
+async function useOutside(pre) {
+  let it = pre;
+  if (!it) {
+    const its = ['potion', 'super', 'plume', 'eclat'].filter(k => save.bag[k] > 0);
+    if (!its.length) return say('Aucun objet de soin dans ton sac.', 900);
+    it = await menu(its.map(k => ({ html: `<span>${ITEMS[k][0]} x${save.bag[k]}<small>${ITEMS[k][1]}</small></span>`, value: k })), { cancel: true, title: 'Sac' });
+    if (!it) return;
+  }
+  const ti = await pickMon('Sur qui ?', true, it === 'plume' ? m => m.hp <= 0 : it === 'eclat' ? () => true : m => m.hp > 0 && m.hp < stat(m, 'hp'));
+  if (ti === null) return;
+  const m = save.team[ti]; save.bag[it]--;
+  if (it === 'eclat') { m.xp = xpFor(m.lvl + 1); await levelUp(m); if (mode === 'world') { await evolutions(); if (!B) $('#battle').classList.add('hidden'); } }
+  else if (it === 'plume') { m.hp = Math.floor(stat(m, 'hp') / 2); await say(`${nm(m)} se relève.`, 800); }
+  else { const b = m.hp; m.hp = Math.min(stat(m, 'hp'), m.hp + (it === 'super' ? 60 : 20)); await say(`${nm(m)} récupère ${m.hp - b} PV.`, 800); }
+  store();
+}
+
+// ---------- HUD
+const hpCol = r => r > .5 ? '#48c858' : r > .2 ? '#f0c030' : '#e84838';
+let hudKey = '';
+function updateHUD(force) {
+  if (!save?.team.length) return;
+  const k = JSON.stringify([save.team.map(m => [m.id, m.lvl, m.hp]), save.name, save.best, save.dun?.fl, save.run, save.coins, save.map]);
+  if (k === hudKey && !force) return; hudKey = k;
+  const p = $('#party');
+  p.innerHTML = `<div class="me"><canvas width="16" height="16"></canvas><div><b>${esc(save.name)}</b><small>${save.map === 'halte' ? 'Halte des Dresseurs' : save.dun ? `Étage ${save.dun.fl} : ${THEMES[save.dun.fl].name}` : `Record : étage ${save.best || 0}`}<br><img class="coin" src="img/items/good_penny.png" alt="">${save.coins || 0} pièces${Object.keys(save.run || {}).length ? `<br>${Object.entries(save.run).map(([k, n]) => PERKS[k][0] + (n > 1 ? ' x' + n : '')).join(', ')}` : ''}</small></div></div>` +
+    save.team.map((m, i) => { const r = m.hp / stat(m, 'hp'); return `<div class="mon ${i ? '' : 'lead'} ${m.hp ? '' : 'ko'}" data-i="${i}" title="Mettre en tête"><img src="${icon(m.id)}" alt=""><div class="g"><div class="l"><span>${esc(nm(m))}</span><span>N.${m.lvl}</span></div><div class="bar"><i style="width:${r * 100}%;background:${hpCol(r)}"></i></div></div></div>`; }).join('');
+  const c = p.querySelector('canvas').getContext('2d'); c.imageSmoothingEnabled = false; drawChar(c, save.skin, 'down', 1, 0, -2, 1);
+  p.querySelectorAll('.mon').forEach(el => el.onclick = () => { const i = +el.dataset.i; if (i && !lock && mode === 'world') { save.team.unshift(save.team.splice(i, 1)[0]); store(); updateHUD(true); } });
+}
+function openInfo(w) {
+  if (w === 'team') return openTeam();
+  if (w === 'bag') return openBag();
+  if (w === 'pc') return save.home?.pc && openPC();
+  if (w === 'rec') {
+    const b = openWin('Classement de la Tour');
+    b.innerHTML = `<div class="hint">Ton record : étage ${save.best || 0}</div>` + (net.records.length ? net.records.slice(0, 15).map((r, i) => `<div class="row"><b style="color:#c83828;width:28px">${i + 1}.</b><span class="g">${esc(r.name)}</span><span>étage ${r.floor}</span></div>`).join('') : `<div class="hint">${net.on ? 'Personne encore. Sois le premier.' : 'Classement en ligne indisponible : lance le serveur.'}</div>`);
+  } else if (w === 'credits') {
+    const b = openWin('Crédits');
+    b.innerHTML = `<p style="line-height:1.5">Jeu, histoire et noms : Échos d'Aubrume.<br><br>Sprites des monstres, des personnages et fonds de combat : projet libre <a href="https://github.com/Tuxemon/Tuxemon" target="_blank" rel="noopener">Tuxemon</a>, sous licences CC BY-SA 4.0 et CC BY. Auteurs : Mike Bramson, Sanglorian, Leo et la communauté Tuxemon.<br><br>Musiques : JRPG Collection 1 et 2 de Yubatake (CC BY 3.0, OpenGameArt). Bruitages : Kelvin Shadewing (CC BY 3.0), wubitog (CC0), broumbroum (CC BY 3.0), Mike Koenig (CC BY 3.0). Meubles et objets : ArMM1998 et la communauté Tuxemon.<br><br><a href="CREDITS-Tuxemon.md" target="_blank">Liste complète des auteurs</a></p>`;
+  }
+}
+document.querySelectorAll('#hotbar [data-w]').forEach(b => b.onclick = () => { if (b.dataset.w === 'son') return toggleSound(); if (mode === 'world' && !lock) openInfo(b.dataset.w); });
+$('#chat form').onsubmit = e => { e.preventDefault(); const i = $('#chat input'); if (i.value.trim()) netChat(i.value); i.value = ''; i.blur(); };
+function renderChat() {
+  const log = $('#chat .log'); log.innerHTML = '';
+  if (!net.on) { const d = document.createElement('div'); d.className = 'sys'; d.textContent = 'Hors ligne : lance le serveur pour jouer avec les autres.'; log.append(d); }
+  for (const m of net.chat.slice(-40)) { const d = document.createElement('div'), b = document.createElement('b'); b.textContent = m.name + ' : '; d.append(b, m.text); log.append(d); }
+  log.scrollTop = 1e6;
+  $('#mini .online').textContent = net.on ? `${Object.keys(net.others).length + 1} dresseur(s) en ligne` : 'Hors ligne';
+}
+function drawMini(force) {
+  if (!save?.team.length || (!force && tick % 10)) return;
+  const c = $('#mini canvas'), x = c.getContext('2d'), m = map(), s = Math.min(c.width / m.w, c.height / m.h), ox = (c.width - m.w * s) / 2, oy = (c.height - m.h * s) / 2;
+  x.fillStyle = '#0b0912'; x.fillRect(0, 0, c.width, c.height);
+  for (let y = 0; y < m.h; y++) for (let i = 0; i < m.w; i++) { x.fillStyle = MINICOL[m.rows[y][i]]; x.fillRect(ox + i * s, oy + y * s, Math.ceil(s), Math.ceil(s)); }
+  const dot = (px, py, col, r) => { x.fillStyle = '#0b0912'; x.fillRect(ox + px * s + s / 2 - r - 1, oy + py * s + s / 2 - r - 1, r * 2 + 2, r * 2 + 2); x.fillStyle = col; x.fillRect(ox + px * s + s / 2 - r, oy + py * s + s / 2 - r, r * 2, r * 2); };
+  x.fillStyle = '#8a5a30'; for (const o of m.objs) x.fillRect(ox + o.x * s, oy + o.y * s, o.w * s, o.h * s);
+  if (DG && save.map === 'donjon') { dot(DG.stairs[0], DG.stairs[1], '#b9a0ff', 3); for (const c of DG.chests) dot(c.x, c.y, '#f3c64a', 2); for (const o of DG.mobs) dot(o.x, o.y, '#e84838', o.boss ? 3 : 2); }
+  for (const n of npcs()) dot(n.x, n.y, n.trainer && !save.flags[n.id] ? '#e84838' : '#f3c64a', 2);
+  for (const o of Object.values(net.others)) if (o.map === netMap()) dot(o.px / 16, o.py / 16, '#8fd0de', 2);
+  dot(P.x, P.y, '#ffffff', 3);
+}
+
+// ---------- réseau (multijoueur)
+const net = { bubbles: {}, on: false, id: Math.random().toString(36).slice(2, 10), others: {}, records: [], chat: [], last: '' };
+function netStart() {
+  if (location.protocol === 'file:') return;
+  const es = new EventSource('/events?id=' + net.id);
+  es.onopen = () => { net.on = true; renderChat(); };
+  es.onerror = () => { net.on = false; };
+  es.addEventListener('init', e => { const d = JSON.parse(e.data); net.records = d.records; net.chat = d.chat; renderChat(); });
+  es.addEventListener('dm', e => onDM(JSON.parse(e.data)));
+  es.addEventListener('chat', e => { const m = JSON.parse(e.data); bubble(m); net.chat.push(m); if (net.chat.length > 60) net.chat.shift(); renderChat(); });
+  es.addEventListener('rec', e => { net.records = JSON.parse(e.data); });
+  es.addEventListener('p', e => {
+    const seen = new Set(), before = Object.keys(net.others).length;
+    for (const p of JSON.parse(e.data)) {
+      if (p.id === net.id) continue; seen.add(p.id);
+      const o = net.others[p.id] || (net.others[p.id] = { px: p.x * 16, py: p.y * 16, step: 0 });
+      if (o.map !== p.map) { o.px = p.x * 16; o.py = p.y * 16; }
+      Object.assign(o, p);
+    }
+    for (const id in net.others) if (!seen.has(id)) delete net.others[id];
+    if (before !== Object.keys(net.others).length) renderChat();
+  });
+  setInterval(() => netSend(), 150);
+}
+function netSend(force) {
+  if (!net.on || !save?.team.length) return;
+  const d = { id: net.id, name: save.name, map: netMap(), x: P.moving ? P.tx : P.x, y: P.moving ? P.ty : P.y, dir: P.dir, c: save.skin, b: mode === 'battle', l: lead()?.id, lv: lead()?.lvl };
+  const s = JSON.stringify(d); if (s === net.last && !force && Date.now() - (net.lt || 0) < 3000) return; net.last = s; net.lt = Date.now();
+  fetch('/state', { method: 'POST', body: s }).catch(() => {});
+}
+function netChat(text) { fetch('/chat', { method: 'POST', body: JSON.stringify({ name: save.name, text }) }).catch(() => {}); }
+function netRecord() { if (net.on) fetch('/record', { method: 'POST', body: JSON.stringify({ name: save.name, floor: save.best }) }).catch(() => {}); }
+
+// ---------- boucle
+let last = 0, acc = 0, Z = 3;
+const cam = { x: 0, y: 0 };
+function resize() { const d = devicePixelRatio || 1; cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); Z = Math.max(2, Math.round(cv.height / (16 * 12))); }
+addEventListener('resize', resize); resize();
+function loop(t) {
+  acc += Math.min(100, t - last); last = t;
+  while (acc >= 1000 / 60) { update(); acc -= 1000 / 60; tick++; }
+  draw(); requestAnimationFrame(loop);
+}
+function update() {
+  if (msg && !msg.done) {
+    msg.n += 1.4; msg.el.textContent = msg.text.slice(0, Math.floor(msg.n));
+    if (msg.n >= msg.text.length) {
+      msg.done = true; msg.el.textContent = msg.text;
+      const nx = msg.host.querySelector('.next'); if (nx && !msg.auto) nx.style.visibility = 'visible';
+      if (msg.auto) { const m = msg; m.timer = setTimeout(() => { if (msg === m) finishMsg(); }, m.auto); }
+    }
+  }
+  if (mode === 'world' && save?.team.length && !msg && !curMenu && !lock) worldUpdate();
+  for (const o of Object.values(net.others)) {
+    const tx = o.x * 16, ty = o.y * 16, dx = tx - o.px, dy = ty - o.py;
+    if (Math.abs(dx) + Math.abs(dy) > 48) { o.px = tx; o.py = ty; }
+    o.px += clamp(dx, -1.6, 1.6); o.py += clamp(dy, -1.6, 1.6); o.mov = dx || dy; if (o.mov) o.step += .08;
+  }
+  if (DG && save?.map === 'donjon') for (const o of DG.mobs) if (o.t < 1.25) o.t = Math.min(1.25, o.t + 1 / 11);
+  if (B) for (const s of ['me', 'foe']) {
+    const m = s === 'me' ? B.me : B.foe, mx = stat(m, 'hp'), d = m.hp - B.dh[s];
+    if (d) B.dh[s] += clamp(d, -Math.max(.5, mx / 50), Math.max(.5, mx / 50)); if (Math.abs(m.hp - B.dh[s]) < .5) B.dh[s] = m.hp;
+  }
+  if (save?.team.length) { updateHUD(); drawMini(); }
+}
+
+// ---------- dessin du monde
+function draw() {
+  g.imageSmoothingEnabled = false;
+  if (save && MAPS[save.map]) drawWorld(); else { g.fillStyle = '#0e0c16'; g.fillRect(0, 0, cv.width, cv.height); }
+  if (battleOpen()) drawBattle();
+}
+function drawWorld() {
+  const m = map(), T = 16 * Z;
+  const ppx = (P.x * 16 + (P.tx - P.x) * P.prog) * Z, ppy = (P.y * 16 + (P.ty - P.y) * P.prog) * Z;
+  if (!save.team.length) { cam.x = Math.round((m.w * T - cv.width) / 2 + Math.sin(tick / 400) * T * 3); cam.y = Math.round((m.h * T - cv.height) / 2); }
+  else { cam.x = Math.round(ppx + T / 2 - cv.width / 2); cam.y = Math.round(ppy + T / 2 - cv.height / 2); }
+  const wf = Math.floor(tick / 50) % 2;
+  const x0 = Math.floor(cam.x / T) - 1, x1 = Math.floor((cam.x + cv.width) / T) + 1, y0 = Math.floor(cam.y / T) - 1, y1 = Math.floor((cam.y + cv.height) / T) + 3;
+  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) drawGround(g, m, tileAt(tx, ty), tx, ty, tx * T - cam.x, ty * T - cam.y, Z, wf);
+  if (hover && mode === 'world' && !lock && save.team.length) { g.strokeStyle = isTarget(...hover) ? '#f3c64acc' : '#ffffff55'; g.lineWidth = Z; g.strokeRect(hover[0] * T - cam.x + Z / 2, hover[1] * T - cam.y + Z / 2, T - Z, T - Z); }
+  if (marker && (P.path?.length || P.goal || P.moving)) { const k = (tick - marker.t) % 40 / 40; g.strokeStyle = `rgba(243,198,74,${1 - k})`; g.lineWidth = Z; g.beginPath(); g.ellipse(marker.x * T - cam.x + T / 2, marker.y * T - cam.y + T * .75, T * .2 + k * T * .3, T * .1 + k * T * .15, 0, 0, 7); g.stroke(); }
+  const ents = [];
+  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (tileAt(tx, ty) === 'T' && !m.inside) ents.push({ y: ty * 16 - 1, tree: (curTheme()?.trees || TREES)[hsh(tx, ty) % (curTheme()?.trees || TREES).length], tx, ty });
+  for (const o of m.objs) ents.push({ y: o.deco ? -1e9 : (o.y + o.h - 1) * 16, obj: o });
+  const portal = DG && save.map === 'donjon' ? DG.stairs : save.map === 'halte' ? HALTE_PORTAL : null;
+  if (portal) {
+    const [sx, sy] = portal, k = (Math.sin(tick / 15) + 1) / 2, cx = sx * T - cam.x + T / 2, cy = sy * T - cam.y + T / 2, el = (r, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(cx, cy, r, r * .7, 0, 0, 7); g.fill(); };
+    el(T * .62, `rgba(150,110,255,${.3 + k * .3})`); el(T * .46, '#2a1850'); el(T * (.12 + k * .22), '#b9a0ff');
+    if (DG && save.map === 'donjon') { for (const c of DG.chests) ents.push({ y: c.y * 16, chest: c }); for (const o of DG.mobs) ents.push({ y: mobPos(o)[1], mob: o }); }
+  }
+  for (const n of npcs()) ents.push({ x: n.x * 16, y: n.y * 16, skin: n.skin, dir: n.dir, f: 1, name: n.name, npc: true, alert: n.alert && tick - n.alert < 70, foe: n.trainer && !save.flags?.[n.id] });
+  for (const o of Object.values(net.others)) if (o.map === netMap()) ents.push({ x: o.px, y: o.py, skin: SKINS.includes(o.c) ? o.c : SKINS[0], dir: o.dir || 'down', f: o.mov ? [0, 1, 2, 1][Math.floor(o.step * 2) % 4] : 1, name: o.name, b: o.b });
+  if (save.team.length) ents.push({ x: ppx / Z, y: ppy / Z, skin: save.skin, dir: P.dir, f: P.moving ? [0, 1, 2, 1][Math.floor((P.step * 16 + P.prog) / 8) % 4] : 1, name: save.name, me: true });
+  ents.sort((a, b) => a.y - b.y);
+  const behind = ents.filter(e => e.skin || e.mob).map(e => e.mob ? mobPos(e.mob) : [e.x, e.y]);
+  const labels = [];
+  for (const e of ents) {
+    if (e.tree) { const s = OBJ[e.tree], hid = behind.some(([x, y]) => Math.abs(x - e.tx * 16) < 22 && y < e.ty * 16 && y > e.ty * 16 - 44); if (hid) g.globalAlpha = .45; const op = (x, y) => tileAt(x, y) !== 'T', l = op(e.tx - 1, e.ty), r = op(e.tx + 1, e.ty); blit(g, s[0], s[1], s[2], s[3], s[4], (e.tx * 16 - (l && !r ? 0 : r && !l ? 16 : 8)) * Z - cam.x, (e.ty * 16 + (op(e.tx, e.ty - 1) ? 48 : 22) - s[4]) * Z - cam.y, Z); g.globalAlpha = 1; continue; }
+    if (e.chest) { const c = e.chest; blit(g, 'objects', 0, 0, 16, 16, c.x * T - cam.x, c.y * T - cam.y, Z); if ((tick + c.x * 13) % 80 < 12) { g.fillStyle = '#fff'; g.fillRect(c.x * T - cam.x + 12 * Z, c.y * T - cam.y + 2 * Z, Z, Z * 3); g.fillRect(c.x * T - cam.x + 11 * Z, c.y * T - cam.y + 3 * Z, Z * 3, Z); } continue; }
+    if (e.mob) { drawMob(e.mob, labels, T); continue; }
+    if (e.obj) { const o = e.obj, s = OBJ[o.k]; blit(g, s[0], s[1], s[2], s[3], s[4], (o.x * 16 + (o.w * 16 - s[3]) / 2) * Z - cam.x, ((o.y + o.h) * 16 - s[4]) * Z - cam.y, Z); continue; }
+    const x = Math.round(e.x * Z - cam.x), y = Math.round(e.y * Z - cam.y);
+    g.fillStyle = '#0006'; g.beginPath(); g.ellipse(x + T / 2, y + T * .88, T * .32, T * .12, 0, 0, 7); g.fill();
+    drawChar(g, e.skin, e.dir, e.f, x, y - T, Z);
+    if (m.rows[Math.round(e.y / 16)]?.[Math.round(e.x / 16)] === ',') g.drawImage(TALL, 0, 9, 16, 7, x, y + 9 * Z, T, 7 * Z);
+    labels.push([e, x, y]);
+  }
+  if (curTheme()) drawMood(curTheme());
+  g.textAlign = 'center'; g.textBaseline = 'bottom';
+  const fs = Math.round(5.5 * Z);
+  for (const [e, x, y] of labels) {
+    g.font = `700 ${fs}px ${FONT}`;
+    const label = e.name + (e.b ? ' (en combat)' : ''), w = g.measureText(label).width + fs;
+    g.fillStyle = '#0b0912b0'; g.fillRect(x + T / 2 - w / 2, y - T - fs * 1.5, w, fs * 1.3);
+    g.fillStyle = e.me ? '#ffffff' : e.foe ? '#ff8a7a' : e.npc ? '#f3c64a' : '#8fe0ee'; g.fillText(label, x + T / 2, y - T - fs * .25);
+    const bu = net.bubbles[e.name]; if (bu && !e.npc && Date.now() < bu.until) drawBubble(bu, x + T / 2, y - T - fs * 1.7, fs);
+    if (e.alert) { g.font = `700 ${fs * 2}px ${FONT}`; g.fillStyle = '#e84838'; g.fillText('!', x + T / 2, y - T - fs * 1.7); }
+  }
+}
+
+// ---------- dessin du combat (canvas 768x324, fond x3)
+function drawBattle() {
+  const c = bg, W = 768, Hh = 324; c.imageSmoothingEnabled = false;
+  if (E) {
+    c.fillStyle = '#100c1c'; c.fillRect(0, 0, W, Hh);
+    for (let i = 0; i < 12; i++) { c.fillStyle = `rgba(160,130,230,${.05 + .03 * Math.sin(tick / 20 + i)})`; c.beginPath(); c.arc(W / 2, Hh / 2, 30 + i * 24 + (tick % 24), 0, 7); c.fill(); }
+    const t = tick - E.t0, per = Math.max(4, 40 - t / 6), id = E.done ? E.to : Math.floor(t / per) % 2 ? E.to : E.from;
+    if (E.done || t < 0) c.drawImage(monSheet(id), 0, 0, 64, 64, W / 2 - 128, Hh / 2 - 140, 256, 256); else c.drawImage(silhouette(id), W / 2 - 128, Hh / 2 - 140, 256, 256);
+    hidePlates(); return;
+  }
+  if (!B) { hidePlates(); return; }
+  const im = IMG['bg/' + B.bg]; if (im) c.drawImage(im, 0, 0, W, Hh); else { c.fillStyle = '#3a5'; c.fillRect(0, 0, W, Hh); }
+  if (B.floor) { c.fillStyle = '#1a103070'; c.fillRect(0, 0, W, Hh); }
+  const slide = Math.max(0, 30 - (tick - B.t0)) * 14;
+  const shadow = (x, y, rx) => { c.fillStyle = '#0005'; c.beginPath(); c.ellipse(x, y, rx, rx * .22, 0, 0, 7); c.fill(); };
+  shadow(560 - slide, 214, 90); shadow(200 + slide, 318, 120);
+  const sf = B.inF && tick - B.inF < 16 ? (16 - (tick - B.inF)) * 12 : 0;
+  if (!B.hideFoe) monDraw(B.foe.id, false, 560 - slide + sf, 222, 3, 'foe');
+  if (B.lant) { let lx = 560; if (B.anim.shake && tick - B.anim.shake < 24) lx += Math.sin((tick - B.anim.shake) / 3) * 8; lantern(lx, 212); }
+  else if (B.anim.throw && tick - B.anim.throw < 34) { const p = (tick - B.anim.throw) / 34; lantern(170 + 390 * p, 280 - 70 * p - Math.sin(p * Math.PI) * 140); }
+  const si = B.inT && tick - B.inT < 16 ? (16 - (tick - B.inT)) * 14 : 0;
+  if (!B.hideMe) monDraw(B.me.id, true, 200 - si + slide, 340, 4, 'me');
+  const f = tick - flash; if (f < 12) { c.fillStyle = `rgba(255,255,255,${1 - f / 12})`; c.fillRect(0, 0, W, Hh); }
+  plates();
+}
+function monDraw(id, back, x, y, k, side) {
+  const c = bg, a = B.anim, el = t => tick - t, sheet = monSheet(id); if (!sheet) return;
+  if (a.hit?.side === side && el(a.hit.t) < 30 && Math.floor(el(a.hit.t) / 4) % 2) return;
+  if (a.lunge?.side === side && el(a.lunge.t) < 12) x += (side === 'me' ? 1 : -1) * Math.sin(el(a.lunge.t) / 12 * Math.PI) * 30;
+  const s = 64 * k, bob = Math.round(Math.sin(tick / 25 + (side === 'me' ? 1 : 0)) * 2);
+  if (a.faint?.side === side) { const p = Math.min(1, el(a.faint.t) / 20); c.save(); c.beginPath(); c.rect(0, 0, 768, y); c.clip(); c.globalAlpha = 1 - p * .5; c.drawImage(sheet, back ? 64 : 0, 0, 64, 64, x - s / 2, y - s + s * p, s, s); c.restore(); c.globalAlpha = 1; return; }
+  c.drawImage(sheet, back ? 64 : 0, 0, 64, 64, x - s / 2, y - s + bob, s, s);
+  if (a.hit?.side === side && el(a.hit.t) < 14) { c.globalAlpha = .5 * (1 - el(a.hit.t) / 14); c.fillStyle = TYPES[a.hit.type]?.[1] || '#fff'; c.beginPath(); c.arc(x, y - s / 2, s * .35 + el(a.hit.t) * 4, 0, 7); c.fill(); c.globalAlpha = 1; }
+  if (a.stat?.side === side && el(a.stat.t) < 40) { c.globalAlpha = .55 * (1 - el(a.stat.t) / 40); c.fillStyle = a.stat.up ? '#f86040' : '#4080f8'; for (let i = 0; i < 6; i++) c.fillRect(x - s / 2 + i * s / 6, y - s + ((el(a.stat.t) * (a.stat.up ? -4 : 4) + i * 30) % s + s) % s, 8, 22); c.globalAlpha = 1; }
+}
+function lantern(x, y) { const c = bg, R = (a, b, w, h, col) => { c.fillStyle = col; c.fillRect(x + a * 3, y + b * 3, w * 3, h * 3); }; R(-1, -15, 2, 3, '#2a2433'); R(-4, -12, 8, 2, '#2a2433'); R(-5, -10, 10, 11, '#2a2433'); R(-4, -9, 8, 9, B.lantDone ? '#fff6b0' : '#f8c040'); R(-2, -7, 4, 4, '#fff8d8'); }
+const plateEl = { foe: $('.plate.foe'), me: $('.plate.me') };
+function hidePlates() { plateEl.foe.style.visibility = plateEl.me.style.visibility = 'hidden'; $('.floor').textContent = ''; }
+function plates() {
+  const show = tick - B.t0 > 30;
+  for (const s of ['foe', 'me']) {
+    const m = s === 'me' ? B.me : B.foe, el = plateEl[s], mx = stat(m, 'hp'), r = clamp(B.dh[s] / mx, 0, 1);
+    el.style.visibility = show && !(s === 'me' ? B.hideMe : B.hideFoe && !B.lant) ? 'visible' : 'hidden';
+    el.querySelector('.nm span').textContent = nm(m); el.querySelector('.nm em').textContent = 'N.' + m.lvl;
+    const i = el.querySelector('.hp i'); i.style.width = r * 100 + '%'; i.style.background = hpCol(r);
+    if (s === 'me') { el.querySelector('.num').textContent = `${Math.ceil(B.dh.me)} / ${mx} PV`; el.querySelector('.xp i').style.width = clamp((m.xp - xpFor(m.lvl)) / (xpFor(m.lvl + 1) - xpFor(m.lvl)), 0, 1) * 100 + '%'; }
+    else {
+      const t = SP[m.id].types.join(); if (el.dataset.t !== t) { el.dataset.t = t; el.querySelector('.types').innerHTML = tags(SP[m.id].types); }
+      const d = B.tr && B.foeTeam.length > 1 ? B.foeTeam.map(x => `<i class="${x.hp > 0 ? '' : 'ko'}"></i>`).join('') : ''; if (el.dataset.d !== d) { el.dataset.d = d; el.querySelector('.dots').innerHTML = d; }
+    }
+  }
+  $('.floor').textContent = B.floor ? 'Étage ' + B.floor : '';
+}
+
+// ---------- titre et intro
+async function title() {
+  mode = 'title'; save = { map: 'bourg', team: [], flags: {} };
+  $('#hud').classList.add('hidden'); $('#title').classList.remove('hidden');
+  const old = loadSave(), tb = $('#title .tbody');
+  const choice = await new Promise(res => {
+    tb.innerHTML = (old ? `<button class="btn gold" data-v="cont"><span>Continuer<small>${esc(old.name)}, record étage ${old.best || 0}</small></span></button>` : '') + '<button class="btn center" data-v="new">Nouvelle partie</button>';
+    tb.querySelectorAll('button').forEach(b => b.onclick = () => res(b.dataset.v));
+    curMenu = { key: k => { if (k === 'a') res(old ? 'cont' : 'new'); } };
+  });
+  curMenu = null; $('#title').classList.add('hidden');
+  if (choice === 'cont') { save = old; save.box ||= []; startWorld(); return; }
+  if (old && !confirm('Effacer ta partie actuelle et recommencer ?')) return title();
+  await intro();
+}
+function startWorld() {
+  mode = 'world'; $('#hud').classList.remove('hidden');
+  save.run ||= {}; save.coins ||= 0; save.home ||= {}; save.dex ||= {}; for (const m of save.team) seen(m.id, 3);
+  refreshFarm();
+  if (save.map === 'donjon') { if (save.dun) buildFloor(); else Object.assign(save, { map: 'tour', x: 11, y: 14 }); }
+  if (!MAPS[save.map]) save.map = 'bourg';
+  place(save.map, save.x, save.y, save.dir || 'down');
+  if (!walkable(P.x, P.y)) { const h = save.heal || { map: 'bourg', x: 6, y: 8 }; place(h.map, h.x, h.y, 'down'); }
+  updateHUD(true); renderChat();
+}
+async function intro() {
+  mode = 'intro';
+  await say('Ysolde : Bonsoir. Je suis Ysolde, gardienne de Cendrebourg.');
+  await say("Ysolde : Ici, dans la région d'Aubrume, une tour est sortie de terre il y a cent ans. On l'appelle la Tour de Brume.");
+  await say('Ysolde : Chaque nuit, elle souffle une brume qui prend vie. Ces créatures, on les appelle des Échos.');
+  await say("Ysolde : Les dresseurs les gardent dans des lanternes et se battent à leurs côtés. Personne n'a vu le sommet de la tour.");
+  await say("Ysolde : On raconte que quelque chose dort là-haut, et que c'est son rêve qui fabrique la brume. Mais d'abord... qui es-tu ?");
+  const nu = { name: '', skin: SKINS[0], team: [], box: [], bag: { potion: 5, super: 0, plume: 0, lanterne: 5, grande: 0, eclat: 0 }, map: 'bourg', x: 6, y: 8, dir: 'up', flags: {}, best: 0 };
+  await new Promise(res => {
+    const b = openWin('Ton dresseur', false);
+    b.innerHTML = `<div class="form"><input maxlength="12" placeholder="Ton nom"><div class="skins">${SKINS.map((s, i) => `<button data-s="${s}" class="${i ? '' : 'on'}"><img src="${skinURL(s)}" alt=""></button>`).join('')}</div><button class="btn gold center" style="width:60%">C'est moi</button></div>`;
+    const inp = b.querySelector('input'); inp.focus();
+    b.querySelectorAll('[data-s]').forEach(x => x.onclick = () => { nu.skin = x.dataset.s; b.querySelectorAll('[data-s]').forEach(y => y.classList.toggle('on', y === x)); });
+    const ok = () => { const v = inp.value.trim(); if (!v) return inp.focus(); nu.name = v.slice(0, 12); closeWin(); res(); };
+    b.querySelector('.gold').onclick = ok; inp.onkeydown = e => { if (e.key === 'Enter') ok(); };
+  });
+  save = nu;
+  await say(`Ysolde : Enchantée, ${save.name}. Mon apprenti Noé est parti vers la tour il y a trois jours. Tu le croiseras sûrement dans la tour.`);
+  await say('Ysolde : Il te faut un Écho. Trois sont nés cette nuit dans mon jardin. Choisis.');
+  let pickId;
+  while (!pickId) {
+    const id = await menu(STARTERS.map(id => ({ html: `<img src="${icon(id)}" alt=""><span><b>${SP[id].name}</b><br>${tags(SP[id].types)}<small style="margin-top:6px">${SP[id].desc}</small></span>`, value: id, cls: 'big' })), { cols: 3, title: 'Ton premier Écho', wide: true });
+    const ok = await menu([{ label: `Prendre ${SP[id].name}`, value: 1, cls: 'gold center' }, { label: 'Revoir les trois', value: 0, cls: 'center' }], { cols: 1, title: SP[id].name });
+    if (ok) pickId = id;
+  }
+  save.starter = pickId; save.team.push(mkMon(pickId, 6)); save.heal = { map: 'bourg', x: 6, y: 8 };
+  await fade(startWorld);
+  await script(async () => {
+    await say(`${save.name} reçoit ${SP[pickId].name} !`);
+    await say('Ysolde : Prends aussi 5 Lanternes et 5 Potions. La Route 1 part au nord du village, la tour est au bout.');
+    await say('Ysolde : Clique où tu veux aller. Si tes Échos sont fatigués, frappe à ma porte. Bonne route.');
+  });
+}
+
+(async () => {
+  await new Promise(r => document.readyState === 'loading' ? addEventListener('DOMContentLoaded', r) : r());
+  try { await document.fonts.load(`16px ${FONT}`); } catch {}
+  const all = Object.values(NPCS).flat().map(n => n.skin);
+  await Promise.all([...new Set(Object.values(SP).map(s => s.art))].map(a => loadImg('mon/' + a)).concat(
+    [...SKINS, ...all].map(s => loadImg('walk/' + s)), ['adventurer', 'heroine', ...all].map(s => loadImg('face/' + s)), ['grass', 'forest', 'night_forest', 'cavern'].map(b => loadImg('bg/' + b)), ['outdoor', 'nature', 'houses', 'big', 'signs', 'objects', 'interior'].map(t => loadImg('tiles/' + t)), ['snow', 'night_snow', 'sunset', 'night_valley', 'night_plain', 'night_desert', 'cave'].map(b => loadImg('bg/' + b)), Object.values(ITEM_ICON).concat(['good_penny', 'yellow-key']).map(i => loadImg('items/' + i)), ['miner', 'postboy'].map(s => loadImg('walk/' + s).then(() => loadImg('face/' + s))), loadImg('walk/rogue'), loadImg('face/rogue')));
+  netStart();
+  requestAnimationFrame(loop);
+  title();
+})();
