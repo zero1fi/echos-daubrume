@@ -62,9 +62,10 @@ function drawMood(th) {
   if (th.tint) { g.globalAlpha = th.tint[1]; g.fillStyle = th.tint[0]; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
   const vg = g.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, H * .95); vg.addColorStop(0, '#0000'); vg.addColorStop(1, th.tint ? '#000a' : '#0004'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
   const z = Z;
-  if (th.fx === 'redmoon') { const mx = W * .6, my = H * .16, r = H * .09, gl = g.createRadialGradient(mx, my, r * .6, mx, my, r * 3); gl.addColorStop(0, '#ff304066'); gl.addColorStop(1, '#ff304000'); g.fillStyle = gl; g.fillRect(0, 0, W, H * .5); g.fillStyle = '#e8303a'; g.beginPath(); g.arc(mx, my, r, 0, 7); g.fill(); g.fillStyle = '#b81c2a'; g.beginPath(); g.arc(mx - r * .3, my - r * .2, r * .25, 0, 7); g.arc(mx + r * .35, my + r * .3, r * .15, 0, 7); g.fill(); }
+  if (th.fx === 'redmoon') drawMoon('red', W, H);
   if (th.fx === 'storm') { g.strokeStyle = '#a8c0ff55'; g.lineWidth = z * .6; g.beginPath(); P2(110, (i, a, b) => { const y = (b * H + t * 14 * z) % H, x = (a * W - t * 3 * z) % W; g.moveTo((x + W) % W, y); g.lineTo((x + W) % W - 3 * z, y + 10 * z); }); g.stroke(); const k = (t + 40) % 260; if (k < 9 && k % 4 < 2) { g.fillStyle = '#e8f0ff70'; g.fillRect(0, 0, W, H); } }
-  if (th.fx === 'eclipse') { const mx = W * .6, my = H * .16, r = H * .09, gl = g.createRadialGradient(mx, my, r, mx, my, r * 2.4); gl.addColorStop(0, '#fff8e0cc'); gl.addColorStop(.25, '#ffd88044'); gl.addColorStop(1, '#ffd88000'); g.fillStyle = gl; g.beginPath(); g.arc(mx, my, r * 2.4, 0, 7); g.fill(); g.fillStyle = '#05040a'; g.beginPath(); g.arc(mx, my, r, 0, 7); g.fill(); }
+  if (th.fx === 'eclipse') drawMoon('eclipse', W, H);
+  if (th.fx === 'stars') P2(80, (i, a, b) => { const k = (Math.sin(t / 25 + i * 1.7) + 1) / 2; g.fillStyle = `rgba(255,${230 + (i % 3) * 8},255,${.2 + k * .7})`; const s2 = (i % 4 ? 1 : 2) * z; g.fillRect(a * W, b * H, s2, s2); });
   if (th.fx === 'embers') P2(60, (i, a, b) => { const y = H - (b * H + t * (.6 + a) * z) % H, x = (a * W + Math.sin(t / 30 + i) * 20 * z) % W, k = (Math.sin(t / 9 + i) + 1) / 2; g.fillStyle = `rgba(255,${120 + k * 100 | 0},40,${.5 + k * .5})`; g.fillRect(x, y, z * 1.5, z * 1.5); });
   if (th.fx === 'fireflies' || th.fx === 'wisps') P2(th.fx === 'wisps' ? 18 : 30, (i, a, b) => { const x = (a * W + Math.sin(t / 90 + i) * 60 * z) % W, y = (b * H + Math.cos(t / 110 + i * 2) * 40 * z) % H, k = (Math.sin(t / 20 + i * 3) + 1) / 2, col = th.fx === 'wisps' ? '190,150,255' : '255,240,140', r = (th.fx === 'wisps' ? 3 : 1.5) * z; const gg = g.createRadialGradient(x, y, 0, x, y, r * 4); gg.addColorStop(0, `rgba(${col},${.9 * k})`); gg.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gg; g.fillRect(x - r * 4, y - r * 4, r * 8, r * 8); });
   if (['leaves', 'autumn', 'ash', 'snow'].includes(th.fx)) P2(th.fx === 'snow' ? 90 : 40, (i, a, b) => { const sp = th.fx === 'ash' ? .25 : th.fx === 'snow' ? .5 : .7, y = (b * H + t * sp * z * (1 + a)) % H, x = (a * W + Math.sin(t / 40 + i) * 14 * z + t * .3 * z) % W; g.fillStyle = th.fx === 'snow' ? '#ffffffd0' : th.fx === 'ash' ? '#9a9090b0' : th.fx === 'autumn' ? ['#f0a030', '#d8602a', '#f8d050'][i % 3] : ['#6fbf5a', '#3f8f4a'][i % 2]; const s = (th.fx === 'snow' ? 1 + (i % 2) : 2) * z; g.fillRect(Math.round(x), Math.round(y), s, th.fx === 'leaves' || th.fx === 'autumn' ? z : s); });
@@ -75,10 +76,9 @@ function drawMood(th) {
 // ---------- génération d'un étage
 const evoId = (id, lvl) => { while (SP[id].evo && lvl >= SP[id].evo[1] + 2) id = SP[id].evo[0]; return id; };
 function towerMon(id, lvl) { lvl = clamp(lvl, 2, 100); return mkMon(evoId(id, lvl), lvl); }
-const lvlAt = fl => Math.round(1 + fl * 3 + fl * fl * .08) + (save.cycle || 0) * 15;
 // Échos de la tour : plus forts à chaque étage, gardien bien plus solide (PV x4)
 function elite(m, fl, boss) {
-  const f = fl * .03, b = {}; for (const k of ['hp', 'atk', 'def', 'spd']) b[k] = Math.round(stat(m, k) * (f + (boss ? (k === 'hp' ? 3 : .35) : 0)));
+  const f = fl * CFG.elite, hm = (CFG.bossHp[fl] || 4) - 1, b = {}; for (const k of ['hp', 'atk', 'def', 'spd']) b[k] = Math.round(stat(m, k) * (f + (boss ? (k === 'hp' ? hm : .35) : 0)));
   m.bon = b; m.hp = stat(m, 'hp'); return m;
 }
 function rng(s) { return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -87,9 +87,9 @@ const netMap = () => save.map === 'donjon' && save.dun ? 'd' + save.dun.fl + '_'
 const dunAt = (x, y) => DG && save.map === 'donjon' ? DG.mobs.find(o => o.x === x && o.y === y) || DG.chests.find(c => c.x === x && c.y === y) : null;
 function genFloor(fl, seed) {
   const th = THEMES[fl], R = rng(seed), ri = (a, b) => a + Math.floor(R() * (b - a + 1)), rp = a => a[Math.floor(R() * a.length)];
-  const W = 44, H = 34, g2 = Array.from({ length: H }, () => Array(W).fill('T')), rooms = [], hut = fl > 1 && !th.boss && R() < .45;
-  for (let t = 0; t < 400 && rooms.length < 7; t++) {
-    const big = hut && rooms.length === 2, w = big ? 11 : ri(6, 10), h = big ? 11 : ri(5, 8), x = ri(2, W - w - 2), y = ri(3, H - h - 2);
+  const [W, H, NR] = CFG.size[Math.min(4, Math.floor((fl - 1) / 10))], g2 = Array.from({ length: H }, () => Array(W).fill('T')), rooms = [], kinds = floorBuildings(fl, R);
+  for (let t = 0; t < 900 && rooms.length < NR; t++) {
+    const big = (kinds.length > 0 && rooms.length === 2) || (kinds.length > 1 && rooms.length === 4), w = big ? 11 : ri(6, 10), h = big ? 11 : ri(5, 8), x = ri(2, W - w - 2), y = ri(3, H - h - 2);
     if (rooms.some(r => x < r.x + r.w + 3 && r.x < x + w + 3 && y < r.y + r.h + 3 && r.y < y + h + 3)) continue;
     rooms.push({ x, y, w, h, hut: big, cx: x + (w >> 1), cy: y + (h >> 1) });
   }
@@ -105,8 +105,7 @@ function genFloor(fl, seed) {
   const plain = rooms.filter(r => !r.hut), start = plain[0], end = plain.reduce((a, r) => Math.abs(r.cx - start.cx) + Math.abs(r.cy - start.cy) > Math.abs(a.cx - start.cx) + Math.abs(a.cy - start.cy) ? r : a, plain[1]);
   const objs = [], used = new Set(), mark = (x, y) => used.add(x + ',' + y), isUsed = (x, y) => used.has(x + ',' + y);
   mark(start.cx, start.cy); mark(end.cx, end.cy); mark(end.cx, end.cy + 1);
-  const hr = rooms.find(r => r.hut);
-  if (hr) { objs.push({ k: 'cabin3', x: hr.x + 3, y: hr.y + 1, door: [3, 5], act: 'help' }); for (let y = hr.y; y < hr.y + 8; y++) for (let x = hr.x + 2; x < hr.x + 9; x++) mark(x, y); }
+  rooms.filter(r => r.hut).forEach((hr, i) => { const kd = kinds[i]; if (!kd) { hr.hut = false; return; } objs.push({ k: BUILD[kd][0], x: hr.x + 3, y: hr.y + 1, door: [3, 5], act: kd, label: BUILD[kd][1] }); for (let y = hr.y; y < hr.y + 8; y++) for (let x = hr.x + 2; x < hr.x + 9; x++) mark(x, y); });
   for (const r of rooms) {
     if (r === start || r.hut) continue;
     if (R() < .6) { const bx = ri(r.x, r.x + r.w - 3), by = ri(r.y, r.y + r.h - 2); for (let y = by; y < by + ri(2, 3); y++) for (let x = bx; x < bx + ri(3, 4); x++) if (g2[y]?.[x] === '.' && !isUsed(x, y)) g2[y][x] = ','; }
@@ -117,17 +116,17 @@ function genFloor(fl, seed) {
   const others = rooms.filter(r => r !== start);
   if (R() < .45) { const r = rp(others.filter(r => !r.hut && r !== end)) || end, s = spot(r, 2); if (s && [[1, 0], [0, 1], [1, 1]].every(([a, b]) => '.,F'.includes(g2[s[1] + b]?.[s[0] + a]) && !isUsed(s[0] + a, s[1] + b))) { objs.push({ k: 'stone', x: s[0], y: s[1], act: 'altar' }); mark(s[0] + 1, s[1]); mark(s[0], s[1] + 1); mark(s[0] + 1, s[1] + 1); } }
   const chests = [], mobs = [], npcs = [], base = lvlAt(fl);
-  for (let i = ri(2, 3) + (R() < .15 ? 2 : 0); i--;) { const s = spot(rp(others)); if (s) chests.push({ id: 'c' + i, x: s[0], y: s[1] }); }
-  for (let i = 4 + Math.floor(fl / 2); i--;) { const s = spot(rp(others)); if (s) { const lvl = ri(base - 1, base + 1); mobs.push({ id: 'm' + i, sp: evoId(rp(th.pool), lvl), lvl, x: s[0], y: s[1] }); } }
+  for (let i = ri(2, 3) + Math.floor(rooms.length / 4) + (R() < .15 ? 2 : 0); i--;) { const s = spot(rp(others)); if (s) chests.push({ id: 'c' + i, x: s[0], y: s[1], sz: chestSize(fl, R) }); }
+  for (let i = CFG.mobs(fl); i--;) { const s = spot(rp(others)); if (s) { const lvl = clamp(ri(base - 1, base + 1), 2, 100); mobs.push({ id: 'm' + i, sp: rp(th.pool), lvl, x: s[0], y: s[1], aggro: fl > CFG.ai.calmFloors || R() < CFG.ai.calmAggro }); } }
   if (th.rival && !save.flags['noe' + (save.cycle || 0) + '_' + fl]) npcs.push({ id: 'noe' + (save.cycle || 0) + '_' + fl, name: 'Noé', skin: 'rogue', x: end.cx, y: end.cy + 1, dir: 'down', trainer: true, team: () => [['pipeau', base], [RIVAL[save.starter], base + 2], ['brumelin', base + 1]].map(([id, l]) => [evoId(id, l), l]),
     pre: "Te voilà enfin. Cet étage, je le garde. Montre-moi ce que la tour t'a appris.", post: "...D'accord. Monte. Je te rattraperai plus haut." });
-  if (th.boss) mobs.push({ id: 'boss', sp: th.boss, lvl: base + (fl === 20 ? 8 : 4), x: end.cx, y: end.cy + 1, boss: true });
+  if (th.boss) mobs.push({ id: 'boss', sp: th.boss, lvl: clamp(base + (fl === CFG.floors ? 6 : 4), 2, 100), x: end.cx, y: end.cy + 1, boss: true, aggro: true });
   return { rows: g2.map(r => r.join('')), objs, start: [start.cx, start.cy], stairs: [end.cx, end.cy], chests, mobs, npcs };
 }
 function buildFloor() {
   const d = save.dun, f = genFloor(d.fl, d.seed);
   const m = { name: `${d.fl}. ${THEMES[d.fl].name}`, bg: THEMES[d.fl].bg, rows: f.rows, objs: f.objs, warp: () => null, signs: {} };
-  prepMap(m); MAPS.donjon = m; NPCS.donjon = f.npcs;
+  prepMap(m); MAPS.donjon = m; NPCS.donjon = f.npcs; THEMES[d.fl].pool.forEach(id => loadMon(id)); if (THEMES[d.fl].boss) loadMon(THEMES[d.fl].boss);
   DG = { fl: d.fl, start: f.start, stairs: f.stairs, chests: f.chests.filter(c => !d.gone.includes(c.id)), mobs: f.mobs.filter(o => !d.gone.includes(o.id)).map(o => ({ ...o, fx: o.x, fy: o.y, t: 1, cd: rand(40, 90), face: 'left' })) };
 }
 function floorTitle(fl) {
@@ -135,22 +134,22 @@ function floorTitle(fl) {
 }
 async function goFloor(fl) {
   save.dun = { fl, seed: rand(1, 1e9), gone: [] };
-  if (fl > 1 && save.home?.ferme) save.home.pousse = (save.home.pousse || 0) + 1;
+  if (fl > 1 && save.home?.ferme) save.home.pousse = (save.home.pousse || 0) + (save.home.serre ? 2 : 1);
   sfx('temple_bell.mp3', .35);
   await fade(() => { buildFloor(); place('donjon', DG.start[0], DG.start[1], 'down'); });
   floorTitle(fl); await sleep(1600);
   const th = THEMES[fl];
   if (th.rival && !save.flags['noe' + (save.cycle || 0) + '_' + fl]) await say("Quelqu'un t'attend près de l'escalier. Tu reconnais sa silhouette.");
-  else if (th.boss === 'brumatre' && fl === 10) await say("Une forme immense dort près de l'escalier. C'est elle qui rêve la brume.");
   else if (th.intro) await say(th.intro, 1800);
 }
 async function towerDoor() {
   if (!save.team.some(m => m.hp > 0)) return say("Tes Échos sont trop faibles. Va voir le Veilleur d'abord.");
   const cy = (save.cycle || 0) + 1;
-  await say(`La porte de la tour respire doucement. Vingt étages. On ne sauvegarde qu'aux étages 10 et 20. Si tu tombes avant, tu perds tout ce que tu as gagné depuis.`);
-  const c = await menu([{ html: `<span>Entrer dans la tour<small>Ascension ${cy}, Échos sauvages dès le niveau ${lvlAt(1) - 1}</small></span>`, value: 1, cls: 'gold center' }, ...(save.ckpt ? [{ html: `<span>Reprendre à l'étage 11<small>${esc(THEMES[11].name)}, niveau ${lvlAt(11)}</small></span>`, value: 11, cls: 'c-red center' }] : []), { label: 'Pas maintenant', value: 0, cls: 'center' }], { cols: 1, title: 'Tour de Brume' });
+  await say(`La porte de la tour respire doucement. Personne ne sait combien d'étages elle compte. On ne sauvegarde que tous les 10 étages : si tu tombes avant, tu perds tout ce que tu as gagné depuis.`);
+  const c = await menu([{ html: `<span>Entrer dans la tour<small>Ascension ${cy}, Échos sauvages dès le niveau ${lvlAt(1) - 1}</small></span>`, value: 1, cls: 'gold center' }, ...(save.ckpt ? [{ html: `<span>Reprendre à l'étage ${save.ckpt + 1}<small>${esc(THEMES[save.ckpt + 1].name)}, Échos niveau ${lvlAt(save.ckpt + 1)}</small></span>`, value: save.ckpt + 1, cls: 'c-red center' }] : []), { label: 'Pas maintenant', value: 0, cls: 'center' }], { cols: 1, title: 'Tour de Brume' });
   if (!c) return;
   save.run = {}; healAll();
+  if (save.home?.garde) { give('potion', 3); give('ether', 2); }
   save.snap = JSON.stringify({ team: save.team, box: save.box, bag: save.bag, coins: save.coins || 0 });
   music(null);
   await goFloor(c);
@@ -159,15 +158,15 @@ async function towerDoor() {
 function restoreSnap() { if (!save.snap) return; Object.assign(save, JSON.parse(save.snap)); save.snap = null; }
 async function stairsEvent() {
   if (DG.mobs.some(o => o.boss) || npcs().some(n => n.trainer && !save.flags[n.id])) return say("Le gardien de l'étage te barre la route. Bats-le d'abord.");
-  const top = DG.fl === 20, mid = DG.fl === 10;
+  const top = DG.fl === CFG.floors, mid = CFG.checkpoints.includes(DG.fl), halt = CFG.haltes.includes(DG.fl);
   while (true) {
     const c = await menu([
-      { html: top ? '<span>Sortir au sommet<small>Sauvegarde, et une clé pour ta maison</small></span>' : mid ? '<span>Sauvegarder et rentrer<small>Une clé pour ta maison, tu reprendras à l\'étage 11</small></span>' : DG.fl === 5 || DG.fl === 15 ? '<span>Monter<small>La Halte des Dresseurs t\'attend</small></span>' : `<span>Monter à l'étage ${DG.fl + 1}<small>${esc(THEMES[DG.fl + 1].name)}</small></span>`, value: 'go', cls: 'c-red center' },
+      { html: top ? '<span>Sortir au sommet<small>Sauvegarde, et une clé pour ta maison</small></span>' : mid ? `<span>Sauvegarder et rentrer<small>Une clé pour ta maison, tu reprendras à l'étage ${DG.fl + 1}</small></span>` : halt ? '<span>Monter<small>La Halte des Dresseurs t\'attend</small></span>' : `<span>Monter à l'étage ${DG.fl + 1}<small>${esc(THEMES[DG.fl + 1].name)}</small></span>`, value: 'go', cls: 'c-red center' },
       { label: 'Utiliser un objet', value: 'item', cls: 'center' }, { label: 'Rester ici', value: 0, cls: 'center' },
       ...(top || mid ? [] : [{ html: '<span>Abandonner<small>Tu perds tout le butin de cette ascension</small></span>', value: 'quit', cls: 'center' }])], { title: `Portail, étage ${DG.fl}` });
     if (c === 'item') { await useOutside(); continue; }
     if (!c) return;
-    const total = (save.cycle || 0) * 20 + DG.fl;
+    const total = (save.cycle || 0) * CFG.floors + DG.fl;
     if (total > (save.best || 0)) { save.best = total; netRecord(); }
     if (c === 'quit') {
       const ok = await menu([{ label: 'Oui, abandonner', value: 1, cls: 'c-red center' }, { label: 'Non', value: 0, cls: 'center' }], { cols: 1, title: 'Tout perdre ?' });
@@ -176,16 +175,16 @@ async function stairsEvent() {
       return say("Tu redescends les mains vides. La tour garde ce qu'elle t'a donné.");
     }
     if (top || mid) return victory(DG.fl);
-    if (DG.fl === 5 || DG.fl === 15) { save.dun.halte = 1; sfx('temple_bell.mp3', .35); return fade(() => place('halte', 9, 11, 'up')); }
+    if (halt) { save.dun.halte = 1; sfx('temple_bell.mp3', .35); return fade(() => place('halte', 9, 11, 'up')); }
     return goFloor(DG.fl + 1);
   }
 }
-async function victory(fl = 20) {
+async function victory(fl = CFG.floors) {
   save.snap = null; save.dun = null; save.run = {}; DG = null; save.home ||= {}; save.home.cles = (save.home.cles || 0) + 1;
-  if (fl === 10) {
-    save.ckpt = 1; healAll(); music('victoire');
+  if (fl < CFG.floors) {
+    save.ckpt = Math.max(save.ckpt || 0, fl); healAll(); music('victoire');
     await fade(() => place('bourg', 18, 8, 'down'));
-    await say("Mi-chemin ! La tour garde ta place : la prochaine fois, tu pourras reprendre à l'étage 11. Partie sauvegardée, et une Clé de maison en plus.");
+    await say(`Étage ${fl} atteint ! La tour garde ta place : la prochaine fois, tu pourras reprendre à l'étage ${fl + 1}. Partie sauvegardée, et une Clé de maison en plus.`);
     return music(mapMusic());
   }
   save.ckpt = 0; save.cycle = (save.cycle || 0) + 1;
@@ -198,28 +197,35 @@ async function victory(fl = 20) {
   music(mapMusic());
 }
 async function dunLose() {
-  const fl = DG?.fl || 5; restoreSnap(); healAll(); save.dun = null; save.run = {}; DG = null;
+  const fl = DG?.fl || 5, earned = save.home?.coffrefort && save.snap ? Math.max(0, (save.coins || 0) - (JSON.parse(save.snap).coins || 0)) : 0;
+  restoreSnap(); const kept = Math.floor(earned * .25); if (kept) save.coins += kept; healAll(); save.dun = null; save.run = {}; DG = null;
   music('defaite');
   await fade(() => place('tour', 11, 14, 'down'));
   await say(`La brume te recrache au pied de la tour. Tu étais à l'étage ${fl}.`);
-  await say("Tout ce que tu as gagné dans la tour est perdu : objets, pièces, niveaux et Échos capturés.");
+  await say("Tout ce que tu as gagné dans la tour est perdu : objets, pièces, niveaux et Échos capturés." + (kept ? ` Ton coffre-fort a sauvé ${kept} pièces.` : ''));
   music(mapMusic());
 }
 
 // ---------- les Échos qui rôdent (marche case par case, petit saut, pas de flottement)
 function mobFree(x, y) { return walkable(x, y) && !(x === P.x && y === P.y) && !(x === P.tx && y === P.ty) && !(x === DG.stairs[0] && y === DG.stairs[1]); }
 function mobTick() {
+  const fl = DG.fl, A = CFG.ai, det = A.detect(fl);
   for (const o of DG.mobs) {
-    if (!P.moving && o.t >= 1 && Math.abs(o.x - P.x) + Math.abs(o.y - P.y) === 1) { o.face = P.x > o.x ? 'right' : P.x < o.x ? 'left' : o.face; script(() => mobFight(o)); return true; }
+    if (o.aggro && !P.moving && o.t >= 1 && Math.abs(o.x - P.x) + Math.abs(o.y - P.y) === 1) { o.face = P.x > o.x ? 'right' : P.x < o.x ? 'left' : o.face; script(() => mobFight(o)); return true; }
     if (o.boss || o.t < 1 || --o.cd > 0) continue;
-    const dist = Math.abs(o.x - P.x) + Math.abs(o.y - P.y), near = dist <= 5;
-    const opts = Object.values(DIRS).filter(([dx, dy]) => mobFree(o.x + dx, o.y + dy));
-    if (near && !o.seen) { o.seen = 1; o.alert = tick; o.cd = 28; sfx(pick(['cry1.ogg', 'cry2.ogg', 'Growl1.wav']), .3); continue; }
-    o.cd = near ? rand(10, 16) : o.walk > 0 ? 8 : rand(60, 140);
-    if (!opts.length) continue;
+    const dist = Math.abs(o.x - P.x) + Math.abs(o.y - P.y);
+    if (o.aggro && dist <= det) { if (!o.seen) { o.seen = 1; o.alert = tick; o.cd = fl <= A.calmFloors ? 28 : 12; sfx(pick(['cry1.ogg', 'cry2.ogg', 'Growl1.wav']), .3); o.last = tick; continue; } o.last = tick; }
+    const chasing = o.aggro && o.seen && tick - o.last < A.chase(fl);
+    if (!chasing && o.seen && tick - o.last >= A.chase(fl)) o.seen = 0;
+    o.stepF = chasing ? A.step(fl) : 11;
+    o.cd = chasing ? A.think(fl) : o.walk > 0 ? 8 : rand(60, 140);
     let d;
-    if (near) d = opts.sort((a, b) => Math.abs(o.x + a[0] - P.x) + Math.abs(o.y + a[1] - P.y) - Math.abs(o.x + b[0] - P.x) - Math.abs(o.y + b[1] - P.y))[0];
-    else { if (!(o.walk > 0)) { o.walk = rand(1, 3); o.dir = pick(opts); } d = opts.find(([a, b]) => a === o.dir[0] && b === o.dir[1]) || (o.walk = 0, null); o.walk--; if (!d) continue; }
+    if (chasing) { d = bfsStep(o); if (!d) continue; }
+    else {
+      const opts = Object.values(DIRS).filter(([dx, dy]) => mobFree(o.x + dx, o.y + dy)); if (!opts.length) continue;
+      if (!(o.walk > 0)) { o.walk = rand(1, 3); o.dir = pick(opts); } d = opts.find(([a, b]) => a === o.dir[0] && b === o.dir[1]) || (o.walk = 0, null); o.walk--; if (!d) continue;
+    }
+    if (!mobFree(o.x + d[0], o.y + d[1])) continue;
     o.fx = o.x; o.fy = o.y; o.x += d[0]; o.y += d[1]; o.t = 0; if (d[0]) o.face = d[0] > 0 ? 'right' : 'left';
   }
 }
@@ -243,8 +249,8 @@ async function mobFight(o) {
   const i = DG.mobs.indexOf(o); if (i >= 0) DG.mobs.splice(i, 1);
   if (o.id) save.dun.gone.push(o.id);
   if (save.run.regen) for (const m of save.team) if (m.hp > 0) m.hp = Math.min(stat(m, 'hp'), m.hp + Math.ceil(stat(m, 'hp') * .1 * save.run.regen));
-  if (r === 'win') { const c = o.boss ? 120 + o.lvl * 4 : o.lvl * 2 + rand(2, 8); await gainCoins(c); }
-  if (o.boss) { healAll(); await say("Le gardien se dissout dans la brume. Le portail est libre. Tes Échos reprennent des forces."); }
+  if (r === 'win') { const c = o.boss ? 150 + o.lvl * 6 : Math.round(o.lvl * 1.6 + rand(2, 8)); await gainCoins(c); }
+  if (o.boss) { healAll(); DG.chests.push({ id: 'boss' + DG.fl, x: o.x, y: o.y, sz: 3, min: 3 }); await say("Le gardien se dissout dans la brume. Un coffre royal apparaît, et le portail est libre. Tes Échos reprennent des forces."); }
   else if (r === 'win' && Math.random() < .15) { const k = pick(['potion', 'potion', 'lanterne', 'super']); save.bag[k]++; await say(`${SP[o.sp].name} a laissé tomber : ${ITEMS[k][0]}.`, 1000); }
 }
 async function gainCoins(n) { save.coins = (save.coins || 0) + n; sfx('coinecho.wav', .35); await say(`+${n} pièces`, 650); }
@@ -256,7 +262,7 @@ const PERKS = { luck: ['Trèfle de brume', 'Les coffres sont plus généreux'], 
 const lead = () => save.team[0];
 function boost(m, k, n) { m.bon ||= {}; m.bon[k] = (m.bon[k] || 0) + n; if (k === 'hp') m.hp += n; }
 function perk(k) { save.run[k] = (save.run[k] || 0) + 1; return [PERKS[k][0], PERKS[k][1] + " (jusqu'à ta sortie de la tour)"]; }
-async function joinTeam(m) { sfx('recrue.ogg', .5); if (save.team.length < 6) { save.team.push(m); await say(`${nm(m)} rejoint ton équipe !`, 1000); } else { save.box.push(m); await say(`Ton équipe est pleine. ${nm(m)} part dans ta réserve.`, 1200); } seen(m.id, 3); }
+async function joinTeam(m) { sfx('recrue.ogg', .5); await loadMon(m.id); if (save.team.length < 6) { save.team.push(m); await say(`${nm(m)} rejoint ton équipe !`, 1000); } else if (save.box.length < boxCap()) { save.box.push(m); await say(`Ton équipe est pleine. ${nm(m)} part dans ta réserve.`, 1200); } else await say(`Ta réserve est pleine (${boxCap()} places). ${nm(m)} retourne dans la brume.`, 1400); seen(m.id, 3); }
 async function teamUp(n) { for (const m of save.team) for (let i = 0; i < n; i++) { m.xp = xpFor(m.lvl + 1); await levelUp(m); } await evolutions(); if (!B) $('#battle').classList.add('hidden'); }
 const allStats = (n, who = lead()) => { for (const k of ['hp', 'atk', 'def', 'spd']) boost(who, k, n); };
 const LOOT = [
@@ -266,27 +272,27 @@ const LOOT = [
   [() => ['Brume dorée', '+2 niveaux à toute ton équipe', () => teamUp(2)], () => { allStats(9); return ['Couronne de brume', `+9 dans toutes les stats de ${nm(lead())}`]; }, () => { const m = towerMon(pick(STARTERS), lvlAt(DG.fl) + 1); return ['Un Écho rare', `${nm(m)} sort du coffre`, () => joinTeam(m)]; }],
   [() => { const m = towerMon('galetor', lvlAt(DG.fl) + 3); return ['Galetor', `L'Écho mythique de la roche veut te suivre`, () => joinTeam(m)]; }, () => ["Pluie d'étoiles", '+4 niveaux à toute ton équipe', () => teamUp(4)], () => { for (const m of save.team) allStats(8, m); return ['Bénédiction de la tour', '+8 dans toutes les stats de toute ton équipe']; }],
 ];
-function rollRarity() { const l = (save.run.luck || 0) * .03 + (save.home?.atelier ? .03 : 0) + DG.fl * .004, r = Math.random(); return r < .02 + l / 2 ? 4 : r < .07 + l ? 3 : r < .2 + l * 1.5 ? 2 : r < .45 + l * 2 ? 1 : 0; }
-async function chestAnim(r, [t, s]) {
+async function chestAnim(r, [t, s], size = '') {
   const el = $('#chest'), c = el.querySelector('canvas').getContext('2d'), lo = el.querySelector('.loot'), tier = el.querySelector('.tier');
   const drawC = open => { c.imageSmoothingEnabled = false; c.clearRect(0, 0, 16, 16); c.drawImage(IMG['tiles/objects'], open ? 16 : 0, 0, 16, 16, 0, 0, 16, 16); };
   const set = i => { el.style.setProperty('--c', i < 0 ? '#e84838' : RAR[i][1]); el.dataset.t = i; };
   set(0); el.className = 'charge'; el.style.setProperty('--amp', 2); el.style.setProperty('--g', 6); lo.innerHTML = ''; tier.textContent = ''; drawC(0);
-  await sleep(500);
+  if (size) { tier.textContent = size; tier.className = 'tier pop'; }
+  await sleep(size ? 800 : 500);
   const last = r < 0 ? 0 : r;
   for (let i = 0; i <= last; i++) {
     set(i); el.style.setProperty('--amp', 2 + i * 2.5); el.style.setProperty('--g', 8 + i * 10);
     tier.textContent = RAR[i][0]; tier.className = 'tier'; void tier.offsetWidth; tier.className = 'tier pop';
     tone(330 * 2 ** (i * 4 / 12), .18, 'square', .07); tone(660 * 2 ** (i * 4 / 12), .25, 'triangle', .05);
     if (i) { el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 180); }
-    await sleep(i === last ? 900 + i * 150 : 650);
+    await sleep(i === last ? 900 + i * 150 : i < 3 ? 600 : 470);
   }
   if (r < 0) { set(-1); tier.textContent = 'Piège !'; tier.className = 'tier pop'; tone(180, .5, 'sawtooth', .08, 60); await sleep(500); }
   for (let i = 0; i < 6; i++) tone(200 + i * 90, .05, 'square', .03); await sleep(250);
   el.className = 'open r' + r; drawC(1);
   if (r >= 2) sfx('tresor.ogg', .5); else if (r >= 0) sfx('ding.wav', .5);
   const conf = el.querySelector('.confetti'); conf.innerHTML = '';
-  for (let i = 0; i < (r < 0 ? 0 : 14 + r * 12); i++) { const sp2 = document.createElement('i'), a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 260; sp2.style.cssText = `--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d - 80}px;--d:${.6 + Math.random() * .7}s;background:${r === 4 ? `hsl(${Math.random() * 360} 90% 65%)` : i % 3 ? 'var(--c)' : '#fff'}`; conf.append(sp2); }
+  for (let i = 0; i < (r < 0 ? 0 : 14 + r * 9); i++) { const sp2 = document.createElement('i'), a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 260; sp2.style.cssText = `--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d - 80}px;--d:${.6 + Math.random() * .7}s;background:${r >= 6 ? `hsl(${Math.random() * 360} 90% 65%)` : i % 3 ? 'var(--c)' : '#fff'}`; conf.append(sp2); }
   lo.innerHTML = `<b>${esc(t)}</b><span>${esc(s)}</span><small>Clique pour continuer</small>`;
   await sleep(500);
   await new Promise(res => { const done = () => { curMenu = null; el.onclick = null; res(); }; el.onclick = done; curMenu = { key: k => { if (k === 'a' || k === 'b') done(); } }; });
@@ -294,13 +300,13 @@ async function chestAnim(r, [t, s]) {
 }
 async function openChest(ch) {
   DG.chests.splice(DG.chests.indexOf(ch), 1); save.dun.gone.push(ch.id);
-  if (Math.random() < .09 - (save.run.luck || 0) * .02) {
+  if (!ch.min && Math.random() < CFG.chest.trap - (save.run.luck || 0) * .02) {
     await chestAnim(-1, ['Le coffre a des dents !', "C'était un Écho déguisé."]);
     const lvl = lvlAt(DG.fl) + 2;
-    return mobFight({ sp: evoId(pick(THEMES[DG.fl].pool), lvl), lvl, x: ch.x, y: ch.y, fx: ch.x, fy: ch.y, t: 1 });
+    return mobFight({ sp: pick(THEMES[DG.fl].pool), lvl, x: ch.x, y: ch.y, fx: ch.x, fy: ch.y, t: 1 });
   }
-  const r = rollRarity(), res = pick(LOOT[r])();
-  await chestAnim(r, res);
+  const r = rollRarity(ch.sz || 0, ch.min || 0), res = lootRoll(r);
+  await chestAnim(r, res, SIZES[ch.sz || 0][0]);
   if (res[2]) await res[2]();
 }
 
@@ -338,7 +344,7 @@ async function altarEvent() {
 MAPS.halte = { name: 'Halte des Dresseurs', bg: 'grass', rows: [
   'TTTTTTTTTTTTTTTTTTTT', 'TT................TT', 'T..................T', 'T..................T', 'T..................T', 'T..................T', 'T........==........T',
   'T........==........T', 'T..FF....==....FF..T', 'T==================T', 'T........==........T', 'T........==........T', 'TT.......==.......TT', 'TTTTTTTTTTTTTTTTTTTT'],
-  objs: [{ k: 'cabin1', x: 2, y: 1, door: [3, 5], act: 'soin' }, { k: 'cabin2', x: 13, y: 1, door: [3, 5], act: 'boutique' }],
+  objs: [{ k: 'cabin1', x: 2, y: 1, door: [3, 5], act: 'soin', label: 'Soins' }, { k: 'cabin2', x: 13, y: 1, door: [3, 5], act: 'boutique', label: 'Boutique' }],
   warp: () => null, signs: {} };
 prepMap(MAPS.halte);
 NPCS.halte = [
@@ -348,9 +354,16 @@ NPCS.halte = [
 ];
 FACES['Marchand Gus'] = 'miner'; FACES['Coach Théo'] = 'postboy'; FACES['Veilleuse Ida'] = 'monk';
 const HALTE_PORTAL = [9, 2];
-const SHOP = [['potion', 25], ['super', 70], ['lanterne', 35], ['grande', 110], ['plume', 140], ['eclat', 220]];
+const SHOP_ALL = [['potion', 25, 0], ['super', 70, 0], ['ether', 45, 0], ['lanterne', 35, 0], ['grande', 110, 0], ['plume', 140, 0], ['eclat', 220, 0], ['mega', 170, 15], ['grand_ether', 190, 15], ['lant_argent', 280, 15], ['the_brume', 240, 25], ['imperial', 400, 25], ['lant_aube', 600, 35], ['eclat_grand', 850, 35], ['elixir', 1000, 45]];
+let SHOP = SHOP_ALL;
 async function shop() {
-  await say('Marchand Gus : Des pièces ? Montre voir. Tout est au prix de la brume.', 900);
+  await say('Marchand Gus : Des pièces ? Montre voir. Plus tu montes, plus j\'ai de belles choses. Et je rachète tes matériaux.', 900);
+  SHOP = SHOP_ALL.filter(x => x[2] <= (save.dun?.fl || 0));
+  while (true) {
+    const mode2 = await menu([{ label: 'Acheter', value: 'buy', cls: 'gold center' }, { label: 'Vendre des matériaux', value: 'sell', cls: 'center' }], { cancel: true, cols: 2, title: `Boutique, tu as ${save.coins || 0} pièces` });
+    if (!mode2) return; if (mode2 === 'sell') { await sellMats(); continue; }
+    break;
+  }
   while (true) {
     const i = await menu(SHOP.map(([k, p], i) => ({ html: `<img src="img/items/${ITEM_ICON[k]}.png" alt="" class="ico"><span>${ITEMS[k][0]} <b class="price">${p}</b><small>${ITEMS[k][1]}, tu en as ${save.bag[k] || 0}</small></span>`, value: i, disabled: (save.coins || 0) < p })), { cancel: true, title: `Boutique, tu as ${save.coins || 0} pièces`, wide: true });
     if (i === null) return;
@@ -423,7 +436,9 @@ async function feedMenu() {
 const PROJECTS = { ferme: ['La ferme', 'Des baies qui renforcent tes Échos, elles poussent pendant tes ascensions'], pc: ['Le PC', 'Le bestiaire : tous les Échos croisés, leurs forces et leurs faiblesses'], atelier: ["L'atelier", 'Les coffres de la tour sont plus souvent rares'], dojo: ['Le dojo', '+20 % d\'expérience, pour toujours'] };
 async function projects() {
   const h = save.home ||= {};
-  await say(`Ton carnet de projets. ${h.cles ? `Tu as ${h.cles} clé${h.cles > 1 ? 's' : ''} de maison.` : "Il te faut une clé de maison : tu en gagnes une en finissant les 10 étages de la tour."}`);
+  const w = await menu([{ html: '<span>Améliorations<small>Avec tes pièces et tes matériaux</small></span>', value: 'up', cls: 'gold' }, { html: `<span>Grands projets<small>Avec les clés de maison, tu en as ${h.cles || 0}</small></span>`, value: 'key' }], { cancel: true, cols: 2, title: 'Carnet de la maison' });
+  if (!w) return; if (w === 'up') return upgrades();
+  await say(`Ton carnet de projets. ${h.cles ? `Tu as ${h.cles} clé${h.cles > 1 ? 's' : ''} de maison.` : "Il te faut une clé de maison : tu en gagnes une à chaque sauvegarde de la tour, tous les 10 étages."}`);
   const k = await menu(Object.entries(PROJECTS).map(([k, [n, d]]) => ({ html: `<span>${n}${h[k] ? ' <b style="color:#7fd890">construit</b>' : ''}<small>${d}</small></span>`, value: k, disabled: !!h[k] || !h.cles })), { cancel: true, title: 'Carnet de projets', cols: 1, wide: true });
   if (!k) return;
   h.cles--; h[k] = 1; sfx('tresor.ogg', .45);
@@ -436,14 +451,15 @@ function seen(id, lv = 1) { save.dex ||= {}; save.dex[id] = Math.max(save.dex[id
 const weakTo = types => Object.keys(TYPES).filter(t => eff(t, types) > 1);
 const resists = types => Object.keys(TYPES).filter(t => eff(t, types) < 1);
 const goodVs = types => [...new Set(types.flatMap(t => STRONG[t]))];
-function openPC(sel) {
-  const b = openWin('Bestiaire', true, true), ids = Object.keys(SP), dex = save.dex || {};
+async function openPC(sel) {
+  const ids = Object.keys(SP), dex = save.dex || {}; await Promise.all(Object.keys(dex).filter(i => SP[i]).map(loadMon));
+  const b = openWin('Bestiaire', true, true);
   sel ||= ids.find(i => dex[i]) || ids[0];
   const s = SP[sel], st = dex[sel] || 0, lab = ['Jamais vu', 'Vu', 'Battu', 'Capturé'][st];
-  b.innerHTML = `<div class="pc"><div class="pcgrid">${ids.map(i => `<button data-id="${i}" class="${i === sel ? 'on' : ''} ${dex[i] ? '' : 'unk'}"><img src="${dex[i] ? icon(i) : silURL(i)}" alt=""></button>`).join('')}</div>
+  b.innerHTML = `<div class="pc"><div class="pcgrid">${ids.map(i => `<button data-id="${i}" class="${i === sel ? 'on' : ''} ${dex[i] ? '' : 'unk'}">${dex[i] ? `<img src="${icon(i)}" alt="">` : '<span class="q">?</span>'}</button>`).join('')}</div>
   <div class="pcinfo">${st ? `<img class="big" src="${icon(sel)}" alt=""><h3>${esc(s.name)} ${tags(s.types)}</h3><p class="st">${lab}</p>${s.desc ? `<p>${esc(s.desc)}</p>` : ''}
   <div class="kv"><b>Faible contre</b><span>${tags(weakTo(s.types)) || 'rien'}</span></div><div class="kv"><b>Résiste à</b><span>${tags(resists(s.types)) || 'rien'}</span></div><div class="kv"><b>Fort contre</b><span>${tags(goodVs(s.types)) || 'rien'}</span></div>
-  ${['PV', 'Attaque', 'Défense', 'Vitesse'].map((n, i) => `<div class="sbar"><span>${n}</span><i><em style="width:${Math.min(100, s.st[i] / 1.2)}%"></em></i><b>${s.st[i]}</b></div>`).join('')}` : `<img class="big" src="${silURL(sel)}" alt=""><h3>???</h3><p class="st">Jamais vu. Il rôde quelque part dans la tour.</p>`}</div></div>
+  ${['PV', 'Attaque', 'Défense', 'Vitesse'].map((n, i) => `<div class="sbar"><span>${n}</span><i><em style="width:${Math.min(100, s.st[i] / 1.2)}%"></em></i><b>${s.st[i]}</b></div>`).join('')}` : `<div class="big q">?</div><h3>???</h3><p class="st">Jamais vu. Il rôde quelque part dans la tour.</p>`}</div></div>
   <div class="hint">${Object.keys(dex).length} sur ${ids.length} Échos connus</div>`;
   b.querySelectorAll('[data-id]').forEach(x => x.onclick = () => { sfx('menu.ogg', .3); openPC(x.dataset.id); });
 }

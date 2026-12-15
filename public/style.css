@@ -306,3 +306,29 @@ a { color: var(--blue); }
 .floor { background: var(--ink); color: #f8d048; border-color: #fff; }
 .tbody .btn { font-size: 1.1em; }
 .credit { color: #c8c4b0; text-shadow: 1px 1px 0 #000; }
+
+/* mana en combat */
+.plate .mp { position: relative; height: 7px; background: #3a3348; border: 2px solid #0b0912; border-radius: 3px; margin-top: 3px; }
+.plate .mp i { display: block; height: 100%; background: linear-gradient(#7fb8ff, #3868d8); transition: width .3s; }
+.plate .mp b { position: absolute; right: 0; top: -15px; font-size: .7em; color: #3868b0; }
+.plate .mp b { display: none; }
+#bact .btn[style*="background"] { color: #fff; text-shadow: 1px 1px 0 #0008; border-color: var(--ink) !important; }
+#bact .btn[style*="background"] small { color: #fffd !important; }
+.plate .num { white-space: pre; }
+
+/* salle de repos */
+.rest { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; padding: 12px; background: #2a2440; border: 3px solid var(--ink); border-radius: 6px; }
+.zz { position: relative; width: 72px; height: 72px; }
+.zz img { width: 72px; height: 72px; image-rendering: pixelated; animation: sleep 2.4s ease-in-out infinite; filter: brightness(.85); }
+.zz.wild img { filter: brightness(.6) saturate(.6); width: 56px; height: 56px; margin-top: 16px; }
+.zz i { position: absolute; right: 2px; top: 6px; color: #cfe0ff; font-style: normal; font-weight: 700; opacity: 0; animation: zz 2.4s linear infinite; text-shadow: 1px 1px 0 #000; }
+.zz i:nth-child(3) { animation-delay: .8s; } .zz i:nth-child(4) { animation-delay: 1.6s; font-size: 1.3em; }
+@keyframes sleep { 50% { transform: scale(1.04, .94) translateY(3px); } }
+@keyframes zz { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(14px, -26px); } }
+.restbar { height: 14px; background: #fff; border: 3px solid var(--ink); border-radius: 4px; margin-top: 12px; overflow: hidden; }
+.restbar i { display: block; height: 100%; width: 0; background: linear-gradient(#a8e0a0, #48a858); transition: width .25s linear; }
+
+/* bestiaire : Échos jamais vus */
+.pcgrid .q { display: grid; place-items: center; height: 100%; color: #2a4a6a; font-size: 1.6em; font-weight: 700; }
+.pcinfo .big.q { display: grid; place-items: center; width: 128px; height: 128px; margin: 0 auto; font-size: 64px; color: #2a4a6a; border: 3px dashed #2a4a6a; border-radius: 8px; }
+#introcv { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 20; image-rendering: pixelated; background: #000; object-fit: contain; cursor: pointer; }

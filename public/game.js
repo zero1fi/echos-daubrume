@@ -17,8 +17,8 @@ const IMG = {};
 const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => { IMG[src] = i; r(); }; i.onerror = () => r(); i.src = 'img/' + src + '.png'; });
 
 // ---------- types
-const TYPES = { normal: ['Normal', '#8f8a6a'], feu: ['Feu', '#e0622a'], eau: ['Eau', '#3f74d8'], plante: ['Plante', '#4a9e3a'], foudre: ['Foudre', '#c9a012'], roche: ['Roche', '#8f7848'], vent: ['Vent', '#3f9fb0'], ombre: ['Ombre', '#6a4a98'] };
-const STRONG = { feu: ['plante'], eau: ['feu', 'roche'], plante: ['eau', 'roche'], foudre: ['eau', 'vent'], roche: ['feu', 'foudre'], vent: ['plante', 'ombre'], ombre: ['foudre', 'normal'], normal: [] };
+const TYPES = { normal: ['Normal', '#8f8a6a'], feu: ['Feu', '#e0622a'], eau: ['Eau', '#3f74d8'], plante: ['Plante', '#4a9e3a'], foudre: ['Foudre', '#c9a012'], roche: ['Roche', '#8f7848'], vent: ['Vent', '#3f9fb0'], ombre: ['Ombre', '#6a4a98'], glace: ['Glace', '#5fb8d8'], metal: ['Métal', '#7c8894'], poison: ['Poison', '#9a4ab0'], astral: ['Astral', '#c058a0'] };
+const STRONG = { feu: ['plante', 'glace', 'metal'], eau: ['feu', 'roche'], plante: ['eau', 'roche'], foudre: ['eau', 'vent', 'metal'], roche: ['feu', 'foudre', 'glace'], vent: ['plante', 'ombre', 'poison'], ombre: ['foudre', 'normal', 'astral'], glace: ['plante', 'vent'], metal: ['glace', 'roche', 'astral'], poison: ['plante', 'eau'], astral: ['ombre', 'poison'], normal: [] };
 function eff(at, defs) { let m = 1; for (const d of defs) { if (STRONG[at].includes(d)) m *= 2; else if (STRONG[d].includes(at)) m *= .5; } return m; }
 const tags = types => types.map(t => `<span class="tag" style="background:${TYPES[t][1]}">${TYPES[t][0]}</span>`).join('');
 
@@ -32,6 +32,11 @@ const MOVES = {
   etincelle: ['Étincelle', 'foudre', 40, 100], eclair: ['Éclair', 'foudre', 70, 95], orage: ['Orage', 'foudre', 95, 85],
   caillou: ['Jet de pierres', 'roche', 45, 95], eboulis: ['Éboulis', 'roche', 75, 90],
   souffle: ['Souffle', 'vent', 40, 100], rafale: ['Rafale', 'vent', 70, 95], tornade: ['Tornade', 'vent', 95, 85],
+  plaquage: ['Plaquage', 'normal', 70, 95], ultime: ['Coup ultime', 'normal', 100, 85], lutte: ['Lutte', 'normal', 30, 100], seisme: ['Séisme', 'roche', 95, 85],
+  givre: ['Givre', 'glace', 40, 100], blizzard: ['Blizzard', 'glace', 70, 95], avalanche: ['Avalanche', 'glace', 95, 85],
+  lame: ['Lame', 'metal', 45, 100], acier: ['Poing d\'acier', 'metal', 70, 95], marteau: ['Marteau', 'metal', 95, 85],
+  dard: ['Dard', 'poison', 40, 100], venin: ['Venin', 'poison', 70, 95], miasme: ['Miasme', 'poison', 90, 85],
+  poussiere: ['Poussière d\'étoile', 'astral', 40, 100], comete: ['Comète', 'astral', 70, 95], nova: ['Nova', 'astral', 95, 85],
   morsure: ['Morsure', 'ombre', 60, 100], griffombre: ["Griffe d'ombre", 'ombre', 70, 95], voile: ['Voile de brume', 'ombre', 90, 85],
 };
 
@@ -63,6 +68,7 @@ sp('siffloune', 'Siffloune', 'bumbulus', 'vent', [50, 50, 50, 60], 'souffle1 con
 sp('galetor', 'Galetor', 'tigrock', 'roche/foudre', [90, 95, 115, 45], 'caillou1 eclair1 durcir1 eboulis1', { rate: .1, xp: 200 });
 sp('brumatre', 'Brumâtre', 'lendos', 'ombre/vent', [106, 100, 90, 95], 'griffombre1 tornade1 concentr1 voile1', { rate: .04, xp: 260 });
 const STARTERS = ['braisille', 'ondelin', 'pousson'];
+const CORE_SP = Object.keys(SP);
 
 const ST = { hp: 0, atk: 1, def: 2, spd: 3 };
 const xpFor = l => l * l * l;
@@ -74,15 +80,17 @@ function mkMon(id, lvl) {
 }
 
 // planche d'Écho 128x88 : face (0,0) et dos (64,0), 64x64
-const monSheet = id => IMG['mon/' + SP[id].art];
+const BLANKMON = document.createElement('canvas'); BLANKMON.width = 128; BLANKMON.height = 88;
+const loadMon = id => IMG['mon/' + SP[id].art] ? Promise.resolve() : loadImg('mon/' + SP[id].art);
+const monSheet = id => { const k = 'mon/' + SP[id].art; if (!IMG[k]) { if (!IMG[k + '?']) { IMG[k + '?'] = 1; loadImg(k); } return BLANKMON; } return IMG[k]; };
 const SIL = {};
 function silhouette(id) {
-  if (SIL[id]) return SIL[id];
+  if (SIL[id]) return SIL[id]; const ready = monSheet(id) !== BLANKMON;
   const c = mkCanvas(64, 64), x = c.getContext('2d'); x.drawImage(monSheet(id), 0, 0, 64, 64, 0, 0, 64, 64);
-  x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, 64, 64); return SIL[id] = c;
+  x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, 64, 64); return ready ? SIL[id] = c : c;
 }
 const ICON = {};
-function icon(id) { if (ICON[id]) return ICON[id]; const c = mkCanvas(64, 64); c.getContext('2d').drawImage(monSheet(id), 0, 0, 64, 64, 0, 0, 64, 64); return ICON[id] = c.toDataURL(); }
+function icon(id) { if (ICON[id]) return ICON[id]; const sh = monSheet(id); if (sh === BLANKMON) return 'img/mon/' + SP[id].art + '.png#face'; const c = mkCanvas(64, 64); c.getContext('2d').drawImage(sh, 0, 0, 64, 64, 0, 0, 64, 64); return ICON[id] = c.toDataURL(); }
 
 // personnages : planche 48x128 (3 images x 4 directions, 16x32)
 const SKINS = ['adventurer', 'adventurer_red', 'adventurer_green', 'adventurer_yellow', 'heroine', 'heroine_red', 'heroine_black', 'heroine_brown'];
@@ -169,7 +177,7 @@ const NPCS = {
       await say(`Ysolde : Te revoilà, ${save.name}. Je soigne tes Échos et je remplis ton sac.`);
       await say(save.best ? `Ysolde : Étage ${save.best} de la tour... Plus haut que moi à ton âge.` : 'Ysolde : La tour est au nord, après la Route 1. Ne la fais pas attendre.');
     } },
-    { id: 'vieux', name: 'Vieil Armand', skin: 'monk', x: 20, y: 12, dir: 'left', lines: ["Vieil Armand : Quand j'étais petit, la brume s'arrêtait à la rivière.", "Vieil Armand : Maintenant elle touche nos portes. Il faut que quelqu'un monte là-haut."] },
+    { id: 'vieux', name: 'Vieil Armand', skin: 'monk', x: 20, y: 12, dir: 'left', lines: ["Vieil Armand : Quand j'étais petit, la brume s'arrêtait à la rivière.", "Vieil Armand : Ton père est monté, et il n'est jamais redescendu. N'y va pas en croyant que c'est un jeu."] },
     { id: 'enfant', name: 'Lou', skin: 'childactor', x: 14, y: 15, dir: 'up', lines: ["Lou : Ma sœur dit que le feu craint l'eau, que l'eau craint la plante et que la plante craint le feu.", "Lou : Et l'ombre ? Elle craint le vent, je crois."] },
   ],
   route: [
@@ -178,7 +186,7 @@ const NPCS = {
   ],
   tour: [
     { id: 'veilleur', name: 'Veilleur Aubin', skin: 'knight', x: 14, y: 15, dir: 'down', talk: async () => { healAll(); await say('Veilleur Aubin : Repose-toi. Tes Échos sont soignés. La tour ne dort jamais, elle.'); } },
-    { id: 'mira', name: 'Mira', skin: 'florist', x: 5, y: 17, dir: 'right', lines: ["Mira : Dix étages, chacun avec sa lumière. Une seule sauvegarde : au sommet.", 'Mira : Ouvre les coffres. Certains rendent fou de joie, d\'autres mordent.', 'Mira : Les autres dresseurs que tu croises ici grimpent aussi. Regarde le classement.'] },
+    { id: 'mira', name: 'Mira', skin: 'florist', x: 5, y: 17, dir: 'right', lines: ["Mira : On dit qu'il y a au moins cinquante étages. Personne n'est jamais revenu du cinquantième. On ne sauvegarde que tous les dix.", 'Mira : Ouvre les coffres. Certains rendent fou de joie, d\'autres mordent.', 'Mira : Les autres dresseurs que tu croises ici grimpent aussi. Regarde le classement.'] },
   ],
 };
 const FACES = { 'Noé': 'rogue', 'Dame Brindille': 'florist', 'Marchand Gus': 'miner', 'Coach Théo': 'postboy', 'Veilleuse Ida': 'monk' };
@@ -189,7 +197,7 @@ let save = null;
 const SAVE_KEY = 'echos_save_v2';
 function loadSave() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { return null; } }
 function store() { if (save && save.team.length) localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }
-function healAll() { for (const m of save.team) m.hp = stat(m, 'hp'); store(); }
+function healAll() { for (const m of save.team) { m.hp = stat(m, 'hp'); m.mp = maxMp(m); } store(); }
 const ITEMS = { potion: ['Potion', 'Soigne 20 PV'], super: ['Super Potion', 'Soigne 60 PV'], plume: ["Plume d'aube", 'Ranime un Écho K.O.'], lanterne: ['Lanterne', 'Capture un Écho sauvage'], grande: ['Grande Lanterne', 'Capture deux fois mieux'], eclat: ['Éclat de brume', 'Un Écho gagne un niveau'] };
 
 // ---------- entrées
@@ -388,6 +396,7 @@ function interact() {
   const door = map().doors[fx + ',' + fy];
   if (door === 'tower') return script(towerDoor);
   if (door === 'help') return script(hutEvent);
+  if (BUILD_ACT[door]) return script(BUILD_ACT[door]);
   if (door === 'home') { sfx('ok.ogg', .4); return script(() => fade(() => place('maison', 5, 8, 'up'))); }
   if (door === 'lit' || door === 'soin') return script(async () => { healAll(); sfx('niveau.ogg', .35); if (door === 'lit') save.heal = { map: 'bourg', x: 18, y: 8 }; await say(door === 'lit' ? 'Tu fais une sieste. Tes Échos sont soignés.' : 'Une veilleuse soigne tes Échos sans un mot.'); });
   if (door === 'boutique') return script(shop);
@@ -425,6 +434,8 @@ async function battle(o) {
   const team = save.team;
   B = { wild: !o.trainer, tr: o.trainer, foeTeam: o.trainer ? o.trainer.team : [o.wild], fi: 0, ally: o.ally, mi: team.findIndex(m => m.hp > 0), st: { me: { atk: 0, def: 0 }, foe: { atk: 0, def: 0 } },
     dh: {}, anim: {}, noRun: o.noRun, boss: o.boss, floor: o.floor, hideMe: true, hideFoe: false, bg: o.bg || (o.floor ? (o.boss ? 'cavern' : 'night_forest') : map().bg) };
+  await Promise.all([...B.foeTeam, ...team].map(m => loadMon(m.id)));
+  for (const m of B.foeTeam) m.mp ??= maxMp(m);
   B.foe = B.foeTeam[0]; B.me = team[B.mi]; seen(B.foe.id); music(o.boss ? 'boss' : 'combat'); B.dh.foe = B.foe.hp; B.dh.me = B.me.hp;
   mode = 'battle'; P.path = null;
   await fade(async () => { openBattle(); B.t0 = tick; });
@@ -448,16 +459,19 @@ async function chooseAction() {
   $('#bmsg').innerHTML = `<div class="t">Que doit faire ${esc(nm(B.me))} ?</div>`;
   const c = await menu([{ label: 'Attaque', value: 'fight', cls: 'c-red center' }, { label: 'Sac', value: 'bag', cls: 'c-yel center' }, { label: 'Échos', value: 'mons', cls: 'c-grn center' }, { label: 'Fuite', value: 'run', cls: 'c-blu center' }]);
   if (c === 'fight') {
-    const mv = await menu(B.me.moves.map(k => { const [n, t, p] = MOVES[k]; return { html: `<span>${esc(n)}<small style="color:#fffc">${TYPES[t][0]}, ${p ? 'puissance ' + p : 'effet'}</small></span>`, value: k, style: `background:${TYPES[t][1]};border-color:#fff6` }; }), { cancel: true });
+    const mp = curMp(B.me), list = B.me.moves.map(k => { const [n, t, p] = MOVES[k], c = mpCost(k); return { html: `<span>${esc(n)}<small style="color:#fffc">${TYPES[t][0]}, ${p ? 'puiss. ' + p : 'effet'}, ${c ? c + ' PM' : 'gratuit'}</small></span>`, value: k, disabled: c > mp, style: `background:${TYPES[t][1]};border-color:#fff6` }; });
+    if (list.every(o => o.disabled)) list.push({ html: '<span>Lutte<small style="color:#fffc">Plus de PM, coup de base</small></span>', value: 'lutte', style: 'background:#8f8a6a' });
+    const mv = await menu(list, { cancel: true });
     return mv && { kind: 'move', move: mv };
   }
   if (c === 'bag') {
-    const its = Object.keys(ITEMS).filter(k => save.bag[k] > 0 && k !== 'eclat');
+    const its = Object.keys(ITEMS).filter(k => save.bag[k] > 0 && ITEM_FX[k] && (ITEM_FX[k].heal || ITEM_FX[k].revive || ITEM_FX[k].mana || ITEM_FX[k].ball || ITEM_FX[k].team));
     if (!its.length) { await say('Ton sac est vide.', 900); return null; }
     const it = await menu(its.map(k => ({ html: `<span>${ITEMS[k][0]} x${save.bag[k]}<small>${ITEMS[k][1]}</small></span>`, value: k })), { cancel: true });
     if (!it) return null;
-    if (it === 'lanterne' || it === 'grande') { if (!B.wild) { await say("On ne capture pas l'Écho d'un dresseur !", 1200); return null; } return { kind: 'item', it }; }
-    const ti = await pickMon('Sur qui ?', true, it === 'plume' ? m => m.hp <= 0 : m => m.hp > 0 && m.hp < stat(m, 'hp'));
+    if (ITEM_FX[it].ball) { if (!B.wild || B.boss) { await say(B.boss ? 'Un gardien ne se laisse pas enfermer.' : "On ne capture pas l'Écho d'un dresseur !", 1200); return null; } return { kind: 'item', it }; }
+    if (ITEM_FX[it].team) return { kind: 'item', it, ti: 0 };
+    const ti = await pickMon('Sur qui ?', true, itemTarget(it));
     return ti === null ? null : { kind: 'item', it, ti };
   }
   if (c === 'mons') { const i = await pickMon('Changer pour qui ?', true, (m, i) => m.hp > 0 && i !== B.mi); return i === null ? null : { kind: 'switch', i }; }
@@ -467,11 +481,17 @@ const sm = s => s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
 const speed = s => stat(s === 'me' ? B.me : B.foe, 'spd');
 function aiPick() {
   const f = B.foe, types = SP[B.me.id].types;
-  const sc = f.moves.map(k => { const [, t, p, a] = MOVES[k]; return [k, p ? p * eff(t, types) * (SP[f.id].types.includes(t) ? 1.5 : 1) * a / 100 : 25 + Math.random() * 20]; });
+  const ok = f.moves.filter(k => mpCost(k) <= curMp(f)); if (!ok.length) return 'lutte';
+  const sc = ok.map(k => { const [, t, p, a] = MOVES[k]; return [k, p ? p * eff(t, types) * (SP[f.id].types.includes(t) ? 1.5 : 1) * a / 100 : 25 + Math.random() * 20]; });
   sc.sort((a, b) => b[1] - a[1]);
-  return Math.random() < .7 ? sc[0][0] : pick(f.moves);
+  return Math.random() < .7 ? sc[0][0] : pick(ok);
 }
 async function runTurn(act) {
+  const r0 = await runTurn0(act);
+  if (B) for (const m of [B.me, B.foe]) if (m && m.hp > 0) m.mp = Math.min(maxMp(m), curMp(m) + CFG.mana.regen);
+  return r0;
+}
+async function runTurn0(act) {
   const fm = aiPick();
   if (act.kind === 'run') {
     if (B.tr || B.noRun) { await say(B.tr ? 'Impossible de fuir un combat de dresseur !' : 'La brume bloque la sortie !', 1100); return; }
@@ -491,23 +511,23 @@ async function runTurn(act) {
 }
 async function useItem({ it, ti }) {
   save.bag[it]--;
-  if (it === 'lanterne' || it === 'grande') return throwLantern(it === 'grande' ? 2 : 1);
-  const m = save.team[ti], mx = stat(m, 'hp');
-  if (it === 'plume') { m.hp = Math.floor(mx / 2); await say(`${nm(m)} se relève !`, 900); return; }
-  const before = m.hp; m.hp = Math.min(mx, m.hp + (it === 'super' ? 60 : 20));
+  if (ITEM_FX[it].ball) return throwLantern(ITEM_FX[it].ball, ITEMS[it][0]);
+  const m = save.team[ti], txt = applyItem(it, m);
   await until(() => m !== B.me || B.dh.me === m.hp);
-  await say(`${nm(m)} récupère ${m.hp - before} PV.`, 900);
+  await say(txt, 900);
 }
-async function throwLantern(mult) {
-  await say(`Tu lances une ${mult > 1 ? 'Grande Lanterne' : 'Lanterne'} !`, 500);
+async function throwLantern(mult, name = 'Lanterne') {
+  await say(`Tu lances : ${name} !`, 500);
   B.anim.throw = tick; sfx('throw.ogg', .5); await sleep(560); B.lant = true; B.hideFoe = true; flash = tick; await sleep(400);
   const f = B.foe, mx = stat(f, 'hp');
-  const p = clamp((3 * mx - 2 * f.hp) / (3 * mx) * SP[f.id].rate * mult * 1.3, .02, 1), ok = Math.random() < p, shakes = ok ? 3 : rand(0, 2);
+  const p = catchChance(f, mult), ok = Math.random() < p, shakes = ok ? 3 : p > .3 ? rand(1, 2) : rand(0, 1);
   for (let i = 0; i < shakes; i++) { B.anim.shake = tick; await sleep(700); }
   if (ok) {
     B.lantDone = true; seen(f.id, 3); sfx('recrue.ogg', .5); await say(`Et voilà ! ${nm(f)} est capturé !`);
-    f.hp = Math.max(1, f.hp);
-    if (save.team.length < 6) { save.team.push(f); await say(`${nm(f)} rejoint ton équipe.`, 900); } else { save.box.push(f); await say(`Ton équipe est pleine. ${nm(f)} part dans ta réserve.`, 1200); }
+    f.hp = Math.max(1, f.hp); if (f.bon) { f.bon = {}; f.hp = Math.min(f.hp, stat(f, 'hp')); }
+    if (f.lvl > obeyCap()) await say(`Attention : ${nm(f)} est bien plus fort que ton équipe. Tant qu'elle ne l'aura pas rattrapé, il n'obéira qu'une fois sur deux.`, 1600);
+    f.foreign = 1;
+    if (save.team.length < 6) { save.team.push(f); await say(`${nm(f)} rejoint ton équipe.`, 900); } else if (save.box.length < boxCap()) { save.box.push(f); await say(`Ton équipe est pleine. ${nm(f)} part dans ta réserve.`, 1200); } else await say(`Ta réserve est pleine (${boxCap()} places). Tu relâches ${nm(f)}. Agrandis-la chez toi.`, 1400);
     return 'caught';
   }
   B.lant = false; B.hideFoe = false; flash = tick;
@@ -515,6 +535,8 @@ async function throwLantern(mult) {
 }
 async function doMove(side, key) {
   const A = side === 'me' ? B.me : B.foe, D = side === 'me' ? B.foe : B.me, os = side === 'me' ? 'foe' : 'me', mv = MOVES[key];
+  if (side === 'me' && disobeys(A)) { await say(`${nm(A)} n'obéit pas. Il est trop fort pour toi et regarde ailleurs.`, 1100); return; }
+  A.mp = Math.max(0, curMp(A) - mpCost(key));
   await say(`${lbl(side)} utilise ${mv[0]} !`, 550);
   if (Math.random() * 100 >= mv[3]) { await say('Mais ça rate !', 700); return; }
   if (mv[4]) {
@@ -588,17 +610,16 @@ async function evolutions() {
 async function useOutside(pre) {
   let it = pre;
   if (!it) {
-    const its = ['potion', 'super', 'plume', 'eclat'].filter(k => save.bag[k] > 0);
+    const its = Object.keys(ITEMS).filter(k => save.bag[k] > 0 && ITEM_FX[k] && !ITEM_FX[k].ball && !ITEM_FX[k].mat);
     if (!its.length) return say('Aucun objet de soin dans ton sac.', 900);
     it = await menu(its.map(k => ({ html: `<span>${ITEMS[k][0]} x${save.bag[k]}<small>${ITEMS[k][1]}</small></span>`, value: k })), { cancel: true, title: 'Sac' });
     if (!it) return;
   }
-  const ti = await pickMon('Sur qui ?', true, it === 'plume' ? m => m.hp <= 0 : it === 'eclat' ? () => true : m => m.hp > 0 && m.hp < stat(m, 'hp'));
+  const ti = ITEM_FX[it].team ? 0 : await pickMon('Sur qui ?', true, itemTarget(it));
   if (ti === null) return;
   const m = save.team[ti]; save.bag[it]--;
-  if (it === 'eclat') { m.xp = xpFor(m.lvl + 1); await levelUp(m); if (mode === 'world') { await evolutions(); if (!B) $('#battle').classList.add('hidden'); } }
-  else if (it === 'plume') { m.hp = Math.floor(stat(m, 'hp') / 2); await say(`${nm(m)} se relève.`, 800); }
-  else { const b = m.hp; m.hp = Math.min(stat(m, 'hp'), m.hp + (it === 'super' ? 60 : 20)); await say(`${nm(m)} récupère ${m.hp - b} PV.`, 800); }
+  if (ITEM_FX[it].lvl) { for (let i = 0; i < ITEM_FX[it].lvl && m.lvl < 100; i++) { m.xp = xpFor(m.lvl + 1); await levelUp(m); } if (mode === 'world') { await evolutions(); if (!B) $('#battle').classList.add('hidden'); } }
+  else await say(applyItem(it, m), 900);
   store();
 }
 
@@ -707,7 +728,7 @@ function update() {
     if (Math.abs(dx) + Math.abs(dy) > 48) { o.px = tx; o.py = ty; }
     o.px += clamp(dx, -1.6, 1.6); o.py += clamp(dy, -1.6, 1.6); o.mov = dx || dy; if (o.mov) o.step += .08;
   }
-  if (DG && save?.map === 'donjon') for (const o of DG.mobs) if (o.t < 1.25) o.t = Math.min(1.25, o.t + 1 / 11);
+  if (DG && save?.map === 'donjon') for (const o of DG.mobs) if (o.t < 1.25) o.t = Math.min(1.25, o.t + 1 / (o.stepF || 11));
   if (B) for (const s of ['me', 'foe']) {
     const m = s === 'me' ? B.me : B.foe, mx = stat(m, 'hp'), d = m.hp - B.dh[s];
     if (d) B.dh[s] += clamp(d, -Math.max(.5, mx / 50), Math.max(.5, mx / 50)); if (Math.abs(m.hp - B.dh[s]) < .5) B.dh[s] = m.hp;
@@ -748,9 +769,9 @@ function drawWorld() {
   const labels = [];
   for (const e of ents) {
     if (e.tree) { const s = OBJ[e.tree], hid = behind.some(([x, y]) => Math.abs(x - e.tx * 16) < 22 && y < e.ty * 16 && y > e.ty * 16 - 44); if (hid) g.globalAlpha = .45; const op = (x, y) => tileAt(x, y) !== 'T', l = op(e.tx - 1, e.ty), r = op(e.tx + 1, e.ty); blit(g, s[0], s[1], s[2], s[3], s[4], (e.tx * 16 - (l && !r ? 0 : r && !l ? 16 : 8)) * Z - cam.x, (e.ty * 16 + (op(e.tx, e.ty - 1) ? 48 : 22) - s[4]) * Z - cam.y, Z); g.globalAlpha = 1; continue; }
-    if (e.chest) { const c = e.chest; blit(g, 'objects', 0, 0, 16, 16, c.x * T - cam.x, c.y * T - cam.y, Z); if ((tick + c.x * 13) % 80 < 12) { g.fillStyle = '#fff'; g.fillRect(c.x * T - cam.x + 12 * Z, c.y * T - cam.y + 2 * Z, Z, Z * 3); g.fillRect(c.x * T - cam.x + 11 * Z, c.y * T - cam.y + 3 * Z, Z * 3, Z); } continue; }
+    if (e.chest) { drawChest(e.chest, T); continue; }
     if (e.mob) { drawMob(e.mob, labels, T); continue; }
-    if (e.obj) { const o = e.obj, s = OBJ[o.k]; blit(g, s[0], s[1], s[2], s[3], s[4], (o.x * 16 + (o.w * 16 - s[3]) / 2) * Z - cam.x, ((o.y + o.h) * 16 - s[4]) * Z - cam.y, Z); continue; }
+    if (e.obj) { const o = e.obj, s = OBJ[o.k]; blit(g, s[0], s[1], s[2], s[3], s[4], (o.x * 16 + (o.w * 16 - s[3]) / 2) * Z - cam.x, ((o.y + o.h) * 16 - s[4]) * Z - cam.y, Z); if (o.label) drawSign(o); continue; }
     const x = Math.round(e.x * Z - cam.x), y = Math.round(e.y * Z - cam.y);
     g.fillStyle = '#0006'; g.beginPath(); g.ellipse(x + T / 2, y + T * .88, T * .32, T * .12, 0, 0, 7); g.fill();
     drawChar(g, e.skin, e.dir, e.f, x, y - T, Z);
@@ -815,7 +836,8 @@ function plates() {
     el.style.visibility = show && !(s === 'me' ? B.hideMe : B.hideFoe && !B.lant) ? 'visible' : 'hidden';
     el.querySelector('.nm span').textContent = nm(m); el.querySelector('.nm em').textContent = 'N.' + m.lvl;
     const i = el.querySelector('.hp i'); i.style.width = r * 100 + '%'; i.style.background = hpCol(r);
-    if (s === 'me') { el.querySelector('.num').textContent = `${Math.ceil(B.dh.me)} / ${mx} PV`; el.querySelector('.xp i').style.width = clamp((m.xp - xpFor(m.lvl)) / (xpFor(m.lvl + 1) - xpFor(m.lvl)), 0, 1) * 100 + '%'; }
+    el.querySelector('.mp i').style.width = clamp(curMp(m) / maxMp(m), 0, 1) * 100 + '%'; el.querySelector('.mp b').textContent = curMp(m) + ' PM';
+    if (s === 'me') { el.querySelector('.num').textContent = `${curMp(m)} / ${maxMp(m)} PM    ${Math.ceil(B.dh.me)} / ${mx} PV`; el.querySelector('.xp i').style.width = clamp((m.xp - xpFor(m.lvl)) / (xpFor(m.lvl + 1) - xpFor(m.lvl)), 0, 1) * 100 + '%'; }
     else {
       const t = SP[m.id].types.join(); if (el.dataset.t !== t) { el.dataset.t = t; el.querySelector('.types').innerHTML = tags(SP[m.id].types); }
       const d = B.tr && B.foeTeam.length > 1 ? B.foeTeam.map(x => `<i class="${x.hp > 0 ? '' : 'ko'}"></i>`).join('') : ''; if (el.dataset.d !== d) { el.dataset.d = d; el.querySelector('.dots').innerHTML = d; }
@@ -841,7 +863,7 @@ async function title() {
 }
 function startWorld() {
   mode = 'world'; $('#hud').classList.remove('hidden');
-  save.run ||= {}; save.coins ||= 0; save.home ||= {}; save.dex ||= {}; for (const m of save.team) seen(m.id, 3);
+  save.run ||= {}; save.coins ||= 0; save.home ||= {}; save.dex ||= {}; fixSave(); for (const m of save.team) seen(m.id, 3);
   refreshFarm();
   if (save.map === 'donjon') { if (save.dun) buildFloor(); else Object.assign(save, { map: 'tour', x: 11, y: 14 }); }
   if (!MAPS[save.map]) save.map = 'bourg';
@@ -851,11 +873,12 @@ function startWorld() {
 }
 async function intro() {
   mode = 'intro';
-  await say('Ysolde : Bonsoir. Je suis Ysolde, gardienne de Cendrebourg.');
-  await say("Ysolde : Ici, dans la région d'Aubrume, une tour est sortie de terre il y a cent ans. On l'appelle la Tour de Brume.");
-  await say('Ysolde : Chaque nuit, elle souffle une brume qui prend vie. Ces créatures, on les appelle des Échos.');
-  await say("Ysolde : Les dresseurs les gardent dans des lanternes et se battent à leurs côtés. Personne n'a vu le sommet de la tour.");
-  await say("Ysolde : On raconte que quelque chose dort là-haut, et que c'est son rêve qui fabrique la brume. Mais d'abord... qui es-tu ?");
+  await introAnim();
+  await say("Ysolde : Tu es réveillé ? Tu as encore rêvé de lui, je le vois à ta tête.");
+  await say("Ysolde : Ton père, Aldric, était le meilleur dresseur de Cendrebourg. Il y a dix ans, il est entré dans la Tour de Brume. Il n'est jamais ressorti.");
+  await say("Ysolde : Personne ne sait s'il est encore en vie. Personne ne sait non plus combien d'étages compte cette tour.");
+  await say("Ysolde : Chaque nuit elle souffle une brume qui prend vie : les Échos. On les garde dans des lanternes et on se bat à leurs côtés.");
+  await say("Ysolde : Tout le monde te dira que c'est dangereux. Ils ont raison. Mais je sais que tu iras quand même. Rappelle-moi ton nom ?");
   const nu = { name: '', skin: SKINS[0], team: [], box: [], bag: { potion: 5, super: 0, plume: 0, lanterne: 5, grande: 0, eclat: 0 }, map: 'bourg', x: 6, y: 8, dir: 'up', flags: {}, best: 0 };
   await new Promise(res => {
     const b = openWin('Ton dresseur', false);
@@ -866,7 +889,7 @@ async function intro() {
     b.querySelector('.gold').onclick = ok; inp.onkeydown = e => { if (e.key === 'Enter') ok(); };
   });
   save = nu;
-  await say(`Ysolde : Enchantée, ${save.name}. Mon apprenti Noé est parti vers la tour il y a trois jours. Tu le croiseras sûrement dans la tour.`);
+  await say(`Ysolde : ${save.name}... comme ton père l'avait choisi. Mon apprenti Noé est parti vers la tour il y a trois jours. Il cherche la gloire, toi tu cherches ton père. Vous vous croiserez.`);
   await say('Ysolde : Il te faut un Écho. Trois sont nés cette nuit dans mon jardin. Choisis.');
   let pickId;
   while (!pickId) {
@@ -887,7 +910,7 @@ async function intro() {
   await new Promise(r => document.readyState === 'loading' ? addEventListener('DOMContentLoaded', r) : r());
   try { await document.fonts.load(`16px ${FONT}`); } catch {}
   const all = Object.values(NPCS).flat().map(n => n.skin);
-  await Promise.all([...new Set(Object.values(SP).map(s => s.art))].map(a => loadImg('mon/' + a)).concat(
+  await Promise.all([...new Set(CORE_SP.map(id => SP[id].art))].map(a => loadImg('mon/' + a)).concat(
     [...SKINS, ...all].map(s => loadImg('walk/' + s)), ['adventurer', 'heroine', ...all].map(s => loadImg('face/' + s)), ['grass', 'forest', 'night_forest', 'cavern'].map(b => loadImg('bg/' + b)), ['outdoor', 'nature', 'houses', 'big', 'signs', 'objects', 'interior'].map(t => loadImg('tiles/' + t)), ['snow', 'night_snow', 'sunset', 'night_valley', 'night_plain', 'night_desert', 'cave'].map(b => loadImg('bg/' + b)), Object.values(ITEM_ICON).concat(['good_penny', 'yellow-key']).map(i => loadImg('items/' + i)), ['miner', 'postboy'].map(s => loadImg('walk/' + s).then(() => loadImg('face/' + s))), loadImg('walk/rogue'), loadImg('face/rogue')));
   netStart();
   requestAnimationFrame(loop);
