@@ -9,7 +9,8 @@ Object.assign(CFG, {
     catch: [1, .85, .6, .4, .22],         // multiplicateur de capture
     trade: [60, 180, 450, 1100, 2800], tradeLvl: 3, // prix chez la troqueuse : base + niveau x tradeLvl
   },
-  flee: { steps: [[6, 600], [3, 180]] }, // écart de niveaux (ennemi - toi) => secondes avant la prochaine fuite
+  lvlCap: { until: 10, gap: 3 }, // jusqu'à l'étage 10, un Écho errant n'a jamais plus de 3 niveaux de plus que ton meilleur Écho
+  flee: { freeGap: 3, first: .8, drop: .2, min: .2, reset: 180 }, // écart < 3 : fuite quasi sûre ; sinon 80 %, -20 % par fuite récente (3 min), échec = coup gratuit
   guard: { calmFloors: 5, calm: .3, p: fl => Math.min(.75, .45 + fl * .006) }, // Écho qui garde un coffre
   runes: { from: 2, chance: .35 },
   help: { from: 3, chance: .12, lvl: 1.1 }, // personne attaquée : Écho 10 % plus fort que l'étage
@@ -165,13 +166,16 @@ runTurn = async act => {
     await say("...Il n'y a rien. Ton Écho fixe le vide, les poils hérissés.", 1500); return 'run';
   }
   if (act.kind !== 'run' || B.tr || B.noRun) return _runTurn(act);
-  const gap = B.foe.lvl - B.me.lvl, wait = (CFG.flee.steps.find(([g]) => gap >= g) || [0, 0])[1], left = Math.ceil(((save.fleeAt || 0) - Date.now()) / 1000);
-  if (wait && left > 0) {
+  const gap = B.foe.lvl - B.me.lvl, n = Date.now() - (save.fleeT || 0) > CFG.flee.reset * 1000 ? 0 : save.fleeN || 0;
+  const p = gap < CFG.flee.freeGap ? .95 : Math.min(.95, Math.max(CFG.flee.min, CFG.flee.first - CFG.flee.drop * n) + (save.flags?.bottes ? .15 : 0));
+  if (gap >= CFG.flee.freeGap && Math.random() >= p) {
     if (save.bag.cloche > 0) { save.bag.cloche--; await say("Tu agites la Cloche de fuite. La brume t'ouvre un passage !", 1200); return 'run'; }
-    await say(`${nm(B.foe)} est bien plus fort, et tes jambes tremblent encore de ta dernière fuite. Prochaine fuite possible dans ${fmtT(left)}.`, 2000); return;
+    await say(`Tu n'arrives pas à fuir (${Math.round(p * 100)} % de chances). ${nm(B.foe)} en profite !`, 1500);
+    const r = await doMove('foe', aiPick()); return r === 'next' ? undefined : r;
   }
-  if (wait) save.fleeAt = Date.now() + wait * 1000;
-  await say(wait ? `Tu prends la fuite de justesse ! Il te faudra ${fmtT(wait)} pour retrouver ton souffle.` : 'Tu prends la fuite !', wait ? 1600 : 800);
+  save.fleeN = gap >= CFG.flee.freeGap ? n + 1 : n; save.fleeT = Date.now();
+  const nx = Math.max(CFG.flee.min, CFG.flee.first - CFG.flee.drop * save.fleeN);
+  await say(gap >= CFG.flee.freeGap ? `Tu prends la fuite ! Tu es essoufflé : prochaine fuite contre un plus fort, ${Math.round(nx * 100)} % de chances.` : 'Tu prends la fuite !', gap >= CFG.flee.freeGap ? 1800 : 800);
   return 'run';
 };
 const HALLU = ["Il n'y avait personne. Tu es sûr de l'avoir vu ?", "La brume se referme là où il était. Ton cœur cogne.", "Rien. Juste le vent. Mais le vent n'a pas d'yeux.", "Tu as peur de la tour. Elle le sait, et elle joue avec toi."];
@@ -185,6 +189,7 @@ async function ghostFight(o) {
 const _mobFight = mobFight;
 mobFight = async o => {
   if (o.tame) return o.talk?.();
+  if (!o.boss && DG.fl <= CFG.lvlCap.until) { const top = Math.max(...allMons().map(m => m.lvl)); o.lvl = Math.min(o.lvl, top + (CFG.lvlCap.gapAt ? CFG.lvlCap.gapAt(DG.fl) : CFG.lvlCap.gap)); }
   if (o.ghost) return ghostFight(o);
   if (o.guard && o.calm) {
     const c = await menu([{ label: 'Le chasser', value: 1, cls: 'center' }, { label: 'Combattre', value: 2, cls: 'c-red center' }], { cols: 2, cancel: true, title: `${SP[o.sp].name} garde un coffre` });
@@ -358,7 +363,9 @@ async function memoryScene(fl) {
 // traces du père : une fois par joueur, sur des étages qui ont un sens
 const TRACES = {
   3: [null, ["Des traces de bottes dans la boue. Grandes, et un pied qui traîne un peu.", "Ton père boitait de la jambe gauche. Ces traces boitent de la jambe gauche.", 'La boue a séché depuis longtemps. Mais c\'est un début.']],
+  5: [null, ["Coincé sous une pierre, un papier plié en quatre. L'écriture de ton père.", "« Si quelqu'un trouve ça : je vais bien. La tour est plus grande dedans que dehors. Je monte. »", "En bas, plus petit : « Dis à mon fils de ne pas venir. » Trop tard, papa."]],
   6: ['ox_stick', ["Un vieux feu de camp, froid depuis des années. Sur une pierre, quelqu'un a gravé un « A ».", 'À côté, une petite figurine en bois. Ton père en taillait le soir, pour toi.']],
+  7: [null, ["Une deuxième lettre, glissée dans une fente du mur.", "« Braise a peur depuis le cinquième. Moi aussi. On avance quand même, un étage par jour. »", "« J'ai rêvé de toi cette nuit. Tu avais grandi. Je ne t'ai pas reconnu tout de suite. »"]],
   9: [null, ['Sur un tronc, des encoches. Une par jour. Tu en comptes quarante-trois.', "Il est resté longtemps ici. Il attendait quelque chose. Ou quelqu'un."]],
   16: ['tuxeball', ['Une petite tombe en pierres plates. Dessus, une lanterne éteinte.', "Un nom est gravé : « Braise ». C'était l'Écho de ton père. Il dormait au pied de ton lit.", 'Tu poses la main sur la pierre. Elle est tiède.']],
   21: [null, ["L'eau répète des voix. Parmi elles, une voix grave qui dit ton nom.", "Tu te penches. Il n'y a que ton reflet. Il a les yeux de ton père."]],
@@ -384,6 +391,8 @@ async function finalTrace() {
 }
 async function storyArrive(fl) {
   save.story ||= {};
+  if (fl === 1 && !save.story.tuto) { save.story.tuto = 1; await say("Regarde la carte en haut à droite. Le carré violet, c'est le portail qui mène plus haut. Les jaunes sont des coffres, les rouges des Échos."); await say("Sur les trois premiers étages, les Échos sont calmes. Profites-en pour ouvrir des coffres et gagner des niveaux."); }
+  if (fl === CFG.ai.calmFloors + 1 && !save.story.chasse) { save.story.chasse = 1; await say("Quelque chose a changé dans l'air. À partir d'ici, les Échos te chassent. Un « ! » au-dessus d'eux : ils t'ont vu. Éloigne-toi, ils lâchent vite leur salle."); }
   if (fl === CFG.special.rescue && !save.flags.vasco) await say("Des cris d'Échos, quelque part vers le portail. Des cris de peur.");
   if (TRACES[fl] && !save.story['t' + fl]) { save.story['t' + fl] = 1; await traceScene(fl); }
 }
@@ -516,7 +525,7 @@ function typeGuide() {
   b.innerHTML = `<div class="guide"><p class="gi">Une attaque forte fait deux fois plus mal. Une attaque contre un type qui résiste fait moitié moins mal.</p>` +
     Object.keys(TYPES).map(t => `<div class="gt"><div class="gh">${tags([t])}</div><p><b>Fort contre</b> ${STRONG[t].length ? tags(STRONG[t]) : '<i>rien</i>'}</p><p><b>Craint</b> ${tags(weakTo([t])) || '<i>rien</i>'}</p><p><b>Résiste à</b> ${tags(resists([t])) || '<i>rien</i>'}</p></div>`).join('') +
     `<h4>Raretés</h4><p class="gi">${R.names.map((n, i) => `<span class="tag" style="background:${R.col[i]}">${n}</span>`).join(' ')}</p><p class="gi">Plus un Écho est rare, plus il est fort, plus il se cache, et plus il est dur à capturer. Un Légendaire se capture environ cinq fois moins bien qu'un Commun.</p>` +
-    `<h4>Mana et fuite</h4><p class="gi">Chaque attaque puissante coûte des PM. Tes Échos en récupèrent un peu à chaque tour, et tout au repos. Fuir est toujours possible face à un Écho de ton niveau. Face à bien plus fort, tu dois ensuite attendre avant de fuir à nouveau.</p></div>`;
+    `<h4>Mana et fuite</h4><p class="gi">Chaque attaque puissante coûte des PM. Tes Échos en récupèrent un peu à chaque tour, et tout au repos. Face à un Écho de ton niveau, la fuite réussit toujours. Face à plus fort (3 niveaux ou plus), c'est 80 %, puis 20 % de moins à chaque fuite des 3 dernières minutes. Rater sa fuite donne un coup gratuit à l'ennemi.</p></div>`;
 }
 const SHOPSKINS = [['postboy', 250, 'Veste de coursier'], ['florist', 300, 'Tablier fleuri'], ['fisher', 300, 'Ciré de pêcheur'], ['miner', 350, 'Bleu de mineur'], ['knight', 450, 'Armure de veilleur'], ['monk', 500, 'Bure de moine'], ['magician', 650, 'Robe de mage'], ['rogue', 800, 'Cape de rôdeur']];
 async function outfits() {
@@ -529,7 +538,7 @@ async function outfits() {
 async function traderEvent() {
   await say("Troqueuse Maëlle : J'échange un Écho contre un autre de même rareté, au même niveau. Les rares coûtent cher, évidemment.");
   const list = allMons().filter(m => save.team.length > 1 || !save.team.includes(m));
-  if (!list.length) return say("Troqueuse Maëlle : Tu n'as qu'un seul Écho, je ne vais pas te le prendre. Reviens quand tu en auras attrapé un deuxième.");
+  if (!list.length) return say("Troqueuse Maëlle : Un seul Écho ? Je te le prends pas. Reviens quand t'en auras un de trop.");
   if (!(save.coins > 0)) await say('Troqueuse Maëlle : Et prévois des pièces. Les coffres de la tour en donnent.');
   const i = await menu(list.map((m, i) => ({ html: `<img src="${icon(m.id)}" alt=""><span>${esc(nm(m))} N.${m.lvl}<small>${RN(m.id)}</small></span>`, value: i + 1 })).concat({ label: 'Partir', value: 0, cls: 'center' }), { title: 'Quel Écho échanger ?' });
   if (!i) return;
@@ -668,7 +677,7 @@ async function pickStake(k, need) {
     return it ? { k, it } : null;
   }
   const list = allMons().filter(m => save.team.length > 1 || !save.team.includes(m));
-  if (!list.length) return say("Troqueuse Maëlle : Tu n'as qu'un seul Écho, je ne vais pas te le prendre. Reviens quand tu en auras attrapé un deuxième.");
+  if (!list.length) return say("Troqueuse Maëlle : Un seul Écho ? Je te le prends pas. Reviens quand t'en auras un de trop.");
   if (!(save.coins > 0)) await say('Troqueuse Maëlle : Et prévois des pièces. Les coffres de la tour en donnent.');
   const i = await menu(list.map((m, i) => monOpt(m, i + 1)).concat({ label: 'Annuler', value: 0, cls: 'center' }), { title: 'Quel Écho tu mises ?' });
   return i ? { k, mon: list[i - 1] } : null;
@@ -804,17 +813,22 @@ function drawGroundFast(m, x0, y0, x1, y1, T, wf) {
 function goalText() {
   if (!save?.team?.length) return '';
   const fl = save.flags || {};
-  if (save.map === 'donjon' && DG) return 'Trouve l\'escalier de l\'étage ' + DG.fl;
+  if (save.map === 'donjon' && DG) return 'Étage ' + (save.dun?.fl || DG.fl) + ' : trouve le portail (carré violet sur la carte)';
   if (save.map === 'nuit') return 'Le portail mène à l\'étage 31';
   if (save.team.length + (save.box || []).length < 2 && !fl.lina) return 'Attrape un Écho dans les herbes de la Route 1 (au nord)';
   if (!fl.lina) return 'Bats la pêcheuse Lina sur la Route 1';
   if (!save.best) return 'Entre dans la Tour de Brume, au bout de la Route 1';
   return 'Dépasse ton record : étage ' + save.best;
 }
-setInterval(() => { const g = $('#mini .goal'); if (!g) return; const t = goalText(); if (g.textContent !== (t ? 'Objectif : ' + t : '')) g.textContent = t ? 'Objectif : ' + t : ''; }, 500);
+setInterval(() => { document.body.classList.toggle('indun', save?.map === 'donjon'); const g = $('#goal .t'); if (!g) return; const t = goalText(); if (g.textContent !== t) { g.textContent = t; $('#goal').classList.toggle('hidden', !t); } }, 500);
 (() => {
   const c = $('#chat'), b = c && c.querySelector('.ctog'); if (!b) return;
-  const set = v => { c.classList.toggle('min', v); b.textContent = v ? 'Chat' : 'Réduire'; localStorage.setItem('echos_chat', v ? '0' : '1'); };
-  b.onclick = () => set(!c.classList.contains('min'));
-  set(localStorage.getItem('echos_chat') !== '1');
+  // le chat se réduit seul après 5 s sans message, revient à chaque nouveau message ou à Entrée
+  let timer = 0, pinned = false;
+  const set = v => { c.classList.toggle('min', v); b.textContent = v ? 'Chat' : 'Réduire'; };
+  const wake = () => { set(false); clearTimeout(timer); timer = setTimeout(() => { if (!pinned && !c.contains(document.activeElement)) set(true); }, 5000); };
+  b.onclick = () => { pinned = c.classList.contains('min'); if (pinned) set(false); else set(true); };
+  c.addEventListener('focusout', () => { if (!pinned) wake(); });
+  new MutationObserver(() => wake()).observe(c.querySelector('.log'), { childList: true });
+  set(true);
 })();

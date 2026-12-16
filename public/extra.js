@@ -97,11 +97,11 @@ function genFloor(fl, seed) {
   for (const r of rooms) for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) g2[y][x] = '.';
   rooms.sort((a, b) => a.cx - b.cx);
   const carve = (x, y) => { if (x > 0 && y > 0 && x < W - 1 && y < H - 1 && g2[y][x] === 'T') g2[y][x] = '='; };
-  for (let i = 1; i < rooms.length; i++) {
-    const a = rooms[i - 1], b = rooms[i]; let x = a.cx, y = a.cy;
+  const link = (a, b) => { let x = a.cx, y = a.cy;
     const sx = () => { while (x !== b.cx) { carve(x, y); carve(x, y + 1); x += Math.sign(b.cx - x); } }, sy = () => { while (y !== b.cy) { carve(x, y); carve(x + 1, y); y += Math.sign(b.cy - y); } };
-    if (R() < .5) { sx(); sy(); } else { sy(); sx(); } carve(x, y);
-  }
+    if (R() < .5) { sx(); sy(); } else { sy(); sx(); } carve(x, y); };
+  for (let i = 1; i < rooms.length; i++) link(rooms[i - 1], rooms[i]);
+  for (let i = 2; i < rooms.length; i++) if (i === rooms.length - 1 || R() < .4) link(rooms[i - 2], rooms[i]); // boucles : toujours au moins deux chemins
   const plain = rooms.filter(r => !r.hut), start = plain[0], end = plain.reduce((a, r) => Math.abs(r.cx - start.cx) + Math.abs(r.cy - start.cy) > Math.abs(a.cx - start.cx) + Math.abs(a.cy - start.cy) ? r : a, plain[1]);
   const objs = [], used = new Set(), mark = (x, y) => used.add(x + ',' + y), isUsed = (x, y) => used.has(x + ',' + y);
   mark(start.cx, start.cy); mark(end.cx, end.cy); mark(end.cx, end.cy + 1);
@@ -134,6 +134,7 @@ function floorTitle(fl) {
 }
 async function goFloor(fl) {
   save.dun = { fl, seed: rand(1, 1e9), gone: [] };
+  const tot = (save.cycle || 0) * CFG.floors + fl; if (tot > (save.best || 0)) { save.best = tot; netRecord(); }
   if (fl > 1 && save.home?.ferme) save.home.pousse = (save.home.pousse || 0) + (save.home.serre ? 2 : 1);
   sfx('temple_bell.mp3', .35);
   await fade(() => { buildFloor(); place('donjon', DG.start[0], DG.start[1], 'down'); });
@@ -195,12 +196,13 @@ async function victory(fl = CFG.floors) {
   music(mapMusic());
 }
 async function dunLose() {
-  const fl = DG?.fl || 5, earned = save.home?.coffrefort && save.snap ? Math.max(0, (save.coins || 0) - (JSON.parse(save.snap).coins || 0)) : 0;
-  restoreSnap(); const kept = Math.floor(earned * .25); if (kept) save.coins += kept; healAll(); save.dun = null; save.run = {}; DG = null;
+  const fl = DG?.fl || 5, earned = save.snap ? Math.max(0, (save.coins || 0) - (JSON.parse(save.snap).coins || 0)) : 0;
+  save.story ||= {}; save.story.wipes = (save.story.wipes || 0) + 1;
+  restoreSnap(); const kept = Math.floor(earned * (save.home?.coffrefort ? .5 : .25)); if (kept) save.coins += kept; healAll(); save.dun = null; save.run = {}; DG = null;
   music('defaite');
   await fade(() => place('tour', 11, 14, 'down'));
   await say(`La brume te recrache au pied de la tour. Tu étais à l'étage ${fl}.`);
-  await say("Tout ce que tu as gagné dans la tour est perdu : objets, pièces, niveaux et Échos capturés." + (kept ? ` Ton coffre-fort a sauvé ${kept} pièces.` : ''));
+  await say("Tout ce que tu as gagné dans la tour est perdu : objets, pièces, niveaux et Échos capturés." + (kept ? ` Tu as gardé ${kept} pièces dans tes poches.` : ''));
   music(mapMusic());
 }
 
@@ -212,9 +214,13 @@ function mobTick() {
     if (o.aggro && !o.tame && !P.moving && o.t >= 1 && Math.abs(o.x - P.x) + Math.abs(o.y - P.y) === 1) { o.face = P.x > o.x ? 'right' : P.x < o.x ? 'left' : o.face; script(() => mobFight(o)); return true; }
     if (o.boss || o.still || o.t < 1 || --o.cd > 0) continue;
     const dist = Math.abs(o.x - P.x) + Math.abs(o.y - P.y);
-    if (o.aggro && dist <= det) { if (!o.seen) { o.seen = 1; o.alert = tick; o.cd = fl <= A.calmFloors ? 28 : 12; sfx(pick(['cry1.ogg', 'cry2.ogg', 'Growl1.wav']), .3); o.last = tick; continue; } o.last = tick; }
+    o.hx ??= o.x; o.hy ??= o.y;
+    const busy = !o.seen && DG.mobs.filter(m => m !== o && m.seen).length >= (A.chasers ? A.chasers(fl) : 1);
+    if (o.aggro && dist <= det && !busy && (typeof sees !== 'function' || sees(o, det)) && Math.abs(o.x - o.hx) + Math.abs(o.y - o.hy) <= A.leash) { if (!o.seen) { o.seen = 1; DG.chaser = o; o.alert = tick; o.cd = fl <= A.calmFloors ? 28 : A.spot; sfx(pick(['cry1.ogg', 'cry2.ogg', 'Growl1.wav']), .3); o.last = tick; continue; } o.last = tick; }
     const chasing = o.aggro && o.seen && tick - o.last < A.chase(fl);
+    if (o.seen && Math.abs(o.x - o.hx) + Math.abs(o.y - o.hy) > A.leash) o.seen = 0;
     if (!chasing && o.seen && tick - o.last >= A.chase(fl)) o.seen = 0;
+    if (!o.seen && DG.chaser === o) DG.chaser = null;
     o.stepF = chasing ? A.step(fl) : 11;
     o.cd = chasing ? A.think(fl) : o.walk > 0 ? 8 : rand(60, 140);
     let d;
@@ -519,11 +525,11 @@ function drawBubble(bu, cx, by, fs) {
   let cur = ''; for (const w of bu.text.split(' ')) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > max && cur) { lines.push(cur); cur = w; } else cur = t; } lines.push(cur);
   const w = Math.max(...lines.map(l => g.measureText(l).width)) + pad * 2, h = lines.length * f * 1.15 + pad * 1.4, x = Math.round(cx - w / 2), y = Math.round(by - h - Z * 4), b = Math.max(2, Z * .7);
   g.globalAlpha = Math.min(1, left / 500);
-  g.fillStyle = '#283040'; g.fillRect(x - b, y, w + b * 2, h); g.fillRect(x, y - b, w, h + b * 2);
-  g.fillStyle = '#ffffff'; g.fillRect(x, y, w, h);
-  g.fillStyle = '#283040'; g.beginPath(); g.moveTo(cx - Z * 3 - b, y + h); g.lineTo(cx + Z * 3 + b, y + h); g.lineTo(cx, y + h + Z * 4 + b); g.fill();
-  g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(cx - Z * 3, y + h - 1); g.lineTo(cx + Z * 3, y + h - 1); g.lineTo(cx, y + h + Z * 4); g.fill();
-  g.fillStyle = '#283040'; g.textAlign = 'center'; g.textBaseline = 'top';
+  g.fillStyle = '#b08a4f'; g.fillRect(x - b, y, w + b * 2, h); g.fillRect(x, y - b, w, h + b * 2);
+  g.fillStyle = '#10182b'; g.fillRect(x, y, w, h);
+  g.fillStyle = '#b08a4f'; g.beginPath(); g.moveTo(cx - Z * 3 - b, y + h); g.lineTo(cx + Z * 3 + b, y + h); g.lineTo(cx, y + h + Z * 4 + b); g.fill();
+  g.fillStyle = '#10182b'; g.beginPath(); g.moveTo(cx - Z * 3, y + h - 1); g.lineTo(cx + Z * 3, y + h - 1); g.lineTo(cx, y + h + Z * 4); g.fill();
+  g.fillStyle = '#ece0c4'; g.textAlign = 'center'; g.textBaseline = 'top';
   lines.forEach((l, i) => g.fillText(l, cx, y + pad * .7 + i * f * 1.15));
   g.textBaseline = 'bottom'; g.globalAlpha = 1;
 }

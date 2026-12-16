@@ -6,16 +6,16 @@
 <title>Échos d'Aubrume</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&text=0123456789&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;700&family=DotGothic16&family=Jacquard+12&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <canvas id="cv"></canvas>
 
 <div id="hud" class="hidden">
-  <div id="party" class="frame"></div>
-  <div id="mini" class="frame"><div class="zone"></div><div class="goal"></div><canvas width="176" height="132"></canvas><div class="online"></div></div>
+  <div id="lcol"><div id="goal" class="frame"><i class="fly"></i><span class="t"></span></div><div id="party" class="frame"></div></div>
+  <div id="mini" class="frame"><div class="zone"></div><canvas width="176" height="132"></canvas><div class="legend"><span><i style="background:#ffffff"></i>Toi</span><span><i style="background:#9a6fe0"></i>Portail</span><span><i style="background:#e6c25a"></i>Coffre</span><span><i style="background:#c4503f"></i>Écho</span></div><div class="online"></div></div>
   <div id="chat" class="frame"><button class="ctog" type="button">Chat</button><div class="log"></div><form><input maxlength="100" placeholder="Entrée pour écrire..."><button>Envoyer</button></form></div>
   <div id="hotbar" class="frame">
     <button data-w="team"><kbd>E</kbd>Équipe</button>
@@ -42,8 +42,8 @@
   </div>
 </div>
 
-<div id="title" class="hidden">
-  <div class="logo">ÉCHOS<span>d'Aubrume</span></div>
+<div id="title" class="hidden"><div class="mist"></div><div class="flies"></div>
+  <div class="logo">Échos<span>d'Aubrume</span></div>
   <div class="tbody"></div>
   <p class="credit">Monstres, personnages et fonds : projet libre Tuxemon (CC BY-SA 4.0 et CC BY), voir les crédits.</p>
 </div>
@@ -55,5 +55,6 @@
 <script src="extra.js"></script>
 <script src="tower.js"></script>
 <script src="story.js"></script>
+<script src="mondes.js"></script>
 </body>
 </html>

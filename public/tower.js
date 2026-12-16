@@ -7,7 +7,7 @@ const CFG = {
   checkpoints: [10, 20, 30, 40],                // seules sauvegardes (+ le sommet)
   haltes: [5, 15, 25, 35, 45],                  // Halte des Dresseurs après ces étages
   bossHp: { 15: 4, 30: 5, 45: 6, 50: 8 },       // gardiens : multiplicateur de PV
-  lvl: fl => Math.round(3 + fl * 1.4 + fl * fl * .01), // niveau des Échos par étage (1:4, 2:6, 10:18, 30:54, 50:98)
+  lvl: fl => Math.round(3 + fl * 1.05 + fl * fl * .016), // niveau des Échos par étage (1:4, 4:7, 10:15, 30:49, 50:96)
   cycleLvl: 15,                                 // niveaux en plus à chaque ascension terminée
   elite: .02,                                   // +2 % de stats par étage pour les Échos de la tour
   size: [[44, 34, 7], [52, 40, 9], [60, 46, 11], [66, 50, 12], [72, 54, 14]], // largeur, hauteur, salles par tranche de 10 étages
@@ -15,10 +15,12 @@ const CFG = {
   ai: {
     calmFloors: 3,                              // étages 1 à 3 : Échos calmes
     calmAggro: .2,                              // part d'Échos agressifs sur ces étages
-    detect: fl => fl <= 3 ? 3 : Math.min(11, 5 + fl * .12),      // portée de détection (cases)
-    chase: fl => fl <= 3 ? 45 : Math.min(1200, 240 + fl * 18),    // poursuite après t'avoir perdu de vue (images)
-    step: fl => fl <= 3 ? 12 : Math.max(5, 9 - fl * .08),         // images par case en poursuite (toi : 8 en marchant, 4 en courant)
-    think: fl => fl <= 3 ? 14 : Math.max(1, 6 - fl * .1),         // délai entre deux décisions
+    detect: fl => fl <= 3 ? 3 : Math.min(9, 3 + fl * .1),        // portée de détection (cases)
+    chase: fl => fl <= 3 ? 45 : Math.min(900, 150 + fl * 12),     // poursuite après t'avoir perdu de vue (images)
+    step: fl => fl <= 3 ? 12 : Math.max(6.5, 10 - fl * .07),      // images par case en poursuite (toi : 8 en marchant, 4 en courant)
+    think: fl => fl <= 3 ? 14 : Math.max(2, 7 - fl * .1),         // délai entre deux décisions
+    leash: 9,                                   // distance max depuis sa place avant d'abandonner
+    spot: 30,                                   // délai entre le « ! » et le début de la poursuite (images)
   },
   mana: { base: 20, perLvl: .25, regen: 2, status: 4, cost: p => Math.max(0, Math.round((p - 40) / 4)) }, // PM max = base + niveau x perLvl ; coût : 40 gratuit, 70 = 8, 95 = 14
   capture: { min: .01, max: .95, margin: 8, pow: 4 },  // au-delà de (ton meilleur niveau + margin), la capture s'effondre

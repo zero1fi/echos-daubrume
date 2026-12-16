@@ -1,6 +1,6 @@
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; overflow: hidden; background: #0e0c16; }
-body { font-family: Silkscreen, "Pixelify Sans", monospace; color: #efe9ff; font-size: 17px; user-select: none; -webkit-user-select: none; }
+body { font-family: "DotGothic16", "Pixelify Sans", monospace; color: #efe9ff; font-size: 17px; user-select: none; -webkit-user-select: none; }
 #cv { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; cursor: pointer; }
 img, canvas { image-rendering: pixelated; }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -338,7 +338,7 @@ body::before, body::after { content: ''; position: fixed; left: 0; right: 0; hei
 body::before { top: 0; } body::after { bottom: 0; }
 body.cine::before, body.cine::after { height: 9vh; }
 body.cine #hud { opacity: 0; pointer-events: none; transition: opacity .4s; }
-#caption { position: fixed; left: 50%; top: 14vh; translate: -50% 0; z-index: 9; font: 700 clamp(18px, 2.6vw, 30px) Silkscreen, "Pixelify Sans", monospace; color: #f4ecd8; text-shadow: 3px 3px 0 #0b0912, -1px -1px 0 #0b0912; letter-spacing: .02em; opacity: 0; transition: opacity .45s; pointer-events: none; text-align: center; white-space: nowrap; -webkit-font-smoothing: none; }
+#caption { position: fixed; left: 50%; top: 14vh; translate: -50% 0; z-index: 9; font: 700 clamp(18px, 2.6vw, 30px) "DotGothic16", "Pixelify Sans", monospace; color: #f4ecd8; text-shadow: 3px 3px 0 #0b0912, -1px -1px 0 #0b0912; letter-spacing: .02em; opacity: 0; transition: opacity .45s; pointer-events: none; text-align: center; white-space: nowrap; -webkit-font-smoothing: none; }
 #caption.show { opacity: 1; }
 body.souvenir #cv { filter: sepia(.65) saturate(.85) contrast(1.05) brightness(1.03); }
 body.souvenir #cv + * { }
@@ -348,12 +348,12 @@ body.chill #hud .frame { opacity: .35; transition: opacity .6s; }
 #runes { position: fixed; inset: 0; z-index: 12; display: grid; place-items: center; background: #0b0912b0; animation: rin .25s; }
 #runes.out { opacity: 0; transition: opacity .3s; }
 #runes .rbox { background: #2a2440; border: 4px solid #0b0912; outline: 3px solid #8a7ab0; border-radius: 6px; padding: 18px 26px 14px; text-align: center; color: #f4ecd8; }
-#runes h3 { margin: 0 0 12px; font: 700 20px Silkscreen, "Pixelify Sans", monospace; }
+#runes h3 { margin: 0 0 12px; font: 700 20px "DotGothic16", "Pixelify Sans", monospace; }
 #runes .reels { display: flex; gap: 14px; }
 #runes .reel { width: 92px; height: 92px; background: #16121f; border: 4px solid #0b0912; border-radius: 4px; display: grid; place-items: center; }
 #runes .reel.on { background: #3a3058; box-shadow: inset 0 0 0 3px #b9a0ff; }
 #runes .reel img { width: 66px; height: 66px; image-rendering: pixelated; }
-#runes p { margin: 12px 0 0; font: 700 16px Silkscreen, "Pixelify Sans", monospace; min-height: 1.2em; }
+#runes p { margin: 12px 0 0; font: 700 16px "DotGothic16", "Pixelify Sans", monospace; min-height: 1.2em; }
 #runes.jackpot .rbox { animation: jack .5s 3; }
 @keyframes rin { from { opacity: 0; } }
 @keyframes jack { 50% { outline-color: #ffd54a; transform: scale(1.04); } }
@@ -372,3 +372,31 @@ img.skin { width: 32px; height: 64px; image-rendering: pixelated; object-fit: co
 #chat.min { width: auto; padding: 8px; }
 #chat.min .log, #chat.min form { display: none; }
 #chat.min .ctog { margin: 0; }
+
+/* retour à la ligne des dialogues */
+#dialog .body { flex: 1; min-width: 0; }
+#dialog .text, #bmsg { overflow-wrap: break-word; word-break: normal; white-space: normal; min-width: 0; }
+#bmsg { overflow-y: auto; padding-right: 30px; }
+.bbottom > * { min-width: 0; }
+#mini .legend { display: none; margin-top: 6px; font-size: .75em; color: var(--ink); gap: 2px 4px; flex-wrap: wrap; justify-content: center; align-items: center; max-width: 176px; }
+body.indun #mini .legend { display: flex; }
+#mini .legend i { width: 8px; height: 8px; border: 1px solid #0b0912; margin-left: 6px; }
+
+/* écrans étroits (portrait) */
+@media (max-width: 620px) {
+  body { font-size: 14px; }
+  #party { width: calc(56vw - 18px); padding: 8px; top: 8px; left: 8px; }
+  #mini { top: 8px; right: 8px; padding: 6px; width: calc(44vw - 18px); }
+  #mini .zone { font-size: .9em; padding: 1px 4px; }
+  #mini .goal { font-size: .8em; margin-bottom: 4px; }
+  #mini canvas { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+  #mini .online { display: none; }
+  #hotbar { left: 8px; right: 8px; transform: none; bottom: 8px; padding: 5px; gap: 4px; justify-content: space-between; }
+  #hotbar button { padding: 6px 6px; flex: 1; min-width: 0; font-size: .9em; }
+  #hotbar kbd { display: none; }
+  #chat { left: 8px; bottom: 62px; width: calc(100vw - 16px); }
+  #chat.min { width: auto; }
+  #dialog { bottom: 62px; width: calc(100vw - 16px); padding: 12px; gap: 10px; }
+  #dialog .face { width: 56px; height: 56px; }
+}
+#chat:not(:focus-within) { background-color: rgba(246, 241, 224, .82); }

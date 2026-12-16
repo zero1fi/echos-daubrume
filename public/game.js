@@ -3,7 +3,7 @@
 const $ = s => document.querySelector(s);
 const cv = $('#cv'), g = cv.getContext('2d');
 const bcv = $('#bcv'), bg = bcv.getContext('2d');
-const FONT = 'Silkscreen, "Pixelify Sans", monospace';
+const FONT = '"Chiffres", "Pixelify Sans", monospace';
 
 // ---------- outils
 const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -175,17 +175,21 @@ const NPCS = {
     { id: 'ysolde', name: 'Ysolde', skin: 'magician', x: 8, y: 8, dir: 'down', talk: async () => {
       save.bag.lanterne = Math.max(save.bag.lanterne, 5); save.bag.potion = Math.max(save.bag.potion, 5); healAll();
       await say(`Ysolde : Te revoilà, ${save.name}. Je soigne tes Échos et je remplis ton sac.`);
-      await say(save.best ? `Ysolde : Étage ${save.best} de la tour... Plus haut que moi à ton âge.` : 'Ysolde : La tour est au nord, après la Route 1. Ne la fais pas attendre.');
+      const w = save.story?.wipes || 0;
+      if (w && !save.story.consol) { save.story.consol = 1; await say("Ysolde : Elle t'a recraché, hein. Moi aussi, la première fois. J'ai pleuré trois jours."); await say("Ysolde : Ton père est tombé plus souvent que tu ne crois. Il remontait quand même. Mange, dors, et tu y retournes."); }
+      else if (save.flags.lina && !save.best && !save.story?.ylina) { (save.story ||= {}).ylina = 1; await say("Ysolde : Lina est venue se plaindre que tu lui as fait peur à ses poissons. Bien joué."); }
+      else await say(save.best ? `Ysolde : Étage ${save.best} de la tour... Plus haut que moi à ton âge.` : "Ysolde : La tour, c'est au nord, après la Route 1. Reste sur le chemin, dans les herbes ça mord.");
     } },
     { id: 'vieux', name: 'Vieil Armand', skin: 'monk', x: 20, y: 12, dir: 'left', lines: ["Vieil Armand : Quand j'étais petit, la brume s'arrêtait à la rivière.", "Vieil Armand : Ton père est monté, et il n'est jamais redescendu. N'y va pas en croyant que c'est un jeu."] },
     { id: 'enfant', name: 'Lou', skin: 'childactor', x: 14, y: 15, dir: 'up', lines: ["Lou : Ma sœur dit que le feu craint l'eau, que l'eau craint la plante et que la plante craint le feu.", "Lou : Et l'ombre ? Elle craint le vent, je crois."] },
   ],
   route: [
-    { id: 'lina', name: 'Pêcheuse Lina', skin: 'fisher', x: 12, y: 12, dir: 'left', trainer: true, team: () => save.starter === 'braisille' ? [['musaraille', 4]] : [['flaquette', 4]],
-      pre: 'Tu as fait fuir tout le poisson ! Tu vas me le payer.', post: "D'accord, d'accord... Va pêcher ailleurs." },
+    { id: 'lina', name: 'Pêcheuse Lina', skin: 'fisher', x: 12, y: 12, dir: 'left', trainer: true, team: () => save.starter === 'braisille' ? [['musaraille', 4], ['pipeau', 4]] : [['flaquette', 4], ['pipeau', 4]],
+      pre: 'Tu as fait fuir tout le poisson ! Tu vas me le payer.', post: "D'accord, d'accord... Va pêcher ailleurs.",
+      lines: () => [save.story?.wipes ? "Pêcheuse Lina : La tour t'a mis une raclée ? Ça arrive. Mon frère n'a jamais passé le deuxième." : save.best ? `Pêcheuse Lina : Étage ${save.best} ? Moi j'ose même pas mettre un pied dedans.` : "Pêcheuse Lina : Ton père ? Il est parti par là. On l'a jamais revu descendre."] },
   ],
   tour: [
-    { id: 'veilleur', name: 'Veilleur Aubin', skin: 'knight', x: 14, y: 15, dir: 'down', talk: async () => { healAll(); await say('Veilleur Aubin : Repose-toi. Tes Échos sont soignés. La tour ne dort jamais, elle.'); } },
+    { id: 'veilleur', name: 'Veilleur Aubin', skin: 'knight', x: 14, y: 15, dir: 'down', talk: async () => { healAll(); await say('Veilleur Aubin : Repose-toi. Tes Échos sont soignés. La tour ne dort jamais, elle.'); await say(pick(["Veilleur Aubin : Ça fait vingt ans que je garde cette porte. J'ai vu ton père passer. Il m'a dit « à demain ».", "Veilleur Aubin : Si t'as peur dedans, c'est normal. Ceux qui ont pas peur, je les revois pas.", "Veilleur Aubin : Le portail violet, au bout de chaque étage. Cherche-le avant de faire le malin.", "Veilleur Aubin : Les coffres, c'est comme les gens. La plupart sont honnêtes. Pas tous."])); } },
     { id: 'mira', name: 'Mira', skin: 'florist', x: 5, y: 17, dir: 'right', lines: ["Mira : On dit qu'il y a au moins cinquante étages. Personne n'est jamais revenu du cinquantième. On ne sauvegarde que tous les dix.", 'Mira : Ouvre les coffres. Certains rendent fou de joie, d\'autres mordent.', 'Mira : Les autres dresseurs que tu croises ici grimpent aussi. Regarde le classement.'] },
   ],
 };
@@ -214,7 +218,8 @@ function press(k) {
   pressed[k] = true;
 }
 addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT') { if (e.key === 'Escape') e.target.blur(); return; }
+  if (e.target.tagName === 'INPUT' && e.target.closest('#chat') && !e.target.value && e.key === ' ') { e.preventDefault(); e.target.blur(); }
+  else if (e.target.tagName === 'INPUT') { if (e.key === 'Escape') e.target.blur(); return; }
   const k = keyOf(e); if (!k) return;
   e.preventDefault(); if (!e.repeat) press(k); keys[k] = true;
   if (['up', 'down', 'left', 'right'].includes(k)) { P.path = null; P.goal = null; }
@@ -384,10 +389,12 @@ function spotted() {
   }
 }
 function interact() {
+  if (!npcAt(P.x + DIRS[P.dir][0], P.y + DIRS[P.dir][1]) && !dunAt(P.x + DIRS[P.dir][0], P.y + DIRS[P.dir][1])) { const d = Object.keys(DIRS).find(k => npcAt(P.x + DIRS[k][0], P.y + DIRS[k][1]) || dunAt(P.x + DIRS[k][0], P.y + DIRS[k][1])); if (d) P.dir = d; }
   const fx = P.x + DIRS[P.dir][0], fy = P.y + DIRS[P.dir][1], n = npcAt(fx, fy), t = tileAt(fx, fy);
   if (n) return script(async () => {
     n.dir = OPP[P.dir];
     if (n.trainer && !save.flags[n.id]) return trainerEvent(n, false);
+    if (n.trainer && typeof n.lines === 'function') { await say(`${n.name} : ${n.post}`); for (const l of n.lines()) await say(l); return; }
     if (n.trainer) return say(`${n.name} : ${n.post}`);
     if (n.talk) return n.talk();
     for (const l of n.lines) await say(l);
@@ -462,7 +469,7 @@ async function chooseAction() {
   $('#bmsg').innerHTML = `<div class="t">Que doit faire ${esc(nm(B.me))} ?</div>`;
   const c = await menu([{ label: 'Attaque', value: 'fight', cls: 'c-red center' }, { label: 'Sac', value: 'bag', cls: 'c-yel center' }, { label: 'Échos', value: 'mons', cls: 'c-grn center' }, { label: 'Fuite', value: 'run', cls: 'c-blu center' }]);
   if (c === 'fight') {
-    const mp = curMp(B.me), list = B.me.moves.map(k => { const [n, t, p] = MOVES[k], c = mpCost(k); return { html: `<span>${esc(n)}<small style="color:#fffc">${TYPES[t][0]}, ${p ? 'puiss. ' + p : 'effet'}, ${c ? c + ' PM' : 'gratuit'}</small></span>`, value: k, disabled: c > mp, style: `background:${TYPES[t][1]};border-color:#fff6` }; });
+    const mp = curMp(B.me), list = B.me.moves.map(k => { const [n, t, p] = MOVES[k], c = mpCost(k), ef = p ? eff(t, SP[B.foe.id].types) : 1, et = ef > 1 ? '<em class="ef up">Super efficace</em>' : ef < 1 ? '<em class="ef down">Peu efficace</em>' : ''; return { html: `<span class="mv"><i class="ty" style="background:${TYPES[t][1]}"></i>${esc(n)}${et}<small>${TYPES[t][0]}, ${p ? 'puiss. ' + p : 'effet'}, ${c ? c + ' PM' : 'gratuit'}</small></span>`, value: k, disabled: c > mp, cls: 'move' }; });
     if (list.every(o => o.disabled)) list.push({ html: '<span>Lutte<small style="color:#fffc">Plus de PM, coup de base</small></span>', value: 'lutte', style: 'background:#8f8a6a' });
     const mv = await menu(list, { cancel: true });
     return mv && { kind: 'move', move: mv };
@@ -556,6 +563,7 @@ async function doMove(side, key) {
   let d = ((2 * A.lvl / 5 + 2) * mv[2] * atk / def) / 50 + 2;
   if (SP[A.id].types.includes(mv[1])) d *= 1.5;
   d = Math.max(1, Math.floor(d * e * (crit ? 1.5 : 1) * (.85 + Math.random() * .15)));
+  if (side === 'foe' && typeof foeDmg === 'function') d = foeDmg(d, D);
   B.anim.hit = { side: os, t: tick, type: mv[1] }; sfx(TYPE_SFX[mv[1]], .5); D.hp = Math.max(0, D.hp - d);
   await until(() => B.dh[os] === D.hp);
   if (crit) await say('Coup critique !', 650);
@@ -567,9 +575,9 @@ async function faint(side) {
   if (side === 'foe') {
     B.hideFoe = true; seen(B.foe.id, 2); await say(`${lbl('foe')} est K.O. !`, 700);
     await gainXp();
-    if (B.tr && B.fi < B.foeTeam.length - 1) {
+    if ((B.tr || B.multi) && B.fi < B.foeTeam.length - 1) {
       B.fi++; B.foe = B.foeTeam[B.fi]; B.dh.foe = B.foe.hp; B.st.foe = { atk: 0, def: 0 }; B.anim = {}; B.hideFoe = false; B.inF = tick;
-      seen(B.foe.id); await say(`${B.tr.name} envoie ${nm(B.foe)} !`, 700); return 'next';
+      seen(B.foe.id); await say(B.tr ? `${B.tr.name} envoie ${nm(B.foe)} !` : `${nm(B.foe)} prend le relais !`, 700); return 'next';
     }
     if (B.tr) await say(`Tu as battu ${B.tr.name} !`);
     return 'win';
@@ -646,7 +654,8 @@ function openInfo(w) {
   if (w === 'pc') return save.home?.pc && openPC();
   if (w === 'rec') {
     const b = openWin('Classement de la Tour');
-    b.innerHTML = `<div class="hint">Ton record : étage ${save.best || 0}</div>` + (net.records.length ? net.records.slice(0, 15).map((r, i) => `<div class="row"><b style="color:#c83828;width:28px">${i + 1}.</b><span class="g">${esc(r.name)}</span><span>étage ${r.floor}</span></div>`).join('') : `<div class="hint">${net.on ? 'Personne encore. Sois le premier.' : 'Classement en ligne indisponible : lance le serveur.'}</div>`);
+    if (save.best && !net.records.some(r => r.name === save.name)) { net.records.push({ name: save.name, floor: save.best }); net.records.sort((a, b) => b.floor - a.floor); netRecord(); }
+    b.innerHTML = `<div class="hint">Ton record : étage ${save.best || 0}</div>` + (net.records.length ? net.records.slice(0, 15).map((r, i) => `<div class="row rk${i < 3 ? i + 1 : ''}"><b class="rank">${i + 1}</b><span class="g">${esc(r.name)}</span><span>étage ${r.floor}</span></div>`).join('') : `<div class="hint">${net.on ? 'Personne encore. Sois le premier.' : 'Classement en ligne indisponible : lance le serveur.'}</div>` + onlineList());
   } else if (w === 'credits') {
     const b = openWin('Crédits');
     b.innerHTML = `<p style="line-height:1.5">Jeu, histoire et noms : Échos d'Aubrume.<br><br>Sprites des monstres, des personnages et fonds de combat : projet libre <a href="https://github.com/Tuxemon/Tuxemon" target="_blank" rel="noopener">Tuxemon</a>, sous licences CC BY-SA 4.0 et CC BY. Auteurs : Mike Bramson, Sanglorian, Leo et la communauté Tuxemon.<br><br>Musiques : JRPG Collection 1 et 2 de Yubatake (CC BY 3.0, OpenGameArt). Bruitages : Kelvin Shadewing (CC BY 3.0), wubitog (CC0), broumbroum (CC BY 3.0), Mike Koenig (CC BY 3.0). Meubles et objets : ArMM1998 et la communauté Tuxemon.<br><br><a href="CREDITS-Tuxemon.md" target="_blank">Liste complète des auteurs</a></p>`;
@@ -669,18 +678,23 @@ function drawMini(force) {
   x.drawImage(m.mini, 0, 0);
   const dot = (px, py, col, r) => { x.fillStyle = '#0b0912'; x.fillRect(ox + px * s + s / 2 - r - 1, oy + py * s + s / 2 - r - 1, r * 2 + 2, r * 2 + 2); x.fillStyle = col; x.fillRect(ox + px * s + s / 2 - r, oy + py * s + s / 2 - r, r * 2, r * 2); };
   x.fillStyle = '#8a5a30'; for (const o of m.objs) x.fillRect(ox + o.x * s, oy + o.y * s, o.w * s, o.h * s);
-  if (DG && save.map === 'donjon') { dot(DG.stairs[0], DG.stairs[1], '#b9a0ff', 3); for (const c of DG.chests) dot(c.x, c.y, '#f3c64a', 2); for (const o of DG.mobs) dot(o.x, o.y, '#e84838', o.boss ? 3 : 2); }
-  for (const n of npcs()) dot(n.x, n.y, n.trainer && !save.flags[n.id] ? '#e84838' : '#f3c64a', 2);
-  for (const o of Object.values(net.others)) if (o.map === netMap()) dot(o.px / 16, o.py / 16, '#8fd0de', 2);
+  if (DG && save.map === 'donjon') { dot(DG.stairs[0], DG.stairs[1], '#9a6fe0', 3); for (const c of DG.chests) dot(c.x, c.y, '#e6c25a', 2); for (const o of DG.mobs) dot(o.x, o.y, '#c4503f', o.boss ? 3 : 2); }
+  for (const n of npcs()) dot(n.x, n.y, n.trainer && !save.flags[n.id] ? '#c4503f' : '#d9b878', 2);
+  for (const o of Object.values(net.others)) if (o.map === netMap()) dot(o.px / 16, o.py / 16, '#6fe3c1', 2);
   dot(P.x, P.y, '#ffffff', 3);
 }
 
+function onlineList() {
+  const os = Object.values(net.others); if (!os.length) return '';
+  const where = m => /^d\d+_/.test(m) ? 'Tour, étage ' + m.slice(1).split('_')[0] : MAPS[m]?.name || m;
+  return `<div class="hint" style="margin-top:14px">En ligne maintenant</div>` + os.map(o => `<div class="row"><span class="g">${esc(o.name)}</span><span>${esc(where(o.map))}</span></div>`).join('') + `<div class="hint" style="margin-top:8px">Clique sur un joueur près de toi pour lui donner des pièces, un objet ou proposer un échange. Au gardien d'un étage, tu peux l'appeler en renfort.</div>`;
+}
 // ---------- réseau (multijoueur)
 const net = { bubbles: {}, on: false, id: Math.random().toString(36).slice(2, 10), others: {}, records: [], chat: [], last: '' };
 function netStart() {
   if (location.protocol === 'file:') return;
   const es = new EventSource('/events?id=' + net.id);
-  es.onopen = () => { net.on = true; renderChat(); };
+  es.onopen = () => { net.on = true; renderChat(); if (save?.best) netRecord(); };
   es.onerror = () => { net.on = false; };
   es.addEventListener('init', e => { const d = JSON.parse(e.data); net.records = d.records; net.chat = d.chat; renderChat(); });
   es.addEventListener('dm', e => onDM(JSON.parse(e.data)));
@@ -775,7 +789,7 @@ function drawWorld() {
   const behind = ents.filter(e => e.skin || e.mob).map(e => e.mob ? mobPos(e.mob) : [e.x, e.y]);
   const labels = [];
   for (const e of ents) {
-    if (e.tree) { const s = OBJ[e.tree], hid = behind.some(([x, y]) => Math.abs(x - e.tx * 16) < 22 && y < e.ty * 16 && y > e.ty * 16 - 44); if (hid) g.globalAlpha = .45; const op = (x, y) => tileAt(x, y) !== 'T', l = op(e.tx - 1, e.ty), r = op(e.tx + 1, e.ty); blit(g, s[0], s[1], s[2], s[3], s[4], (e.tx * 16 - (l && !r ? 0 : r && !l ? 16 : 8)) * Z - cam.x, (e.ty * 16 + (op(e.tx, e.ty - 1) ? 48 : 22) - s[4]) * Z - cam.y, Z); g.globalAlpha = 1; continue; }
+    if (e.tree) { const s = OBJ[e.tree], hid = behind.some(([x, y]) => Math.abs(x - e.tx * 16) < 22 && y < e.ty * 16 && y > e.ty * 16 - 44); if (hid) g.globalAlpha = .45; const op = (x, y) => tileAt(x, y) !== 'T', l = op(e.tx - 1, e.ty), r = op(e.tx + 1, e.ty); blit(g, s[0], s[1], s[2], s[3], s[4], (e.tx * 16 - (l && !r ? 0 : r && !l ? 16 : 8)) * Z - cam.x, (e.ty * 16 + (op(e.tx, e.ty + 1) ? 20 : op(e.tx, e.ty - 1) ? 48 : 22) - s[4]) * Z - cam.y, Z); g.globalAlpha = 1; continue; }
     if (e.chest) { drawChest(e.chest, T); continue; }
     if (e.mob) { drawMob(e.mob, labels, T); continue; }
     if (e.obj) { const o = e.obj, s = OBJ[o.k]; blit(g, s[0], s[1], s[2], s[3], s[4], (o.x * 16 + (o.w * 16 - s[3]) / 2) * Z - cam.x, ((o.y + o.h) * 16 - s[4]) * Z - cam.y, Z); if (o.label) drawSign(o); continue; }
@@ -791,11 +805,11 @@ function drawWorld() {
   const fs = Math.round(5.5 * Z);
   for (const [e, x, y0] of labels) {
     if (!e.name) continue;
-    const y = e.foe ? y0 : y0 + Math.round(T * .3);
+    const y = e.foe && !e.npc ? y0 : y0 + Math.round(T * .58);
     g.font = `700 ${fs}px ${FONT}`;
     const label = e.name + (e.b ? ' (en combat)' : ''), w = g.measureText(label).width + fs;
-    g.fillStyle = '#0b0912b0'; g.fillRect(x + T / 2 - w / 2, y - T - fs * 1.5, w, fs * 1.3);
-    g.fillStyle = e.me ? '#ffffff' : e.foe ? '#ff8a7a' : e.npc ? '#f3c64a' : '#8fe0ee'; g.fillText(label, x + T / 2, y - T - fs * .25);
+    g.fillStyle = 'rgba(16,24,43,.78)'; g.fillRect(x + T / 2 - w / 2, y - T - fs * 1.5, w, fs * 1.3);
+    g.fillStyle = e.me ? '#6fe3c1' : e.foe ? '#e07a6a' : e.npc ? '#d9b878' : '#ece0c4'; g.fillText(label, x + T / 2, y - T - fs * .25);
     const bu = net.bubbles[e.name]; if (bu && !e.npc && Date.now() < bu.until) drawBubble(bu, x + T / 2, y - T - fs * 1.7, fs);
     if (e.alert) { g.font = `700 ${fs * 2}px ${FONT}`; g.fillStyle = '#e84838'; g.fillText('!', x + T / 2, y - T - fs * 1.7); }
   }
@@ -817,13 +831,13 @@ function drawBattle() {
   if (B.floor) { c.fillStyle = '#1a103070'; c.fillRect(0, 0, W, Hh); }
   const slide = Math.max(0, 30 - (tick - B.t0)) * 14;
   const shadow = (x, y, rx) => { c.fillStyle = '#0005'; c.beginPath(); c.ellipse(x, y, rx, rx * .22, 0, 0, 7); c.fill(); };
-  shadow(560 - slide, 214, 90); shadow(200 + slide, 318, 120);
+  shadow(560 - slide, 180, 90); shadow(200 + slide, 296, 110);
   const sf = B.inF && tick - B.inF < 16 ? (16 - (tick - B.inF)) * 12 : 0;
-  if (!B.hideFoe) monDraw(B.foe.id, false, 560 - slide + sf, 222, 3, 'foe');
-  if (B.lant) { let lx = 560; if (B.anim.shake && tick - B.anim.shake < 24) lx += Math.sin((tick - B.anim.shake) / 3) * 8; lantern(lx, 212); }
+  if (!B.hideFoe) monDraw(B.foe.id, false, 560 - slide + sf, 188, 2.6, 'foe');
+  if (B.lant) { let lx = 560; if (B.anim.shake && tick - B.anim.shake < 24) lx += Math.sin((tick - B.anim.shake) / 3) * 8; lantern(lx, 178); }
   else if (B.anim.throw && tick - B.anim.throw < 34) { const p = (tick - B.anim.throw) / 34; lantern(170 + 390 * p, 280 - 70 * p - Math.sin(p * Math.PI) * 140); }
   const si = B.inT && tick - B.inT < 16 ? (16 - (tick - B.inT)) * 14 : 0;
-  if (!B.hideMe) monDraw(B.me.id, true, 200 - si + slide, 320, 3.6, 'me');
+  if (!B.hideMe) monDraw(B.me.id, true, 200 - si + slide, 302, 3, 'me');
   const f = tick - flash; if (f < 12) { c.fillStyle = `rgba(255,255,255,${1 - f / 12})`; c.fillRect(0, 0, W, Hh); }
   plates();
 }
@@ -863,8 +877,8 @@ async function title() {
   $('#hud').classList.add('hidden'); $('#title').classList.remove('hidden');
   const old = loadSave(), tb = $('#title .tbody');
   const choice = await new Promise(res => {
-    tb.innerHTML = (old ? `<button class="btn gold" data-v="cont"><span>Continuer<small>${esc(old.name)}, record étage ${old.best || 0}</small></span></button>` : '') + '<button class="btn center" data-v="new">Nouvelle partie</button>';
-    tb.querySelectorAll('button').forEach(b => b.onclick = () => res(b.dataset.v));
+    tb.innerHTML = (old ? `<button class="btn gold" data-v="cont"><span>Continuer<small>${esc(old.name)}, record étage ${old.best || 0}</small></span></button>` : '') + '<button class="btn center" data-v="new">Nouvelle partie</button><button class="btn center" data-v="rec">Classement</button>';
+    tb.querySelectorAll('button').forEach(b => b.onclick = () => b.dataset.v === 'rec' ? openInfo('rec') : res(b.dataset.v));
     curMenu = { key: k => { if (k === 'a') res(old ? 'cont' : 'new'); } };
   });
   curMenu = null; $('#title').classList.add('hidden');
@@ -928,7 +942,7 @@ async function intro() {
 
 (async () => {
   await new Promise(r => document.readyState === 'loading' ? addEventListener('DOMContentLoaded', r) : r());
-  try { await Promise.all([document.fonts.load('16px "Pixelify Sans"'), document.fonts.load('16px Silkscreen', '0123456789')]); } catch {}
+  try { await Promise.all([document.fonts.load('16px "Pixelify Sans"'), document.fonts.load('700 16px "Pixelify Sans"'), document.fonts.load('16px DotGothic16'), document.fonts.load('16px "Jacquard 12"'), document.fonts.load('16px Chiffres', '0123456789')]); } catch {}
   const all = Object.values(NPCS).flat().map(n => n.skin);
   await Promise.all([...new Set(CORE_SP.map(id => SP[id].art))].map(a => loadImg('mon/' + a)).concat(
     [...SKINS, ...all].map(s => loadImg('walk/' + s)), ['adventurer', 'heroine', ...all].map(s => loadImg('face/' + s)), ['grass', 'forest', 'night_forest', 'cavern'].map(b => loadImg('bg/' + b)), ['outdoor', 'nature', 'houses', 'big', 'signs', 'objects', 'interior'].map(t => loadImg('tiles/' + t)), ['snow', 'night_snow', 'sunset', 'night_valley', 'night_plain', 'night_desert', 'cave'].map(b => loadImg('bg/' + b)), Object.values(ITEM_ICON).concat(['good_penny', 'yellow-key']).map(i => loadImg('items/' + i)), ['miner', 'postboy'].map(s => loadImg('walk/' + s).then(() => loadImg('face/' + s))), loadImg('walk/rogue'), loadImg('face/rogue')));
