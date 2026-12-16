@@ -33,7 +33,7 @@ const isBoss = id => THEMES.some(t => t?.boss === id);
   for (const id of Object.keys(SP)) if (SP[id].rar == null) SP[id].rar = isBoss(id) ? 4 : STARTERS.includes(id) ? 2 : 0;
 })();
 const _catch = catchChance;
-catchChance = (f, mult) => clamp(_catch(f, mult) * CFG.rarity.catch[SP[f.id].rar || 0], CFG.capture.min, CFG.capture.max);
+catchChance = (f, mult) => !B.floor && save.team.length + (save.box || []).length < 2 ? 1 : clamp(_catch(f, mult) * CFG.rarity.catch[SP[f.id].rar || 0], CFG.capture.min, CFG.capture.max);
 
 Object.assign(ITEMS, { cloche: ['Cloche de fuite', 'Fuite garantie, même face à plus fort'] });
 ITEM_ICON.cloche = 'marble'; POCKETS[1][1].push('cloche');
@@ -529,6 +529,8 @@ async function outfits() {
 async function traderEvent() {
   await say("Troqueuse Maëlle : J'échange un Écho contre un autre de même rareté, au même niveau. Les rares coûtent cher, évidemment.");
   const list = allMons().filter(m => save.team.length > 1 || !save.team.includes(m));
+  if (!list.length) return say("Troqueuse Maëlle : Tu n'as qu'un seul Écho, je ne vais pas te le prendre. Reviens quand tu en auras attrapé un deuxième.");
+  if (!(save.coins > 0)) await say('Troqueuse Maëlle : Et prévois des pièces. Les coffres de la tour en donnent.');
   const i = await menu(list.map((m, i) => ({ html: `<img src="${icon(m.id)}" alt=""><span>${esc(nm(m))} N.${m.lvl}<small>${RN(m.id)}</small></span>`, value: i + 1 })).concat({ label: 'Partir', value: 0, cls: 'center' }), { title: 'Quel Écho échanger ?' });
   if (!i) return;
   const mine = list[i - 1], r = SP[mine.id].rar || 0, price = CFG.rarity.trade[r] + mine.lvl * CFG.rarity.tradeLvl, reach = Math.max(10, (save.best || 0) + 5);
@@ -666,6 +668,8 @@ async function pickStake(k, need) {
     return it ? { k, it } : null;
   }
   const list = allMons().filter(m => save.team.length > 1 || !save.team.includes(m));
+  if (!list.length) return say("Troqueuse Maëlle : Tu n'as qu'un seul Écho, je ne vais pas te le prendre. Reviens quand tu en auras attrapé un deuxième.");
+  if (!(save.coins > 0)) await say('Troqueuse Maëlle : Et prévois des pièces. Les coffres de la tour en donnent.');
   const i = await menu(list.map((m, i) => monOpt(m, i + 1)).concat({ label: 'Annuler', value: 0, cls: 'center' }), { title: 'Quel Écho tu mises ?' });
   return i ? { k, mon: list[i - 1] } : null;
 }
@@ -795,3 +799,22 @@ function drawGroundFast(m, x0, y0, x1, y1, T, wf) {
   if (bx >= ax && by >= ay) g.drawImage(c, (ax + GM) * 16, (ay + GM) * 16, (bx - ax + 1) * 16, (by - ay + 1) * 16, ax * T - cam.x, ay * T - cam.y, (bx - ax + 1) * T, (by - ay + 1) * T);
   if (ax > x0 || ay > y0 || bx < x1 || by < y1) for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (tx < ax || tx > bx || ty < ay || ty > by) drawGround(g, m, tileAt(tx, ty), tx, ty, tx * T - cam.x, ty * T - cam.y, Z, wf);
 }
+
+// ---------- objectif et chat repliable
+function goalText() {
+  if (!save?.team?.length) return '';
+  const fl = save.flags || {};
+  if (save.map === 'donjon' && DG) return 'Trouve l\'escalier de l\'étage ' + DG.fl;
+  if (save.map === 'nuit') return 'Le portail mène à l\'étage 31';
+  if (save.team.length + (save.box || []).length < 2 && !fl.lina) return 'Attrape un Écho dans les herbes de la Route 1 (au nord)';
+  if (!fl.lina) return 'Bats la pêcheuse Lina sur la Route 1';
+  if (!save.best) return 'Entre dans la Tour de Brume, au bout de la Route 1';
+  return 'Dépasse ton record : étage ' + save.best;
+}
+setInterval(() => { const g = $('#mini .goal'); if (!g) return; const t = goalText(); if (g.textContent !== (t ? 'Objectif : ' + t : '')) g.textContent = t ? 'Objectif : ' + t : ''; }, 500);
+(() => {
+  const c = $('#chat'), b = c && c.querySelector('.ctog'); if (!b) return;
+  const set = v => { c.classList.toggle('min', v); b.textContent = v ? 'Chat' : 'Réduire'; localStorage.setItem('echos_chat', v ? '0' : '1'); };
+  b.onclick = () => set(!c.classList.contains('min'));
+  set(localStorage.getItem('echos_chat') !== '1');
+})();

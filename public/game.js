@@ -3,7 +3,7 @@
 const $ = s => document.querySelector(s);
 const cv = $('#cv'), g = cv.getContext('2d');
 const bcv = $('#bcv'), bg = bcv.getContext('2d');
-const FONT = '"Pixelify Sans", monospace';
+const FONT = 'Silkscreen, "Pixelify Sans", monospace';
 
 // ---------- outils
 const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -129,7 +129,7 @@ function drawGround(ctx, m, ch, x, y, dx, dy, k, wf) {
   if (ch === 'F') return tile(ctx, 'outdoor', 6 + (x & 1), y & 1, dx, dy, k);
   tile(ctx, 'outdoor', gr[0], gr[1], dx, dy, k);
   if (ch === ',') ctx.drawImage(TALL, dx, dy, 16 * k, 16 * k);
-  else if (ch === 'S') blit(ctx, 'signs', 0, 0, 16, 16, dx, dy, k);
+  else if (ch === 'S') blit(ctx, 'signs', 32, 0, 16, 16, dx, dy, k);
 }
 
 // ---------- cartes
@@ -181,7 +181,7 @@ const NPCS = {
     { id: 'enfant', name: 'Lou', skin: 'childactor', x: 14, y: 15, dir: 'up', lines: ["Lou : Ma sœur dit que le feu craint l'eau, que l'eau craint la plante et que la plante craint le feu.", "Lou : Et l'ombre ? Elle craint le vent, je crois."] },
   ],
   route: [
-    { id: 'lina', name: 'Pêcheuse Lina', skin: 'fisher', x: 12, y: 12, dir: 'left', trainer: true, team: () => [['flaquette', 5], ['flaquette', 5]],
+    { id: 'lina', name: 'Pêcheuse Lina', skin: 'fisher', x: 12, y: 12, dir: 'left', trainer: true, team: () => save.starter === 'braisille' ? [['musaraille', 4]] : [['flaquette', 4]],
       pre: 'Tu as fait fuir tout le poisson ! Tu vas me le payer.', post: "D'accord, d'accord... Va pêcher ailleurs." },
   ],
   tour: [
@@ -205,7 +205,7 @@ const KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight
 const keyOf = e => KEYMAP[e.key.length === 1 ? e.key.toLowerCase() : e.key];
 const keys = {}, pressed = {};
 function press(k) {
-  if (k === 'enter') { if (msg || curMenu || mode !== 'world') k = 'a'; else { $('#chat input').focus(); return; } }
+  if (k === 'enter') { if (msg || curMenu || mode !== 'world') k = 'a'; else { const ch = $('#chat'); if (ch.classList.contains('min')) ch.querySelector('.ctog').click(); $('#chat input').focus(); return; } }
   if (msg) { if (k === 'a' || k === 'b') advance(); return; }
   if (curMenu) { curMenu.key(k); return; }
   if (k === 'b' && !$('#win').classList.contains('hidden')) return closeWin();
@@ -271,7 +271,9 @@ function menu(items, { cols = 2, cancel = false, title = '', wide = false } = {}
     let sel = Math.max(0, items.findIndex(i => !i.disabled));
     const upd = () => btns.forEach((b, i) => b.classList.toggle('sel', i === sel)); upd();
     const move = d => { const n = sel + d; if (n >= 0 && n < items.length) sel = n; upd(); };
+    const t0 = performance.now(), slow = !inBattle && items.length > 1 ? 450 : 0;
     curMenu = { key(k) {
+      if ((k === 'a' || k === 'b') && performance.now() - t0 < slow) return;
       if (k === 'left') move(-1); else if (k === 'right') move(1); else if (k === 'up') move(-c); else if (k === 'down') move(c);
       else if (k === 'a' && !items[sel].disabled) done(items[sel].value); else if (k === 'b' && cancel) done(null);
     } };
@@ -370,7 +372,8 @@ function arrived() {
   P.calm = (P.calm || 0) + 1;
   if (tileAt(P.x, P.y) === ',' && P.calm > 6 && Math.random() < .07 && map().wild) {
     P.calm = 0;
-    const [id, a, b] = pick(map().wild(P.y));
+    const first = save.map === 'route' && save.team.length + (save.box || []).length < 2 && Math.random() < .6;
+    const [id, a, b] = first ? ['grignon', 4, 4] : pick(map().wild(P.y));
     script(() => fight({ wild: mkMon(id, rand(a, b)) }));
   }
 }
@@ -429,15 +432,15 @@ async function fight(o) {
 let B = null, E = null;
 const lbl = s => s === 'me' ? nm(B.me) : `${nm(B.foe)} ${B.wild ? 'sauvage' : 'ennemi'}`;
 function openBattle() { $('#battle').classList.remove('hidden'); }
-function closeBattle() { $('#battle').classList.add('hidden'); $('#bmsg').innerHTML = ''; $('#bact').innerHTML = ''; B = null; E = null; mode = 'world'; netSend(true); music(mapMusic()); }
+function closeBattle() { if (save) delete save.inFight; $('#battle').classList.add('hidden'); $('#bmsg').innerHTML = ''; $('#bact').innerHTML = ''; B = null; E = null; mode = 'world'; netSend(true); music(mapMusic()); }
 async function battle(o) {
   const team = save.team;
   B = { wild: !o.trainer, tr: o.trainer, foeTeam: o.trainer ? o.trainer.team : [o.wild], fi: 0, ally: o.ally, mi: team.findIndex(m => m.hp > 0), st: { me: { atk: 0, def: 0 }, foe: { atk: 0, def: 0 } },
     dh: {}, anim: {}, noRun: o.noRun, boss: o.boss, floor: o.floor, hideMe: true, hideFoe: false, bg: o.bg || (o.floor ? (o.boss ? 'cavern' : 'night_forest') : map().bg) };
-  await Promise.all([...B.foeTeam, ...team].map(m => loadMon(m.id)));
+  await Promise.race([Promise.all([...B.foeTeam, ...team].map(m => loadMon(m.id))), sleep(4000)]);
   for (const m of B.foeTeam) m.mp ??= maxMp(m);
   B.foe = B.foeTeam[0]; B.me = team[B.mi]; seen(B.foe.id); music(o.boss ? 'boss' : 'combat'); B.dh.foe = B.foe.hp; B.dh.me = B.me.hp;
-  mode = 'battle'; P.path = null;
+  mode = 'battle'; P.path = null; save.inFight = B.tr ? 'tr' : 'wild'; store();
   await fade(async () => { openBattle(); B.t0 = tick; });
   netSend(true);
   await sleep(500);
@@ -489,6 +492,7 @@ function aiPick() {
 async function runTurn(act) {
   const r0 = await runTurn0(act);
   if (B) for (const m of [B.me, B.foe]) if (m && m.hp > 0) m.mp = Math.min(maxMp(m), curMp(m) + CFG.mana.regen);
+  store();
   return r0;
 }
 async function runTurn0(act) {
@@ -711,8 +715,8 @@ function resize() { let d = Math.min(devicePixelRatio || 1, 2); if (innerWidth *
 addEventListener('resize', resize); resize();
 function loop(t) {
   acc += Math.min(100, t - last); last = t;
-  while (acc >= 1000 / 60) { update(); acc -= 1000 / 60; tick++; }
-  draw(); requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
+  try { while (acc >= 1000 / 60) { update(); acc -= 1000 / 60; tick++; } draw(); } catch (e) { acc = 0; if (!loop.err) { loop.err = 1; console.error(e); } }
 }
 function update() {
   if (msg && !msg.done) {
@@ -730,7 +734,7 @@ function update() {
     o.px += clamp(dx, -1.6, 1.6); o.py += clamp(dy, -1.6, 1.6); o.mov = dx || dy; if (o.mov) o.step += .08;
   }
   if (DG && save?.map === 'donjon') for (const o of DG.mobs) if (o.t < 1.25) o.t = Math.min(1.25, o.t + 1 / (o.stepF || 11));
-  if (B) for (const s of ['me', 'foe']) {
+  if (B && B.me && B.foe) for (const s of ['me', 'foe']) {
     const m = s === 'me' ? B.me : B.foe, mx = stat(m, 'hp'), d = m.hp - B.dh[s];
     if (d) B.dh[s] += clamp(d, -Math.max(.5, mx / 50), Math.max(.5, mx / 50)); if (Math.abs(m.hp - B.dh[s]) < .5) B.dh[s] = m.hp;
   }
@@ -785,8 +789,9 @@ function drawWorld() {
   storyDraw();
   g.textAlign = 'center'; g.textBaseline = 'bottom';
   const fs = Math.round(5.5 * Z);
-  for (const [e, x, y] of labels) {
+  for (const [e, x, y0] of labels) {
     if (!e.name) continue;
+    const y = e.foe ? y0 : y0 + Math.round(T * .3);
     g.font = `700 ${fs}px ${FONT}`;
     const label = e.name + (e.b ? ' (en combat)' : ''), w = g.measureText(label).width + fs;
     g.fillStyle = '#0b0912b0'; g.fillRect(x + T / 2 - w / 2, y - T - fs * 1.5, w, fs * 1.3);
@@ -798,6 +803,7 @@ function drawWorld() {
 
 // ---------- dessin du combat (canvas 768x324, fond x3)
 function drawBattle() {
+  if (B && (!B.me || !B.foe)) return;
   const c = bg, W = 768, Hh = 324; c.imageSmoothingEnabled = false;
   if (E) {
     c.fillStyle = '#100c1c'; c.fillRect(0, 0, W, Hh);
@@ -817,7 +823,7 @@ function drawBattle() {
   if (B.lant) { let lx = 560; if (B.anim.shake && tick - B.anim.shake < 24) lx += Math.sin((tick - B.anim.shake) / 3) * 8; lantern(lx, 212); }
   else if (B.anim.throw && tick - B.anim.throw < 34) { const p = (tick - B.anim.throw) / 34; lantern(170 + 390 * p, 280 - 70 * p - Math.sin(p * Math.PI) * 140); }
   const si = B.inT && tick - B.inT < 16 ? (16 - (tick - B.inT)) * 14 : 0;
-  if (!B.hideMe) monDraw(B.me.id, true, 200 - si + slide, 340, 4, 'me');
+  if (!B.hideMe) monDraw(B.me.id, true, 200 - si + slide, 320, 3.6, 'me');
   const f = tick - flash; if (f < 12) { c.fillStyle = `rgba(255,255,255,${1 - f / 12})`; c.fillRect(0, 0, W, Hh); }
   plates();
 }
@@ -863,7 +869,13 @@ async function title() {
   });
   curMenu = null; $('#title').classList.add('hidden');
   if (choice === 'cont') { save = old; save.box ||= []; startWorld(); return; }
-  if (old && !confirm('Effacer ta partie actuelle et recommencer ?')) return title();
+  if (old) {
+    $('#title').classList.remove('hidden'); tb.innerHTML = `<div class="hint" style="margin-bottom:10px">Ta partie de ${esc(old.name)} (record étage ${old.best || 0}) sera effacée.</div><button class="btn c-red center" data-v="1">Effacer et recommencer</button><button class="btn center" data-v="0">Retour</button>`;
+    const ok = await new Promise(res => { tb.querySelectorAll('button').forEach(b => b.onclick = () => res(b.dataset.v === '1')); curMenu = { key: k => { if (k === 'b') res(false); } }; });
+    curMenu = null; $('#title').classList.add('hidden');
+    if (!ok) return title();
+    localStorage.removeItem(SAVE_KEY);
+  }
   await intro();
 }
 function startWorld() {
@@ -875,10 +887,12 @@ function startWorld() {
   place(save.map, save.x, save.y, save.dir || 'down');
   if (!walkable(P.x, P.y)) { const h = save.heal || { map: 'bourg', x: 6, y: 8 }; place(h.map, h.x, h.y, 'down'); }
   updateHUD(true); renderChat();
+  if (save.inFight) { delete save.inFight; store(); script(() => say('Le combat a été interrompu. Tes Échos gardent leurs blessures.', 1400)); }
 }
 async function intro() {
   mode = 'intro';
   await introScene();
+  document.getElementById('caption')?.classList.remove('show'); document.body.classList.remove('cine');
   await say("Ysolde : Tu es réveillé ? Tu as encore rêvé de lui, je le vois à ta tête.");
   await say("Ysolde : Ton père, Aldric, était le meilleur dresseur de Cendrebourg. Il y a dix ans, il est entré dans la Tour de Brume. Il n'est jamais ressorti.");
   await say("Ysolde : Personne ne sait s'il est encore en vie. Personne ne sait non plus combien d'étages compte cette tour.");
@@ -907,13 +921,14 @@ async function intro() {
   await script(async () => {
     await say(`${save.name} reçoit ${SP[pickId].name} !`);
     await say('Ysolde : Prends aussi 5 Lanternes et 5 Potions. La Route 1 part au nord du village, la tour est au bout.');
+    await say("Ysolde : Dans les hautes herbes, des Échos sauvages t'attendent. Le premier que tu croiseras se laissera attraper, lance-lui une Lanterne. Un Écho plante, ce serait parfait contre la pêcheuse de la route.");
     await say('Ysolde : Clique où tu veux aller. Si tes Échos sont fatigués, frappe à ma porte. Bonne route.');
   });
 }
 
 (async () => {
   await new Promise(r => document.readyState === 'loading' ? addEventListener('DOMContentLoaded', r) : r());
-  try { await document.fonts.load(`16px ${FONT}`); } catch {}
+  try { await Promise.all([document.fonts.load('16px "Pixelify Sans"'), document.fonts.load('16px Silkscreen', '0123456789')]); } catch {}
   const all = Object.values(NPCS).flat().map(n => n.skin);
   await Promise.all([...new Set(CORE_SP.map(id => SP[id].art))].map(a => loadImg('mon/' + a)).concat(
     [...SKINS, ...all].map(s => loadImg('walk/' + s)), ['adventurer', 'heroine', ...all].map(s => loadImg('face/' + s)), ['grass', 'forest', 'night_forest', 'cavern'].map(b => loadImg('bg/' + b)), ['outdoor', 'nature', 'houses', 'big', 'signs', 'objects', 'interior'].map(t => loadImg('tiles/' + t)), ['snow', 'night_snow', 'sunset', 'night_valley', 'night_plain', 'night_desert', 'cave'].map(b => loadImg('bg/' + b)), Object.values(ITEM_ICON).concat(['good_penny', 'yellow-key']).map(i => loadImg('items/' + i)), ['miner', 'postboy'].map(s => loadImg('walk/' + s).then(() => loadImg('face/' + s))), loadImg('walk/rogue'), loadImg('face/rogue')));
