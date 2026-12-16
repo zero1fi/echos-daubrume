@@ -58,6 +58,9 @@ function openSettings() {
       <div class="srow"><span>Son</span><button class="btn" data-a="mute">${AUD.on ? 'Activé' : 'Coupé'}</button><b></b></div>
       <h3>Texte</h3>
       <div class="speeds">${SPEEDS.map(([n, v]) => `<button class="btn ${SET.speed === v ? 'sel' : ''}" data-sp="${v}">${n}</button>`).join('')}</div>
+      <h3>Graphismes</h3>
+      <div class="speeds">${[['auto', 'Auto'], ['low', 'Petit PC'], ['mid', 'Moyen'], ['high', 'Gros PC']].map(([v, n]) => `<button class="btn ${GFX.pick === v ? 'sel' : ''}" data-gfx="${v}">${n}</button>`).join('')}</div>
+      <p class="hint">${esc(NAV)} détecté, ${/swiftshader|llvmpipe|software|basic render|aucun/i.test(GPU) ? 'sans carte graphique active' : 'carte graphique active'}. Réglage utilisé : ${{ low: 'Petit PC', mid: 'Moyen', high: 'Gros PC' }[GFX.key]}.${GFX.key === 'low' ? ' Brume allégée, 30 images par seconde.' : ''}</p>
       <h3>Autre</h3>
       <div class="speeds"><button class="btn" data-a="credits">Crédits</button><button class="btn" data-a="reset">Touches par défaut</button></div>
     </section>
@@ -66,6 +69,7 @@ function openSettings() {
     </section></div>`;
   b.querySelectorAll('input[type=range]').forEach(i => i.oninput = () => { SET[i.dataset.s] = +i.value; i.nextElementSibling.textContent = i.value; applySettings(); if (i.dataset.s === 'vs') tone(660, .08); });
   b.querySelectorAll('[data-sp]').forEach(x => x.onclick = () => { SET.speed = +x.dataset.sp; applySettings(); openSettings(); });
+  b.querySelectorAll('[data-gfx]').forEach(x => x.onclick = () => { SET.gfx = x.dataset.gfx; GFX.down = null; setGfx(SET.gfx); applySettings(); openSettings(); });
   b.querySelector('[data-a=mute]').onclick = () => toggleSound();
   b.querySelector('[data-a=credits]').onclick = () => openInfo('credits');
   b.querySelector('[data-a=reset]').onclick = () => { SET.binds = { ...DEFBINDS }; applySettings(); openSettings(); };

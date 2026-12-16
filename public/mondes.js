@@ -213,7 +213,7 @@ drawGroundFast = (m, x0, y0, x1, y1, T, wf) => {
 const _drawMobW = drawMob;
 drawMob = (o, labels, T) => {
   if (o.amb) return; // caché dans les herbes
-  if (o.corrupt || o.shiny) { g.save(); g.filter = o.corrupt ? 'hue-rotate(250deg) saturate(1.7) brightness(.8)' : 'sepia(.6) saturate(2.5) brightness(1.15)'; }
+  if (o.corrupt || o.shiny) { g.save(); if (GFX.glow) g.filter = o.corrupt ? 'hue-rotate(250deg) saturate(1.7) brightness(.8)' : 'sepia(.6) saturate(2.5) brightness(1.15)'; }
   _drawMobW(o, labels, T);
   if (o.corrupt || o.shiny) g.restore();
 };

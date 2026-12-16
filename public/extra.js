@@ -57,20 +57,24 @@ function sheetFor(name) {
   if (!TSHEET[k]) { const c = mkCanvas(im.width, im.height), x = c.getContext('2d'); x.filter = th.filter; x.drawImage(im, 0, 0); TSHEET[k] = c; }
   return TSHEET[k];
 }
+// halos en cache : un dégradé dessiné une fois, puis recopié (bien plus léger que recréer le dégradé à chaque image)
+const HALO = {};
+function halo(col, a = 1) { const k = col + a; if (HALO[k]) return HALO[k]; const c = mkCanvas(64, 64), x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(1, `rgba(${col},0)`); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return HALO[k] = c; }
+function vignette(W, H, dark) { const k = W + 'x' + H + dark; if (vignette.k === k) return vignette.c; const c = mkCanvas(W, H), x = c.getContext('2d'), vg = x.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, H * .95); vg.addColorStop(0, '#0000'); vg.addColorStop(1, dark ? '#000a' : '#0004'); x.fillStyle = vg; x.fillRect(0, 0, W, H); vignette.k = k; return vignette.c = c; }
 function drawMood(th) {
-  const W = cv.width, H = cv.height, t = tick, P2 = (n, f) => { for (let i = 0; i < n; i++) f(i, ((i * 7919) % 1000) / 1000, ((i * 104729) % 1000) / 1000); };
+  const W = cv.width, H = cv.height, t = tick, P2 = (n, f) => { n = Math.max(1, Math.round(n * GFX.part)); for (let i = 0; i < n; i++) f(i, ((i * 7919) % 1000) / 1000, ((i * 104729) % 1000) / 1000); };
   if (th.tint) { g.globalAlpha = th.tint[1]; g.fillStyle = th.tint[0]; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
-  const vg = g.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, H * .95); vg.addColorStop(0, '#0000'); vg.addColorStop(1, th.tint ? '#000a' : '#0004'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  g.drawImage(vignette(W, H, !!th.tint), 0, 0);
   const z = Z;
   if (th.fx === 'redmoon') drawMoon('red', W, H);
   if (th.fx === 'storm') { g.strokeStyle = '#a8c0ff55'; g.lineWidth = z * .6; g.beginPath(); P2(110, (i, a, b) => { const y = (b * H + t * 14 * z) % H, x = (a * W - t * 3 * z) % W; g.moveTo((x + W) % W, y); g.lineTo((x + W) % W - 3 * z, y + 10 * z); }); g.stroke(); const k = (t + 40) % 260; if (k < 9 && k % 4 < 2) { g.fillStyle = '#e8f0ff70'; g.fillRect(0, 0, W, H); } }
   if (th.fx === 'eclipse') drawMoon('eclipse', W, H);
   if (th.fx === 'stars') P2(80, (i, a, b) => { const k = (Math.sin(t / 25 + i * 1.7) + 1) / 2; g.fillStyle = `rgba(255,${230 + (i % 3) * 8},255,${.2 + k * .7})`; const s2 = (i % 4 ? 1 : 2) * z; g.fillRect(a * W, b * H, s2, s2); });
   if (th.fx === 'embers') P2(60, (i, a, b) => { const y = H - (b * H + t * (.6 + a) * z) % H, x = (a * W + Math.sin(t / 30 + i) * 20 * z) % W, k = (Math.sin(t / 9 + i) + 1) / 2; g.fillStyle = `rgba(255,${120 + k * 100 | 0},40,${.5 + k * .5})`; g.fillRect(x, y, z * 1.5, z * 1.5); });
-  if (th.fx === 'fireflies' || th.fx === 'wisps') P2(th.fx === 'wisps' ? 18 : 30, (i, a, b) => { const x = (a * W + Math.sin(t / 90 + i) * 60 * z) % W, y = (b * H + Math.cos(t / 110 + i * 2) * 40 * z) % H, k = (Math.sin(t / 20 + i * 3) + 1) / 2, col = th.fx === 'wisps' ? '190,150,255' : '255,240,140', r = (th.fx === 'wisps' ? 3 : 1.5) * z; const gg = g.createRadialGradient(x, y, 0, x, y, r * 4); gg.addColorStop(0, `rgba(${col},${.9 * k})`); gg.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gg; g.fillRect(x - r * 4, y - r * 4, r * 8, r * 8); });
+  if (th.fx === 'fireflies' || th.fx === 'wisps') P2(th.fx === 'wisps' ? 18 : 30, (i, a, b) => { const x = (a * W + Math.sin(t / 90 + i) * 60 * z) % W, y = (b * H + Math.cos(t / 110 + i * 2) * 40 * z) % H, k = (Math.sin(t / 20 + i * 3) + 1) / 2, col = th.fx === 'wisps' ? '190,150,255' : '255,240,140', r = (th.fx === 'wisps' ? 3 : 1.5) * z; g.globalAlpha = .9 * k; if (GFX.glow) g.drawImage(halo(col), x - r * 4, y - r * 4, r * 8, r * 8); else { g.fillStyle = `rgb(${col})`; g.fillRect(x - r / 2, y - r / 2, r, r); } g.globalAlpha = 1; });
   if (['leaves', 'autumn', 'ash', 'snow'].includes(th.fx)) P2(th.fx === 'snow' ? 90 : 40, (i, a, b) => { const sp = th.fx === 'ash' ? .25 : th.fx === 'snow' ? .5 : .7, y = (b * H + t * sp * z * (1 + a)) % H, x = (a * W + Math.sin(t / 40 + i) * 14 * z + t * .3 * z) % W; g.fillStyle = th.fx === 'snow' ? '#ffffffd0' : th.fx === 'ash' ? '#9a9090b0' : th.fx === 'autumn' ? ['#f0a030', '#d8602a', '#f8d050'][i % 3] : ['#6fbf5a', '#3f8f4a'][i % 2]; const s = (th.fx === 'snow' ? 1 + (i % 2) : 2) * z; g.fillRect(Math.round(x), Math.round(y), s, th.fx === 'leaves' || th.fx === 'autumn' ? z : s); });
   if (th.fx === 'blood') { g.fillStyle = '#c0102080'; P2(70, (i, a, b) => { const y = (b * H + t * 9 * z) % H, x = (a * W - t * 2 * z) % W; g.fillRect((x + W) % W, y, z, 6 * z); }); }
-  if (th.fx === 'fog' || th.fx === 'mist') P2(7, (i, a, b) => { const x = ((a * W + t * .4 * z * (i % 2 ? 1 : -1)) % (W + 400 * z) + W + 400 * z) % (W + 400 * z) - 200 * z, y = b * H, gg = g.createRadialGradient(x, y, 0, x, y, 160 * z); const c = th.fx === 'mist' ? '120,90,200' : '200,230,230'; gg.addColorStop(0, `rgba(${c},.22)`); gg.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gg; g.fillRect(x - 160 * z, y - 160 * z, 320 * z, 320 * z); });
+  if (th.fx === 'fog' || th.fx === 'mist') for (let i = 0; i < GFX.fog; i++) ((i, a, b) => { const x = ((a * W + t * .4 * z * (i % 2 ? 1 : -1)) % (W + 400 * z) + W + 400 * z) % (W + 400 * z) - 200 * z, y = b * H, im = halo(th.fx === 'mist' ? '120,90,200' : '200,230,230', .22); g.drawImage(im, x - 160 * z, y - 160 * z, 320 * z, 320 * z); })(i, ((i * 7919) % 1000) / 1000, ((i * 104729) % 1000) / 1000);
 }
 
 // ---------- génération d'un étage

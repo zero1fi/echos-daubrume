@@ -782,12 +782,33 @@ function netRecord() { if (net.on) fetch('/record', { method: 'POST', body: JSON
 // ---------- boucle
 let last = 0, acc = 0, Z = 3;
 const cam = { x: 0, y: 0 };
-function resize() { let d = Math.min(devicePixelRatio || 1, 2); if (innerWidth * innerHeight * d * d > 4.2e6) d = Math.sqrt(4.2e6 / (innerWidth * innerHeight)); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); Z = Math.max(2, Math.round(cv.height / (16 * 12))); }
-addEventListener('resize', resize); resize();
+// ---------- qualité graphique : auto (selon le navigateur et la machine), petit PC, moyen, gros PC
+const NAV = (() => { const u = navigator.userAgent; return /Firefox\//.test(u) ? 'Firefox' : /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : 'Autre'; })();
+const GPU = (() => { try { const c = document.createElement('canvas').getContext('webgl'), e = c?.getExtension('WEBGL_debug_renderer_info'); return c ? String(c.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : c.RENDERER)) : 'aucun'; } catch { return 'aucun'; } })();
+const GFX_LV = { low: { px: 1.1e6, dpr: 1, fps: 30, fog: 3, part: .4, glow: 0 }, mid: { px: 2.4e6, dpr: 1.5, fps: 60, fog: 5, part: .7, glow: 1 }, high: { px: 4.2e6, dpr: 2, fps: 60, fog: 7, part: 1, glow: 1 } };
+const GFX_ORDER = ['low', 'mid', 'high'];
+function autoGfx() {
+  const soft = /swiftshader|llvmpipe|software|basic render|aucun/i.test(GPU), cores = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 8;
+  if (soft || cores <= 2 || mem <= 2) return 'low';
+  // Firefox et Safari dessinent les dégradés du canvas plus lentement que Chrome et Edge
+  if (cores <= 4 || mem <= 4 || NAV === 'Firefox' || NAV === 'Safari') return 'mid';
+  return 'high';
+}
+const GFX = { pick: (() => { try { return JSON.parse(localStorage.getItem('echos_reglages'))?.gfx || 'auto'; } catch { return 'auto'; } })(), down: null, ft: [] };
+function setGfx(p) { GFX.pick = p; GFX.key = p === 'auto' ? (GFX.down || autoGfx()) : p; Object.assign(GFX, GFX_LV[GFX.key]); GFX.ft = []; if (typeof resize === 'function' && cv) resize(); }
+// en auto : si le jeu rame plusieurs secondes, on descend d'un cran
+function gfxWatch(dt) {
+  if (GFX.pick !== 'auto' || GFX.key === 'low' || document.hidden || dt > 250) return;
+  GFX.ft.push(dt); if (GFX.ft.length < 240) return;
+  const avg = GFX.ft.reduce((a, b) => a + b, 0) / GFX.ft.length; GFX.ft = [];
+  if (avg > 1000 / GFX.fps * 1.6) { GFX.down = GFX_ORDER[GFX_ORDER.indexOf(GFX.key) - 1]; setGfx('auto'); }
+}
+function resize() { let d = Math.min(devicePixelRatio || 1, GFX.dpr || 2), px = GFX.px || 4.2e6; if (innerWidth * innerHeight * d * d > px) d = Math.sqrt(px / (innerWidth * innerHeight)); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); Z = Math.max(2, Math.round(cv.height / (16 * 12))); }
+addEventListener('resize', resize); setGfx(GFX.pick);
 function loop(t) {
-  acc += Math.min(100, t - last); last = t;
+  const dt = t - last; acc += Math.min(100, dt); last = t;
   requestAnimationFrame(loop);
-  try { while (acc >= 1000 / 60) { update(); acc -= 1000 / 60; tick++; } draw(); } catch (e) { acc = 0; if (!loop.err) { loop.err = 1; console.error(e); } }
+  try { while (acc >= 1000 / 60) { update(); acc -= 1000 / 60; tick++; } if (t - (loop.dt || 0) >= 1000 / GFX.fps - 3) { gfxWatch(t - (loop.dt || t)); loop.dt = t; draw(); } } catch (e) { acc = 0; if (!loop.err) { loop.err = 1; console.error(e); } }
 }
 function update() {
   if (msg && !msg.done) {
