@@ -112,8 +112,8 @@ const OBJ = {
 };
 const TREES = ['tree', 'tree', 'pine', 'treeY', 'pineD'];
 const TALL = (() => { const c = mkCanvas(16, 16), x = c.getContext('2d'); for (const [a, b] of [[1, 2], [6, 0], [11, 3], [3, 8], [8, 7], [13, 9], [0, 12], [6, 12], [11, 13]]) { x.fillStyle = '#1f6b47'; x.fillRect(a, b + 1, 1, 3); x.fillRect(a + 2, b + 1, 1, 3); x.fillStyle = '#7ed99a'; x.fillRect(a + 1, b, 1, 4); x.fillStyle = '#2e8a5a'; x.fillRect(a, b + 4, 3, 1); } return c; })();
-const WALK = '.,=F';
-const MINICOL = { '.': '#4fb77a', ',': '#2e8a5a', '=': '#e2c98e', '~': '#3f6fd2', T: '#1f5a3a', F: '#7fd890', S: '#b88a50' };
+const WALK = '.,=FH';
+const MINICOL = { '.': '#4fb77a', ',': '#2e8a5a', '=': '#e2c98e', '~': '#3f6fd2', T: '#1f5a3a', H: '#1f5a3a', F: '#7fd890', S: '#b88a50' };
 const hsh = (x, y) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
 function drawGround(ctx, m, ch, x, y, dx, dy, k, wf) {
   if (m.inside) return drawInside(ctx, m, ch, x, y, dx, dy, k);
@@ -442,7 +442,7 @@ async function battle(o) {
   netSend(true);
   await sleep(500);
   if (B.boss) await say(`Le gardien ${nm(B.foe)} bloque l'escalier !`);
-  else if (B.wild) await say(`Un ${nm(B.foe)} sauvage apparaît !`);
+  else if (B.wild) await say(`Un ${nm(B.foe)} sauvage apparaît !${rarTxt(B.foe)}`);
   else { await say(`${B.tr.name} veut se battre !`); await say(`${B.tr.name} envoie ${nm(B.foe)} !`, 700); }
   await sendOut(B.mi);
   let res;
@@ -661,7 +661,8 @@ function drawMini(force) {
   if (!save?.team.length || (!force && tick % 10)) return;
   const c = $('#mini canvas'), x = c.getContext('2d'), m = map(), s = Math.min(c.width / m.w, c.height / m.h), ox = (c.width - m.w * s) / 2, oy = (c.height - m.h * s) / 2;
   x.fillStyle = '#0b0912'; x.fillRect(0, 0, c.width, c.height);
-  for (let y = 0; y < m.h; y++) for (let i = 0; i < m.w; i++) { x.fillStyle = MINICOL[m.rows[y][i]]; x.fillRect(ox + i * s, oy + y * s, Math.ceil(s), Math.ceil(s)); }
+  if (!m.mini || m.mini.r !== m.rows) { const q = mkCanvas(c.width, c.height), qx = q.getContext('2d'); for (let y = 0; y < m.h; y++) for (let i = 0; i < m.w; i++) { qx.fillStyle = MINICOL[m.rows[y][i]] || '#1f5a3a'; qx.fillRect(ox + i * s, oy + y * s, Math.ceil(s), Math.ceil(s)); } m.mini = q; q.r = m.rows; }
+  x.drawImage(m.mini, 0, 0);
   const dot = (px, py, col, r) => { x.fillStyle = '#0b0912'; x.fillRect(ox + px * s + s / 2 - r - 1, oy + py * s + s / 2 - r - 1, r * 2 + 2, r * 2 + 2); x.fillStyle = col; x.fillRect(ox + px * s + s / 2 - r, oy + py * s + s / 2 - r, r * 2, r * 2); };
   x.fillStyle = '#8a5a30'; for (const o of m.objs) x.fillRect(ox + o.x * s, oy + o.y * s, o.w * s, o.h * s);
   if (DG && save.map === 'donjon') { dot(DG.stairs[0], DG.stairs[1], '#b9a0ff', 3); for (const c of DG.chests) dot(c.x, c.y, '#f3c64a', 2); for (const o of DG.mobs) dot(o.x, o.y, '#e84838', o.boss ? 3 : 2); }
@@ -706,7 +707,7 @@ function netRecord() { if (net.on) fetch('/record', { method: 'POST', body: JSON
 // ---------- boucle
 let last = 0, acc = 0, Z = 3;
 const cam = { x: 0, y: 0 };
-function resize() { const d = devicePixelRatio || 1; cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); Z = Math.max(2, Math.round(cv.height / (16 * 12))); }
+function resize() { let d = Math.min(devicePixelRatio || 1, 2); if (innerWidth * innerHeight * d * d > 4.2e6) d = Math.sqrt(4.2e6 / (innerWidth * innerHeight)); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); Z = Math.max(2, Math.round(cv.height / (16 * 12))); }
 addEventListener('resize', resize); resize();
 function loop(t) {
   acc += Math.min(100, t - last); last = t;
@@ -734,6 +735,7 @@ function update() {
     if (d) B.dh[s] += clamp(d, -Math.max(.5, mx / 50), Math.max(.5, mx / 50)); if (Math.abs(m.hp - B.dh[s]) < .5) B.dh[s] = m.hp;
   }
   if (save?.team.length) { updateHUD(); drawMini(); }
+  storyTick();
 }
 
 // ---------- dessin du monde
@@ -745,15 +747,16 @@ function draw() {
 function drawWorld() {
   const m = map(), T = 16 * Z;
   const ppx = (P.x * 16 + (P.tx - P.x) * P.prog) * Z, ppy = (P.y * 16 + (P.ty - P.y) * P.prog) * Z;
-  if (!save.team.length) { cam.x = Math.round((m.w * T - cv.width) / 2 + Math.sin(tick / 400) * T * 3); cam.y = Math.round((m.h * T - cv.height) / 2); }
+  if (CS.cam) { cam.x = Math.round(CS.cam[0] * T + T / 2 - cv.width / 2); cam.y = Math.round(CS.cam[1] * T + T / 2 - cv.height / 2); }
+  else if (!save.team.length) { cam.x = Math.round((m.w * T - cv.width) / 2 + Math.sin(tick / 400) * T * 3); cam.y = Math.round((m.h * T - cv.height) / 2); }
   else { cam.x = Math.round(ppx + T / 2 - cv.width / 2); cam.y = Math.round(ppy + T / 2 - cv.height / 2); }
   const wf = Math.floor(tick / 50) % 2;
   const x0 = Math.floor(cam.x / T) - 1, x1 = Math.floor((cam.x + cv.width) / T) + 1, y0 = Math.floor(cam.y / T) - 1, y1 = Math.floor((cam.y + cv.height) / T) + 3;
-  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) drawGround(g, m, tileAt(tx, ty), tx, ty, tx * T - cam.x, ty * T - cam.y, Z, wf);
+  drawGroundFast(m, x0, y0, x1, y1, T, wf);
   if (hover && mode === 'world' && !lock && save.team.length) { g.strokeStyle = isTarget(...hover) ? '#f3c64acc' : '#ffffff55'; g.lineWidth = Z; g.strokeRect(hover[0] * T - cam.x + Z / 2, hover[1] * T - cam.y + Z / 2, T - Z, T - Z); }
   if (marker && (P.path?.length || P.goal || P.moving)) { const k = (tick - marker.t) % 40 / 40; g.strokeStyle = `rgba(243,198,74,${1 - k})`; g.lineWidth = Z; g.beginPath(); g.ellipse(marker.x * T - cam.x + T / 2, marker.y * T - cam.y + T * .75, T * .2 + k * T * .3, T * .1 + k * T * .15, 0, 0, 7); g.stroke(); }
   const ents = [];
-  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (tileAt(tx, ty) === 'T' && !m.inside) ents.push({ y: ty * 16 - 1, tree: (curTheme()?.trees || TREES)[hsh(tx, ty) % (curTheme()?.trees || TREES).length], tx, ty });
+  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if ((tileAt(tx, ty) === 'T' || tileAt(tx, ty) === 'H') && !m.inside) ents.push({ y: ty * 16 - 1, tree: (curTheme()?.trees || TREES)[hsh(tx, ty) % (curTheme()?.trees || TREES).length], tx, ty });
   for (const o of m.objs) ents.push({ y: o.deco ? -1e9 : (o.y + o.h - 1) * 16, obj: o });
   const portal = DG && save.map === 'donjon' ? DG.stairs : save.map === 'halte' ? HALTE_PORTAL : null;
   if (portal) {
@@ -761,9 +764,9 @@ function drawWorld() {
     el(T * .62, `rgba(150,110,255,${.3 + k * .3})`); el(T * .46, '#2a1850'); el(T * (.12 + k * .22), '#b9a0ff');
     if (DG && save.map === 'donjon') { for (const c of DG.chests) ents.push({ y: c.y * 16, chest: c }); for (const o of DG.mobs) ents.push({ y: mobPos(o)[1], mob: o }); }
   }
-  for (const n of npcs()) ents.push({ x: n.x * 16, y: n.y * 16, skin: n.skin, dir: n.dir, f: 1, name: n.name, npc: true, alert: n.alert && tick - n.alert < 70, foe: n.trainer && !save.flags?.[n.id] });
-  for (const o of Object.values(net.others)) if (o.map === netMap()) ents.push({ x: o.px, y: o.py, skin: SKINS.includes(o.c) ? o.c : SKINS[0], dir: o.dir || 'down', f: o.mov ? [0, 1, 2, 1][Math.floor(o.step * 2) % 4] : 1, name: o.name, b: o.b });
-  if (save.team.length) ents.push({ x: ppx / Z, y: ppy / Z, skin: save.skin, dir: P.dir, f: P.moving ? [0, 1, 2, 1][Math.floor((P.step * 16 + P.prog) / 8) % 4] : 1, name: save.name, me: true });
+  for (const n of npcs()) ents.push({ x: n.px ?? n.x * 16, y: n.py ?? n.y * 16, skin: n.skin, dir: n.dir, f: n.f ?? 1, name: n.nolabel ? '' : n.name, npc: true, alert: n.alert && tick - n.alert < 70, foe: n.trainer && !save.flags?.[n.id] });
+  for (const o of Object.values(net.others)) if (o.map === netMap()) ents.push({ x: o.px, y: o.py, skin: IMG['walk/' + o.c] ? o.c : SKINS[0], dir: o.dir || 'down', f: o.mov ? [0, 1, 2, 1][Math.floor(o.step * 2) % 4] : 1, name: o.name, b: o.b });
+  if (save.team.length && !P.hide) ents.push({ x: ppx / Z, y: ppy / Z, skin: save.skin, dir: P.dir, f: P.moving ? [0, 1, 2, 1][Math.floor((P.step * 16 + P.prog) / 8) % 4] : 1, name: save.name, me: true });
   ents.sort((a, b) => a.y - b.y);
   const behind = ents.filter(e => e.skin || e.mob).map(e => e.mob ? mobPos(e.mob) : [e.x, e.y]);
   const labels = [];
@@ -779,9 +782,11 @@ function drawWorld() {
     labels.push([e, x, y]);
   }
   if (curTheme()) drawMood(curTheme());
+  storyDraw();
   g.textAlign = 'center'; g.textBaseline = 'bottom';
   const fs = Math.round(5.5 * Z);
   for (const [e, x, y] of labels) {
+    if (!e.name) continue;
     g.font = `700 ${fs}px ${FONT}`;
     const label = e.name + (e.b ? ' (en combat)' : ''), w = g.measureText(label).width + fs;
     g.fillStyle = '#0b0912b0'; g.fillRect(x + T / 2 - w / 2, y - T - fs * 1.5, w, fs * 1.3);
@@ -873,7 +878,7 @@ function startWorld() {
 }
 async function intro() {
   mode = 'intro';
-  await introAnim();
+  await introScene();
   await say("Ysolde : Tu es réveillé ? Tu as encore rêvé de lui, je le vois à ta tête.");
   await say("Ysolde : Ton père, Aldric, était le meilleur dresseur de Cendrebourg. Il y a dix ans, il est entré dans la Tour de Brume. Il n'est jamais ressorti.");
   await say("Ysolde : Personne ne sait s'il est encore en vie. Personne ne sait non plus combien d'étages compte cette tour.");

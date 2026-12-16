@@ -21,7 +21,7 @@ function send(ev, data, only) {
 
 function readBody(req, cb) {
   let b = '';
-  req.on('data', d => { b += d; if (b.length > 4000) req.destroy(); });
+  req.on('data', d => { b += d; if (b.length > 16000) req.destroy(); });
   req.on('end', () => { try { cb(JSON.parse(b)); } catch { cb(null); } });
 }
 

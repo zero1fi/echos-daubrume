@@ -19,7 +19,7 @@ function tone(f, d = .12, type = 'square', v = .06, f2) {
     g2.gain.setValueAtTime(v, t); g2.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g2).connect(ac.destination); o.start(t); o.stop(t + d + .02);
   } catch {}
 }
-const mapMusic = () => ({ maison: 'maison', halte: 'boutique', donjon: DG ? THEMES[DG.fl]?.music : 'donjon' })[save?.map] || 'village';
+const mapMusic = () => ({ maison: 'maison', nuit: 'maison', halte: 'boutique', donjon: DG ? THEMES[DG.fl]?.music : 'donjon' })[save?.map] || 'village';
 addEventListener('pointerdown', () => { if (AUD.on && AUD.cur?.paused) AUD.cur.play().catch(() => {}); else if (AUD.on && !AUD.cur && save?.team.length) music(mapMusic()); });
 function toggleSound() { AUD.on = !AUD.on; localStorage.setItem('echos_son', AUD.on ? '1' : '0'); if (AUD.on) { AUD.name = ''; music(mode === 'battle' ? 'combat' : mapMusic()); } else music(null); $('#hotbar [data-w="son"]').lastChild.textContent = AUD.on ? 'Son' : 'Muet'; }
 const TYPE_SFX = { feu: 'flamey.ogg', eau: 'bubble.ogg', plante: 'kick.ogg', foudre: 'zap1.ogg', roche: 'crumble.ogg', vent: 'tornado1.ogg', ombre: 'bite1.ogg', normal: 'kick.ogg' };
@@ -146,12 +146,10 @@ async function towerDoor() {
   if (!save.team.some(m => m.hp > 0)) return say("Tes Échos sont trop faibles. Va voir le Veilleur d'abord.");
   const cy = (save.cycle || 0) + 1;
   await say(`La porte de la tour respire doucement. Personne ne sait combien d'étages elle compte. On ne sauvegarde que tous les 10 étages : si tu tombes avant, tu perds tout ce que tu as gagné depuis.`);
-  const c = await menu([{ html: `<span>Entrer dans la tour<small>Ascension ${cy}, Échos sauvages dès le niveau ${lvlAt(1) - 1}</small></span>`, value: 1, cls: 'gold center' }, ...(save.ckpt ? [{ html: `<span>Reprendre à l'étage ${save.ckpt + 1}<small>${esc(THEMES[save.ckpt + 1].name)}, Échos niveau ${lvlAt(save.ckpt + 1)}</small></span>`, value: save.ckpt + 1, cls: 'c-red center' }] : []), { label: 'Pas maintenant', value: 0, cls: 'center' }], { cols: 1, title: 'Tour de Brume' });
+  const c = await menu([{ html: `<span>Entrer dans la tour<small>Ascension ${cy}, Échos sauvages dès le niveau ${lvlAt(1) - 1}</small></span>`, value: 1, cls: 'gold center' }, ...(save.ckpt ? [{ html: `<span>Reprendre à l'étage ${save.ckpt + 1}<small>${esc(THEMES[save.ckpt + 1].name)}, Échos niveau ${lvlAt(save.ckpt + 1)}</small></span>`, value: save.ckpt + 1, cls: 'c-red center' }] : []), { label: 'Pas maintenant', value: 0, cls: 'center' }, ...(save.flags.ville ? [{ html: `<span>Aller à Nocturne<small>La ville de l'étage 30, sans combat</small></span>`, value: 'ville', cls: 'center' }] : [])], { cols: 1, title: 'Tour de Brume' });
   if (!c) return;
-  save.run = {}; healAll();
-  if (save.home?.garde) { give('potion', 3); give('ether', 2); }
-  save.snap = JSON.stringify({ team: save.team, box: save.box, bag: save.bag, coins: save.coins || 0 });
-  music(null);
+  if (c === 'ville') return goCity();
+  startRun(); music(null);
   await goFloor(c);
   if (!save.flags.tuto) { save.flags.tuto = 1; await say("Chaque étage cache un portail violet. Les Échos qui rôdent te foncent dessus s'ils te voient. Ouvre les coffres : ils ne sont pas tous gentils."); }
 }
@@ -211,8 +209,8 @@ function mobFree(x, y) { return walkable(x, y) && !(x === P.x && y === P.y) && !
 function mobTick() {
   const fl = DG.fl, A = CFG.ai, det = A.detect(fl);
   for (const o of DG.mobs) {
-    if (o.aggro && !P.moving && o.t >= 1 && Math.abs(o.x - P.x) + Math.abs(o.y - P.y) === 1) { o.face = P.x > o.x ? 'right' : P.x < o.x ? 'left' : o.face; script(() => mobFight(o)); return true; }
-    if (o.boss || o.t < 1 || --o.cd > 0) continue;
+    if (o.aggro && !o.tame && !P.moving && o.t >= 1 && Math.abs(o.x - P.x) + Math.abs(o.y - P.y) === 1) { o.face = P.x > o.x ? 'right' : P.x < o.x ? 'left' : o.face; script(() => mobFight(o)); return true; }
+    if (o.boss || o.still || o.t < 1 || --o.cd > 0) continue;
     const dist = Math.abs(o.x - P.x) + Math.abs(o.y - P.y);
     if (o.aggro && dist <= det) { if (!o.seen) { o.seen = 1; o.alert = tick; o.cd = fl <= A.calmFloors ? 28 : 12; sfx(pick(['cry1.ogg', 'cry2.ogg', 'Growl1.wav']), .3); o.last = tick; continue; } o.last = tick; }
     const chasing = o.aggro && o.seen && tick - o.last < A.chase(fl);
@@ -239,7 +237,7 @@ function drawMob(o, labels, T) {
   g.save(); g.translate(bx, by - lift); if (o.face === 'right') g.scale(-1, 1);
   g.drawImage(monSheet(o.sp), 0, 0, 64, 64, -sw / 2, -sh * .94, sw, sh); g.restore();
   if (o.alert && tick - o.alert < 40) { g.fillStyle = '#e84838'; g.font = `700 ${9 * Z}px ${FONT}`; g.textAlign = 'center'; g.fillText('!', bx, by - sh - lift - 2 * Z); }
-  labels.push([{ name: (o.boss ? 'Gardien ' : '') + SP[o.sp].name + ' N.' + o.lvl, foe: true }, bx - T / 2, by - lift - sh * .62 + T]);
+  if (!o.nolabel) labels.push([{ name: (o.boss ? 'Gardien ' : '') + SP[o.sp].name + ' N.' + o.lvl, foe: true }, bx - T / 2, by - lift - sh * .62 + T]);
 }
 async function mobFight(o) {
   o.alert = tick; sfx(pick(['cry1.ogg', 'cry2.ogg', 'oddGrowl.ogg']), .4); await sleep(350);
@@ -457,7 +455,7 @@ async function openPC(sel) {
   sel ||= ids.find(i => dex[i]) || ids[0];
   const s = SP[sel], st = dex[sel] || 0, lab = ['Jamais vu', 'Vu', 'Battu', 'Capturé'][st];
   b.innerHTML = `<div class="pc"><div class="pcgrid">${ids.map(i => `<button data-id="${i}" class="${i === sel ? 'on' : ''} ${dex[i] ? '' : 'unk'}">${dex[i] ? `<img src="${icon(i)}" alt="">` : '<span class="q">?</span>'}</button>`).join('')}</div>
-  <div class="pcinfo">${st ? `<img class="big" src="${icon(sel)}" alt=""><h3>${esc(s.name)} ${tags(s.types)}</h3><p class="st">${lab}</p>${s.desc ? `<p>${esc(s.desc)}</p>` : ''}
+  <div class="pcinfo">${st ? `<img class="big" src="${icon(sel)}" alt=""><h3>${esc(s.name)} ${tags(s.types)} ${rarTag(sel)}</h3><p class="st">${lab}</p>${s.desc ? `<p>${esc(s.desc)}</p>` : ''}
   <div class="kv"><b>Faible contre</b><span>${tags(weakTo(s.types)) || 'rien'}</span></div><div class="kv"><b>Résiste à</b><span>${tags(resists(s.types)) || 'rien'}</span></div><div class="kv"><b>Fort contre</b><span>${tags(goodVs(s.types)) || 'rien'}</span></div>
   ${['PV', 'Attaque', 'Défense', 'Vitesse'].map((n, i) => `<div class="sbar"><span>${n}</span><i><em style="width:${Math.min(100, s.st[i] / 1.2)}%"></em></i><b>${s.st[i]}</b></div>`).join('')}` : `<div class="big q">?</div><h3>???</h3><p class="st">Jamais vu. Il rôde quelque part dans la tour.</p>`}</div></div>
   <div class="hint">${Object.keys(dex).length} sur ${ids.length} Échos connus</div>`;
@@ -556,9 +554,11 @@ async function playerMenu(o) {
     { html: '<span>Donner des pièces<small>Tu en as ' + (save.coins || 0) + '</small></span>', value: 'coins' },
     { html: '<span>Donner un objet<small>Depuis ton sac</small></span>', value: 'item' },
     { html: '<span>Proposer un échange<small>Un de tes Échos contre un des siens</small></span>', value: 'trade' },
+    ...(save.map === 'nuit' ? [{ html: '<span>Défier à l\'arène<small>Mise : pièces, objet ou Écho</small></span>', value: 'duel', cls: 'c-red' }] : []),
     ...(bossFl ? [{ html: '<span>Appeler en renfort<small>Pour battre le gardien à deux</small></span>', value: 'invite', cls: 'c-red' }] : []),
     { label: 'Fermer', value: 0, cls: 'center' }], { title: o.name });
   if (!c) return;
+  if (c === 'duel') return duelAsk(o);
   if (c !== 'invite' && inRun()) return say("Pas de don ni d'échange pendant une ascension. Fais-le en ville.");
   if (c === 'coins') {
     const n = await menu([10, 50, 100, 500].filter(n => n <= (save.coins || 0)).map(n => ({ label: n + ' pièces', value: n })).concat({ label: 'Annuler', value: 0, cls: 'center' }), { title: 'Combien ?' });
@@ -599,7 +599,7 @@ async function askDM(d) {
     return say(`Échange fait ! ${nm(got)} rejoint ton équipe.`, 1400);
   }
   if (d.t === 'invite') {
-    const fl = clamp(d.d.fl | 0, 1, 20);
+    const fl = clamp(d.d.fl | 0, 1, CFG.floors);
     if (!THEMES[fl]?.boss) return;
     if ((save.best || 0) < fl) return say(`${d.name} t'appelle à l'étage ${fl}, mais tu n'y es encore jamais monté.`);
     if (!save.team.some(m => m.hp > 0)) return say(`${d.name} t'appelle en renfort, mais tes Échos sont K.O.`);
