@@ -106,6 +106,9 @@ function genFloor(fl, seed) {
     if (R() < .5) { sx(); sy(); } else { sy(); sx(); } carve(x, y); };
   for (let i = 1; i < rooms.length; i++) link(rooms[i - 1], rooms[i]);
   for (let i = 2; i < rooms.length; i++) if (i === rooms.length - 1 || R() < .4) link(rooms[i - 2], rooms[i]); // boucles : toujours au moins deux chemins
+  // un arbre seul entre deux passages déborde sur les cases voisines : on le retire
+  const open = (x, y) => g2[y]?.[x] !== undefined && g2[y][x] !== 'T';
+  for (let k = 0, ch = 1; k < 4 && ch; k++) { ch = 0; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (g2[y][x] === 'T' && ((open(x - 1, y) && open(x + 1, y)) || (open(x, y - 1) && open(x, y + 1)))) { g2[y][x] = '='; ch = 1; } }
   const plain = rooms.filter(r => !r.hut), start = plain[0], end = plain.reduce((a, r) => Math.abs(r.cx - start.cx) + Math.abs(r.cy - start.cy) > Math.abs(a.cx - start.cx) + Math.abs(a.cy - start.cy) ? r : a, plain[1]);
   const objs = [], used = new Set(), mark = (x, y) => used.add(x + ',' + y), isUsed = (x, y) => used.has(x + ',' + y);
   mark(start.cx, start.cy); mark(end.cx, end.cy); mark(end.cx, end.cy + 1);
@@ -137,7 +140,10 @@ function floorTitle(fl) {
   const el = $('#floortitle'); el.innerHTML = `<small>Étage ${fl}</small><b>${esc(THEMES[fl].name)}</b>`; el.className = ''; void el.offsetWidth; el.className = 'show';
 }
 async function goFloor(fl) {
-  save.dun = { fl, seed: rand(1, 1e9), gone: [] };
+  // joueurs visibles dans la tour : même plan pour tous sur un étage, renouvelé toutes les 4 heures.
+  // Monstres, coffres et combats restent propres à chaque joueur.
+  const shared = typeof SET === 'undefined' || SET.coop !== false, slot = Math.floor(Date.now() / 1.44e7);
+  save.dun = { fl, seed: shared ? ((Math.imul(slot, 2654435761) ^ Math.imul(fl, 97531)) >>> 0) % 1e9 + 1 : rand(1, 1e9), gone: [] };
   const tot = (save.cycle || 0) * CFG.floors + fl; if (tot > (save.best || 0)) { save.best = tot; netRecord(); }
   if (fl > 1 && save.home?.ferme) save.home.pousse = (save.home.pousse || 0) + (save.home.serre ? 2 : 1);
   sfx('temple_bell.mp3', .35);

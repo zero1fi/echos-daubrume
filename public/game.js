@@ -234,6 +234,8 @@ const hit = k => { if (pressed[k]) { pressed[k] = false; return true; } return f
 let msg = null;
 const battleOpen = () => !$('#battle').classList.contains('hidden');
 async function say(text, auto = 0) {
+  // un seul texte à la fois : on attend le précédent, et on ferme celui qui n'est plus visible
+  while (msg) { if (!msg.host.isConnected || msg.host.closest('.hidden')) finishMsg(); else await sleep(40); }
   const inBattle = battleOpen(), host = inBattle ? $('#bmsg') : $('#dialog');
   let who = '', body = text; const m = text.match(/^(.{2,24}?) : (.*)$/);
   if (m && !inBattle) { who = m[1]; body = m[2]; }
@@ -868,7 +870,9 @@ function drawWorld() {
   const labels = [];
   for (const e of ents) {
     if (e.tree && m.gwall?.has(e.tx + ',' + e.ty)) { const s = OBJ.stone; blit(g, s[0], s[1], s[2], s[3], s[4], (e.tx * 16 - 8) * Z - cam.x, (e.ty * 16 + 17 - s[4]) * Z - cam.y, Z); continue; }
-    if (e.tree) { const s = OBJ[e.tree], hid = behind.some(([x, y]) => Math.abs(x - e.tx * 16) < 22 && y < e.ty * 16 && y > e.ty * 16 - 44); if (hid) g.globalAlpha = .45; const op = (x, y) => tileAt(x, y) !== 'T', l = op(e.tx - 1, e.ty), r = op(e.tx + 1, e.ty); blit(g, s[0], s[1], s[2], s[3], s[4], (e.tx * 16 - (l && !r ? 0 : r && !l ? 16 : 8)) * Z - cam.x, (e.ty * 16 + (op(e.tx, e.ty + 1) ? 20 : op(e.tx, e.ty - 1) ? 48 : 22) - s[4]) * Z - cam.y, Z); g.globalAlpha = 1; continue; }
+    if (e.tree) { const s = OBJ[e.tree], hid = behind.some(([x, y]) => Math.abs(x - e.tx * 16) < 22 && y < e.ty * 16 && y > e.ty * 16 - 44); if (hid) g.globalAlpha = .45; if (tileAt(e.tx, e.ty) === 'H') g.globalAlpha = .5; const op = (x, y) => tileAt(x, y) !== 'T', l = op(e.tx - 1, e.ty), r = op(e.tx + 1, e.ty);
+      if (((l && r) || (op(e.tx, e.ty - 1) && op(e.tx, e.ty + 1))) && typeof bushSheet === 'function' && bushSheet()) { const b = DECO[['bush', 'bush_flowers', 'bush_berries'][hsh(e.tx, e.ty) % 3]]; g.drawImage(bushSheet(), b[0], b[1], 16, 16, e.tx * T - cam.x, e.ty * T - cam.y, T, T); g.globalAlpha = 1; continue; }
+      blit(g, s[0], s[1], s[2], s[3], s[4], (e.tx * 16 - (l && !r ? 0 : r && !l ? 16 : 8)) * Z - cam.x, (e.ty * 16 + (op(e.tx, e.ty + 1) ? 20 : op(e.tx, e.ty - 1) ? 48 : 22) - s[4]) * Z - cam.y, Z); g.globalAlpha = 1; continue; }
     if (e.chest) { drawChest(e.chest, T); continue; }
     if (e.mob) { drawMob(e.mob, labels, T); continue; }
     if (e.obj) { const o = e.obj, s = OBJ[o.k], hid = o.h > 2 && behind.some(([x, y]) => x > o.x * 16 - 12 && x < (o.x + o.w) * 16 - 4 && y < (o.y + o.h - 1) * 16 && y > o.y * 16 - 20); if (hid) g.globalAlpha = .45; blit(g, s[0], s[1], s[2], s[3], s[4], (o.x * 16 + (o.w * 16 - s[3]) / 2) * Z - cam.x, ((o.y + o.h) * 16 - s[4]) * Z - cam.y, Z); g.globalAlpha = 1; if (o.label) drawSign(o); continue; }
