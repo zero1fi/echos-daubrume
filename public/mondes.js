@@ -382,7 +382,7 @@ genFloor = (fl, seed) => {
   if (lay) {
     const rows = f.rows.map(r => [...r]);
     for (const [x, y] of lay.walls) { rows[y][x] = 'T'; for (let i = f.mobs.length; i--;) if (f.mobs[i].x === x && f.mobs[i].y === y) f.mobs.splice(i, 1); }
-    f.rows = rows.map(r => r.join(''));
+    f.rows = rows.map(r => r.join('')); f.walls = lay.walls;
   }
   for (const [x, y] of spots) {
     for (let i = f.mobs.length; i--;) if (!f.mobs[i].boss && !f.mobs[i].gate && Math.abs(f.mobs[i].x - x) + Math.abs(f.mobs[i].y - y) <= 1) f.mobs.splice(i, 1);

@@ -125,7 +125,7 @@ function genFloor(fl, seed) {
 }
 function buildFloor() {
   const d = save.dun, f = genFloor(d.fl, d.seed);
-  const m = { name: `${d.fl}. ${THEMES[d.fl].name}`, bg: THEMES[d.fl].bg, rows: f.rows, objs: f.objs, warp: () => null, signs: {} };
+  const m = { name: `${d.fl}. ${THEMES[d.fl].name}`, bg: THEMES[d.fl].bg, rows: f.rows, objs: f.objs, warp: () => null, signs: {}, gwall: new Set((f.walls || []).map(w => w + '')) };
   prepMap(m); MAPS.donjon = m; NPCS.donjon = f.npcs; THEMES[d.fl].pool.forEach(id => loadMon(id)); if (THEMES[d.fl].boss) loadMon(THEMES[d.fl].boss);
   DG = { fl: d.fl, start: f.start, stairs: f.stairs, chests: f.chests.filter(c => !d.gone.includes(c.id)), mobs: f.mobs.filter(o => !d.gone.includes(o.id)).map(o => ({ ...o, fx: o.x, fy: o.y, t: 1, cd: rand(40, 90), face: 'left' })) };
 }

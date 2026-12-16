@@ -169,7 +169,7 @@ function drawPortalPx(cx, cyBottom, T) {
 const SW = 160, SH = 56;
 const SCENES = [
   [/^Boutique|^Vendre, tu as/, { kind: 'shop', who: 'Marchand Gus', skin: 'miner', line: 'Potions, lanternes, tout est rangé. Prends ton temps.' }],
-  [/^Marchand ambulant/, { kind: 'shop', who: 'Marchand ambulant', skin: 'rogue', line: "Je repars dans une minute. Ou dans un étage." }],
+  [/^Marchand ambulant/, { kind: 'stall', who: 'Marchand ambulant', skin: 'rogue', line: "Je repars dans une minute. Ou dans un étage." }],
   [/^Entraînement/, { kind: 'gym', who: 'Coach Théo', skin: 'postboy', line: 'On tape dans le mannequin, pas dans le coach.' }],
   [/^Salle de repos/, { kind: 'rest', line: 'Un lit de camp, une lanterne. Assez pour souffler.' }],
   [/[ÉE]chang|^Contre |^Quel Écho proposer|^Combien \?|^Quel objet/, { kind: 'trade', who: 'Troqueuse Maëlle', skin: 'heroine', line: "Un Écho contre un Écho. C'est honnête, non ?" }],
@@ -182,47 +182,61 @@ const SCENES = [
 const IMGC = {};
 const imgOf = src => IMGC[src] ||= Object.assign(new Image(), { src });
 function drawGrid(c, rows, x, y, cols = {}) { rows.forEach((r, j) => [...r].forEach((ch, i) => { const col = cols[ch] || PIXCOL[ch]; if (col) { c.fillStyle = col; c.fillRect(x + i, y + j, 1, 1); } })); }
+// meubles et sols : pack « RPG Town & World » de Pixemith (CC0), voir CREDITS.md
+const DECO = {"bed_red":[0,0,16,32],"bed_blue":[16,0,16,32],"bed_green":[32,0,16,32],"bookshelf":[48,0,16,32],"potion_shelf":[64,0,32,32],"cupboard":[96,0,16,32],"plant_pot":[112,0,16,32],"weapon_rack":[128,0,32,32],"armor_stand":[160,0,16,32],"stall_red":[176,0,32,32],"stall_blue":[208,0,32,32],"wine_rack":[0,32,32,32],"notice_board":[32,32,32,32],"fireplace":[64,32,32,32,4],"candle_stand":[192,32,16,32,4],"lamp_post":[0,64,16,32,4],"counter_l":[64,64,16,16],"counter_c":[80,64,16,16],"counter_r":[96,64,16,16],"crate":[112,64,16,16],"barrel":[128,64,16,16],"sack":[144,64,16,16],"dresser":[160,64,32,16],"flower_pot_pink":[192,64,16,16],"flower_pot_yellow":[208,64,16,16],"table_round":[224,64,16,16],"table_long":[0,96,32,16],"chair_down":[32,96,16,16],"chair_left":[48,96,16,16],"chair_right":[64,96,16,16],"stool":[80,96,16,16],"chest":[96,96,16,16],"mug":[112,96,16,16],"food_plate":[128,96,16,16],"anvil":[144,96,16,16],"hay_bale":[160,96,16,16],"cauldron":[176,96,16,16,4],"cat_sleeping":[0,112,16,16,4],"campfire":[64,112,16,16,4],"plank":[128,112,16,16],"plank2":[144,112,16,16],"stone":[160,112,16,16],"checker":[176,112,16,16],"wtop":[192,112,16,16],"wall":[208,112,16,16],"wall2":[224,112,16,16],"window":[240,112,16,16],"painting":[0,128,16,16],"wshelf":[16,128,16,16],"banner":[32,128,16,16],"rugr_tl":[48,128,16,16],"rugb_tl":[64,128,16,16],"rugr_tc":[80,128,16,16],"rugb_tc":[96,128,16,16],"rugr_tr":[112,128,16,16],"rugb_tr":[128,128,16,16],"rugr_cl":[144,128,16,16],"rugb_cl":[160,128,16,16],"rugr_cc":[176,128,16,16],"rugb_cc":[192,128,16,16],"rugr_cr":[208,128,16,16],"rugb_cr":[224,128,16,16],"rugr_bl":[240,128,16,16],"rugb_bl":[0,144,16,16],"rugr_bc":[16,144,16,16],"rugb_bc":[32,144,16,16],"rugr_br":[48,144,16,16],"rugb_br":[64,144,16,16]}, DECO_IMG = imgOf('img/deco.png');
 function sceneDraw(c, sc, t) {
   const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
-  const pal = { shop: ['#5a3e2a', '#7a5a3c', '#8a6a48'], gym: ['#3c4a5c', '#2a3446', '#7a5f45'], rest: ['#2a3a5c', '#22304c', '#1e2a44'], heal: ['#e6dcc4', '#d4c8ac', '#9ab8a8'],
-    trade: ['#4a2f4a', '#5a3a5a', '#6b4a3a'], tower: ['#10182b', '#1a2440', '#3c3446'], hut: ['#4a5a32', '#5a6a3a', '#7a5f45'], tailor: ['#5a3a3a', '#6a4646', '#8a6a48'], home: ['#6b5040', '#7a5e4c', '#8a6a48'], shrine: ['#1a1430', '#241c40', '#2c2440'] }[sc.kind];
-  R(0, 0, SW, 38, pal[0]); for (let x = 0; x < SW; x += 8) R(x, 0, 1, 38, pal[1]); R(0, 38, SW, SH - 38, pal[2]); R(0, 38, SW, 1, '#241d12');
-  const npc = (x, y = 14) => { if (!sc.skin) return; const f = Math.floor(t / 40) % 8 === 0 ? 0 : 1; c.fillStyle = '#0005'; c.fillRect(x + 2, y + 31, 12, 2); drawChar(c, sc.skin, 'down', f, x, y, 1); };
+  const ok = DECO_IMG.complete && DECO_IMG.naturalWidth, fr = Math.floor(t / 9) % 4;
+  const D = (n, x, y, f = fr) => { const p = DECO[n]; if (ok && p) c.drawImage(DECO_IMG, p[0] + (p[4] ? (f % p[4]) * p[2] : 0), p[1], p[2], p[3], x, y, p[2], p[3]); };
+  const room = (floor, deco = {}) => { for (let x = 0; x < SW; x += 16) { D('wtop', x, -8); D(deco[x] || (x % 32 ? 'wall2' : 'wall'), x, 8); for (let y = 24; y < SH; y += 16) D(floor, x, y); } R(0, 24, SW, 1, '#0004'); };
+  const npc = (x, y = 10) => { if (!sc.skin) return; const f = Math.floor(t / 40) % 8 === 0 ? 0 : 1; c.fillStyle = '#0005'; c.fillRect(x + 2, y + 31, 12, 2); drawChar(c, sc.skin, 'down', f, x, y, 1); };
+  const zz = (x, y, i) => { const z = (t / 3 + i * 9) % 30; c.globalAlpha = 1 - z / 30; drawGrid(c, ['ppp', '..p', '.p.', 'ppp'], x + (z > 15 ? 1 : 0), y - z / 3); c.globalAlpha = 1; };
+  if (!ok) { R(0, 0, SW, SH, '#1a2440'); return; }
   if (sc.kind === 'shop') {
-    for (const y of [10, 24]) { R(6, y + 10, 52, 2, '#3a2818'); for (let i = 0; i < 4; i++) drawGrid(c, ICONS[['potion', 'lantern', 'potion', 'coin'][(i + y) % 4]], 8 + i * 12, y); }
-    npc(96, 2); R(70, 34, 64, 14, '#6b4424'); R(70, 34, 64, 2, '#a8754a'); R(70, 47, 64, 1, '#241d12'); drawGrid(c, ICONS.coin, 76, 25); drawGrid(c, ICONS.potion, 118, 25);
+    room('plank', { 32: 'window', 112: 'wshelf' }); D('potion_shelf', 4, 4); D('bookshelf', 40, 4); D('crate', 4, 38); D('barrel', 20, 40); D('sack', 56, 40);
+    npc(104, 4); for (let x = 80; x < 152; x += 16) D(x === 80 ? 'counter_l' : x === 144 ? 'counter_r' : 'counter_c', x, 38); drawGrid(c, ICONS.coin, 86, 32); drawGrid(c, ICONS.potion, 130, 31);
+  } else if (sc.kind === 'stall') {
+    for (let x = 0; x < SW; x += 16) for (let y = 0; y < SH; y += 16) D('stone', x, y); R(0, 0, SW, SH, '#10182b55');
+    D('lamp_post', 4, 8); D('stall_blue', 22, 6); npc(64, 8); D('stall_red', 90, 6); D('crate', 128, 36); D('sack', 142, 38); D('barrel', 128, 20);
   } else if (sc.kind === 'rest' || sc.kind === 'heal') {
-    const team = save.team.slice(0, 6), bw = Math.min(26, Math.floor((SW - (sc.skin ? 30 : 8)) / Math.max(1, team.length)));
-    if (sc.skin) npc(6);
+    room('plank', { 0: 'window', 144: 'painting' }); D('candle_stand', 4, 14); D('cat_sleeping', 140, 40);
+    const team = save.team.slice(0, 6), x0 = sc.skin ? 34 : 24, bw = 18;
+    if (sc.skin) npc(14);
     team.forEach((m, i) => {
-      const x = (sc.skin ? 30 : 8) + i * bw, y = 36;
-      R(x, y, bw - 4, 8, '#5a3a24'); R(x + 1, y - 2, 6, 4, '#ece0c4'); R(x + 6, y - 1, bw - 11, 5, sc.kind === 'heal' ? '#c4503f' : '#2f6b55');
-      const im = imgOf(icon(m.id)); if (im.complete && im.naturalWidth) { c.save(); c.translate(x + 9, y - 3); c.rotate(-Math.PI / 2); c.drawImage(im, -8, -8, 16, 16); c.restore(); }
-      const z = (t / 3 + i * 9) % 30; c.globalAlpha = 1 - z / 30; drawGrid(c, sc.kind === 'heal' && i % 2 ? ['.rr.rr.', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'] : ['ppp', '..p', '.p.', 'ppp'], x + 10 + (z > 15 ? 1 : 0), y - 12 - z / 3); c.globalAlpha = 1;
-      const r0 = sc.from ? sc.from[i] ?? 1 : m.hp / stat(m, 'hp'), r = sc.kind === 'heal' ? Math.min(1, r0 + (1 - r0) * Math.min(1, t / 110)) : r0;
-      R(x, y + 10, bw - 4, 3, '#241d12'); R(x + 1, y + 11, Math.round((bw - 6) * r), 1, hpCol(r));
+      const x = x0 + i * bw, y = 14; D(['bed_red', 'bed_blue', 'bed_green'][i % 3], x, y);
+      const im = imgOf(icon(m.id)); if (im.complete && im.naturalWidth) c.drawImage(im, x, y + 3, 16, 16);
+      zz(x + 11, y - 2, i);
+      const r = m.hp / stat(m, 'hp'); R(x, y + 34, 16, 3, '#241d12'); R(x + 1, y + 35, Math.round(14 * r), 1, hpCol(r));
     });
   } else if (sc.kind === 'trade') {
-    npc(20); R(52, 32, 56, 4, '#8a5a30'); R(56, 36, 4, 10, '#5a3a24'); R(100, 36, 4, 10, '#5a3a24'); drawGrid(c, ICONS.team, 62, 22); drawGrid(c, ICONS.team, 88, 22, { l: '#d9b878' }); drawGrid(c, ['..k..', '.kpk.', 'kpppk', '.kpk.', '..k..'], 77, 24);
-    drawGrid(c, ICONS.lantern, 128, 26);
+    room('checker', { 48: 'banner', 96: 'window' }); npc(12); D('plant_pot', 144, 6); D('wine_rack', 112, 0);
+    D('chair_right', 48, 32); D('table_long', 64, 32); D('chair_left', 96, 32); drawGrid(c, ICONS.team, 66, 26); drawGrid(c, ICONS.team, 84, 26, { l: '#d9b878' }); D('chest', 128, 38);
   } else if (sc.kind === 'tower') {
     for (let i = 0; i < 18; i++) R((i * 37) % SW, (i * 13) % 30, 1, 1, '#ece0c4');
     R(96, 0, 64, 38, '#3c3446'); for (let y = 2; y < 38; y += 5) for (let x = 96 + (y % 10 ? 0 : 4); x < SW; x += 9) R(x, y, 7, 4, '#4a4256');
+    R(0, 38, SW, SH - 38, '#3c3446'); R(0, 38, SW, 1, '#241d12');
     const k = (Math.sin(t / 15) + 1) / 2; R(114, 12, 22, 26, '#241d12'); R(116, 14, 18, 24, k > .5 ? '#9a6fe0' : '#5a3aa0'); R(122, 20, 6, 10, '#c4a8ff');
-    npc(70);
+    D('lamp_post', 40, 8); npc(70); D('lamp_post', 144, 8);
   } else if (sc.kind === 'hut') {
-    npc(100); for (let i = 0; i < 5; i++) { R(8 + i * 16, 30, 10, 8, '#8a5a30'); drawGrid(c, ['.l.l.', 'lllll', '.lll.', '..l..'], 10 + i * 16, 25 - (i % 2) * 2, { l: '#5f9a64' }); } drawGrid(c, ICONS.heart, 132, 26);
+    room('plank', { 16: 'wshelf', 80: 'window' }); D('bookshelf', 0, 4); D('cauldron', 40, 34); D('flower_pot_pink', 60, 10); D('flower_pot_yellow', 76, 10); D('plant_pot', 120, 6);
+    npc(96, 12); D('hay_bale', 140, 38); drawGrid(c, ICONS.heart, 44, 22);
   } else if (sc.kind === 'gym') {
-    npc(30); R(90, 16, 3, 30, '#8a5a30'); R(84, 16, 15, 14, '#c99a5c'); R(86, 20, 3, 3, '#c4503f'); R(80, 46, 70, 4, '#c4503f'); drawGrid(c, ICONS.sword, 120, 26);
+    for (let x = 0; x < SW; x += 16) { D('wtop', x, -8); D(x === 48 ? 'banner' : 'wall', x, 8); for (let y = 24; y < SH; y += 16) D('stone', x, y); }
+    D('weapon_rack', 4, 0); npc(48, 12); D('armor_stand', 96, 12); D('anvil', 118, 38); D('barrel', 140, 36);
   } else if (sc.kind === 'tailor') {
-    npc(110); R(10, 12, 80, 2, '#241d12'); ['#c4503f', '#4f7fc0', '#6fe3c1', '#d9b878', '#9a6fe0'].forEach((col, i) => { R(14 + i * 15, 14, 1, 3, '#241d12'); R(10 + i * 15, 17, 10, 14, col); R(10 + i * 15, 17, 10, 1, '#241d12'); });
+    room('plank2', { 48: 'painting' }); D('cupboard', 0, 4); D('dresser', 16, 12); npc(122, 12);
+    R(56, 2, 60, 1, '#241d12'); ['#c4503f', '#4f7fc0', '#6fe3c1', '#d9b878'].forEach((col, i) => { R(60 + i * 14, 3, 1, 3, '#241d12'); R(56 + i * 14, 6, 10, 14, col); R(56 + i * 14, 6, 10, 1, '#241d12'); });
+    for (const [x, y, n] of [[48, 32, 'tl'], [64, 32, 'tc'], [80, 32, 'tc'], [96, 32, 'tr']]) D('rugr_' + n, x, y); for (const x of [48, 64, 80, 96]) D('rugr_' + (x === 48 ? 'bl' : x === 96 ? 'br' : 'bc'), x, 48);
   } else if (sc.kind === 'home') {
-    R(20, 8, 24, 18, '#241d12'); R(22, 10, 20, 14, '#4f7fc0'); R(31, 10, 2, 14, '#241d12'); drawGrid(c, ICONS.lantern, 70, 8); drawGrid(c, ICONS.bed, 110, 28);
-    if (save.skin) drawChar(c, save.skin, 'down', 1, 86, 14, 1);
+    room('plank', { 64: 'window' }); D('fireplace', 16, 0); D('bookshelf', 48, 4); drawGrid(c, ICONS.lantern, 100, 10); D('bed_blue', 132, 12); D('plant_pot', 116, 6);
+    D('table_round', 64, 36); D('chair_left', 80, 36); if (save.skin) drawChar(c, save.skin, 'down', 1, 96, 14, 1);
   } else if (sc.kind === 'shrine') {
+    R(0, 0, SW, SH, '#1a1430'); for (let x = 0; x < SW; x += 16) for (let y = 32; y < SH; y += 16) D('stone', x, y); R(0, 32, SW, SH - 32, '#1a143088');
     const k = (Math.sin(t / 20) + 1) / 2; R(64, 26, 32, 14, '#4a4256'); R(64, 26, 32, 2, '#6b6478'); c.globalAlpha = .4 + k * .4; R(72, 8, 16, 18, '#9a6fe0'); c.globalAlpha = 1; drawGrid(c, ICONS.portal, 75, 12);
+    D('candle_stand', 36, 10); D('candle_stand', 108, 10);
     for (let i = 0; i < 6; i++) { const z = ((t + i * 23) % 90) / 90; c.globalAlpha = 1 - z; R(60 + i * 8, 36 - z * 34, 1, 1, '#6fe3c1'); } c.globalAlpha = 1;
   }
+  c.fillStyle = '#10182b22'; c.fillRect(0, 0, SW, SH);
 }
 function mountScene(host, sc) {
   const w = document.createElement('div'); w.className = 'scene-pix';
@@ -233,11 +247,3 @@ function mountScene(host, sc) {
 }
 function sceneFor(title, host) { const m = SCENES.find(([r]) => r.test(title || '')); if (m) mountScene(host, m[1]); }
 
-// soins d'Ida et d'Aubin : les Échos se reposent, les barres de PV remontent
-async function healScene(n) {
-  const from = save.team.map(m => m.hp / stat(m, 'hp'));
-  const b = openWin(n.name === 'Veilleuse Ida' ? 'Salle de soins' : 'Le poste du veilleur');
-  b.innerHTML = ''; mountScene(b, { kind: 'heal', who: n.name, skin: n.skin, from, line: 'Allonge-les là. Je m\'occupe du reste.' });
-  sfx('niveau.ogg', .3); await sleep(2300); closeWin();
-}
-for (const list of Object.values(NPCS)) for (const n of list) if (n.id === 'veil' || n.id === 'veilleur') { const t = n.talk; n.talk = async () => { await healScene(n); return t(); }; }

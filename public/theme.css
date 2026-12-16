@@ -388,3 +388,20 @@ b, strong, h1, h2, h3, th { font-weight: 400; }
 .scene-pix canvas { display: block; width: 100%; aspect-ratio: 160 / 56; image-rendering: pixelated; border: 2px solid var(--bronze); background: var(--nuit2); }
 .scene-pix .sline { background: var(--parchemin); color: var(--encre); border: 2px solid var(--bronze); border-top: 0; padding: 6px 10px; font-size: 16px; line-height: 1.5; }
 .scene-pix .sline b { margin-right: 8px; color: #7a3a2a; }
+
+/* listes longues : tout visible, défilement à la molette sans barre */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+#bact { align-content: safe center; grid-auto-rows: max-content; }
+#bact .btn { overflow: visible; }
+#bact .btn small { font-size: 8px; line-height: 1.4; }
+#bact .btn { min-height: 0; padding: 6px 10px; }
+#bact { mask-image: linear-gradient(#000 calc(100% - 12px), #0008); }
+
+/* fiche d'Écho : libellés plus larges pour la police pixel */
+.sbar { grid-template-columns: 136px 1fr 56px; font-size: 16px; }
+.xp { grid-template-columns: 136px 1fr; gap: 8px; font-size: 16px; }
+.sum .stage { height: 120px; }
+.sum .stage img { width: 112px; height: 112px; }
+.moves span { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-width: 0; word-spacing: 4px; }
+.moves small { float: none; flex: none; font-size: 8px; word-spacing: 0; }
