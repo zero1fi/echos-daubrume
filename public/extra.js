@@ -2,17 +2,17 @@
 // (chargé après game.js, partage ses variables globales)
 
 // ---------- sons (musiques JRPG Collection de Yubatake, bruitages Tuxemon / Kelvin Shadewing / wubitog)
-const AUD = { on: localStorage.getItem('echos_son') !== '0', cur: null, name: '', ac: null };
+const AUD = { on: localStorage.getItem('echos_son') !== '0', cur: null, name: '', ac: null, vm: 1, vs: 1 };
 function music(n) {
   if (AUD.name === n && AUD.cur && !AUD.cur.paused) return;
   const old = AUD.cur; AUD.name = n; AUD.cur = null;
   if (old) { let v = old.volume; const i = setInterval(() => { v -= .04; if (v <= 0) { clearInterval(i); old.pause(); } else old.volume = v; }, 30); }
   if (!n || !AUD.on) return;
-  const a = new Audio('snd/' + n + '.ogg'); a.loop = !['defaite', 'victoire', 'tresor'].includes(n); a.volume = .32; AUD.cur = a; a.play().catch(() => {});
+  const a = new Audio('snd/' + n + '.ogg'); a.loop = !['defaite', 'victoire', 'tresor'].includes(n); a.volume = .32 * AUD.vm; AUD.cur = a; a.play().catch(() => {});
 }
-function sfx(n, v = .55) { if (!AUD.on || !n) return; const a = new Audio('snd/' + n); a.volume = v; a.play().catch(() => {}); }
+function sfx(n, v = .55) { if (!AUD.on || !n || !AUD.vs) return; const a = new Audio('snd/' + n); a.volume = Math.min(1, v * AUD.vs); a.play().catch(() => {}); }
 function tone(f, d = .12, type = 'square', v = .06, f2) {
-  if (!AUD.on) return;
+  if (!AUD.on || !AUD.vs) return; v *= AUD.vs;
   try {
     const ac = AUD.ac ||= new AudioContext(), o = ac.createOscillator(), g2 = ac.createGain(), t = ac.currentTime;
     o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
@@ -21,7 +21,7 @@ function tone(f, d = .12, type = 'square', v = .06, f2) {
 }
 const mapMusic = () => ({ maison: 'maison', nuit: 'maison', halte: 'boutique', donjon: DG ? THEMES[DG.fl]?.music : 'donjon' })[save?.map] || 'village';
 addEventListener('pointerdown', () => { if (AUD.on && AUD.cur?.paused) AUD.cur.play().catch(() => {}); else if (AUD.on && !AUD.cur && save?.team.length) music(mapMusic()); });
-function toggleSound() { AUD.on = !AUD.on; localStorage.setItem('echos_son', AUD.on ? '1' : '0'); if (AUD.on) { AUD.name = ''; music(mode === 'battle' ? 'combat' : mapMusic()); } else music(null); $('#hotbar [data-w="son"]').lastChild.textContent = AUD.on ? 'Son' : 'Muet'; }
+function toggleSound() { AUD.on = !AUD.on; localStorage.setItem('echos_son', AUD.on ? '1' : '0'); if (AUD.on) { AUD.name = ''; music(mode === 'battle' ? 'combat' : mapMusic()); } else music(null); if (typeof onSound === 'function') onSound(); }
 const TYPE_SFX = { feu: 'flamey.ogg', eau: 'bubble.ogg', plante: 'kick.ogg', foudre: 'zap1.ogg', roche: 'crumble.ogg', vent: 'tornado1.ogg', ombre: 'bite1.ogg', normal: 'kick.ogg' };
 
 // ---------- les 10 étages

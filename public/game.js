@@ -670,18 +670,68 @@ function renderChat() {
   log.scrollTop = 1e6;
   $('#mini .online').textContent = net.on ? `${Object.keys(net.others).length + 1} dresseur(s) en ligne` : 'Hors ligne';
 }
+// minicarte : la carte dessinée vue de haut, 4 px par case, centrée sur le joueur
+const MINI = { s: 4, ox: 0, oy: 0 };
+function miniPlan(m) {
+  const th = curTheme(), key = (th?.id || 0) + (m.inside ? 'i' : '');
+  if (m.plan && m.plan.r === m.rows && m.plan.key === key) return m.plan;
+  const S = 4, c = mkCanvas(m.w * S, m.h * S), x = c.getContext('2d');
+  const R = (X, Y, w, h, col) => { x.fillStyle = col; x.fillRect(X, Y, w, h); };
+  // couleurs prises sur le vrai décor (sol de la carte, sprite d'arbre du thème)
+  const avg = (im, sx, sy, w, h) => { if (!im) return null; const t = mkCanvas(w, h), tc = t.getContext('2d', { willReadFrequently: true }); tc.drawImage(im, sx, sy, w, h, 0, 0, w, h); const d = tc.getImageData(0, 0, w, h).data; let r = 0, g2 = 0, b = 0, n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { r += d[i]; g2 += d[i + 1]; b += d[i + 2]; n++; } return n ? [r / n, g2 / n, b / n] : null; };
+  const sh = (c, f) => `rgb(${c.map(v => Math.max(0, Math.min(255, Math.round(v * f)))).join(',')})`;
+  const gc = groundCache(m, 0), base = {};
+  const tcol = (t, tx, ty) => base[t] ||= avg(gc, (tx + GM) * 16, (ty + GM) * 16, 16, 16);
+  const tr = OBJ[(th?.trees || TREES)[0]], treeC = avg(sheetFor(tr[0]), tr[1], tr[2], tr[3], tr[4] - 16) || [44, 107, 69];
+  const CT = { T1: sh(treeC, .55), T2: sh(treeC, .95), T3: sh(treeC, 1.3) };
+  for (let ty = 0; ty < m.h; ty++) for (let tx = 0; tx < m.w; tx++) {
+    const t0 = m.rows[ty][tx], bc = t0 === 'T' || t0 === 'H' ? null : tcol(t0, tx, ty);
+    if (bc) { const X = tx * S, Y = ty * S, h = hsh(tx, ty); R(X, Y, S, S, sh(bc, 1));
+      if (t0 === ',') { R(X + 1, Y + 1, 1, 2, sh(bc, 1.35)); R(X + 3, Y, 1, 2, sh(bc, 1.35)); }
+      else if (t0 === '~') { if ((tx + ty) % 3 === 0) R(X, Y + 1, 2, 1, sh(bc, 1.4)); }
+      else if (t0 === 'F') { R(X + 1, Y + 1, 1, 1, h % 2 ? '#f2a0c8' : '#f5e06a'); R(X + 3, Y + 2, 1, 1, '#ffffff'); }
+      else if (h % 5 === 0) R(X + h % 3, Y + (h >> 3) % 3, 1, 1, sh(bc, 1.15));
+      continue; }
+    const t = m.rows[ty][tx], X = tx * S, Y = ty * S, h = hsh(tx, ty);
+    if (t === '.' || t === 'F') { R(X, Y, S, S, '#4fb77a'); if (h % 5 === 0) R(X + h % 3, Y + (h >> 3) % 3, 1, 1, '#66c98c'); if (t === 'F') { R(X + 1, Y + 1, 1, 1, h % 2 ? '#f2a0c8' : '#f5e06a'); R(X + 3, Y + 2, 1, 1, '#ffffff'); } }
+    else if (t === ',') { R(X, Y, S, S, '#2e8a5a'); R(X + 1, Y + 1, 1, 2, '#57c27f'); R(X + 3, Y, 1, 2, '#57c27f'); }
+    else if (t === '=' || t === 'S') { R(X, Y, S, S, t === 'S' ? '#c99a5c' : '#dcc38c'); if (h % 4 === 0) R(X + h % 4, Y + (h >> 2) % 4, 1, 1, '#c4a86e'); }
+    else if (t === '~') { R(X, Y, S, S, '#3f6fd2'); if ((tx + ty) % 3 === 0) R(X, Y + 1, 2, 1, '#7aa2ee'); }
+    else if (t === 'T' || t === 'H') { R(X, Y, S, S, CT.T1); R(X, Y + 1, 4, 2, CT.T2); R(X + 1, Y, 2, 4, CT.T2); R(X + 1, Y + 1, 1, 1, CT.T3); }
+    else { R(X, Y, S, S, MINICOL[t] || '#7a5f45'); if (!MINICOL[t]) R(X, Y + 3, S, 1, '#5e4734'); }
+  }
+  for (const o of m.objs) {
+    if (o.deco) continue;
+    const X = o.x * S, Y = o.y * S, w = o.w * S, hh = o.h * S;
+    if (w >= 12 && hh >= 8) { R(X, Y, w, hh, '#4a2418'); R(X + 1, Y + 1, w - 2, hh - 5, '#a8553c'); R(X + 1, Y + 1 + ((hh - 5) >> 1), w - 2, 1, '#c97a52'); R(X + 1, Y + hh - 4, w - 2, 3, '#d9c39a'); R(X + (w >> 1) - 1, Y + hh - 3, 2, 3, '#4a2c1a'); }
+    else { R(X + 1, Y + 1, Math.max(2, w - 2), Math.max(2, hh - 2), '#8a5a30'); R(X + 1, Y + 1, Math.max(2, w - 2), 1, '#b07a44'); }
+  }
+  let out = c;
+  if (th?.filter) { out = mkCanvas(c.width, c.height); const o2 = out.getContext('2d'); o2.filter = th.filter; o2.drawImage(c, 0, 0); }
+  m.plan = out; out.r = m.rows; out.key = key; return out;
+}
 function drawMini(force) {
-  if (!save?.team.length || (!force && tick % 10)) return;
-  const c = $('#mini canvas'), x = c.getContext('2d'), m = map(), s = Math.min(c.width / m.w, c.height / m.h), ox = (c.width - m.w * s) / 2, oy = (c.height - m.h * s) / 2;
-  x.fillStyle = '#0b0912'; x.fillRect(0, 0, c.width, c.height);
-  if (!m.mini || m.mini.r !== m.rows) { const q = mkCanvas(c.width, c.height), qx = q.getContext('2d'); for (let y = 0; y < m.h; y++) for (let i = 0; i < m.w; i++) { qx.fillStyle = MINICOL[m.rows[y][i]] || '#1f5a3a'; qx.fillRect(ox + i * s, oy + y * s, Math.ceil(s), Math.ceil(s)); } m.mini = q; q.r = m.rows; }
-  x.drawImage(m.mini, 0, 0);
-  const dot = (px, py, col, r) => { x.fillStyle = '#0b0912'; x.fillRect(ox + px * s + s / 2 - r - 1, oy + py * s + s / 2 - r - 1, r * 2 + 2, r * 2 + 2); x.fillStyle = col; x.fillRect(ox + px * s + s / 2 - r, oy + py * s + s / 2 - r, r * 2, r * 2); };
-  x.fillStyle = '#8a5a30'; for (const o of m.objs) x.fillRect(ox + o.x * s, oy + o.y * s, o.w * s, o.h * s);
-  if (DG && save.map === 'donjon') { dot(DG.stairs[0], DG.stairs[1], '#9a6fe0', 3); for (const c of DG.chests) dot(c.x, c.y, '#e6c25a', 2); for (const o of DG.mobs) dot(o.x, o.y, '#c4503f', o.boss ? 3 : 2); }
-  for (const n of npcs()) dot(n.x, n.y, n.trainer && !save.flags[n.id] ? '#c4503f' : '#d9b878', 2);
-  for (const o of Object.values(net.others)) if (o.map === netMap()) dot(o.px / 16, o.py / 16, '#6fe3c1', 2);
-  dot(P.x, P.y, '#ffffff', 3);
+  if (!save?.team.length || (!force && tick % 2)) return;
+  const c = $('#mini canvas'), x = c.getContext('2d'), m = map(), pl0 = miniPlan(m), W = c.width, H = c.height;
+  const k = Math.max(1, Math.min(3, Math.round(Math.min(W / pl0.width, H / pl0.height)))), S = MINI.s = 4 * k, pl = { width: pl0.width * k, height: pl0.height * k };
+  x.imageSmoothingEnabled = false;
+  const fx = P.x + (P.tx - P.x) * P.prog / 16, fy = P.y + (P.ty - P.y) * P.prog / 16;
+  const fit = (size, view, p) => size <= view ? Math.round((view - size) / 2) : Math.round(Math.min(0, Math.max(view - size, view / 2 - p * S - S / 2)));
+  const ox = MINI.ox = fit(pl.width, W, fx), oy = MINI.oy = fit(pl.height, H, fy);
+  x.fillStyle = '#10182b'; x.fillRect(0, 0, W, H); x.drawImage(pl0, ox, oy, pl.width, pl.height);
+  const R = (X, Y, w, h, col) => { x.fillStyle = col; x.fillRect(Math.round(X), Math.round(Y), w, h); }, at = (tx, ty) => [ox + tx * S, oy + ty * S];
+  const edge = (X, Y, col) => { const cx = Math.max(3, Math.min(W - 6, X)), cy = Math.max(3, Math.min(H - 6, Y)); if (cx !== X || cy !== Y) { if (tick % 30 < 20) { R(cx - 1, cy - 1, 5, 5, '#10182b'); R(cx, cy, 3, 3, col); } return true; } };
+  if (DG && save.map === 'donjon') {
+    const [X, Y] = at(...DG.stairs);
+    if (!edge(X, Y, '#c4a8ff')) { R(X - 2, Y - 2, 8, 8, '#241d12'); R(X - 1, Y - 1, 6, 6, '#9a6fe0'); R(X + 1, Y + 1, 2, 2, tick % 40 < 20 ? '#ffffff' : '#2a1850'); }
+    for (const ch of DG.chests) { const [X, Y] = at(ch.x, ch.y); R(X - 1, Y, 6, 5, '#241d12'); R(X, Y + 1, 4, 3, '#c08a3a'); R(X, Y + 1, 4, 1, '#e6c25a'); R(X + 1, Y + 2, 2, 1, '#f6edd8'); }
+    for (const o of DG.mobs) { const [X, Y] = at(o.x, o.y), b = o.boss ? 2 : 0; R(X - 1 - b, Y - 1 - b, 6 + b * 2, 6 + b * 2, '#241d12'); R(X - b, Y - b, 4 + b * 2, 4 + b * 2, '#c4503f'); R(X + 1, Y + 1, 1, 1, '#ffe0d0'); R(X + 2, Y + 1, 1, 1, '#ffe0d0'); }
+  }
+  for (const n of npcs()) { const [X, Y] = at(n.x, n.y); R(X - 1, Y - 1, 6, 6, '#241d12'); R(X, Y, 4, 4, n.trainer && !save.flags[n.id] ? '#c4503f' : '#d9b878'); }
+  for (const o of Object.values(net.others)) if (o.map === netMap()) { const [X, Y] = at(o.px / 16, o.py / 16); R(X - 1, Y - 1, 6, 6, '#241d12'); R(X, Y, 4, 4, '#6fe3c1'); }
+  const [X, Y] = at(fx, fy);
+  R(X + S / 2 - 5, Y + S - 2, 10, 3, tick % 50 < 25 ? '#6fe3c1' : '#3fae8e'); R(X + S / 2 - 4, Y + S - 1, 8, 1, '#10182b');
+  drawChar(x, save.skin, P.dir, 1, Math.round(X + S / 2 - 4 * k), Math.round(Y + S - 16 * k), .5 * k);
 }
 
 function onlineList() {
@@ -734,7 +784,7 @@ function loop(t) {
 }
 function update() {
   if (msg && !msg.done) {
-    msg.n += 1.4; msg.el.textContent = msg.text.slice(0, Math.floor(msg.n));
+    msg.n += window.TXT_SPD || 1.4; msg.el.textContent = msg.text.slice(0, Math.floor(msg.n));
     if (msg.n >= msg.text.length) {
       msg.done = true; msg.el.textContent = msg.text;
       const nx = msg.host.querySelector('.next'); if (nx && !msg.auto) nx.style.visibility = 'visible';

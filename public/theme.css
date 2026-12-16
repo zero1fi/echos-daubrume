@@ -256,3 +256,102 @@ a { color: var(--luciole); }
   #dialog { bottom: 70px; min-height: 96px; }
 }
 #win .panel, #battle .bframe { background: var(--nuit); }
+
+/* ---------- colonne droite : minicarte + menu latéral */
+#rcol { position: fixed; top: 12px; right: 12px; width: 200px; display: flex; flex-direction: column; gap: 10px; z-index: 2; }
+#rcol #mini { position: static; width: auto; }
+#mini canvas { image-rendering: pixelated; }
+#side { display: flex; flex-direction: column; gap: 5px; padding: 7px; }
+#side .btn { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 9px; width: 100%; padding: 6px 8px; text-align: left; font-size: 15px; }
+#side .btn::before { display: none; }
+#side .ic svg { display: block; width: 20px; height: 20px; }
+#side kbd { font-size: 11px; min-width: 20px; text-align: center; padding: 1px 4px; border: 1px solid var(--bronze-sombre); color: var(--bronze-clair); background: var(--nuit2); }
+#side .qt { grid-column: 1 / -1; font-family: var(--f-texte); font-size: 12px; line-height: 1.35; color: #cfc4a6; padding: 5px 0 1px; border-top: 1px dashed var(--bronze-sombre); }
+#side .qt:empty { display: none; }
+#side .btn:hover .qt, #side .btn.sel .qt { color: var(--encre); border-color: var(--encre); }
+
+/* ---------- carte de chasseur */
+#party .hcard { background: var(--parchemin); color: var(--encre); border: 2px solid var(--bronze); box-shadow: inset 0 0 0 2px #f6edd8, inset 0 0 0 3px var(--bronze-sombre); margin-bottom: 6px; }
+#party .hcard .ch { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 9px 3px; background: var(--rk); color: var(--nuit); border-bottom: 2px solid var(--encre); }
+#party .hcard .ch span:first-child { font-family: var(--f-titre); font-size: 17px; }
+#party .hcard .ch .no { font-size: 12px; font-weight: 700; }
+#party .hcard .cb { display: flex; align-items: center; gap: 10px; padding: 8px 10px 6px; }
+#party .hcard .emb svg { display: block; width: 34px; height: 34px; }
+#party .hcard .cn { min-width: 0; }
+#party .hcard .cn b { display: block; font-size: 18px; color: var(--encre); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#party .hcard .cn small { font-size: 13px; color: #5c4a30; }
+#party .hcard .cs { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 8px 8px; border: 1px solid #b9a37a; }
+#party .hcard .cs div { padding: 3px 6px; text-align: center; }
+#party .hcard .cs div + div { border-left: 1px solid #b9a37a; }
+#party .hcard .cs small { display: block; font-size: 11px; color: #6b5838; }
+#party .hcard .cs b { font-size: 16px; color: var(--encre); display: inline-flex; align-items: center; gap: 3px; }
+#party .hcard .cs .coin { width: 12px; height: 12px; }
+#party .hcard .cw { margin: -2px 8px 8px; font-size: 12px; color: #4a3b22; line-height: 1.3; }
+#party .hcard .cw.perk { color: #2f6b55; }
+
+/* ---------- quêtes */
+.quests h3, .setw h3 { font-family: var(--f-titre); font-weight: 400; font-size: 22px; color: var(--bronze-clair); margin: 14px 0 6px; }
+.quests .qnow { border: 2px solid var(--luciole); background: var(--brume); padding: 8px 12px; }
+.quests .qnow small { color: var(--luciole); font-size: 12px; }
+.quests .qnow p { margin: 2px 0 0; font-family: var(--f-texte); font-size: 16px; line-height: 1.4; }
+.quests .qrow { display: flex; gap: 10px; align-items: center; padding: 6px 8px; font-size: 15px; }
+.quests .qrow:nth-of-type(even) { background: #ffffff08; }
+.quests .qrow i { flex: none; width: 12px; height: 12px; border: 2px solid var(--bronze); }
+.quests .qrow.ok { color: #9c947f; } .quests .qrow.ok i { background: var(--luciole); border-color: var(--luciole); }
+.quests .qrow.cur { color: var(--parchemin); } .quests .qrow.cur i { border-color: var(--luciole); }
+.quests .qrow.todo { color: #6d6858; }
+
+/* ---------- réglages */
+.setw { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.setw h3:first-child { margin-top: 0; }
+.setw .srow { display: grid; grid-template-columns: 90px 1fr 36px; align-items: center; gap: 10px; padding: 6px 0; font-size: 15px; }
+.setw .srow b { text-align: right; }
+.setw input[type=range] { width: 100%; accent-color: var(--bronze-clair); }
+.setw .speeds { display: flex; flex-wrap: wrap; gap: 6px; }
+.setw .speeds .btn { flex: 1; justify-content: center; font-size: 14px; padding: 6px 8px; }
+.setw .hint { text-align: left; font-size: 13px; margin: 0 0 8px; }
+.setw .binds { display: grid; gap: 3px; }
+.setw .brow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 6px; font-size: 14px; }
+.setw .brow:nth-child(odd) { background: #ffffff08; }
+.setw .key { min-width: 92px; justify-content: center; padding: 3px 8px; font-size: 14px; }
+
+@media (max-width: 1000px) { #rcol { width: 170px; } }
+@media (max-width: 700px) {
+  #rcol { width: calc(44vw - 18px); top: 8px; right: 8px; }
+  #side { position: fixed; left: 8px; right: 8px; bottom: 8px; flex-direction: row; padding: 5px; }
+  #side .btn { grid-template-columns: 1fr; justify-items: center; padding: 5px 2px; }
+  #side .lb, #side kbd, #side .qt { display: none; }
+  .setw { grid-template-columns: 1fr; }
+}
+@media (max-height: 640px) { #side .qt { display: none; } }
+.setw .btn { min-height: 0; } .setw .key { padding: 4px 8px; } .setw .srow .btn { padding: 5px 10px; }
+
+/* ---------- HUD compact */
+#lcol { width: 236px; gap: 8px; }
+#party { padding: 7px; gap: 4px; }
+#party .hcard { margin-bottom: 3px; }
+#party .hcard .ch { padding: 2px 7px; }
+#party .hcard .ch span:first-child { font-size: 14px; }
+#party .hcard .ch .no { font-size: 11px; }
+#party .hcard .cb { gap: 8px; padding: 5px 7px 4px; }
+#party .hcard .face { width: 32px; height: 32px; image-rendering: pixelated; background: var(--brume); border: 2px solid var(--rk); flex: none; }
+#party .hcard .cn b { font-size: 15px; }
+#party .hcard .cn small { font-size: 12px; color: var(--rk); filter: brightness(.7); }
+#party .hcard .cs { margin: 0 6px 6px; }
+#party .hcard .cs div { padding: 1px 4px; }
+#party .hcard .cs small { font-size: 10px; }
+#party .hcard .cs b { font-size: 14px; }
+#party .hcard .cw { margin: -2px 7px 6px; font-size: 11px; }
+#party .mon { padding: 3px 6px; }
+#rcol { width: 172px; gap: 8px; }
+#mini { padding: 6px 8px; }
+#mini .zone { font-size: 17px; padding-bottom: 3px; margin-bottom: 5px; }
+#mini canvas { width: 152px; height: 108px; }
+#mini .legend { margin-top: 5px; font-size: 11px; gap: 1px 6px; }
+#mini .online { font-size: 11px; margin-top: 3px; }
+#side { gap: 3px; padding: 4px; }
+#side .btn { grid-template-columns: 16px 1fr auto; gap: 7px; padding: 4px 7px; font-size: 13px; min-height: 0; }
+#side .ic svg { width: 16px; height: 16px; }
+#side kbd { font-size: 10px; min-width: 16px; padding: 0 3px; }
+#side .qt { font-size: 11px; line-height: 1.25; padding: 3px 0 0; }
+@media (max-width: 1000px) { #rcol { width: 160px; } #lcol { width: 220px; } }

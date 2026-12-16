@@ -14,16 +14,11 @@
 <canvas id="cv"></canvas>
 
 <div id="hud" class="hidden">
-  <div id="lcol"><div id="goal" class="frame"><i class="fly"></i><span class="t"></span></div><div id="party" class="frame"></div></div>
-  <div id="mini" class="frame"><div class="zone"></div><canvas width="176" height="132"></canvas><div class="legend"><span><i style="background:#ffffff"></i>Toi</span><span><i style="background:#9a6fe0"></i>Portail</span><span><i style="background:#e6c25a"></i>Coffre</span><span><i style="background:#c4503f"></i>Écho</span></div><div class="online"></div></div>
+  <div id="lcol"><div id="party" class="frame"></div></div>
+  <div id="rcol">
+  <div id="mini" class="frame"><div class="zone"></div><canvas width="148" height="104"></canvas><div class="legend"><span><i style="background:#6fe3c1"></i>Toi</span><span><i style="background:#9a6fe0"></i>Portail</span><span><i style="background:#e6c25a"></i>Coffre</span><span><i style="background:#c4503f"></i>Écho</span></div><div class="online"></div></div>
+  <nav id="side" class="frame" aria-label="Menu"></nav></div>
   <div id="chat" class="frame"><button class="ctog" type="button">Chat</button><div class="log"></div><form><input maxlength="100" placeholder="Entrée pour écrire..."><button>Envoyer</button></form></div>
-  <div id="hotbar" class="frame">
-    <button data-w="team"><kbd>E</kbd>Équipe</button>
-    <button data-w="bag"><kbd>I</kbd>Sac</button>
-    <button data-w="rec"><kbd>R</kbd>Classement</button>
-    <button data-w="credits"><kbd>C</kbd>Crédits</button>
-    <button data-w="son"><kbd>M</kbd>Son</button>
-  </div>
 </div>
 
 <div id="dialog" class="frame hidden"><img class="face" alt=""><div class="body"><div class="who"></div><div class="text"></div></div><span class="next">▼</span></div>
@@ -56,5 +51,6 @@
 <script src="tower.js"></script>
 <script src="story.js"></script>
 <script src="mondes.js"></script>
+<script src="hud.js"></script>
 </body>
 </html>
