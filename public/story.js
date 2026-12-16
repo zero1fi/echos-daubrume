@@ -192,9 +192,14 @@ mobFight = async o => {
   if (!o.boss && DG.fl <= CFG.lvlCap.until) { const top = Math.max(...allMons().map(m => m.lvl)); o.lvl = Math.min(o.lvl, top + (CFG.lvlCap.gapAt ? CFG.lvlCap.gapAt(DG.fl) : CFG.lvlCap.gap)); }
   if (o.ghost) return ghostFight(o);
   if (o.guard && o.calm) {
-    const c = await menu([{ label: 'Le chasser', value: 1, cls: 'center' }, { label: 'Combattre', value: 2, cls: 'c-red center' }], { cols: 2, cancel: true, title: `${SP[o.sp].name} garde un coffre` });
+    // un seul essai par rencontre, une chance sur deux
+    const c = await menu([{ label: o.chased ? 'Déjà essayé' : 'Le chasser', value: 1, cls: 'center', disabled: !!o.chased }, { label: 'Combattre', value: 2, cls: 'center' }], { cols: 2, cancel: true, title: `${SP[o.sp].name} garde un coffre` });
     if (!c) return;
-    if (c === 1) { DG.mobs.splice(DG.mobs.indexOf(o), 1); save.dun.gone.push(o.id); return say(`Tu tapes du pied. ${SP[o.sp].name} détale dans les herbes.`, 1100); }
+    if (c === 1) {
+      o.chased = 1;
+      if (Math.random() < .5) { DG.mobs.splice(DG.mobs.indexOf(o), 1); save.dun.gone.push(o.id); return say(`Tu tapes du pied. ${SP[o.sp].name} détale dans les herbes.`, 1100); }
+      await say(`Tu tapes du pied. ${SP[o.sp].name} ne bouge pas. Il refuse de partir !`, 1300);
+    }
   }
   const boss = o.boss;
   await _mobFight(o);

@@ -211,7 +211,7 @@ function mobFree(x, y) { return walkable(x, y) && !(x === P.x && y === P.y) && !
 function mobTick() {
   const fl = DG.fl, A = CFG.ai, det = A.detect(fl);
   for (const o of DG.mobs) {
-    if (o.aggro && !o.tame && !P.moving && o.t >= 1 && Math.abs(o.x - P.x) + Math.abs(o.y - P.y) === 1) { o.face = P.x > o.x ? 'right' : P.x < o.x ? 'left' : o.face; script(() => mobFight(o)); return true; }
+    if (o.aggro && !o.tame && !(o.rest > tick) && !P.moving && o.t >= 1 && Math.abs(o.x - P.x) + Math.abs(o.y - P.y) === 1) { o.face = P.x > o.x ? 'right' : P.x < o.x ? 'left' : o.face; script(() => mobFight(o)); return true; }
     if (o.boss || o.still || o.t < 1 || --o.cd > 0) continue;
     const dist = Math.abs(o.x - P.x) + Math.abs(o.y - P.y);
     o.hx ??= o.x; o.hy ??= o.y;
@@ -242,7 +242,7 @@ function drawMob(o, labels, T) {
   g.fillStyle = '#0008'; g.beginPath(); g.ellipse(bx, by, sw * .3 * (1 - hop * .25), sw * .09, 0, 0, 7); g.fill();
   g.save(); g.translate(bx, by - lift); if (o.face === 'right') g.scale(-1, 1);
   g.drawImage(monSheet(o.sp), 0, 0, 64, 64, -sw / 2, -sh * .94, sw, sh); g.restore();
-  if (o.alert && tick - o.alert < 40) { g.fillStyle = '#e84838'; g.font = `700 ${9 * Z}px ${FONT}`; g.textAlign = 'center'; g.fillText('!', bx, by - sh - lift - 2 * Z); }
+  if (o.alert && tick - o.alert < 40) { g.fillStyle = '#e84838'; g.font = `${8 * Math.round(9 * Z / 8)}px ${FONT}`; g.textAlign = 'center'; g.fillText('!', bx, by - sh - lift - 2 * Z); }
   if (!o.nolabel) labels.push([{ name: (o.boss ? 'Gardien ' : '') + SP[o.sp].name + ' N.' + o.lvl, foe: true }, bx - T / 2, by - lift - sh * .62 + T]);
 }
 async function mobFight(o) {
@@ -250,6 +250,7 @@ async function mobFight(o) {
   const r = await battle({ wild: elite(towerMon(o.sp, o.lvl), DG.fl, o.boss), ally: o.boss && allyHere(), noRun: o.boss, boss: o.boss, floor: DG.fl, bg: THEMES[DG.fl].bg });
   await evolutions(); closeBattle();
   if (r === 'lose') return dunLose();
+  if (o.gate && r === 'run') { o.rest = tick + 240; return; } // le gardien de passage reste là
   const i = DG.mobs.indexOf(o); if (i >= 0) DG.mobs.splice(i, 1);
   if (o.id) save.dun.gone.push(o.id);
   if (save.run.regen) for (const m of save.team) if (m.hp > 0) m.hp = Math.min(stat(m, 'hp'), m.hp + Math.ceil(stat(m, 'hp') * .1 * save.run.regen));
@@ -520,8 +521,8 @@ function openTeam() {
 // ---------- multijoueur : bulles, dons, échanges, renfort contre un gardien
 function bubble(m) { if (m.text) net.bubbles[m.name] = { text: m.text, until: Date.now() + clamp(2500 + m.text.length * 90, 3000, 10000) }; }
 function drawBubble(bu, cx, by, fs) {
-  const f = Math.round(fs * .95), max = 70 * Z, lines = [], pad = f * .55, left = bu.until - Date.now();
-  g.font = `500 ${f}px ${FONT}`;
+  const f = fs, max = 70 * Z, lines = [], pad = f * .55, left = bu.until - Date.now();
+  g.font = `${f}px ${FONT}`;
   let cur = ''; for (const w of bu.text.split(' ')) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > max && cur) { lines.push(cur); cur = w; } else cur = t; } lines.push(cur);
   const w = Math.max(...lines.map(l => g.measureText(l).width)) + pad * 2, h = lines.length * f * 1.15 + pad * 1.4, x = Math.round(cx - w / 2), y = Math.round(by - h - Z * 4), b = Math.max(2, Z * .7);
   g.globalAlpha = Math.min(1, left / 500);

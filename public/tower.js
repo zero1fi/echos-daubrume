@@ -211,8 +211,8 @@ function floorBuildings(fl, R) {
   return k.slice(0, 2);
 }
 function drawSign(o) {
-  const fs = Math.round(5.2 * Z); g.font = `700 ${fs}px ${FONT}`; const cx = (o.x * 16) * Z - cam.x + (g.measureText(o.label).width + fs * 1.4) / 2 - 6 * Z, top = ((o.y + o.h) * 16 + 4) * Z - cam.y - 5 * Z;
-  g.font = `700 ${fs}px ${FONT}`; const w = g.measureText(o.label).width + fs * 1.4, h = fs * 1.6, x = Math.round(cx - w / 2), y = Math.round(top - h);
+  const fs = 8 * Math.max(1, Math.round(5.2 * Z / 8)); g.font = `${fs}px ${FONT}`; const cx = (o.x * 16) * Z - cam.x + (g.measureText(o.label).width + fs * 1.4) / 2 - 6 * Z, top = ((o.y + o.h) * 16 + 4) * Z - cam.y - 5 * Z;
+  g.font = `${fs}px ${FONT}`; const w = g.measureText(o.label).width + fs * 1.4, h = fs * 1.6, x = Math.round(cx - w / 2), y = Math.round(top - h);
   g.fillStyle = '#3a2410'; g.fillRect(x + w * .2 - Z, y + h, Z * 2, 5 * Z); g.fillRect(x + w * .8 - Z, y + h, Z * 2, 5 * Z);
   g.fillRect(x - Z, y - Z, w + 2 * Z, h + 2 * Z); g.fillStyle = '#9a6a34'; g.fillRect(x, y, w, h); g.fillStyle = '#b8834a'; g.fillRect(x, y, w, Z);
   g.fillStyle = '#3a2410'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.label, cx + Z * .5, y + h / 2 + Z * .5);

@@ -3,7 +3,7 @@
 const $ = s => document.querySelector(s);
 const cv = $('#cv'), g = cv.getContext('2d');
 const bcv = $('#bcv'), bg = bcv.getContext('2d');
-const FONT = '"Chiffres", "Pixelify Sans", monospace';
+const FONT = '"Echos Pixel", monospace';
 
 // ---------- outils
 const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -211,6 +211,7 @@ const keys = {}, pressed = {};
 function press(k) {
   if (k === 'enter') { if (msg || curMenu || mode !== 'world') k = 'a'; else { const ch = $('#chat'); if (ch.classList.contains('min')) ch.querySelector('.ctog').click(); $('#chat input').focus(); return; } }
   if (msg) { if (k === 'a' || k === 'b') advance(); return; }
+  if (k === 'b' && infoOpen()) return closeWin();
   if (curMenu) { curMenu.key(k); return; }
   if (k === 'b' && !$('#win').classList.contains('hidden')) return closeWin();
   if (k === 'w_son') return toggleSound();
@@ -255,20 +256,26 @@ let curMenu = null;
 function openWin(title, closable = true, wide = false) {
   const w = $('#win'); w.classList.remove('hidden'); w.classList.toggle('wide', wide);
   w.querySelector('.wtitle span').textContent = title; w.querySelector('.x').style.display = closable ? '' : 'none';
-  w.querySelector('.x').onclick = () => curMenu ? curMenu.key('b') : closeWin();
+  w.dataset.kind = 'info';
+  w.querySelector('.x').onclick = () => w.dataset.kind === 'menu' && curMenu ? curMenu.key('b') : closeWin();
   return w.querySelector('.wbody');
 }
 function closeWin() { $('#win').classList.add('hidden'); }
+const infoOpen = () => !$('#win').classList.contains('hidden') && $('#win').dataset.kind === 'info';
+// clic en dehors d'une fenêtre d'info : on la ferme
+addEventListener('pointerdown', e => { if (infoOpen() && !e.target.closest('#win .panel, #side, #title .tbody, #hud button')) { closeWin(); e.stopPropagation(); } }, true);
 function menu(items, { cols = 2, cancel = false, title = '', wide = false } = {}) {
   return new Promise(res => {
     const inBattle = battleOpen();
     const host = inBattle ? $('#bact') : openWin(title || 'Choix', cancel, wide);
+    if (!inBattle) $('#win').dataset.kind = 'menu';
     host.innerHTML = '';
+    if (!inBattle && typeof sceneFor === 'function') sceneFor(title, host);
     if (inBattle && title) { const t = document.createElement('div'); t.style.cssText = 'grid-column:1/-1;color:#f3c64a'; t.textContent = title; host.append(t); }
     let grid = host;
     if (!inBattle) { grid = document.createElement('div'); grid.className = 'grid'; grid.style.gridTemplateColumns = `repeat(${cols},1fr)`; host.append(grid); }
     const btns = items.map(it => {
-      const b = document.createElement('button'); b.className = 'btn ' + (it.cls || ''); b.innerHTML = it.html || esc(it.label); b.disabled = !!it.disabled;
+      const b = document.createElement('button'); b.className = 'btn ' + (it.cls || ''); b.innerHTML = it.html || ((typeof iconFor === 'function' ? iconFor(it.label) : '') + esc(it.label)); b.disabled = !!it.disabled;
       if (it.style) b.style.cssText = it.style; b.onclick = () => done(it.value); grid.append(b); return b;
     });
     if (cancel) { const b = document.createElement('button'); b.className = 'btn center back'; b.textContent = 'Retour'; b.onclick = () => done(null); host.append(b); }
@@ -655,10 +662,10 @@ function openInfo(w) {
   if (w === 'rec') {
     const b = openWin('Classement de la Tour');
     if (save.best && !net.records.some(r => r.name === save.name)) { net.records.push({ name: save.name, floor: save.best }); net.records.sort((a, b) => b.floor - a.floor); netRecord(); }
-    b.innerHTML = `<div class="hint">Ton record : étage ${save.best || 0}</div>` + (net.records.length ? net.records.slice(0, 15).map((r, i) => `<div class="row rk${i < 3 ? i + 1 : ''}"><b class="rank">${i + 1}</b><span class="g">${esc(r.name)}</span><span>étage ${r.floor}</span></div>`).join('') : `<div class="hint">${net.on ? 'Personne encore. Sois le premier.' : 'Classement en ligne indisponible : lance le serveur.'}</div>` + onlineList());
+    b.innerHTML = `<div class="hint">Ton record : étage ${save.best || 0}</div>` + (net.records.length ? net.records.slice(0, 15).map((r, i) => `<div class="row rk${i < 3 ? i + 1 : ''}"><b class="rank">${i < 3 ? pixSvg(ICONS.crown, { c: ['#f3c64a', '#c4c8cf', '#b07040'][i] }) : i + 1}</b><span class="g">${esc(r.name)}</span><span>étage ${r.floor}</span></div>`).join('') : `<div class="hint">${net.on ? 'Personne encore. Sois le premier.' : 'Classement en ligne indisponible : lance le serveur.'}</div>` + onlineList());
   } else if (w === 'credits') {
     const b = openWin('Crédits');
-    b.innerHTML = `<p style="line-height:1.5">Jeu, histoire et noms : Échos d'Aubrume.<br><br>Sprites des monstres, des personnages et fonds de combat : projet libre <a href="https://github.com/Tuxemon/Tuxemon" target="_blank" rel="noopener">Tuxemon</a>, sous licences CC BY-SA 4.0 et CC BY. Auteurs : Mike Bramson, Sanglorian, Leo et la communauté Tuxemon.<br><br>Musiques : JRPG Collection 1 et 2 de Yubatake (CC BY 3.0, OpenGameArt). Bruitages : Kelvin Shadewing (CC BY 3.0), wubitog (CC0), broumbroum (CC BY 3.0), Mike Koenig (CC BY 3.0). Meubles et objets : ArMM1998 et la communauté Tuxemon.<br><br><a href="CREDITS-Tuxemon.md" target="_blank">Liste complète des auteurs</a></p>`;
+    b.innerHTML = `<p style="line-height:1.5">Jeu, histoire et noms : Échos d'Aubrume.<br><br>Sprites des monstres, des personnages et fonds de combat : projet libre <a href="https://github.com/Tuxemon/Tuxemon" target="_blank" rel="noopener">Tuxemon</a>, sous licences CC BY-SA 4.0 et CC BY. Auteurs : Mike Bramson, Sanglorian, Leo et la communauté Tuxemon.<br><br>Musiques : JRPG Collection 1 et 2 de Yubatake (CC BY 3.0, OpenGameArt). Bruitages : Kelvin Shadewing (CC BY 3.0), wubitog (CC0), broumbroum (CC BY 3.0), Mike Koenig (CC BY 3.0). Meubles et objets : ArMM1998 et la communauté Tuxemon.<br><br>Police : PKMN RBYGSC de David Fens (FontStruct, licence non commerciale), complétée des accents français.<br><br><a href="CREDITS-Tuxemon.md" target="_blank">Liste complète des auteurs</a></p>`;
   }
 }
 document.querySelectorAll('#hotbar [data-w]').forEach(b => b.onclick = () => { if (b.dataset.w === 'son') return toggleSound(); if (mode === 'world' && !lock) openInfo(b.dataset.w); });
@@ -829,7 +836,7 @@ function drawWorld() {
   const portal = DG && save.map === 'donjon' ? DG.stairs : save.map === 'halte' ? HALTE_PORTAL : null;
   if (portal) {
     const [sx, sy] = portal, k = (Math.sin(tick / 15) + 1) / 2, cx = sx * T - cam.x + T / 2, cy = sy * T - cam.y + T / 2, el = (r, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(cx, cy, r, r * .7, 0, 0, 7); g.fill(); };
-    el(T * .62, `rgba(150,110,255,${.3 + k * .3})`); el(T * .46, '#2a1850'); el(T * (.12 + k * .22), '#b9a0ff');
+    if (typeof drawPortalPx === 'function') drawPortalPx(cx, sy * T - cam.y + T, T); else { el(T * .62, `rgba(150,110,255,${.3 + k * .3})`); el(T * .46, '#2a1850'); el(T * (.12 + k * .22), '#b9a0ff'); }
     if (DG && save.map === 'donjon') { for (const c of DG.chests) ents.push({ y: c.y * 16, chest: c }); for (const o of DG.mobs) ents.push({ y: mobPos(o)[1], mob: o }); }
   }
   for (const n of npcs()) ents.push({ x: n.px ?? n.x * 16, y: n.py ?? n.y * 16, skin: n.skin, dir: n.dir, f: n.f ?? 1, name: n.nolabel ? '' : n.name, npc: true, alert: n.alert && tick - n.alert < 70, foe: n.trainer && !save.flags?.[n.id] });
@@ -852,16 +859,16 @@ function drawWorld() {
   if (curTheme()) drawMood(curTheme());
   storyDraw();
   g.textAlign = 'center'; g.textBaseline = 'bottom';
-  const fs = Math.round(5.5 * Z);
+  const fs = 8 * Math.max(1, Math.round(5.5 * Z / 8));
   for (const [e, x, y0] of labels) {
     if (!e.name) continue;
     const y = e.foe && !e.npc ? y0 : y0 + Math.round(T * .58);
-    g.font = `700 ${fs}px ${FONT}`;
+    g.font = `${fs}px ${FONT}`;
     const label = e.name + (e.b ? ' (en combat)' : ''), w = g.measureText(label).width + fs;
     g.fillStyle = 'rgba(16,24,43,.78)'; g.fillRect(x + T / 2 - w / 2, y - T - fs * 1.5, w, fs * 1.3);
     g.fillStyle = e.me ? '#6fe3c1' : e.foe ? '#e07a6a' : e.npc ? '#d9b878' : '#ece0c4'; g.fillText(label, x + T / 2, y - T - fs * .25);
     const bu = net.bubbles[e.name]; if (bu && !e.npc && Date.now() < bu.until) drawBubble(bu, x + T / 2, y - T - fs * 1.7, fs);
-    if (e.alert) { g.font = `700 ${fs * 2}px ${FONT}`; g.fillStyle = '#e84838'; g.fillText('!', x + T / 2, y - T - fs * 1.7); }
+    if (e.alert) { g.font = `${fs * 2}px ${FONT}`; g.fillStyle = '#e84838'; g.fillText('!', x + T / 2, y - T - fs * 1.7); }
   }
 }
 
@@ -992,7 +999,7 @@ async function intro() {
 
 (async () => {
   await new Promise(r => document.readyState === 'loading' ? addEventListener('DOMContentLoaded', r) : r());
-  try { await Promise.all([document.fonts.load('16px "Pixelify Sans"'), document.fonts.load('700 16px "Pixelify Sans"'), document.fonts.load('16px DotGothic16'), document.fonts.load('16px "Jacquard 12"'), document.fonts.load('16px Chiffres', '0123456789')]); } catch {}
+  try { await document.fonts.load('16px "Echos Pixel"', 'Aéèàùç0123456789'); } catch {}
   const all = Object.values(NPCS).flat().map(n => n.skin);
   await Promise.all([...new Set(CORE_SP.map(id => SP[id].art))].map(a => loadImg('mon/' + a)).concat(
     [...SKINS, ...all].map(s => loadImg('walk/' + s)), ['adventurer', 'heroine', ...all].map(s => loadImg('face/' + s)), ['grass', 'forest', 'night_forest', 'cavern'].map(b => loadImg('bg/' + b)), ['outdoor', 'nature', 'houses', 'big', 'signs', 'objects', 'interior'].map(t => loadImg('tiles/' + t)), ['snow', 'night_snow', 'sunset', 'night_valley', 'night_plain', 'night_desert', 'cave'].map(b => loadImg('bg/' + b)), Object.values(ITEM_ICON).concat(['good_penny', 'yellow-key']).map(i => loadImg('items/' + i)), ['miner', 'postboy'].map(s => loadImg('walk/' + s).then(() => loadImg('face/' + s))), loadImg('walk/rogue'), loadImg('face/rogue')));

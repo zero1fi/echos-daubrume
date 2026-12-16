@@ -200,7 +200,7 @@ function worldDraw() {
   // brillants : luciole dorée
   for (const o of DG.mobs) if (o.shiny && !o.amb) { const [px, py] = mobPos(o); for (let i = 0; i < 3; i++) { const a = tick / 20 + i * 2.1; g.fillStyle = 'rgba(255,215,90,.9)'; g.fillRect(sx(px + 8 + Math.cos(a) * 12), sy(py - 6 + Math.sin(a) * 8), 2 * Z, 2 * Z); } }
   // textes flottants
-  g.textAlign = 'center'; g.font = `700 ${Math.round(6 * Z)}px ${FONT}`;
+  g.textAlign = 'center'; g.font = `${8 * Math.max(1, Math.round(6 * Z / 8))}px ${FONT}`;
   for (let i = FLOATS.length; i--;) { const f = FLOATS[i], e = tick - f.at; if (e > 70) { FLOATS.splice(i, 1); continue; } g.fillStyle = `rgba(255,120,110,${1 - e / 70})`; g.fillText(f.t, ppx, ppy - T * 1.2 - e * .6); }
 }
 const _groundW = drawGroundFast;
@@ -314,4 +314,100 @@ ys.talk = async () => {
   const p = save.story?.ypal;
   if (p && YPAL[p] && !save.story['ys' + p]) { save.story['ys' + p] = 1; healAll(); await say(YPAL[p]); return; }
   return _ysTalk();
+};
+
+// ---------- gardiens de passage : dès l'étage 4, on ne rejoint pas le portail sans au moins 2 combats
+// Deux « coupes » disjointes entre l'arrivée et le portail : chaque chemin traverse un gardien de la coupe A
+// (vers le tiers du trajet) et un de la coupe B (vers les trois quarts). Ils ne bougent pas, ne se chassent pas,
+// et restent en place après une fuite.
+const GATE = { from: 4, maxPerCut: 3 };
+function gateLayout(f) {
+  const H = f.rows.length, W = f.rows[0].length, blk = new Set();
+  for (const o of f.objs) { const s = OBJ[o.k], w = o.w || Math.ceil(s[3] / 16), h = o.h || Math.ceil(s[4] / 16); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) blk.add((o.x + x) + ',' + (o.y + y)); }
+  for (const c of f.chests) blk.add(c.x + ',' + c.y);
+  for (const n of f.npcs) blk.add(n.x + ',' + n.y);
+  const [ex, ey] = f.stairs, goal = ex + ',' + ey;
+  const ok = (x, y) => x >= 0 && y >= 0 && x < W && y < H && (WALK.includes(f.rows[y][x]) || (x === ex && y === ey)) && !blk.has(x + ',' + y);
+  const path = stop => {
+    const from = new Map([[f.start + '', null]]), q = [f.start];
+    for (let i = 0; i < q.length; i++) {
+      const [x, y] = q[i];
+      if (x + ',' + y === goal) { const p = []; for (let k = goal; k; k = from.get(k)) p.unshift(k.split(',').map(Number)); return p; }
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, k = nx + ',' + ny; if (!from.has(k) && ok(nx, ny) && !stop.has(k)) { from.set(k, x + ',' + y); q.push([nx, ny]); } }
+    }
+    return null;
+  };
+  // coupe : on choisit sur le chemin une case de couloir étroit (3 cases de large au plus),
+  // on resserre le couloir avec des arbres autour d'elle et on y met le gardien
+  const walls = new Set();
+  const across = (p, i, stop) => {
+    const [x0, y0] = p[i - 1], [x, y] = p[i], [x2, y2] = p[i + 1];
+    if (x0 !== x2 && y0 !== y2) return null; // virage
+    const px = y0 === y2 ? 0 : 1, py = y0 === y2 ? 1 : 0, side = [];
+    for (const sg of [1, -1]) for (let k = 1; k <= 3; k++) { const nx = x + px * k * sg, ny = y + py * k * sg, kk = nx + ',' + ny; if (!ok(nx, ny) || stop.has(kk)) break; side.push(kk); }
+    return side.length <= 2 ? side : null;
+  };
+  const near = (k, set) => { const [x, y] = k.split(',').map(Number); return [...set].some(v => { const [vx, vy] = v.split(',').map(Number); return Math.abs(vx - x) + Math.abs(vy - y) < 4; }); };
+  const cut = (frac, avoid) => {
+    const G = new Set();
+    for (let n = 0; n < GATE.maxPerCut; n++) {
+      const p = path(G); if (!p) return G;
+      const L = p.length; let best = null, bs = 1e9;
+      for (let i = 4; i < L - 4; i++) {
+        const k = p[i] + '', sd = across(p, i, G); if (!sd || avoid.has(k) || near(k, avoid) || sd.some(t => walls.has(t))) continue;
+        const sc = sd.length * 2 + Math.abs(i / L - frac) * 10; if (sc < bs) { bs = sc; best = [k, sd]; }
+      }
+      if (!best) return null;
+      G.add(best[0]); for (const t of best[1]) { walls.add(t); blk.add(t); }
+    }
+    return path(G) ? null : G;
+  };
+  const wl = new Set(blk);
+  for (const [fa, fb] of [[.33, .72], [.25, .8], [.42, .62]]) {
+    blk.clear(); for (const k of wl) blk.add(k); walls.clear();
+    const A = cut(fa, new Set()); if (!A) continue;
+    const B = cut(fb, new Set([...A, ...walls])); if (!B) continue;
+    return { gates: [...A, ...B].map(k => k.split(',').map(Number)), walls: [...walls].map(k => k.split(',').map(Number)) };
+  }
+  return null;
+}
+const _genGate = genFloor;
+genFloor = (fl, seed) => {
+  let f = _genGate(fl, seed); if (f.gateDone || fl < GATE.from || THEMES[fl].boss) return f;
+  // plan sans passage à garder : on reprend l'étage avec une autre graine (toujours la même, donc stable)
+  for (let k = 1; k <= 8 && !gateLayout(f); k++) f = _genGate(fl, seed + 1013 * k);
+  f.gateDone = 1;
+  const R = rng(seed ^ 0x6a7e), pool = THEMES[fl].pool, norm = f.mobs.filter(o => !o.boss && !o.guard && !o.tame), lvl = norm.length ? norm.map(o => o.lvl).sort((a, b) => a - b)[norm.length >> 1] : lvlAt(fl);
+  const lay = gateLayout(f), spots = lay ? lay.gates : []; f.gates = spots.length;
+  if (lay) {
+    const rows = f.rows.map(r => [...r]);
+    for (const [x, y] of lay.walls) { rows[y][x] = 'T'; for (let i = f.mobs.length; i--;) if (f.mobs[i].x === x && f.mobs[i].y === y) f.mobs.splice(i, 1); }
+    f.rows = rows.map(r => r.join(''));
+  }
+  for (const [x, y] of spots) {
+    for (let i = f.mobs.length; i--;) if (!f.mobs[i].boss && !f.mobs[i].gate && Math.abs(f.mobs[i].x - x) + Math.abs(f.mobs[i].y - y) <= 1) f.mobs.splice(i, 1);
+    f.mobs.push({ id: `g${x}_${y}`, sp: pool[Math.floor(R() * pool.length)], lvl, x, y, aggro: true, still: true, gate: true });
+  }
+  return f;
+};
+// un gardien de passage reste en place après une fuite et laisse le temps de reculer
+const _mobFightG = mobFight;
+mobFight = async o => {
+  if (!o.gate) return _mobFightG(o);
+  if (!o.told) { o.told = 1; await say(`${SP[o.sp].name} te barre le passage. Il ne bougera pas tant que tu ne l'as pas battu.`, 1500); }
+  return _mobFightG(o);
+};
+// repère des gardiens de passage : cercle de garde au sol et petite épée pixel au-dessus
+const SWORD = ['....k', '...kp', '..kp.', 'kkp..', '.kk..', 'k.k..'];
+const _drawMobG = drawMob;
+drawMob = (o, labels, T) => {
+  if (o.gate) {
+    const [px, py] = mobPos(o), cx = px * Z - cam.x + T / 2, cy = py * Z - cam.y + T * .92, k = (Math.sin(tick / 18) + 1) / 2;
+    g.strokeStyle = `rgba(196,80,63,${.45 + k * .35})`; g.lineWidth = Z; g.beginPath(); g.ellipse(cx, cy, T * .55, T * .2, 0, 0, 7); g.stroke();
+  }
+  _drawMobG(o, labels, T);
+  if (o.gate) {
+    const [px, py] = mobPos(o), s = Z * 1.5, x0 = px * Z - cam.x + T / 2 - 2.5 * s, y0 = py * Z - cam.y - T * .55 + Math.sin(tick / 20) * Z;
+    SWORD.forEach((r, y) => [...r].forEach((c, x) => { if (c === '.') return; g.fillStyle = c === 'k' ? '#241d12' : '#ece0c4'; g.fillRect(x0 + x * s, y0 + y * s, s, s); }));
+  }
 };
