@@ -986,3 +986,32 @@ victory = async fl => {
   }
   return r;
 };
+
+// ---------- voyage rapide : maison, village, Nocturne, même depuis la tour
+ICONS.voy = ['....kk....', '...kppk...', '..kpbbpk..', '..kpbbpk..', '...kppk...', '...kppk...', '....kk....', '..k.kk.k..', '.kk....kk.', '..kkkkkk..'];
+SIDE.splice(SIDE.length - 1, 0, ['voy', 'Voyager']);
+DEFBINDS.w_voy = 'v'; BINDNAMES.w_voy = 'Voyager'; SET.binds.w_voy ||= 'v'; applySettings(); renderSide();
+async function openTravel() {
+  const run = !!(save.dun || save.snap || save.map === 'halte' || save.map === 'donjon'), back = (save.ckpt || 0) + 1;
+  const dest = [
+    { html: '<span>Ta maison<small>Cendrebourg</small></span>', value: 'maison', cls: 'center' },
+    { html: '<span>Le village<small>Au pied de la tour</small></span>', value: 'bourg', cls: 'center' },
+    ...(save.flags?.ville ? [{ html: '<span>Nocturne<small>La ville du 30e étage</small></span>', value: 'nuit', cls: 'center' }] : []),
+    { label: 'Rester ici', value: 0, cls: 'center' }].filter(d => d.value !== save.map);
+  const c = await menu(dest, { cols: 1, title: run ? `Quitter la tour ? (étage ${save.dun?.fl || DG?.fl || ''})` : 'Voyager' });
+  if (!c) return;
+  if (run) {
+    const ok = await menu([{ html: `<span>Oui, sortir<small>Tu gardes tes objets, pièces, niveaux et Échos. Tu reprendras à l'étage ${back}.</small></span>`, value: 1, cls: 'gold center' }, { label: 'Non', value: 0, cls: 'center' }], { cols: 1, title: 'Sortir de la tour' });
+    if (!ok) return;
+    const fl = save.dun?.fl || DG?.fl || 0, total = (save.cycle || 0) * CFG.floors + fl;
+    if (total > (save.best || 0)) { save.best = total; netRecord(); }
+    save.snap = null; save.dun = null; save.run = {}; DG = null;
+  }
+  sfx('temple_bell.mp3', .3);
+  if (c === 'nuit') await goCity();
+  else await fade(() => c === 'maison' ? place('maison', 5, 8, 'up') : place('bourg', 18, 8, 'down'));
+  music(mapMusic());
+  if (run) await say(`Tu sors de la tour avec ce que tu as gagné. La prochaine fois, tu repars de l'étage ${back}.`);
+}
+const _openInfoT = openInfo;
+openInfo = w => w === 'voy' ? script(openTravel) : _openInfoT(w);
