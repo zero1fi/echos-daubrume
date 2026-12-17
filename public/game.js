@@ -111,6 +111,15 @@ const ROW = { down: 0, left: 1, right: 2, up: 3 };
 function drawChar(ctx, skin, dir, frame, x, y, s) { const im = IMG['walk/' + skin]; if (im) ctx.drawImage(im, frame * 16, ROW[dir] * 32, 16, 32, x, y, 16 * s, 32 * s); }
 const SKINURL = {};
 function skinURL(skin) { if (SKINURL[skin]) return SKINURL[skin]; const c = mkCanvas(16, 32); drawChar(c.getContext('2d'), skin, 'down', 1, 0, 0, 1); return SKINURL[skin] = c.toDataURL(); }
+const SITK = {}, HEADURL = {};
+function headURL(skin) {
+  const im = skin && IMG['walk/' + skin]; if (!im?.width) return '';
+  if (HEADURL[skin]) return HEADURL[skin];
+  const c = mkCanvas(16, 32), x = c.getContext('2d'); drawChar(x, skin, 'down', 1, 0, 0, 1);
+  const a = x.getImageData(0, 0, 16, 32).data; let top = 0; while (top < 24 && ![...Array(16)].some((_, i) => a[(top * 16 + i) * 4 + 3] > 20)) top++;
+  const o = mkCanvas(72, 72), ox = o.getContext('2d'); ox.imageSmoothingEnabled = false; ox.drawImage(c, 0, Math.max(0, top - 1), 16, 16, 4, 8, 64, 64);
+  return HEADURL[skin] = o.toDataURL();
+}
 const FACEURL = {};
 function faceURL(f) { if (!f || !IMG['face/' + f]) return ''; if (FACEURL[f]) return FACEURL[f]; const c = mkCanvas(64, 64); c.getContext('2d').drawImage(IMG['face/' + f], 64, 0, 64, 64, 0, 0, 64, 64); return FACEURL[f] = c.toDataURL(); }
 
@@ -120,6 +129,9 @@ const tile = (ctx, sheet, c, r, dx, dy, k) => blit(ctx, sheet, c * 16, r * 16, 1
 const OBJ = {
   tree: ['nature', 768, 0, 32, 48], pine: ['nature', 704, 0, 32, 48], treeY: ['nature', 768, 64, 32, 48], pineD: ['nature', 704, 64, 32, 48],
   rock: ['nature', 672, 32, 32, 32], stone: ['nature', 672, 96, 32, 32],
+  // une maison par monde (houses2.png : planche Tuxemon recolorée, voir CREDITS.md)
+  cabin_w1: ['houses2', 0, 0, 76, 90], cabin_w2: ['houses2', 78, 0, 76, 122], cabin_w3: ['houses2', 156, 0, 62, 43], cabin_w4: ['houses2', 220, 0, 80, 70], cabin_w5: ['houses2', 302, 0, 76, 90],
+  cabin_w6: ['houses2', 380, 0, 76, 90], cabin_w7: ['houses2', 458, 0, 62, 45], cabin_w8: ['houses2', 522, 0, 62, 44], cabin_w9: ['houses2', 586, 0, 76, 122], cabin_w10: ['houses2', 664, 0, 62, 45],
   cabin1: ['houses', 112, 304, 80, 96], cabin2: ['houses', 192, 304, 80, 96], cabin3: ['houses', 272, 304, 80, 96],
   tower: ['big', 243, 6, 138, 202],
 };
@@ -222,7 +234,7 @@ const KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight
 const keyOf = e => KEYMAP[e.key.length === 1 ? e.key.toLowerCase() : e.key];
 const keys = {}, pressed = {};
 function press(k) {
-  if (k === 'enter') { if (msg || curMenu || mode !== 'world') k = 'a'; else { const ch = $('#chat'); if (ch.classList.contains('min')) ch.querySelector('.ctog').click(); $('#chat input').focus(); return; } }
+  if (k === 'enter') { if (msg || curMenu || mode !== 'world' || lock || performance.now() - msgEnd < 700) k = 'a'; else { const ch = $('#chat'); if (ch.classList.contains('min')) ch.querySelector('.ctog').click(); $('#chat input').focus(); return; } }
   if (msg) { if (k === 'a' || k === 'b') advance(); return; }
   if (k === 'b' && infoOpen()) return closeWin();
   if (curMenu) { curMenu.key(k); return; }
@@ -232,7 +244,7 @@ function press(k) {
   pressed[k] = true;
 }
 addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT' && e.target.closest('#chat') && !e.target.value && e.key === ' ') { e.preventDefault(); e.target.blur(); }
+  if (e.target.tagName === 'INPUT' && e.target.closest('#chat') && !e.target.value && (e.key === ' ' || ['up', 'down', 'left', 'right'].includes(keyOf(e)))) { e.preventDefault(); e.target.blur(); } // chat vide : les touches de déplacement reviennent au jeu
   else if (e.target.tagName === 'INPUT') { if (e.key === 'Escape') e.target.blur(); return; }
   const k = keyOf(e); if (!k) return;
   e.preventDefault(); if (!e.repeat) press(k); keys[k] = true;
@@ -258,13 +270,15 @@ function renderMsg() {
   const d = $('#dialog');
   if (msg.host === d) {
     d.classList.remove('hidden');
-    const f = msg.who && msg.who === save?.name ? (save.skin.startsWith('heroine') ? 'heroine' : 'adventurer') : FACES[msg.who];
-    d.querySelector('.face').src = faceURL(f); d.querySelector('.who').textContent = msg.who;
+    // le portrait vient du sprite de celui qui parle : le PNJ présent sur la carte d'abord, sinon son nom
+    const sk = !msg.who ? '' : msg.who === save?.name ? save.skin : (npcs().find(n => n.name === msg.who)?.skin || FACES[msg.who]);
+    d.querySelector('.face').src = headURL(sk); d.querySelector('.who').textContent = msg.who;
     msg.el = d.querySelector('.text'); msg.el.textContent = ''; d.querySelector('.next').style.visibility = 'hidden';
   } else { msg.host.innerHTML = '<div class="t"></div><span class="next">▼</span>'; msg.el = msg.host.querySelector('.t'); msg.host.querySelector('.next').style.visibility = 'hidden'; }
 }
 function advance() { if (!msg) return; if (!msg.done) { msg.n = msg.text.length; return; } finishMsg(); }
-function finishMsg() { if (!msg) return; clearTimeout(msg.timer); const r = msg.res, host = msg.host; msg = null; if (host === $('#dialog')) host.classList.add('hidden'); r(); }
+let msgEnd = 0;
+function finishMsg() { if (!msg) return; msgEnd = performance.now(); clearTimeout(msg.timer); const r = msg.res, host = msg.host; msg = null; if (host === $('#dialog')) host.classList.add('hidden'); r(); }
 
 // ---------- menus et fenêtres
 let curMenu = null;
@@ -298,7 +312,7 @@ function menu(items, { cols = 2, cancel = false, title = '', wide = false } = {}
     let sel = Math.max(0, items.findIndex(i => !i.disabled));
     const upd = () => btns.forEach((b, i) => b.classList.toggle('sel', i === sel)); upd();
     const move = d => { const n = sel + d; if (n >= 0 && n < items.length) sel = n; upd(); };
-    const t0 = performance.now(), slow = !inBattle && items.length > 1 ? 450 : 0;
+    const t0 = performance.now(), slow = items.length > 1 ? (inBattle ? 400 : 450) : 0;
     curMenu = { key(k) {
       if ((k === 'a' || k === 'b') && performance.now() - t0 < slow) return;
       if (k === 'left') move(-1); else if (k === 'right') move(1); else if (k === 'up') move(-c); else if (k === 'down') move(c);
@@ -361,9 +375,14 @@ cv.addEventListener('pointerdown', e => {
   if (tx < 0 || ty < 0 || tx >= map().w || ty >= map().h) return;
   const pl = Object.values(net.others).find(o => o.map === netMap() && Math.round(o.px / 16) === tx && Math.round(o.py / 16) === ty);
   if (pl) return script(() => playerMenu(pl));
+  const rd = typeof clickRedirect === 'function' && clickRedirect(tx, ty);
+  if (rd) {
+    if (P.x === rd[0] && P.y === rd[1] && !P.moving) { P.dir = 'up'; return interact(); }
+    const p = findPath(rd[0], rd[1], false); if (p) { P.path = p; P.goal = [rd[0], rd[1] - 1]; marker = { x: rd[0], y: rd[1], t: tick }; return; }
+  }
   const target = isTarget(tx, ty);
   const path = target ? findPath(tx, ty, true) : walkable(tx, ty) ? findPath(tx, ty, false) : null;
-  if (!path) return;
+  if (!path) { marker = { x: tx, y: ty, t: tick, bad: 1 }; return; } // case inaccessible : petite croix rouge
   P.path = path; P.goal = target ? [tx, ty] : null; marker = { x: tx, y: ty, t: tick };
 });
 
@@ -419,7 +438,7 @@ function interact() {
     if (n.trainer && typeof n.lines === 'function') { await say(`${n.name} : ${n.post}`); for (const l of n.lines()) await say(l); return; }
     if (n.trainer) return say(`${n.name} : ${n.post}`);
     if (n.talk) return n.talk();
-    for (const l of n.lines) await say(l);
+    for (const l of (typeof n.lines === 'function' ? n.lines() : n.lines) || []) await say(l);
   });
   const d = dunAt(fx, fy);
   if (d) return script(() => d.sp ? mobFight(d) : openChest(d));
@@ -503,7 +522,7 @@ async function chooseAction() {
     if (!it) return null;
     if (ITEM_FX[it].ball) { if (!B.wild || B.boss) { await say(B.boss ? 'Un gardien ne se laisse pas enfermer.' : "On ne capture pas l'Écho d'un dresseur !", 1200); return null; } return { kind: 'item', it }; }
     if (ITEM_FX[it].team) return { kind: 'item', it, ti: 0 };
-    if (!save.team.some(itemTarget(it))) { await say(ITEM_FX[it].revive ? "Aucun Écho n'est K.O." : ITEM_FX[it].mana ? 'Tous tes Échos ont leurs PM au maximum.' : 'Tous tes Échos ont leurs PV au maximum.', 1100); return null; }
+    if (!save.team.some(itemTarget(it))) { await say(ITEM_FX[it].revive ? "Aucun Écho n'est K.O." : ITEM_FX[it].mana ? 'Tous tes Échos ont leurs PM au maximum.' : (save.team.some(m => m.hp <= 0) ? "Une potion ne relève pas un Écho K.O. Utilise une Plume d'aube : elle ranime un Écho K.O." : 'Tous tes Échos ont déjà leurs PV au maximum.'), 1100); return null; }
     const ti = await pickMon('Sur qui ?', true, itemTarget(it));
     return ti === null ? null : { kind: 'item', it, ti };
   }
@@ -661,7 +680,7 @@ async function useOutside(pre) {
     if (!it) return;
   }
   const fx = ITEM_FX[it];
-  if (!fx.team && !save.team.some(itemTarget(it))) return say(fx.revive ? "Aucun Écho n'est K.O. : rien à ranimer." : fx.heal ? 'Tous tes Échos ont déjà leurs PV au maximum (ou sont K.O. : il faut une Plume).' : fx.mana ? 'Tous tes Échos ont déjà leurs PM au maximum.' : fx.lvl ? 'Tes Échos sont tous au niveau 100.' : "Cet objet ne peut servir sur personne pour l'instant.", 1400);
+  if (!fx.team && !save.team.some(itemTarget(it))) return say(fx.revive ? "Aucun Écho n'est K.O. : rien à ranimer." : fx.heal ? (save.team.some(m => m.hp <= 0) ? "Une potion ne relève pas un Écho K.O. Utilise une Plume d'aube, ou va voir Ysolde au village (ou le Veilleur au pied de la tour) : ils soignent tout, gratuitement." : 'Tous tes Échos ont déjà leurs PV au maximum.') : fx.mana ? 'Tous tes Échos ont déjà leurs PM au maximum.' : fx.lvl ? 'Tes Échos sont tous au niveau 100.' : "Cet objet ne peut servir sur personne pour l'instant.", 1400);
   const ti = fx.team ? 0 : await pickMon('Sur qui ?', true, itemTarget(it));
   if (ti === null) return;
   const m = save.team[ti]; save.bag[it]--;
@@ -690,7 +709,7 @@ function openInfo(w) {
   if (w === 'rec') {
     const b = openWin('Classement de la Tour');
     if (save.best && !net.records.some(r => r.name === save.name)) { net.records.push({ name: save.name, floor: save.best }); net.records.sort((a, b) => b.floor - a.floor); netRecord(); }
-    b.innerHTML = `<div class="hint">Ton record : étage ${save.best || 0}</div>` + (net.records.length ? net.records.slice(0, 15).map((r, i) => `<div class="row rk${i < 3 ? i + 1 : ''}"><b class="rank">${i < 3 ? pixSvg(ICONS.crown, { c: ['#f3c64a', '#c4c8cf', '#b07040'][i] }) : i + 1}</b><span class="g">${esc(r.name)}</span><span>étage ${r.floor}</span></div>`).join('') : `<div class="hint">${net.on ? 'Personne encore. Sois le premier.' : 'Classement en ligne indisponible : lance le serveur.'}</div>` + onlineList());
+    b.innerHTML = `<div class="hint">Ton record : étage ${save.best || (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY))?.best; } catch {} })() || 0}</div>` + (net.records.length ? net.records.slice(0, 15).map((r, i) => `<div class="row rk${i < 3 ? i + 1 : ''}"><b class="rank">${i < 3 ? pixSvg(ICONS.crown, { c: ['#f3c64a', '#c4c8cf', '#b07040'][i] }) : i + 1}</b><span class="g">${esc(r.name)}</span><span>étage ${r.floor}</span></div>`).join('') : `<div class="hint">${net.on ? 'Personne encore. Sois le premier.' : 'Classement en ligne indisponible : lance le serveur.'}</div>` + onlineList());
   } else if (w === 'credits') {
     const b = openWin('Crédits');
     b.innerHTML = `<p style="line-height:1.5">Jeu, histoire et noms : Échos d'Aubrume.<br><br>Sprites des monstres, des personnages et fonds de combat : projet libre <a href="https://github.com/Tuxemon/Tuxemon" target="_blank" rel="noopener">Tuxemon</a>, sous licences CC BY-SA 4.0 et CC BY. Auteurs : Mike Bramson, Sanglorian, Leo et la communauté Tuxemon.<br><br>Musiques : JRPG Collection 1 et 2 de Yubatake (CC BY 3.0, OpenGameArt). Bruitages : Kelvin Shadewing (CC BY 3.0), wubitog (CC0), broumbroum (CC BY 3.0), Mike Koenig (CC BY 3.0). Meubles et objets : ArMM1998 et la communauté Tuxemon.<br><br>Police : PKMN RBYGSC de David Fens (FontStruct, licence non commerciale), complétée des accents français.<br><br>Meubles des scènes de bâtiments : RPG Town &amp; World Tileset d'Arslan Eren (Pixemith, CC0).<br><br><a href="CREDITS-Tuxemon.md" target="_blank">Liste complète des auteurs</a></p>`;
@@ -831,7 +850,7 @@ function gfxWatch(dt) {
   const avg = GFX.ft.reduce((a, b) => a + b, 0) / GFX.ft.length; GFX.ft = [];
   if (avg > 1000 / GFX.fps * 1.6) { GFX.down = GFX_ORDER[GFX_ORDER.indexOf(GFX.key) - 1]; setGfx('auto'); }
 }
-function resize() { let d = Math.min(devicePixelRatio || 1, GFX.dpr || 2), px = GFX.px || 4.2e6; if (innerWidth * innerHeight * d * d > px) d = Math.sqrt(px / (innerWidth * innerHeight)); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); Z = Math.max(2, Math.round(cv.height / (16 * 12))); }
+function resize() { let d = Math.min(devicePixelRatio || 1, GFX.dpr || 2), px = GFX.px || 4.2e6; if (innerWidth * innerHeight * d * d > px) d = Math.sqrt(px / (innerWidth * innerHeight)); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); Z = Math.max(2, Math.round(cv.height / (16 * 14))); }
 addEventListener('resize', resize); setGfx(GFX.pick);
 function loop(t) {
   const dt = t - last; acc += Math.min(100, dt); last = t;
@@ -878,7 +897,8 @@ function drawWorld() {
   const x0 = Math.floor(cam.x / T) - 1, x1 = Math.floor((cam.x + cv.width) / T) + 1, y0 = Math.floor(cam.y / T) - 1, y1 = Math.floor((cam.y + cv.height) / T) + 3;
   drawGroundFast(m, x0, y0, x1, y1, T, wf);
   if (hover && mode === 'world' && !lock && save.team.length) { g.strokeStyle = isTarget(...hover) ? '#f3c64acc' : '#ffffff55'; g.lineWidth = Z; g.strokeRect(hover[0] * T - cam.x + Z / 2, hover[1] * T - cam.y + Z / 2, T - Z, T - Z); }
-  if (marker && (P.path?.length || P.goal || P.moving)) { const k = (tick - marker.t) % 40 / 40; g.strokeStyle = `rgba(243,198,74,${1 - k})`; g.lineWidth = Z; g.beginPath(); g.ellipse(marker.x * T - cam.x + T / 2, marker.y * T - cam.y + T * .75, T * .2 + k * T * .3, T * .1 + k * T * .15, 0, 0, 7); g.stroke(); }
+  if (marker?.bad && tick - marker.t < 36) { const cx = marker.x * T - cam.x + T / 2, cy = marker.y * T - cam.y + T / 2, r = T * .25; g.strokeStyle = `rgba(232,72,56,${1 - (tick - marker.t) / 36})`; g.lineWidth = Z * 1.5; g.beginPath(); g.moveTo(cx - r, cy - r); g.lineTo(cx + r, cy + r); g.moveTo(cx + r, cy - r); g.lineTo(cx - r, cy + r); g.stroke(); }
+  else if (marker && !marker.bad && (P.path?.length || P.goal || P.moving)) { const k = (tick - marker.t) % 40 / 40; g.strokeStyle = `rgba(243,198,74,${1 - k})`; g.lineWidth = Z; g.beginPath(); g.ellipse(marker.x * T - cam.x + T / 2, marker.y * T - cam.y + T * .75, T * .2 + k * T * .3, T * .1 + k * T * .15, 0, 0, 7); g.stroke(); }
   const ents = [];
   for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if ((tileAt(tx, ty) === 'T' || tileAt(tx, ty) === 'H') && !m.inside) ents.push({ y: ty * 16 - (m.gwall?.has(tx + ',' + ty) ? 17 : 1), tree: (curTheme()?.trees || TREES)[hsh(tx, ty) % (curTheme()?.trees || TREES).length], tx, ty });
   for (const o of m.objs) ents.push({ y: o.deco ? -1e9 : (o.y + o.h - 1) * 16, obj: o });
@@ -903,20 +923,29 @@ function drawWorld() {
     if (e.mob) { drawMob(e.mob, labels, T); continue; }
     if (e.obj) { const o = e.obj, s = OBJ[o.k], hid = o.h > 2 && behind.some(([x, y]) => x > o.x * 16 - 12 && x < (o.x + o.w) * 16 - 4 && y < (o.y + o.h - 1) * 16 && y > o.y * 16 - 20); if (hid) g.globalAlpha = .45; blit(g, s[0], s[1], s[2], s[3], s[4], (o.x * 16 + (o.w * 16 - s[3]) / 2) * Z - cam.x, ((o.y + o.h) * 16 - s[4]) * Z - cam.y, Z); g.globalAlpha = 1; if (o.label) drawSign(o); continue; }
     const x = Math.round(e.x * Z - cam.x), y = Math.round(e.y * Z - cam.y);
-    g.fillStyle = '#0006'; g.beginPath(); g.ellipse(x + T / 2, y + T * .88, T * .32, T * .12, 0, 0, 7); g.fill();
-    drawChar(g, e.skin, e.dir, e.f, x, y - T, Z);
+    // assis au café : on glisse doucement sur la chaise, les jambes passent derrière, petite respiration
+    const seat = save.map === 'cafe' && MAPS.cafe?.seats?.some(q => q[0] * 16 === Math.round(e.x) && q[1] * 16 === Math.round(e.y)), sid = e.me ? '@me' : e.name || e.skin;
+    const k = SITK[sid] = (SITK[sid] || 0) + ((seat ? 1 : 0) - (SITK[sid] || 0)) * .22;
+    g.fillStyle = '#0006'; g.beginPath(); g.ellipse(x + T / 2, y + T * .88, T * .32 * (1 - k * .3), T * .12, 0, 0, 7); g.fill();
+    if (k > .02) {
+      const im = IMG['walk/' + e.skin], cut = Math.round(9 * k), dy = Math.round(2 * k + (k > .9 ? (Math.sin(tick / 45 + hsh(e.x, e.y)) > .6 ? 1 : 0) : 0)) * Z - (k > .55 && k < .85 ? Z : 0);
+      if (im) g.drawImage(im, (k > .5 ? 1 : e.f) * 16, ROW[e.dir] * 32, 16, 32 - cut, x, y - T + dy, T, (32 - cut) * Z);
+    } else drawChar(g, e.skin, e.dir, e.f, x, y - T, Z);
     if (m.rows[Math.round(e.y / 16)]?.[Math.round(e.x / 16)] === ',') g.drawImage(TALL, 0, 9, 16, 7, x, y + 9 * Z, T, 7 * Z);
     labels.push([e, x, y]);
   }
   if (curTheme()) drawMood(curTheme());
   storyDraw();
   g.textAlign = 'center'; g.textBaseline = 'bottom';
-  const fs = 8 * Math.max(1, Math.round(5.5 * Z / 8));
-  for (const [e, x, y0] of labels) {
+  const fs = 8 * Math.max(1, Math.round(4 * Z / 8)), placed = [];
+  for (const [e, x, y0] of labels.sort((a, b) => (b[0].me ? 1 : 0) - (a[0].me ? 1 : 0))) {
     if (!e.name) continue;
+    if (e.npc && !e.alert && Math.abs(e.x / 16 - P.x) + Math.abs(e.y / 16 - P.y) > 6) continue; // noms des PNJ lointains masqués
     const y = e.foe && !e.npc ? y0 : y0 + Math.round(T * .58);
     g.font = `${fs}px ${FONT}`;
-    const label = e.name + (e.b ? ' (en combat)' : ''), w = g.measureText(label).width + fs;
+    const label = e.name + (e.b ? ' (en combat)' : ''), w = g.measureText(label).width + fs, rx = x + T / 2 - w / 2, ry = y - T - fs * 1.5;
+    if (!e.me && placed.some(r => rx < r[0] + r[2] && rx + w > r[0] && ry < r[1] + fs * 1.3 && ry + fs * 1.3 > r[1])) continue; // pas de plaques qui se chevauchent
+    placed.push([rx, ry, w]);
     g.fillStyle = 'rgba(16,24,43,.78)'; g.fillRect(x + T / 2 - w / 2, y - T - fs * 1.5, w, fs * 1.3);
     g.fillStyle = e.me ? '#6fe3c1' : e.foe ? '#e07a6a' : e.npc ? '#d9b878' : '#ece0c4'; g.fillText(label, x + T / 2, y - T - fs * .25);
     const bu = net.bubbles[e.name]; if (bu && !e.npc && Date.now() < bu.until) drawBubble(bu, x + T / 2, y - T - fs * 1.7, fs);
@@ -1054,7 +1083,7 @@ async function intro() {
   try { await document.fonts.load('16px "Echos Pixel"', 'Aéèàùç0123456789'); } catch {}
   const all = Object.values(NPCS).flat().map(n => n.skin);
   await Promise.all([...new Set(CORE_SP.map(id => SP[id].art))].map(a => loadImg('mon/' + a)).concat(
-    [...SKINS, ...all].map(s => loadImg('walk/' + s)), ['adventurer', 'heroine', ...all].map(s => loadImg('face/' + s)), ['grass', 'forest', 'night_forest', 'cavern'].map(b => loadImg('bg/' + b)), ['outdoor', 'nature', 'houses', 'big', 'signs', 'objects', 'interior'].map(t => loadImg('tiles/' + t)), ['snow', 'night_snow', 'sunset', 'night_valley', 'night_plain', 'night_desert', 'cave'].map(b => loadImg('bg/' + b)), Object.values(ITEM_ICON).concat(['good_penny', 'yellow-key']).map(i => loadImg('items/' + i)), ['miner', 'postboy'].map(s => loadImg('walk/' + s).then(() => loadImg('face/' + s))), loadImg('walk/rogue'), loadImg('face/rogue')));
+    [...SKINS, ...all].map(s => loadImg('walk/' + s)), ['adventurer', 'heroine', ...all].map(s => loadImg('face/' + s)), ['grass', 'forest', 'night_forest', 'cavern'].map(b => loadImg('bg/' + b)), ['outdoor', 'nature', 'houses', 'houses2', 'big', 'signs', 'objects', 'interior'].map(t => loadImg('tiles/' + t)), ['snow', 'night_snow', 'sunset', 'night_valley', 'night_plain', 'night_desert', 'cave'].map(b => loadImg('bg/' + b)), Object.values(ITEM_ICON).concat(['good_penny', 'yellow-key']).map(i => loadImg('items/' + i)), ['miner', 'postboy'].map(s => loadImg('walk/' + s).then(() => loadImg('face/' + s))), loadImg('walk/rogue'), loadImg('face/rogue')));
   netStart();
   requestAnimationFrame(loop);
   title();

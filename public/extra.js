@@ -50,6 +50,13 @@ const THEMES = [null,
 THEMES.forEach((t, i) => t && (t.id = i));
 const curTheme = () => save?.map === 'donjon' && DG ? THEMES[DG.fl] : null;
 const TSHEET = {};
+// une maison différente par monde : même porte que l'ancienne cabane, alignée en bas
+const HOUSE = { 1: ['cabin_w1', [3, 5]], 2: ['cabin_w2', [3, 7]], 3: ['cabin_w3', [1, 2]], 4: ['cabin_w4', [3, 4]], 5: ['cabin_w5', [3, 5]], 6: ['cabin_w6', [1, 5]], 7: ['cabin_w7', [1, 2]], 8: ['cabin_w8', [1, 2]], 9: ['cabin_w9', [3, 7]], 10: ['cabin_w10', [1, 3]] };
+function houseObj(fl, x, y, extra) {
+  const w = typeof WORLDS !== 'undefined' && WORLDS.find(w => fl >= w.from && fl <= w.to), [k, d] = HOUSE[w?.n] || ['cabin1', [3, 5]];
+  return { k, x: x + 3 - d[0], y: y + 5 - d[1], door: d, ...extra };
+}
+function halteHouses(fl) { MAPS.halte.objs = [houseObj(fl, 2, 1, { act: 'soin', label: 'Soins' }), houseObj(fl, 13, 1, { act: 'boutique', label: 'Boutique' })]; prepMap(MAPS.halte); }
 function sheetFor(name) {
   const th = curTheme(), im = IMG['tiles/' + name];
   if (!th?.filter || !im || !['nature', 'outdoor', 'signs', 'houses', 'objects'].includes(name)) return im;
@@ -113,7 +120,7 @@ function genFloor(fl, seed) {
   const plain = rooms.filter(r => !r.hut), start = plain[0], end = plain.reduce((a, r) => Math.abs(r.cx - start.cx) + Math.abs(r.cy - start.cy) > Math.abs(a.cx - start.cx) + Math.abs(a.cy - start.cy) ? r : a, plain[1]);
   const objs = [], used = new Set(), mark = (x, y) => used.add(x + ',' + y), isUsed = (x, y) => used.has(x + ',' + y);
   mark(start.cx, start.cy); mark(end.cx, end.cy); mark(end.cx, end.cy + 1);
-  rooms.filter(r => r.hut).forEach((hr, i) => { const kd = kinds[i]; if (!kd) { hr.hut = false; return; } objs.push({ k: BUILD[kd][0], x: hr.x + 3, y: hr.y + 1, door: [3, 5], act: kd, label: BUILD[kd][1] }); for (let y = hr.y; y < hr.y + 8; y++) for (let x = hr.x + 2; x < hr.x + 9; x++) mark(x, y); });
+  rooms.filter(r => r.hut).forEach((hr, i) => { const kd = kinds[i]; if (!kd) { hr.hut = false; return; } objs.push(houseObj(fl, hr.x + 3, hr.y + 1, { act: kd, label: BUILD[kd][1] })); for (let y = hr.y; y < hr.y + 8; y++) for (let x = hr.x + 2; x < hr.x + 9; x++) mark(x, y); });
   for (const r of rooms) {
     if (r === start || r.hut) continue;
     if (R() < .6) { const bx = ri(r.x, r.x + r.w - 3), by = ri(r.y, r.y + r.h - 2); for (let y = by; y < by + ri(2, 3); y++) for (let x = bx; x < bx + ri(3, 4); x++) if (g2[y]?.[x] === '.' && !isUsed(x, y)) g2[y][x] = ','; }
@@ -163,6 +170,7 @@ async function towerDoor() {
   if (c === 'ville') return goCity();
   startRun(); music(null);
   await goFloor(c);
+  if (!save.flags.healTip) { save.flags.healTip = 1; await say("Avant chaque ascension, la tour soigne tes Échos : PV et PM au maximum. Ensuite, plus de soin gratuit jusqu'à la prochaine sortie."); }
   if (!save.flags.tuto) { save.flags.tuto = 1; await say("Chaque étage cache un portail violet. Les Échos qui rôdent te foncent dessus s'ils te voient. Ouvre les coffres : ils ne sont pas tous gentils."); }
 }
 function restoreSnap() { if (!save.snap) return; Object.assign(save, JSON.parse(save.snap)); save.snap = null; }
@@ -182,10 +190,10 @@ async function stairsEvent() {
       const ok = await menu([{ label: 'Oui, abandonner', value: 1, cls: 'c-red center' }, { label: 'Non', value: 0, cls: 'center' }], { cols: 1, title: 'Tout perdre ?' });
       if (!ok) continue;
       restoreSnap(); healAll(); save.dun = null; save.run = {}; DG = null; await fade(() => place('tour', 11, 14, 'down'));
-      return say("Tu redescends les mains vides. La tour garde ce qu'elle t'a donné.");
+      return say(`Tu redescends les mains vides. La tour garde ce qu'elle t'a donné. Tu retrouves tes ${save.coins || 0} pièces du départ.`);
     }
     if (top || mid) return victory(DG.fl);
-    if (halt) { save.dun.halte = 1; sfx('temple_bell.mp3', .35); return fade(() => place('halte', 9, 11, 'up')); }
+    if (halt) { halteHouses(DG.fl); save.dun.halte = 1; sfx('temple_bell.mp3', .35); return fade(() => place('halte', 9, 11, 'up')); }
     return goFloor(DG.fl + 1);
   }
 }
@@ -213,7 +221,7 @@ async function dunLose() {
   music('defaite');
   await fade(() => place('tour', 11, 14, 'down'));
   await say(`La brume te recrache au pied de la tour. Tu étais à l'étage ${fl}.`);
-  await say("Tout ce que tu as gagné dans la tour est perdu : objets, pièces, niveaux et Échos capturés." + (kept ? ` Tu as gardé ${kept} pièces dans tes poches.` : ''));
+  await say("Tout ce que tu as gagné dans la tour est perdu : objets, pièces, niveaux et Échos capturés." + (kept ? ` Tu as gardé ${kept} pièces dans tes poches.` : '') + ` Tu as maintenant ${save.coins || 0} pièces, comme en entrant${kept ? ' (plus ce que tu as gardé)' : ''}.`);
   music(mapMusic());
 }
 
@@ -258,10 +266,16 @@ function drawMob(o, labels, T) {
 }
 async function mobFight(o) {
   o.alert = tick; sfx(pick(['cry1.ogg', 'cry2.ogg', 'oddGrowl.ogg']), .4); await sleep(350);
-  const r = await battle({ wild: elite(towerMon(o.sp, o.lvl), DG.fl, o.boss), ally: o.boss && allyHere(), noRun: o.boss, boss: o.boss, floor: DG.fl, bg: THEMES[DG.fl].bg });
+  const wild = o.keep || elite(towerMon(o.sp, o.lvl), DG.fl, o.boss);
+  const r = await battle({ wild, ally: o.boss && allyHere(), noRun: o.boss, boss: o.boss, floor: DG.fl, bg: THEMES[DG.fl].bg });
   await evolutions(); closeBattle();
   if (r === 'lose') return dunLose();
-  if (o.gate && r === 'run') { o.rest = tick + 240; return; } // le gardien de passage reste là
+  if (o.gate && r === 'run') { // le gardien de passage reste là, garde ses blessures, et te laisse reculer d'un pas
+    o.keep = wild; o.rest = tick + 600;
+    const back = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [P.x + a, P.y + b]).filter(([x, y]) => walkable(x, y)).sort((p, q) => (Math.abs(q[0] - o.x) + Math.abs(q[1] - o.y)) - (Math.abs(p[0] - o.x) + Math.abs(p[1] - o.y)))[0];
+    if (back) { P.x = P.tx = back[0]; P.y = P.ty = back[1]; }
+    return say(`Tu recules. ${SP[o.sp].name} garde le passage. Il lui reste ${Math.round(wild.hp / stat(wild, 'hp') * 100)} % de ses PV.`, 1500);
+  }
   const i = DG.mobs.indexOf(o); if (i >= 0) DG.mobs.splice(i, 1);
   if (o.id) save.dun.gone.push(o.id);
   if (save.run.regen) for (const m of save.team) if (m.hp > 0) m.hp = Math.min(stat(m, 'hp'), m.hp + Math.ceil(stat(m, 'hp') * .1 * save.run.regen));

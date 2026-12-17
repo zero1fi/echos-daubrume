@@ -193,6 +193,7 @@ mobFight = async o => {
   if (o.ghost) return ghostFight(o);
   if (o.guard && o.calm) {
     // un seul essai par rencontre, une chance sur deux
+    if (!save.story?.chasseTip) { (save.story ||= {}).chasseTip = 1; await say(`${SP[o.sp].name} garde ce coffre, mais il n'est pas méchant. Tu peux le chasser en tapant du pied : une chance sur deux, un seul essai. Sinon, combats-le.`); }
     const c = await menu([{ label: o.chased ? 'Déjà essayé' : 'Le chasser', value: 1, cls: 'center', disabled: !!o.chased }, { label: 'Combattre', value: 2, cls: 'center' }], { cols: 2, cancel: true, title: `${SP[o.sp].name} garde un coffre` });
     if (!c) return;
     if (c === 1) {

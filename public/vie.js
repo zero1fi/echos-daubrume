@@ -182,10 +182,18 @@ MAPS.cafe = (() => {
   }
   objs.push({ k: 'd_table_long', x: 23, y: 10, table: 1 }, { k: 'd_chair_down', x: 23, y: 9, deco: 1 }, { k: 'd_chair_down', x: 24, y: 9, deco: 1 }, { k: 'd_stool', x: 23, y: 11, deco: 1 }, { k: 'd_stool', x: 24, y: 11, deco: 1 });
   seats.push([23, 9, 'down', 23, 10], [24, 9, 'down', 24, 10], [23, 11, 'up', 23, 10], [24, 11, 'up', 24, 10]);
-  for (const x of [4, 6, 8]) { objs.push({ k: 'd_stool', x, y: 5, deco: 1 }); seats.push([x, 5, 'up', x, 4]); }
+  for (const x of [4, 5, 6, 7, 8, 9]) { objs.push({ k: 'd_stool', x, y: 5, deco: 1 }); seats.push([x, 5, 'up', x, 4, 'bar']); }
   return { name: 'Café de la Lune', bg: 'night_forest', inside: true, rows: r.map(x => x.join('')), objs, seats, warp: (x, y) => y === H - 1 ? ['nuit', 6, 7, 'down'] : null, signs: {} };
 })();
 prepMap(MAPS.cafe);
+for (let y = 2; y <= 3; y++) for (let x = 1; x <= 11; x++) MAPS.cafe.block.add(x + ',' + y); // derrière le bar : la place d'Ozan
+// on parle au barman depuis un tabouret, en face de lui, pas en passant derrière le comptoir
+function clickRedirect(tx, ty) {
+  if (save.map !== 'cafe' || !((ty >= 2 && ty <= 4 && tx >= 3 && tx <= 10))) return null;
+  const busy = (x, y) => NPCS.cafe.some(n => n.x === x && n.y === y) || Object.values(net.others).some(o => o.map === 'cafe' && Math.round(o.px / 16) === x && Math.round(o.py / 16) === y);
+  const st = MAPS.cafe.seats.filter(q => q[5] === 'bar' && ((q[0] === P.x && q[1] === P.y) || !busy(q[0], q[1]))).sort((a, b) => Math.abs(a[0] - 7) - Math.abs(b[0] - 7) + (Math.abs(a[0] - P.x) + Math.abs(a[1] - P.y) - Math.abs(b[0] - P.x) - Math.abs(b[1] - P.y)) * .3)[0];
+  return st ? [st[0], st[1]] : null;
+}
 for (const o of MAPS.cafe.objs) if (o.deco) for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) MAPS.cafe.block.delete((o.x + x) + ',' + (o.y + y));
 const CAFELINES = {
   'Serveuse Nina': ["Serveuse Nina : Attention, c'est chaud ! Non, pas toi. Le plateau.", "Serveuse Nina : La table du fond, c'est celle des grimpeurs qui reviennent. On ne leur pose pas de questions."],
@@ -234,26 +242,74 @@ BUILD_ACT.cafe = async () => {
   }
 };
 function cafeAudio(on) {
-  if (!on) { if (CAFE.gain) CAFE.gain.gain.value = 0; $('#cafebar')?.classList.add('hidden'); return; }
+  if (!on) { if (CAFE.gain) CAFE.gain.gain.setTargetAtTime(0, CAFE.ctx.currentTime, .3); $('#cafebar')?.classList.add('hidden'); return; }
   let bar = $('#cafebar');
   if (!bar) {
     bar = Object.assign(document.createElement('div'), { id: 'cafebar' });
     bar.innerHTML = '<span>Ambiance</span><input type="range" min="0" max="1" step=".05"><button type="button" data-m></button>';
     document.body.append(bar);
+    bar.querySelector('input').onchange = e => e.target.blur();
     bar.querySelector('input').oninput = e => { CAFE.vol = +e.target.value; localStorage.setItem('echos_cafevol', CAFE.vol); cafeAudio(true); };
     bar.querySelector('[data-m]').onclick = e => { e.target.blur(); CAFE.mute = !CAFE.mute; localStorage.setItem('echos_cafemute', CAFE.mute ? '1' : '0'); cafeAudio(true); };
   }
   bar.classList.remove('hidden'); bar.querySelector('input').value = CAFE.vol; bar.querySelector('[data-m]').textContent = CAFE.mute ? 'Son coupé' : 'Couper';
   try {
-    if (!CAFE.ctx) {
-      const A = CAFE.ctx = new AudioContext(), n = A.createBuffer(1, A.sampleRate * 2, A.sampleRate), d = n.getChannelData(0);
-      for (let i = 0, b = 0; i < d.length; i++) { b = b * .97 + (Math.random() * 2 - 1) * .03; d[i] = b * (.6 + .4 * Math.sin(i / 9000)); }
-      const s = A.createBufferSource(); s.buffer = n; s.loop = true; const f = A.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 420; f.Q.value = .6;
-      CAFE.gain = A.createGain(); s.connect(f).connect(CAFE.gain).connect(A.destination); s.start();
-    }
-    CAFE.ctx.resume?.(); CAFE.gain.gain.value = CAFE.mute ? 0 : CAFE.vol * .5 * (AUD.on ? 1 : 0);
+    if (!CAFE.ctx) lofiStart();
+    CAFE.ctx.resume?.(); CAFE.gain.gain.setTargetAtTime(CAFE.mute || !AUD.on ? 0 : CAFE.vol * .9, CAFE.ctx.currentTime, .4);
   } catch {}
-  if (AUD.cur) AUD.cur.volume = CAFE.mute ? 0 : .32 * AUD.vm * (.4 + CAFE.vol);
+}
+// ---------- ambiance lofi du café, tout en Web Audio : piano électrique, basse, batterie feutrée,
+// craquements de vinyle, feu de cheminée et machine à café de temps en temps
+function lofiStart() {
+  const A = CAFE.ctx = new AudioContext(), sr = A.sampleRate;
+  CAFE.gain = A.createGain(); CAFE.gain.gain.value = 0;
+  const tape = A.createBiquadFilter(); tape.type = 'lowpass'; tape.frequency.value = 2400; tape.Q.value = .4;
+  CAFE.bus = tape; tape.connect(CAFE.gain).connect(A.destination);
+  const noise = (sec, fn) => { const b = A.createBuffer(1, sr * sec, sr), d = b.getChannelData(0); for (let i = 0, v = 0; i < d.length; i++) d[i] = v = fn(i, v); return b; };
+  CAFE.white = noise(1, () => Math.random() * 2 - 1);
+  const loop = (buf, ...nodes) => { const s = A.createBufferSource(); s.buffer = buf; s.loop = true; nodes.reduce((a, n) => a.connect(n), s).connect(CAFE.gain); s.start(); };
+  // vinyle : souffle très bas et petits clics
+  const vg = A.createGain(); vg.gain.value = .05; loop(noise(4, (i, v) => (Math.random() < .0004 ? (Math.random() - .5) * 6 : 0) + v * .2 + (Math.random() - .5) * .04), vg);
+  // feu : grondement doux (bruit brun filtré)
+  const fl = A.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 380; const fg = A.createGain(); fg.gain.value = .16;
+  loop(noise(3, (i, v) => (v + (Math.random() * 2 - 1) * .02) * .996), fl, fg);
+  CAFE.beat = 0; CAFE.next = A.currentTime + .2; CAFE.steam = A.currentTime + 12;
+  clearInterval(CAFE.iv); CAFE.iv = setInterval(lofiTick, 90);
+}
+const LOFI = { bpm: 74, chords: [[50, 53, 57, 60, 64], [55, 59, 62, 65, 69], [48, 52, 55, 59, 62], [45, 49, 52, 55, 58]] };
+function lofiNote(t, f, d, v, type = 'sine') {
+  const A = CAFE.ctx, o = A.createOscillator(), o2 = A.createOscillator(), g = A.createGain();
+  o.type = type; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2.003; const g2 = A.createGain(); g2.gain.value = .18;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0005, t + d);
+  o.connect(g); o2.connect(g2).connect(g); g.connect(CAFE.bus); o.start(t); o2.start(t); o.stop(t + d + .05); o2.stop(t + d + .05);
+}
+function lofiHit(t, kind) {
+  const A = CAFE.ctx, g = A.createGain();
+  if (kind === 'kick') { const o = A.createOscillator(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(42, t + .18); g.gain.setValueAtTime(.32, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(g).connect(CAFE.bus); o.start(t); o.stop(t + .32); return; }
+  const s = A.createBufferSource(), f = A.createBiquadFilter(); s.buffer = CAFE.white; s.playbackRate.value = .8 + Math.random() * .4;
+  if (kind === 'snare') { f.type = 'bandpass'; f.frequency.value = 1600; f.Q.value = .8; g.gain.setValueAtTime(.14, t); g.gain.exponentialRampToValueAtTime(.001, t + .16); }
+  else if (kind === 'hat') { f.type = 'highpass'; f.frequency.value = 6500; g.gain.setValueAtTime(.035 + Math.random() * .02, t); g.gain.exponentialRampToValueAtTime(.001, t + .05); }
+  else if (kind === 'crack') { f.type = 'bandpass'; f.frequency.value = 1200 + Math.random() * 2500; f.Q.value = 2; g.gain.setValueAtTime(.06 + Math.random() * .12, t); g.gain.exponentialRampToValueAtTime(.001, t + .02 + Math.random() * .04); }
+  else if (kind === 'steam') { f.type = 'highpass'; f.frequency.value = 2800; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .6); g.gain.setValueAtTime(.05, t + 2.6); g.gain.linearRampToValueAtTime(0, t + 3.4); s.loop = true; }
+  else if (kind === 'drip') { f.type = 'lowpass'; f.frequency.value = 500; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .12); }
+  s.connect(f).connect(g).connect(kind === 'crack' || kind === 'steam' || kind === 'drip' ? CAFE.gain : CAFE.bus); s.start(t); s.stop(t + (kind === 'steam' ? 3.5 : .3));
+}
+function lofiTick() {
+  const A = CAFE.ctx; if (!A || !CAFE.on) return;
+  const step = 60 / LOFI.bpm / 2; // croches
+  if (CAFE.next < A.currentTime) CAFE.next = A.currentTime + .05; // retour au café : on ne rattrape pas le retard
+  while (CAFE.next < A.currentTime + .3) {
+    const t = CAFE.next, b = CAFE.beat, bar = Math.floor(b / 8) % LOFI.chords.length, pos = b % 8, swing = pos % 2 ? step * .18 : 0, ch = LOFI.chords[bar], hz = m => 440 * 2 ** ((m - 69) / 12);
+    if (pos === 0) ch.forEach((m, i) => lofiNote(t + i * .028, hz(m), 3.2, .045));
+    if (pos === 5 && Math.random() < .6) lofiNote(t + swing, hz(ch[2 + Math.floor(Math.random() * 3)] + 12), 1.2, .03);
+    if (pos === 0 || pos === 5) lofiNote(t + swing, hz(ch[0] - 12), 1, .11, 'triangle');
+    if (pos === 0 || (pos === 3 && Math.random() < .5) || pos === 5) lofiHit(t + swing, 'kick');
+    if (pos === 2 || pos === 6) lofiHit(t, 'snare');
+    lofiHit(t + swing, 'hat');
+    CAFE.beat++; CAFE.next += step;
+  }
+  if (Math.random() < .35) lofiHit(A.currentTime + Math.random() * .09, 'crack'); // le feu crépite
+  if (A.currentTime > CAFE.steam) { const t = A.currentTime + .1; lofiHit(t, 'steam'); for (let i = 0; i < 5; i++) lofiHit(t + 3.6 + i * .45 + Math.random() * .2, 'drip'); CAFE.steam = t + 35 + Math.random() * 30; }
 }
 function cafeBlip(kind) {
   if (!CAFE.ctx || CAFE.mute || !AUD.on) return; const A = CAFE.ctx, t = A.currentTime, o = A.createOscillator(), gn = A.createGain();
@@ -265,11 +321,11 @@ function cafeTick() {
   const inC = save.map === 'cafe';
   if (inC !== !!CAFE.on) { CAFE.on = inC; cafeAudio(inC); if (!inC) { CAFE.sit = 0; cv.style.transform = ''; netSend(true); } }
   if (!inC) return;
-  if (!B && AUD.name !== 'maison') { music('maison'); cafeAudio(true); }
+  if (!B && AUD.name) { music(null); cafeAudio(true); } // la musique du café, c'est le lofi
   const seat = MAPS.cafe.seats.find(s => s[0] === P.x && s[1] === P.y);
   const sit = seat && !P.moving ? 1 : 0;
   if (sit !== CAFE.sit) { CAFE.sit = sit; if (sit) { P.dir = seat[2]; sfx('menu.ogg', .2); } netSend(true); }
-  if (tick % 47 === 0 && Math.random() < .5) cafeBlip(Math.random() < .5 ? 'clink' : 'fire');
+  if (tick % 200 === 0 && Math.random() < .4) cafeBlip('clink');
   if (tick % 300 === 0) for (const n of NPCS.cafe) if (n.music) emote(n, 'note', 1400);
   if (tick % 360 === 120) { const n = pick(NPCS.cafe.filter(n => n.lines?.length && Math.abs(n.x - P.x) + Math.abs(n.y - P.y) < 14)); if (n) NPCB[n.name] = { text: pick(n.lines).replace(/^[^:]+: /, ''), until: Date.now() + 5200 }; }
   if (CAFE.drink && Date.now() < CAFE.drinkEnd && tick % 160 === 0) { CAFE.sips++; cafeBlip('clink'); if (CAFE.drink === 'biere' && CAFE.sips % 2) emote(P, '!', 600); if (CAFE.drink === 'soupe' || CAFE.drink === 'jus') emote(P, 'heart', 900); }
@@ -689,11 +745,13 @@ function folDraw() {
 // Nell aide en combat
 const _doMoveV = doMove;
 doMove = async (side, key) => {
-  await _doMoveV(side, key);
+  const r = await _doMoveV(side, key);
+  if (r) return r;
   if (side === 'me' && B?.floor && vst().nell === 'suit' && B.foe?.hp > 0 && Math.random() < .3) {
     const d = Math.max(1, Math.round(stat(B.foe, 'hp') * .05)); B.foe.hp = Math.max(1, B.foe.hp - d); sfx('kick.ogg', .3);
     await say(pick(['Nell lance un caillou. Bien visé !', 'Nell crie un truc très méchant. Ça marche.', 'Nell frappe avec sa carte roulée.']), 800);
   }
+  return r;
 };
 // l'Écho soigné revient aider contre un gardien
 const _battleV = battle;
@@ -758,7 +816,7 @@ function nellStone() {
 }
 BUILD_ACT.nell = async () => { await say("« Nell, cartographe. Elle a dessiné quarante-sept étages. La moitié est juste. » Des fleurs fraîches sont posées devant."); if (save.flags?.lina) await say('Quelqu\'un a ajouté au crayon : « Ça sonne bien, quarante-sept. »'); };
 // réactions au village
-for (const n of NPCS.bourg) if (n.id === 'vieux') { const base = n.lines; Object.defineProperty(n, 'lines', { get: () => { const st = save?.story || {}; return st.bastien ? [st.bastien === 'porte' ? "Vieil Armand : Bastien m'a tout raconté. Tu l'as porté sur ton dos jusqu'au portail. Tiens, je t'offre ma gratitude, et ce vieux conseil : ne monte jamais seul." : "Vieil Armand : Bastien est rentré en boitant, une Potion vide à la main. Merci de ne pas l'avoir laissé là-haut.", ...base] : st.nell === 'morte' ? ["Vieil Armand : La stèle, près de l'étang... Elle devait être courageuse, cette petite.", ...base] : base; }, set: v => {} }); }
+for (const n of NPCS.bourg) if (n.id === 'vieux') { const base0 = n.lines; Object.defineProperty(n, 'lines', { get: () => { const st = save?.story || {}, base = typeof base0 === 'function' ? base0() : base0; return st.bastien ? [st.bastien === 'porte' ? "Vieil Armand : Bastien m'a tout raconté. Tu l'as porté sur ton dos jusqu'au portail. Tiens, je t'offre ma gratitude, et ce vieux conseil : ne monte jamais seul." : "Vieil Armand : Bastien est rentré en boitant, une Potion vide à la main. Merci de ne pas l'avoir laissé là-haut.", ...base] : st.nell === 'morte' ? ["Vieil Armand : La stèle, près de l'étang... Elle devait être courageuse, cette petite.", ...base] : base; }, set: v => {} }); }
 
 // ---------- boucle et dessin
 function vieTick() {
@@ -768,6 +826,9 @@ function vieTick() {
   cafeTick(); folTick(); haluTick();
   if (mode !== 'world' || lock || B) return;
   hapTick();
+  const ko = save.team.filter(m => m.hp <= 0);
+  if (!ko.length) vst().koTip = 0;
+  else if (!vst().koTip && !inRun() && ['bourg', 'route', 'tour', 'nuit'].includes(save.map)) { vst().koTip = 1; return script(() => say(`${nm(ko[0])} est K.O. Ysolde soigne tous tes Échos gratuitement, dans sa maison à gauche du village. Le Veilleur Aubin aussi, au pied de la tour. Une potion ne suffit pas : il faut une Plume d'aube.`)); }
   if (tick % 30 === 0) nellStone();
   const pal = Object.keys(VIE.palier).map(Number).find(n => (save.best || 0) >= n && !save.tiers?.[n]);
   if (pal && save.map !== 'donjon' || pal && DG && !DG.mobs.some(o => o.boss)) { (save.tiers ||= {})[pal] = 1; return script(async () => { sfx('niveau.ogg', .5); await say(`Palier de l'étage ${pal} franchi : tes Échos peuvent apprendre des capacités plus fortes.`, 1400); await palierMenu(pal); }); }
@@ -781,3 +842,20 @@ storyDraw = function () {
   folDraw(); cafeDraw();
   const T = 16 * Z; for (const h of HALU.list) { h.t = Math.min(1.25, h.t + .05); drawMob(h, [], T); }
 };
+
+// ---------- rechargement en plein combat : l'Écho sauvage garde ses blessures
+const _storeV = store;
+store = function () {
+  if (save) { if (B?.wild && CURMOB?.id && !CURMOB.boss && DG) save.foeHold = { id: CURMOB.id, fl: DG.fl, hp: B.foe.hp, sp: B.foe.id, lvl: B.foe.lvl, bon: B.foe.bon }; else if (!B) delete save.foeHold; }
+  return _storeV();
+};
+const _buildV = buildFloor;
+buildFloor = function (...a) {
+  const r = _buildV(...a), h = save?.foeHold;
+  if (h && DG && DG.fl === h.fl) { const o = DG.mobs.find(o => o.id === h.id); if (o && SP[h.sp]) { const m = mkMon(h.sp, h.lvl); m.bon = h.bon; m.hp = Math.max(1, h.hp); o.keep = m; } delete save.foeHold; }
+  return r;
+};
+
+// la halte prend la maison du monde où on est, même après un rechargement
+const _placeH = place;
+place = function (mapId, ...a) { if (mapId === 'halte') halteHouses(DG?.fl || save?.dun?.fl || 5); return _placeH(mapId, ...a); };
