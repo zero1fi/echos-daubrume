@@ -38,6 +38,19 @@ const MOVES = {
   dard: ['Dard', 'poison', 40, 100], venin: ['Venin', 'poison', 70, 95], miasme: ['Miasme', 'poison', 90, 85],
   poussiere: ['Poussière d\'étoile', 'astral', 40, 100], comete: ['Comète', 'astral', 70, 95], nova: ['Nova', 'astral', 95, 85],
   morsure: ['Morsure', 'ombre', 60, 100], griffombre: ["Griffe d'ombre", 'ombre', 70, 95], voile: ['Voile de brume', 'ombre', 90, 85],
+  // capacités de palier (étages 40 et 50)
+  e_normal: ['Élan farouche', 'normal', 105, 90], p_normal: ['Dernier élan', 'normal', 120, 80],
+  e_feu: ['Brasier vif', 'feu', 105, 90], p_feu: ['Cœur de forge', 'feu', 120, 80],
+  e_eau: ['Torrent', 'eau', 105, 90], p_eau: ['Raz-de-marée', 'eau', 120, 80],
+  e_plante: ['Racines folles', 'plante', 105, 90], p_plante: ['Forêt ancienne', 'plante', 120, 80],
+  e_foudre: ['Arc électrique', 'foudre', 105, 90], p_foudre: ['Foudre céleste', 'foudre', 120, 80],
+  e_roche: ['Éboulement', 'roche', 105, 90], p_roche: ['Chute de montagne', 'roche', 120, 80],
+  e_vent: ['Bourrasque', 'vent', 105, 90], p_vent: ['Œil du cyclone', 'vent', 120, 80],
+  e_glace: ['Lance de givre', 'glace', 105, 90], p_glace: ['Hiver éternel', 'glace', 120, 80],
+  e_metal: ['Lame tranchante', 'metal', 105, 90], p_metal: ['Lame du Titan', 'metal', 120, 80],
+  e_poison: ['Nuage acide', 'poison', 105, 90], p_poison: ['Brume toxique', 'poison', 115, 85],
+  e_astral: ['Éclat stellaire', 'astral', 105, 90], p_astral: ['Supernova', 'astral', 120, 80],
+  e_ombre: ['Ombre vive', 'ombre', 105, 90], p_ombre: ['Nuit noire', 'ombre', 120, 80],
 };
 
 // ---------- Échos (sprites : projet libre Tuxemon)
@@ -138,7 +151,7 @@ const MAPS = {
     'TTTTTTTTTTT==TTTTTTTTTTT', 'TTT........==........TTT', 'TT.........==.........TT', 'T..........==..........T', 'T..........==..........T', 'T..........==..........T',
     'T..........==..........T', 'T..........==..........T', 'T....==....==.....==...T', 'T======================T', 'T..........==..........T',
     'T.FF..S....==.....FF...T', 'T..........==..........T', 'T.~~~~~....==..........T', 'T.~~~~~....==...FF.....T', 'T.~~~~~....==..........T', 'TT.........==.........TT', 'TTTTTTTTTTTTTTTTTTTTTTTT'],
-    objs: [{ k: 'cabin2', x: 3, y: 2, door: [3, 5], act: 'ysolde' }, { k: 'cabin1', x: 15, y: 2, door: [3, 5], act: 'home' }],
+    objs: [{ k: 'cabin2', x: 3, y: 2, door: [3, 5], act: 'ysolde', label: "Chez Ysolde" }, { k: 'cabin1', x: 15, y: 2, door: [3, 5], act: 'home', label: 'Ma maison' }],
     warp: (x, y) => y === 0 ? ['route', x - 2, 19, 'up'] : null,
     signs: { '6,11': "Cendrebourg. Ici, la brume s'arrête au portail." } },
   route: { name: 'Route 1', bg: 'forest', rows: [
@@ -490,6 +503,7 @@ async function chooseAction() {
     if (!it) return null;
     if (ITEM_FX[it].ball) { if (!B.wild || B.boss) { await say(B.boss ? 'Un gardien ne se laisse pas enfermer.' : "On ne capture pas l'Écho d'un dresseur !", 1200); return null; } return { kind: 'item', it }; }
     if (ITEM_FX[it].team) return { kind: 'item', it, ti: 0 };
+    if (!save.team.some(itemTarget(it))) { await say(ITEM_FX[it].revive ? "Aucun Écho n'est K.O." : ITEM_FX[it].mana ? 'Tous tes Échos ont leurs PM au maximum.' : 'Tous tes Échos ont leurs PV au maximum.', 1100); return null; }
     const ti = await pickMon('Sur qui ?', true, itemTarget(it));
     return ti === null ? null : { kind: 'item', it, ti };
   }
@@ -573,6 +587,7 @@ async function doMove(side, key) {
   if (SP[A.id].types.includes(mv[1])) d *= 1.5;
   d = Math.max(1, Math.floor(d * e * (crit ? 1.5 : 1) * (.85 + Math.random() * .15)));
   if (side === 'foe' && typeof foeDmg === 'function') d = foeDmg(d, D);
+  if (side === 'me' && typeof bossDmg === 'function') d = bossDmg(d, D, mv[1]);
   B.anim.hit = { side: os, t: tick, type: mv[1] }; sfx(TYPE_SFX[mv[1]], .5); D.hp = Math.max(0, D.hp - d);
   await until(() => B.dh[os] === D.hp);
   if (crit) await say('Coup critique !', 650);
@@ -611,9 +626,18 @@ async function levelUp(m) {
 async function learn(m, k) {
   if (m.moves.includes(k)) return;
   if (m.moves.length < 4) { m.moves.push(k); return say(`${nm(m)} apprend ${MOVES[k][0]} !`, 900); }
-  await say(`${nm(m)} veut apprendre ${MOVES[k][0]}. Quelle attaque oublier ?`, 600);
-  const i = await menu([...m.moves.map((mk, i) => ({ html: `<span>${esc(MOVES[mk][0])}<small>${TYPES[MOVES[mk][1]][0]}, ${MOVES[mk][2] || 'effet'}</small></span>`, value: i })), { label: 'Garder mes attaques', value: -1 }], { title: `Nouvelle : ${MOVES[k][0]} (${TYPES[MOVES[k][1]][0]}, ${MOVES[k][2] || 'effet'})` });
-  if (i < 0) return say(`${nm(m)} n'apprend pas ${MOVES[k][0]}.`, 900);
+  flash = tick; sfx('niveau.ogg', .4); await sleep(500);
+  await say(`${nm(m)} veut apprendre ${MOVES[k][0]}, mais il connaît déjà 4 attaques.`);
+  const desc = mk => `${TYPES[MOVES[mk][1]][0]}, ${MOVES[mk][2] ? 'puiss. ' + MOVES[mk][2] : 'effet'}, ${mpCost(mk)} PM`;
+  let i;
+  while (true) {
+    const p = menu([...m.moves.map((mk, i) => ({ html: `<span>Oublier ${esc(MOVES[mk][0])}<small>${desc(mk)}</small></span>`, value: i, cls: 'c-red' })), { html: `<span>Garder mes attaques<small>Ne pas apprendre ${esc(MOVES[k][0])}</small></span>`, value: -1, cls: 'c-grn center' }], { title: `Nouvelle : ${MOVES[k][0]} (${desc(k)})` });
+    setTimeout(() => document.querySelectorAll('#bact button, #win button').forEach(b => { if (!b.disabled) { b.disabled = true; b.dataset.tmp = 1; setTimeout(() => { if (b.dataset.tmp) { b.disabled = false; delete b.dataset.tmp; } }, 800); } }), 0);
+    i = await p;
+    if (i == null || i < 0) return say(`${nm(m)} n'apprend pas ${MOVES[k][0]}.`, 900);
+    const ok = await menu([{ label: `Oui, oublier ${MOVES[m.moves[i]][0]}`, value: 1, cls: 'c-red center' }, { label: 'Non, revenir', value: 0, cls: 'center' }], { title: `Remplacer ${MOVES[m.moves[i]][0]} par ${MOVES[k][0]} ?` });
+    if (ok) break;
+  }
   const old = MOVES[m.moves[i]][0]; m.moves[i] = k; await say(`${nm(m)} oublie ${old} et apprend ${MOVES[k][0]} !`, 1100);
 }
 async function evolutions() {
@@ -636,7 +660,9 @@ async function useOutside(pre) {
     it = await menu(its.map(k => ({ html: `<span>${ITEMS[k][0]} x${save.bag[k]}<small>${ITEMS[k][1]}</small></span>`, value: k })), { cancel: true, title: 'Sac' });
     if (!it) return;
   }
-  const ti = ITEM_FX[it].team ? 0 : await pickMon('Sur qui ?', true, itemTarget(it));
+  const fx = ITEM_FX[it];
+  if (!fx.team && !save.team.some(itemTarget(it))) return say(fx.revive ? "Aucun Écho n'est K.O. : rien à ranimer." : fx.heal ? 'Tous tes Échos ont déjà leurs PV au maximum (ou sont K.O. : il faut une Plume).' : fx.mana ? 'Tous tes Échos ont déjà leurs PM au maximum.' : fx.lvl ? 'Tes Échos sont tous au niveau 100.' : "Cet objet ne peut servir sur personne pour l'instant.", 1400);
+  const ti = fx.team ? 0 : await pickMon('Sur qui ?', true, itemTarget(it));
   if (ti === null) return;
   const m = save.team[ti]; save.bag[it]--;
   if (ITEM_FX[it].lvl) { for (let i = 0; i < ITEM_FX[it].lvl && m.lvl < 100; i++) { m.xp = xpFor(m.lvl + 1); await levelUp(m); } if (mode === 'world') { await evolutions(); if (!B) $('#battle').classList.add('hidden'); } }
@@ -866,7 +892,7 @@ function drawWorld() {
   for (const o of Object.values(net.others)) if (o.map === netMap()) ents.push({ x: o.px, y: o.py, skin: IMG['walk/' + o.c] ? o.c : SKINS[0], dir: o.dir || 'down', f: o.mov ? [0, 1, 2, 1][Math.floor(o.step * 2) % 4] : 1, name: o.name, b: o.b });
   if (save.team.length && !P.hide) ents.push({ x: ppx / Z, y: ppy / Z, skin: save.skin, dir: P.dir, f: P.moving ? [0, 1, 2, 1][Math.floor((P.step * 16 + P.prog) / 8) % 4] : 1, name: save.name, me: true });
   ents.sort((a, b) => a.y - b.y);
-  const behind = ents.filter(e => e.skin || e.mob).map(e => e.mob ? mobPos(e.mob) : [e.x, e.y]);
+  const behind = ents.filter(e => e.skin).map(e => [e.x, e.y]);
   const labels = [];
   for (const e of ents) {
     if (e.tree && m.gwall?.has(e.tx + ',' + e.ty)) { const s = OBJ.stone; blit(g, s[0], s[1], s[2], s[3], s[4], (e.tx * 16 - 8) * Z - cam.x, (e.ty * 16 + 17 - s[4]) * Z - cam.y, Z); continue; }

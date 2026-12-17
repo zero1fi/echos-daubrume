@@ -100,7 +100,7 @@ function questList() {
     ['Attraper un Écho sur la Route 1', save.team.length + (save.box || []).length >= 2 || fl.lina],
     ['Battre la pêcheuse Lina', !!fl.lina],
     ['Entrer dans la Tour de Brume', best >= 1],
-    ...[10, 20, 30, 40, 50].map(n => [`Vaincre le gardien de l'étage ${n}`, !!st['pal' + n] || best > n]),
+    ...[10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(n => [`Vaincre le gardien de l'étage ${n}`, !!st['pal' + n] || best > n]),
   ];
   const tr = Object.keys(TRACES), found = tr.filter(n => st['t' + n]).length;
   return { main, found, total: tr.length };
@@ -177,7 +177,7 @@ function drawPortalPx(cx, cyBottom, T) {
 const SW = 160, SH = 56;
 const SCENES = [
   [/^Boutique|^Vendre, tu as/, { kind: 'shop', who: 'Marchand Gus', skin: 'miner', line: 'Potions, lanternes, tout est rangé. Prends ton temps.' }],
-  [/^Marchand ambulant/, { kind: 'stall', who: 'Marchand ambulant', skin: 'rogue', line: "Je repars dans une minute. Ou dans un étage." }],
+  [/^Marchand/, { kind: 'stall', who: 'Marchand ambulant', skin: 'rogue', line: "Je repars dans une minute. Ou dans un étage." }],
   [/^Entraînement/, { kind: 'gym', who: 'Coach Théo', skin: 'postboy', line: 'On tape dans le mannequin, pas dans le coach.' }],
   [/^Salle de repos/, { kind: 'rest', line: 'Un lit de camp, une lanterne. Assez pour souffler.' }],
   [/[ÉE]chang|^Contre |^Quel Écho proposer|^Combien \?|^Quel objet/, { kind: 'trade', who: 'Troqueuse Maëlle', skin: 'heroine', line: "Un Écho contre un Écho. C'est honnête, non ?" }],

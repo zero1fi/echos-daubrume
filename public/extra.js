@@ -67,7 +67,7 @@ function drawMood(th) {
   g.drawImage(vignette(W, H, !!th.tint), 0, 0);
   const z = Z;
   if (th.fx === 'redmoon') drawMoon('red', W, H);
-  if (th.fx === 'storm') { g.strokeStyle = '#a8c0ff55'; g.lineWidth = z * .6; g.beginPath(); P2(110, (i, a, b) => { const y = (b * H + t * 14 * z) % H, x = (a * W - t * 3 * z) % W; g.moveTo((x + W) % W, y); g.lineTo((x + W) % W - 3 * z, y + 10 * z); }); g.stroke(); const k = (t + 40) % 260; if (k < 9 && k % 4 < 2) { g.fillStyle = '#e8f0ff70'; g.fillRect(0, 0, W, H); } }
+  if (th.fx === 'storm') { if (typeof drawFx === 'function') drawFx('rain', 1.4); const k = (t + 40) % 260; if (k < 9 && k % 4 < 2) { g.fillStyle = '#e8f0ff70'; g.fillRect(0, 0, W, H); } }
   if (th.fx === 'eclipse') drawMoon('eclipse', W, H);
   if (th.fx === 'stars') P2(80, (i, a, b) => { const k = (Math.sin(t / 25 + i * 1.7) + 1) / 2; g.fillStyle = `rgba(255,${230 + (i % 3) * 8},255,${.2 + k * .7})`; const s2 = (i % 4 ? 1 : 2) * z; g.fillRect(a * W, b * H, s2, s2); });
   if (th.fx === 'embers') P2(60, (i, a, b) => { const y = H - (b * H + t * (.6 + a) * z) % H, x = (a * W + Math.sin(t / 30 + i) * 20 * z) % W, k = (Math.sin(t / 9 + i) + 1) / 2; g.fillStyle = `rgba(255,${120 + k * 100 | 0},40,${.5 + k * .5})`; g.fillRect(x, y, z * 1.5, z * 1.5); });
@@ -91,9 +91,10 @@ const netMap = () => save.map === 'donjon' && save.dun ? 'd' + save.dun.fl + '_'
 const dunAt = (x, y) => DG && save.map === 'donjon' ? DG.mobs.find(o => o.x === x && o.y === y) || DG.chests.find(c => c.x === x && c.y === y) : null;
 function genFloor(fl, seed) {
   const th = THEMES[fl], R = rng(seed), ri = (a, b) => a + Math.floor(R() * (b - a + 1)), rp = a => a[Math.floor(R() * a.length)];
-  const [W, H, NR] = CFG.size[Math.min(4, Math.floor((fl - 1) / 10))], g2 = Array.from({ length: H }, () => Array(W).fill('T')), rooms = [], kinds = floorBuildings(fl, R);
+  const sh = (typeof TOWER !== 'undefined' && TOWER.shape[th.shape]) || [6, 10, 5, 8, 1], [W, H, NR0] = CFG.size[Math.min(CFG.size.length - 1, Math.floor((fl - 1) / 10))], NR = Math.max(4, Math.round(NR0 * sh[4]));
+  const g2 = Array.from({ length: H }, () => Array(W).fill('T')), rooms = [], kinds = floorBuildings(fl, R);
   for (let t = 0; t < 900 && rooms.length < NR; t++) {
-    const big = (kinds.length > 0 && rooms.length === 2) || (kinds.length > 1 && rooms.length === 4), w = big ? 11 : ri(6, 10), h = big ? 11 : ri(5, 8), x = ri(2, W - w - 2), y = ri(3, H - h - 2);
+    const big = (kinds.length > 0 && rooms.length === 2) || (kinds.length > 1 && rooms.length === 4), w = big ? 11 : ri(sh[0], sh[1]), h = big ? 11 : ri(sh[2], sh[3]), x = ri(2, W - w - 2), y = ri(3, H - h - 2);
     if (rooms.some(r => x < r.x + r.w + 3 && r.x < x + w + 3 && y < r.y + r.h + 3 && r.y < y + h + 3)) continue;
     rooms.push({ x, y, w, h, hut: big, cx: x + (w >> 1), cy: y + (h >> 1) });
   }
@@ -373,14 +374,18 @@ const SHOP_ALL = [['potion', 25, 0], ['super', 70, 0], ['ether', 45, 0], ['lante
 let SHOP = SHOP_ALL;
 async function shop() {
   await say('Marchand Gus : Des pièces ? Montre voir. Plus tu montes, plus j\'ai de belles choses. Et je rachète tes matériaux.', 900);
-  SHOP = SHOP_ALL.filter(x => x[2] <= (save.dun?.fl || 0));
+  { // l'étal change à chaque passage : une potion toujours là, le reste tiré au sort parmi ce que l'étage permet
+    const fl = save.dun?.fl || 0, all = SHOP_ALL.filter(x => x[2] <= fl && x[0] !== 'potion'), key = fl + '_' + (save.story?.wipes || 0) + '_' + (save.cycle || 0);
+    if (!save.dun || save.dun.shopKey !== key) { const pick5 = all.slice().sort(() => Math.random() - .5).slice(0, 6).map(x => x[0]); if (save.dun) { save.dun.shopKey = key; save.dun.shopList = pick5; } SHOP = [SHOP_ALL[0], ...all.filter(x => pick5.includes(x[0]))]; }
+    else SHOP = [SHOP_ALL[0], ...all.filter(x => save.dun.shopList.includes(x[0]))];
+  }
   while (true) {
     const mode2 = await menu([{ label: 'Acheter', value: 'buy', cls: 'gold center' }, { label: 'Vendre des matériaux', value: 'sell', cls: 'center' }], { cancel: true, cols: 2, title: `Boutique, tu as ${save.coins || 0} pièces` });
     if (!mode2) return; if (mode2 === 'sell') { await sellMats(); continue; }
     break;
   }
   while (true) {
-    const i = await menu(SHOP.map(([k, p], i) => ({ html: `<img src="img/items/${ITEM_ICON[k]}.png" alt="" class="ico"><span>${ITEMS[k][0]} <b class="price">${p}</b><small>${ITEMS[k][1]}, tu en as ${save.bag[k] || 0}</small></span>`, value: i, disabled: (save.coins || 0) < p })), { cancel: true, title: `Boutique, tu as ${save.coins || 0} pièces`, wide: true });
+    const i = await menu(SHOP.map(([k, p], i) => ({ html: `<img src="img/items/${ITEM_ICON[k]}.png" alt="" class="ico"><span>${ITEMS[k][0]} <b class="price">${p}</b> <i style="color:${RAR[p < 60 ? 0 : p < 200 ? 1 : p < 500 ? 2 : 3][1]};font-style:normal">${RAR[p < 60 ? 0 : p < 200 ? 1 : p < 500 ? 2 : 3][0]}</i><small>${ITEMS[k][1]}, tu en as ${save.bag[k] || 0}</small></span>`, value: i, disabled: (save.coins || 0) < p })), { cancel: true, title: `Boutique, tu as ${save.coins || 0} pièces`, wide: true });
     if (i === null) return;
     const [k, p] = SHOP[i]; save.coins -= p; save.bag[k] = (save.bag[k] || 0) + 1; sfx('coinecho.wav', .35);
   }
@@ -497,7 +502,7 @@ let bagTab = 0, bagSel = null;
 function openBag() {
   const b = openWin('Sac à dos', true, true), keys = POCKETS[bagTab][1], have = keys.filter(k => save.bag[k] > 0);
   if (!have.includes(bagSel)) bagSel = have[0] || null;
-  const usable = k => ['potion', 'super', 'plume', 'eclat'].includes(k) || k.startsWith('baie');
+  const usable = k => k.startsWith('baie') || (ITEM_FX[k] && !ITEM_FX[k].ball && !ITEM_FX[k].mat);
   b.innerHTML = `<div class="bag"><div class="bagl"><img class="pack" src="${bagArt()}" alt=""><div class="tabs">${POCKETS.map((p, i) => `<button data-tab="${i}" class="${i === bagTab ? 'on' : ''}">${p[0]}</button>`).join('')}</div>
     <div class="coins"><img src="img/items/good_penny.png" alt="">${save.coins || 0} pièces</div>${save.home?.cles ? `<div class="coins"><img src="img/items/yellow-key.png" alt="">${save.home.cles} clé${save.home.cles > 1 ? 's' : ''}</div>` : ''}</div>
     <div class="bagr"><div class="items">${have.length ? have.map(k => `<button data-k="${k}" class="${k === bagSel ? 'on' : ''}"><img src="img/items/${ITEM_ICON[k]}.png" alt=""><span>${ITEMS[k][0]}</span><b>x${save.bag[k]}</b></button>`).join('') : '<p class="empty">Cette poche est vide.</p>'}</div>

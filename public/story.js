@@ -269,7 +269,7 @@ const itemImg = k => { const key = 'items/' + k; if (!IMG[key]) { const im = new
 
 // intro : le père entre dans la tour
 async function introScene() {
-  const id = souvMap('tour'), pere = actor('Aldric', pereSkin(), 11, 21, 'up'), kid = actor('Enfant', 'childactor', 12, 21, 'up');
+  const id = souvMap('tour'), pere = actor('Aldric', pereSkin(), 11, 21, 'up'), kid = actor('Enfant', save.skin || 'childactor', 12, 21, 'up');
   music('donjon2');
   await scene(id, [pere, kid], async () => {
     await caption('Cendrebourg, il y a dix ans.', 2400);
@@ -358,7 +358,7 @@ const MEMS = {
   }],
 };
 async function memoryScene(fl) {
-  const [src, o, fn] = MEMS[fl], pere = actor('Aldric', pereSkin(), 0, 0), kid = actor(kidName(), 'childactor', 0, 0);
+  const [src, o, fn] = MEMS[fl], pere = actor('Aldric', pereSkin(), 0, 0), kid = actor(kidName(), save.skin || 'childactor', 0, 0);
   await say("Une petite clairière cachée. L'air sent le pain chaud et l'herbe coupée. Tu fermes les yeux...");
   if (src === 'bourg') refreshFarm();
   await scene(souvMap(src), [pere, kid], () => fn(pere, kid), { ...o, souvenir: true, music: 'maison' });

@@ -5,3 +5,4 @@ records.json
 .playwright-mcp/
 captures/
 .env
+arena.json

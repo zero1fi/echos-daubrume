@@ -76,6 +76,7 @@ function itemTarget(it) {
   if (f.revive) return m => m.hp <= 0;
   if (f.heal) return m => m.hp > 0 && m.hp < stat(m, 'hp');
   if (f.mana) return m => m.hp > 0 && curMp(m) < maxMp(m);
+  if (f.lvl) return m => m.lvl < 100;
   return () => true;
 }
 function applyItem(it, m) {
@@ -193,7 +194,7 @@ function drawChest(c, T) {
 // ======================================================================
 // BÂTIMENTS : repos, marchand, puits, archives (avec pancarte)
 // ======================================================================
-const BUILD = { repos: ['cabin1', 'Salle de repos'], help: ['cabin3', 'Hutte de Brindille'], marchand: ['cabin2', 'Marchand ambulant'], puits: ['cabin1', 'Puits aux vœux'], biblio: ['cabin3', 'Archives de la tour'] };
+const BUILD = { repos: ['cabin1', 'Salle de repos'], help: ['cabin3', 'Hutte de Brindille'], marchand: ['cabin2', 'Marchand'], puits: ['cabin1', 'Puits aux vœux'], biblio: ['cabin3', 'Archives de la tour'] };
 const JOURNAL = {
   7: "Carnet d'Aldric, page 1 : « Septième étage. Les Échos d'ici me regardent comme s'ils m'attendaient. Je pense à toi chaque soir, mon petit. »",
   14: "Carnet d'Aldric, page 2 : « J'ai perdu ma lanterne au quatorzième. Un vieil Écho m'a guidé jusqu'à l'escalier. La tour n'est pas méchante. Elle est seule. »",
@@ -291,10 +292,12 @@ async function upgrades() {
   while (true) {
     const k = await menu(Object.entries(UPGRADES).map(([k, [n, d, pf, mats, max]]) => {
       const lv = h[k] || 0, p = pf(h), need = Object.entries(mats).map(([m, q]) => `${q} ${ITEMS[m][0]}`).join(', '), done = lv >= max;
-      const can = !done && (save.coins || 0) >= p && Object.entries(mats).every(([m, q]) => (save.bag[m] || 0) >= q) && (k !== 'serre' || h.ferme);
-      return { html: `<span>${n}${done ? ' <b style="color:#3c8a48">fait</b>' : ` <b class="price">${p}</b>`}<small>${d}${need ? `, et ${need}` : ''}</small></span>`, value: k, disabled: !can };
-    }), { cancel: true, title: `Améliorations, tu as ${save.coins || 0} pièces`, cols: 1, wide: true });
+      const miss = [(save.coins || 0) < p ? `${p - (save.coins || 0)} pièces` : '', ...Object.entries(mats).filter(([m, q]) => (save.bag[m] || 0) < q).map(([m, q]) => `${q - (save.bag[m] || 0)} ${ITEMS[m][0]}`), k === 'serre' && !h.ferme ? 'la ferme' : ''].filter(Boolean);
+      return { html: `<span>${n}${done ? ' <b style="color:#3c8a48">fait</b>' : ` <b class="price">${p}</b>`}${max > 1 ? ` <small style="display:inline">niv. ${lv}/${max}</small>` : ''}<small>${d}${need ? `, et ${need}` : ''}${!done && miss.length ? `. Il manque : ${miss.join(', ')}` : ''}</small></span>`, value: k, disabled: done };
+    }), { cancel: true, title: `Améliorations, tu as ${save.coins || 0} pièces`, cols: 2, wide: true });
     if (!k) return;
+    { const [, , pf0, mats0] = UPGRADES[k], miss = [(save.coins || 0) < pf0(h) ? 'pièces' : '', ...Object.entries(mats0).filter(([m, q]) => (save.bag[m] || 0) < q).map(([m]) => ITEMS[m][0]), k === 'serre' && !h.ferme ? 'la ferme (construis-la d\'abord)' : ''].filter(Boolean);
+      if (miss.length) { await say(`Pas encore : il te manque ${miss.join(', ')}. Les matériaux se trouvent dans les coffres de la tour.`, 1600); continue; } }
     const [n, , pf, mats] = UPGRADES[k]; save.coins -= pf(h); for (const [m, q] of Object.entries(mats)) save.bag[m] -= q;
     h[k] = (h[k] || 0) + 1; sfx('tresor.ogg', .45); await say(`${n} : c'est fait !`, 900);
   }
