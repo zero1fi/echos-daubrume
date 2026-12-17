@@ -165,7 +165,7 @@ async function towerDoor() {
   if (!save.team.some(m => m.hp > 0)) return say("Tes Échos sont trop faibles. Va voir le Veilleur d'abord.");
   const cy = (save.cycle || 0) + 1;
   await say(`La porte de la tour respire doucement. Personne ne sait combien d'étages elle compte. On ne sauvegarde que tous les 10 étages : si tu tombes avant, tu perds tout ce que tu as gagné depuis.`);
-  const c = await menu([{ html: `<span>Entrer dans la tour<small>Ascension ${cy}, Échos sauvages dès le niveau ${lvlAt(1) - 1}</small></span>`, value: 1, cls: 'gold center' }, ...(save.ckpt ? [{ html: `<span>Reprendre à l'étage ${save.ckpt + 1}<small>${esc(THEMES[save.ckpt + 1].name)}, Échos niveau ${lvlAt(save.ckpt + 1)}</small></span>`, value: save.ckpt + 1, cls: 'c-red center' }] : []), { label: 'Pas maintenant', value: 0, cls: 'center' }, ...(save.flags.ville ? [{ html: `<span>Aller à Nocturne<small>La ville de l'étage 30, sans combat</small></span>`, value: 'ville', cls: 'center' }] : [])], { cols: 1, title: 'Tour de Brume' });
+  const c = await menu([{ html: `<span>Entrer dans la tour<small>Tes Échos sont soignés en entrant. Ascension ${cy}, Échos sauvages dès le niveau ${lvlAt(1) - 1}</small></span>`, value: 1, cls: 'gold center' }, ...(save.ckpt ? [{ html: `<span>Reprendre à l'étage ${save.ckpt + 1}<small>${esc(THEMES[save.ckpt + 1].name)}, Échos niveau ${lvlAt(save.ckpt + 1)}</small></span>`, value: save.ckpt + 1, cls: 'c-red center' }] : []), { label: 'Pas maintenant', value: 0, cls: 'center' }, ...(save.flags.ville ? [{ html: `<span>Aller à Nocturne<small>La ville de l'étage 30, sans combat</small></span>`, value: 'ville', cls: 'center' }] : [])], { cols: 1, title: 'Tour de Brume' });
   if (!c) return;
   if (c === 'ville') return goCity();
   startRun(); music(null);
@@ -217,11 +217,12 @@ async function victory(fl = CFG.floors) {
 async function dunLose() {
   const fl = DG?.fl || 5, earned = save.snap ? Math.max(0, (save.coins || 0) - (JSON.parse(save.snap).coins || 0)) : 0;
   save.story ||= {}; save.story.wipes = (save.story.wipes || 0) + 1;
+  const lost = typeof lossText === 'function' ? lossText() : '';
   restoreSnap(); const kept = Math.floor(earned * (save.home?.coffrefort ? .5 : .25)); if (kept) save.coins += kept; healAll(); save.dun = null; save.run = {}; DG = null;
   music('defaite');
   await fade(() => place('tour', 11, 14, 'down'));
   await say(`La brume te recrache au pied de la tour. Tu étais à l'étage ${fl}.`);
-  await say("Tout ce que tu as gagné dans la tour est perdu : objets, pièces, niveaux et Échos capturés." + (kept ? ` Tu as gardé ${kept} pièces dans tes poches.` : '') + ` Tu as maintenant ${save.coins || 0} pièces, comme en entrant${kept ? ' (plus ce que tu as gardé)' : ''}.`);
+  await say((lost ? `Tu perds ${lost}` : "Tout ce que tu as gagné dans la tour est perdu : objets, pièces, niveaux et Échos capturés.") + (kept ? ` Tu as gardé ${kept} pièces dans tes poches.` : '') + ` Tu as maintenant ${save.coins || 0} pièces, comme en entrant${kept ? ' (plus ce que tu as gardé)' : ''}.`);
   music(mapMusic());
 }
 
@@ -535,7 +536,7 @@ function openTeam() {
   const slot = (x, i) => { const r = x.hp / stat(x, 'hp'); return `<button class="slot ${i === teamSel ? 'on' : ''} ${x.hp ? '' : 'ko'}" data-i="${i}"><span class="ball"></span><img src="${icon(x.id)}" alt=""><span class="nm">${esc(nm(x))}<small>N.${x.lvl}</small></span><span class="hp"><i style="width:${r * 100}%;background:${hpCol(r)}"></i></span><span class="hpt">${x.hp}/${stat(x, 'hp')}</span></button>`; };
   b.innerHTML = `<div class="team"><div class="slots">${t.map(slot).join('')}${Array.from({ length: 6 - t.length }, () => '<div class="slot empty"></div>').join('')}</div>
   <div class="sum"><div class="stage" data-t="${s.types[0]}"><img src="${icon(m.id)}" alt=""></div>
-  <h3>${esc(nm(m))} <small>N.${m.lvl}</small></h3><div>${tags(s.types)}</div>
+  <h3>${esc(nm(m))} <small>N.${m.lvl}</small></h3><div>${tags(s.types)}</div>${m.hp ? '' : `<p class="st" style="color:#e08a7a">K.O. Pour le ranimer : une Plume d'aube, ou les soins gratuits (Ysolde au village, le Veilleur au pied de la tour, les Soins d'une halte). Une potion ne suffit pas.</p>`}
   <div class="xp"><span>Expérience</span><i><em style="width:${xr * 100}%"></em></i></div>
   ${['hp', 'atk', 'def', 'spd'].map(k => { const v = stat(m, k), bo = m.bon?.[k] || 0; return `<div class="sbar"><span>${STATN[k]}</span><i><em style="width:${Math.min(100, (v - bo) / (m.lvl * 2.4 + 20) * 100)}%"></em><em class="bo" style="width:${Math.min(40, bo / (m.lvl * 2.4 + 20) * 100)}%"></em></i><b>${v}${bo ? ` <small>+${bo}</small>` : ''}</b></div>`; }).join('')}
   <div class="moves">${m.moves.map(k => `<span style="background:${TYPES[MOVES[k][1]][1]}">${MOVES[k][0]}<small>${MOVES[k][2] || 'effet'}</small></span>`).join('')}</div>

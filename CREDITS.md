@@ -13,3 +13,6 @@ Le jeu est non commercial. Les sprites Tuxemon, la police et les sons ont leurs 
 
 ## Ambiance du café
 Musique lofi, feu de cheminée et machine à café générés dans le navigateur (Web Audio), sans fichier son.
+
+## Intro
+Motif d'Aldric (4 notes de boîte à musique), eau, vent, lucioles et pas : générés dans le navigateur (Web Audio), sans fichier son. L'intro réutilise les cartes et sprites Tuxemon déjà présents.

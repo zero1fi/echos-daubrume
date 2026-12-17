@@ -144,7 +144,7 @@ updateHUD = function (force) {
       <div class="cs"><div><small>Record</small><b>${best}</b></div><div><small>Capturés</small><b>${caught}</b></div><div><small>Pièces</small><b><img class="coin" src="img/items/good_penny.png" alt="">${save.coins || 0}</b></div></div>
       ${where ? `<div class="cw">${esc(where)}</div>` : ''}${perks ? `<div class="cw perk">${esc(perks)}</div>` : ''}
     </div>` +
-    save.team.map((m, i) => { const r = m.hp / stat(m, 'hp'); return `<div class="mon ${i ? '' : 'lead'} ${m.hp ? '' : 'ko'}" data-i="${i}" title="Mettre en tête"><img src="${icon(m.id)}" alt=""><div class="g"><div class="l"><span>${esc(nm(m))}</span><span>N.${m.lvl}</span></div><div class="bar"><i style="width:${r * 100}%;background:${hpCol(r)}"></i></div></div></div>`; }).join('');
+    save.team.map((m, i) => { const r = m.hp / stat(m, 'hp'); return `<div class="mon ${i ? '' : 'lead'} ${m.hp ? '' : 'ko'}" data-i="${i}" title="${m.hp ? 'Mettre en tête' : "K.O. : Plume d'aube, ou Soins (village, Veilleur, Halte)"}"><img src="${icon(m.id)}" alt=""><div class="g"><div class="l"><span>${esc(nm(m))}</span><span>N.${m.lvl}</span></div><div class="bar"><i style="width:${r * 100}%;background:${hpCol(r)}"></i></div></div></div>`; }).join('');
   const fc = p.querySelector('.face').getContext('2d'); fc.imageSmoothingEnabled = false; drawChar(fc, save.skin, 'down', 1, 0, -9, 1);
   p.querySelectorAll('.mon').forEach(el => el.onclick = () => { const i = +el.dataset.i; if (i && !lock && mode === 'world') { save.team.unshift(save.team.splice(i, 1)[0]); store(); updateHUD(true); } });
 };

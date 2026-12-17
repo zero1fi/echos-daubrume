@@ -95,7 +95,19 @@ function mkMon(id, lvl) {
 // planche d'Écho 128x88 : face (0,0) et dos (64,0), 64x64
 const BLANKMON = document.createElement('canvas'); BLANKMON.width = 128; BLANKMON.height = 88;
 const loadMon = id => IMG['mon/' + SP[id].art] ? Promise.resolve() : loadImg('mon/' + SP[id].art);
-const monSheet = id => { const k = 'mon/' + SP[id].art; if (!IMG[k]) { if (!IMG[k + '?']) { IMG[k + '?'] = 1; loadImg(k); } return BLANKMON; } return IMG[k]; };
+const monSheet = id => { const k = 'mon/' + SP[id].art; if (!IMG[k]) { if (!IMG[k + '?']) { IMG[k + '?'] = 1; loadImg(k); } return BLANKMON; } return OUTL[k] ||= outlined(IMG[k]); };
+// sprites très pâles sans contour (Pipeau dans son œuf) : on ajoute un contour sombre, sinon ils disparaissent sur les fonds clairs
+const OUTL = {};
+function outlined(im) {
+  if (!im.width) return im;
+  const c = mkCanvas(im.width, im.height), x = c.getContext('2d'); x.drawImage(im, 0, 0);
+  const d = x.getImageData(0, 0, im.width, im.height), p = d.data; let op = 0, dark = 0;
+  for (let i = 0; i < p.length; i += 4) if (p[i + 3] > 20) { op++; if (p[i] + p[i + 1] + p[i + 2] < 180) dark++; }
+  if (!op || dark / op > .06) return im;
+  const W = im.width, o = new Uint8ClampedArray(p);
+  for (let y = 0; y < im.height; y++) for (let X = 0; X < W; X++) { const i = (y * W + X) * 4; if (p[i + 3] > 20) continue; if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const xx = X + a, yy = y + b; return xx >= 0 && yy >= 0 && xx < W && yy < im.height && p[((yy * W + xx) * 4) + 3] > 20; })) { o[i] = 40; o[i + 1] = 32; o[i + 2] = 48; o[i + 3] = 255; } }
+  x.putImageData(new ImageData(o, W, im.height), 0, 0); return c;
+}
 const SIL = {};
 function silhouette(id) {
   if (SIL[id]) return SIL[id]; const ready = monSheet(id) !== BLANKMON;
@@ -303,16 +315,19 @@ function menu(items, { cols = 2, cancel = false, title = '', wide = false } = {}
     if (inBattle && title) { const t = document.createElement('div'); t.style.cssText = 'grid-column:1/-1;color:#f3c64a'; t.textContent = title; host.append(t); }
     let grid = host;
     if (!inBattle) { grid = document.createElement('div'); grid.className = 'grid'; grid.style.gridTemplateColumns = `repeat(${cols},1fr)`; host.append(grid); }
+    // un clic qui sert à fermer un dialogue ne doit jamais choisir le bouton qui apparaît dessous
+    const t0 = performance.now(), guard = items.length > 1 ? 450 : 250;
+    host.classList.add('arming'); setTimeout(() => host.classList.remove('arming'), guard);
     const btns = items.map(it => {
       const b = document.createElement('button'); b.className = 'btn ' + (it.cls || ''); b.innerHTML = it.html || ((typeof iconFor === 'function' ? iconFor(it.label) : '') + esc(it.label)); b.disabled = !!it.disabled;
-      if (it.style) b.style.cssText = it.style; b.onclick = () => done(it.value); grid.append(b); return b;
+      if (it.style) b.style.cssText = it.style; b.onclick = () => { if (performance.now() - t0 < guard) return; done(it.value); }; grid.append(b); return b;
     });
     if (cancel) { const b = document.createElement('button'); b.className = 'btn center back'; b.textContent = 'Retour'; b.onclick = () => done(null); host.append(b); }
     const c = inBattle ? 2 : cols;
     let sel = Math.max(0, items.findIndex(i => !i.disabled));
     const upd = () => btns.forEach((b, i) => b.classList.toggle('sel', i === sel)); upd();
     const move = d => { const n = sel + d; if (n >= 0 && n < items.length) sel = n; upd(); };
-    const t0 = performance.now(), slow = items.length > 1 ? (inBattle ? 400 : 450) : 0;
+    const slow = guard;
     curMenu = { key(k) {
       if ((k === 'a' || k === 'b') && performance.now() - t0 < slow) return;
       if (k === 'left') move(-1); else if (k === 'right') move(1); else if (k === 'up') move(-c); else if (k === 'down') move(c);
@@ -321,7 +336,7 @@ function menu(items, { cols = 2, cancel = false, title = '', wide = false } = {}
     function done(v) { if (!curMenu) return; curMenu = null; sfx('menu.ogg', .25); if (inBattle) host.innerHTML = ''; else closeWin(); res(v); }
   });
 }
-const monBtn = m => `<img src="${icon(m.id)}" alt=""><span>${esc(nm(m))} <small>N.${m.lvl}, ${m.hp}/${stat(m, 'hp')} PV</small></span>`;
+const monBtn = m => `<img src="${icon(m.id)}" alt=""><span>${esc(nm(m))} <small>N.${m.lvl}, ${m.hp}/${stat(m, 'hp')} PV${B ? `, vitesse ${stat(m, 'spd')}${B.foe ? ` (ennemi ${stat(B.foe, 'spd')})` : ''}` : ''}</small></span>`;
 function pickMon(title, cancel = true, ok = m => m.hp > 0) {
   return menu(save.team.map((m, i) => ({ html: monBtn(m), value: i, disabled: !ok(m, i) })), { cols: 2, cancel, title });
 }
@@ -381,9 +396,12 @@ cv.addEventListener('pointerdown', e => {
     const p = findPath(rd[0], rd[1], false); if (p) { P.path = p; P.goal = [rd[0], rd[1] - 1]; marker = { x: rd[0], y: rd[1], t: tick }; return; }
   }
   const target = isTarget(tx, ty);
-  const path = target ? findPath(tx, ty, true) : walkable(tx, ty) ? findPath(tx, ty, false) : null;
+  // case bloquée (arbre, mur) : on va juste à côté si on peut, sinon petite croix rouge
+  const path = target ? findPath(tx, ty, true) : walkable(tx, ty) ? findPath(tx, ty, false) : Math.abs(tx - P.x) + Math.abs(ty - P.y) < 30 ? findPath(tx, ty, true) : null;
+  if (path && !target && !walkable(tx, ty)) marker = { x: tx, y: ty, t: tick, bad: 1 };
+  if (path && !target && !walkable(tx, ty)) { P.path = path; P.goal = null; P.repath = 0; return; }
   if (!path) { marker = { x: tx, y: ty, t: tick, bad: 1 }; return; } // case inaccessible : petite croix rouge
-  P.path = path; P.goal = target ? [tx, ty] : null; marker = { x: tx, y: ty, t: tick };
+  P.path = path; P.goal = target ? [tx, ty] : null; P.repath = 0; marker = { x: tx, y: ty, t: tick };
 });
 
 function worldUpdate() {
@@ -398,7 +416,10 @@ function worldUpdate() {
   if (d) { nx = P.x + DIRS[d][0]; ny = P.y + DIRS[d][1]; }
   else if (P.path?.length) {
     [nx, ny] = P.path[0]; d = dirTo(nx - P.x, ny - P.y);
-    if (!d || !walkable(nx, ny)) { P.path = null; return; }
+    if (!d || !walkable(nx, ny)) { // un Écho ou un joueur passe devant : on recalcule le chemin une ou deux fois
+      const end = P.path[P.path.length - 1], np = (P.repath = (P.repath || 0) + 1) <= 3 && (P.goal ? findPath(P.goal[0], P.goal[1], true) : findPath(end[0], end[1], false));
+      P.path = np || null; if (!np) { P.goal = null; marker = { x: end[0], y: end[1], t: tick, bad: 1 }; } return;
+    }
     P.path.shift();
   } else if (P.goal) {
     const [gx, gy] = P.goal; P.goal = null;
@@ -510,7 +531,8 @@ async function chooseAction() {
   $('#bmsg').innerHTML = `<div class="t">Que doit faire ${esc(nm(B.me))} ?</div>`;
   const c = await menu([{ label: 'Attaque', value: 'fight', cls: 'c-red center' }, { label: 'Sac', value: 'bag', cls: 'c-yel center' }, { label: 'Échos', value: 'mons', cls: 'c-grn center' }, { label: 'Fuite', value: 'run', cls: 'c-blu center' }]);
   if (c === 'fight') {
-    const mp = curMp(B.me), list = B.me.moves.map(k => { const [n, t, p] = MOVES[k], c = mpCost(k), ef = p ? eff(t, SP[B.foe.id].types) : 1, et = ef > 1 ? '<em class="ef up">Super efficace</em>' : ef < 1 ? '<em class="ef down">Peu efficace</em>' : ''; return { html: `<span class="mv"><i class="ty" style="background:${TYPES[t][1]}"></i>${esc(n)}${et}<small>${TYPES[t][0]}, ${p ? 'puiss. ' + p : 'effet'}, ${c ? c + ' PM' : 'gratuit'}</small></span>`, value: k, disabled: c > mp, cls: 'move' }; });
+    const mp = curMp(B.me), list = B.me.moves.map(k => { const [n, t, p] = MOVES[k], c = mpCost(k), ef = p ? eff(t, SP[B.foe.id].types) : 1, et = ef > 1 ? '<em class="ef up">Super efficace</em>' : ef < 1 ? '<em class="ef down">Peu efficace</em>' : ''; const est = p ? (() => { let d = ((2 * B.me.lvl / 5 + 2) * p * stat(B.me, 'atk') * sm(B.st.me.atk) / (stat(B.foe, 'def') * sm(B.st.foe.def))) / 50 + 2; if (SP[B.me.id].types.includes(t)) d *= 1.5; return Math.max(1, Math.round(d * ef * .925 / stat(B.foe, 'hp') * 100)); })() : 0;
+      return { html: `<span class="mv"><i class="ty" style="background:${TYPES[t][1]}"></i>${esc(n)}${et}<small>${TYPES[t][0]}, ${p ? 'puiss. ' + p : 'effet'}, ${c ? c + ' PM' : 'gratuit'}${est ? `, ~${Math.min(100, est)} % de ses PV` : ''}</small></span>`, value: k, disabled: c > mp, cls: 'move' }; });
     if (list.every(o => o.disabled)) list.push({ html: '<span>Lutte<small style="color:#fffc">Plus de PM, coup de base</small></span>', value: 'lutte', style: 'background:#8f8a6a' });
     const mv = await menu(list, { cancel: true });
     return mv && { kind: 'move', move: mv };
@@ -518,7 +540,8 @@ async function chooseAction() {
   if (c === 'bag') {
     const its = Object.keys(ITEMS).filter(k => save.bag[k] > 0 && ITEM_FX[k] && (ITEM_FX[k].heal || ITEM_FX[k].revive || ITEM_FX[k].mana || ITEM_FX[k].ball || ITEM_FX[k].team));
     if (!its.length) { await say('Ton sac est vide.', 900); return null; }
-    const it = await menu(its.map(k => ({ html: `<span>${ITEMS[k][0]} x${save.bag[k]}<small>${ITEMS[k][1]}</small></span>`, value: k })), { cancel: true });
+    const cc = k => ITEM_FX[k].ball && B.wild && !B.boss ? ` (${Math.round(catchChance(B.foe, ITEM_FX[k].ball) * 100)} % de chances)` : '';
+    const it = await menu(its.map(k => ({ html: `<span>${ITEMS[k][0]} x${save.bag[k]}<small>${ITEMS[k][1]}${cc(k)}</small></span>`, value: k })), { cancel: true });
     if (!it) return null;
     if (ITEM_FX[it].ball) { if (!B.wild || B.boss) { await say(B.boss ? 'Un gardien ne se laisse pas enfermer.' : "On ne capture pas l'Écho d'un dresseur !", 1200); return null; } return { kind: 'item', it }; }
     if (ITEM_FX[it].team) return { kind: 'item', it, ti: 0 };
@@ -526,7 +549,7 @@ async function chooseAction() {
     const ti = await pickMon('Sur qui ?', true, itemTarget(it));
     return ti === null ? null : { kind: 'item', it, ti };
   }
-  if (c === 'mons') { const i = await pickMon('Changer pour qui ?', true, (m, i) => m.hp > 0 && i !== B.mi); return i === null ? null : { kind: 'switch', i }; }
+  if (c === 'mons') { const i = await pickMon("Changer pour qui ? (ça prend ton tour : l'ennemi frappe le nouvel arrivant)", true, (m, i) => m.hp > 0 && i !== B.mi); return i === null ? null : { kind: 'switch', i }; }
   if (c === 'run') return { kind: 'run' };
 }
 const sm = s => s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
@@ -709,7 +732,7 @@ function openInfo(w) {
   if (w === 'rec') {
     const b = openWin('Classement de la Tour');
     if (save.best && !net.records.some(r => r.name === save.name)) { net.records.push({ name: save.name, floor: save.best }); net.records.sort((a, b) => b.floor - a.floor); netRecord(); }
-    b.innerHTML = `<div class="hint">Ton record : étage ${save.best || (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY))?.best; } catch {} })() || 0}</div>` + (net.records.length ? net.records.slice(0, 15).map((r, i) => `<div class="row rk${i < 3 ? i + 1 : ''}"><b class="rank">${i < 3 ? pixSvg(ICONS.crown, { c: ['#f3c64a', '#c4c8cf', '#b07040'][i] }) : i + 1}</b><span class="g">${esc(r.name)}</span><span>étage ${r.floor}</span></div>`).join('') : `<div class="hint">${net.on ? 'Personne encore. Sois le premier.' : 'Classement en ligne indisponible : lance le serveur.'}</div>` + onlineList());
+    b.innerHTML = `<div class="hint">Ton record : étage ${save.best || (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY))?.best; } catch {} })() || 0}</div>` + (net.records.length ? net.records.slice(0, 15).map((r, i) => `<div class="row rk${i < 3 ? i + 1 : ''}"><b class="rank">${i < 3 ? pixSvg(ICONS.crown, { c: ['#f3c64a', '#c4c8cf', '#b07040'][i] }) : i + 1}</b><span class="g">${esc(r.name)}${r.name === save?.name ? ' (toi)' : ''}</span><span>étage ${r.floor}</span></div>`).join('') + (() => { const i = net.records.findIndex(r => r.name === save?.name); return i >= 15 ? `<div class="row" style="border-top:1px dashed #b08a4f"><b class="rank">${i + 1}</b><span class="g">${esc(save.name)} (toi)</span><span>étage ${net.records[i].floor}</span></div>` : i < 0 && save?.name ? `<div class="hint">Tu n'es pas encore classé : monte au moins d'un étage et passe un portail.</div>` : ''; })() : `<div class="hint">${net.on ? 'Personne encore. Sois le premier.' : 'Classement en ligne indisponible : lance le serveur.'}</div>` + onlineList());
   } else if (w === 'credits') {
     const b = openWin('Crédits');
     b.innerHTML = `<p style="line-height:1.5">Jeu, histoire et noms : Échos d'Aubrume.<br><br>Sprites des monstres, des personnages et fonds de combat : projet libre <a href="https://github.com/Tuxemon/Tuxemon" target="_blank" rel="noopener">Tuxemon</a>, sous licences CC BY-SA 4.0 et CC BY. Auteurs : Mike Bramson, Sanglorian, Leo et la communauté Tuxemon.<br><br>Musiques : JRPG Collection 1 et 2 de Yubatake (CC BY 3.0, OpenGameArt). Bruitages : Kelvin Shadewing (CC BY 3.0), wubitog (CC0), broumbroum (CC BY 3.0), Mike Koenig (CC BY 3.0). Meubles et objets : ArMM1998 et la communauté Tuxemon.<br><br>Police : PKMN RBYGSC de David Fens (FontStruct, licence non commerciale), complétée des accents français.<br><br>Meubles des scènes de bâtiments : RPG Town &amp; World Tileset d'Arslan Eren (Pixemith, CC0).<br><br><a href="CREDITS-Tuxemon.md" target="_blank">Liste complète des auteurs</a></p>`;

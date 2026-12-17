@@ -408,3 +408,4 @@ b, strong, h1, h2, h3, th { font-weight: 400; }
 
 /* le dialogue passe toujours au-dessus des panneaux, sinon le texte est caché à droite sur petit écran */
 #dialog { z-index: 7; }
+.arming button { filter: grayscale(.6) brightness(.8); cursor: wait; }

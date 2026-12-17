@@ -239,6 +239,8 @@ CFG.lvlCap = { until: 100, gap: 3, gapAt: fl => worldOf(fl).cap };
 
 // gardiens tous les 10 étages
 for (const w of WORLDS) { THEMES[w.boss.fl].intro = w.boss.intro; THEMES[w.boss.fl].music = 'boss'; }
+// pas de fond de neige dans la forêt et le marais : le combat garde le décor du monde
+for (let f = 1; f <= 20; f++) if (/snow/.test(THEMES[f]?.bg || '')) THEMES[f].bg = f <= 10 ? 'forest' : 'night_forest';
 
 // ---------- génération : boucles, poison, embuscades, chargeurs, tireurs, corrompus, brillants
 const _genW = genFloor;

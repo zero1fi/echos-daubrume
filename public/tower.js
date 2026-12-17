@@ -85,7 +85,7 @@ function applyItem(it, m) {
   if (f.team === 'mana') { for (const x of save.team) x.mp = Math.min(maxMp(x), curMp(x) + 10); return "Toute l'équipe récupère 10 PM."; }
   if (f.revive) { m.hp = Math.floor(stat(m, 'hp') / 2); return `${nm(m)} se relève !`; }
   if (f.heal) { const b = m.hp; m.hp = Math.min(stat(m, 'hp'), m.hp + f.heal); return `${nm(m)} récupère ${m.hp - b} PV.`; }
-  if (f.mana) { const b = curMp(m); m.mp = Math.min(maxMp(m), b + f.mana); return `${nm(m)} récupère ${m.mp - b} PM.`; }
+  if (f.mana) { const b = curMp(m); m.mp = Math.min(maxMp(m), b + f.mana); return `${nm(m)} récupère ${m.mp - b} PM${m.mp - b < f.mana && f.mana < 999 ? ` (la fiole en rend ${f.mana}, mais il est au maximum)` : ''}.`; }
   if (f.stat) { boost(m, f.stat[0], f.stat[1]); return `${nm(m)} : +${f.stat[1]} ${STATN[f.stat[0]]}, pour toujours.`; }
   return '';
 }
@@ -213,11 +213,19 @@ function floorBuildings(fl, R) {
 }
 function drawSign(o) {
   const fs = 8 * Math.max(1, Math.round(5.2 * Z / 8)); g.font = `${fs}px ${FONT}`; const cx = (o.x * 16) * Z - cam.x + (g.measureText(o.label).width + fs * 1.4) / 2 - 6 * Z, top = ((o.y + o.h) * 16 + 4) * Z - cam.y - 5 * Z;
-  g.font = `${fs}px ${FONT}`; const w = g.measureText(o.label).width + fs * 1.4, h = fs * 1.6, x = Math.round(cx - w / 2), y = Math.round(top - h);
+  g.font = `${fs}px ${FONT}`; const w = g.measureText(o.label).width + fs * 1.4, h = fs * 1.6;
+  // le panneau ne cache jamais la porte : il se met à côté, et une flèche dorée montre l'entrée quand on approche
+  let cx0 = cx;
+  if (o.door) {
+    const dx = (o.x + o.door[0]) * 16 * Z - cam.x, dy = (o.y + o.door[1]) * 16 * Z - cam.y, T = 16 * Z;
+    cx0 = o.door[0] >= o.w / 2 ? dx - 2 * Z - w / 2 : dx + T + 2 * Z + w / 2;
+    if (Math.abs(o.x + o.door[0] - P.x) + Math.abs(o.y + o.door[1] - P.y) <= 5) { const by = dy - 7 * Z + Math.round(Math.sin(tick / 8) * 1.5) * Z, ax = dx + T / 2; g.fillStyle = '#3a2410'; g.beginPath(); g.moveTo(ax - 5 * Z, by - 5 * Z); g.lineTo(ax + 5 * Z, by - 5 * Z); g.lineTo(ax, by + Z); g.fill(); g.fillStyle = '#f3c64a'; g.beginPath(); g.moveTo(ax - 3.5 * Z, by - 4 * Z); g.lineTo(ax + 3.5 * Z, by - 4 * Z); g.lineTo(ax, by - .5 * Z); g.fill(); }
+  }
+  const x = Math.round(cx0 - w / 2), y = Math.round(top - h);
   g.fillStyle = '#3a2410'; g.fillRect(x + w * .2 - Z, y + h, Z * 2, 5 * Z); g.fillRect(x + w * .8 - Z, y + h, Z * 2, 5 * Z);
   g.fillRect(x - Z, y - Z, w + 2 * Z, h + 2 * Z); g.fillStyle = '#9a6a34'; g.fillRect(x, y, w, h); g.fillStyle = '#b8834a'; g.fillRect(x, y, w, Z);
-  g.fillStyle = '#3a2410'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.label, cx + Z * .5, y + h / 2 + Z * .5);
-  g.fillStyle = '#fff3d0'; g.fillText(o.label, cx, y + h / 2); g.textBaseline = 'bottom';
+  g.fillStyle = '#3a2410'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.label, cx0 + Z * .5, y + h / 2 + Z * .5);
+  g.fillStyle = '#fff3d0'; g.fillText(o.label, cx0, y + h / 2); g.textBaseline = 'bottom';
 }
 const used = k => { save.dun.used ||= {}; if (save.dun.used[k]) return true; save.dun.used[k] = 1; return false; };
 async function restRoom() {
@@ -228,11 +236,12 @@ async function restRoom() {
   const wild = [...THEMES[DG.fl].pool].sort(() => Math.random() - .5).slice(0, 4);
   const b = openWin('Salle de repos', false);
   b.innerHTML = `<div class="rest">${[...save.team.map(m => m.id), ...wild].map((id, i) => `<div class="zz${i >= save.team.length ? ' wild' : ''}"><img src="${icon(id)}" alt=""><i>z</i><i>z</i><i>Z</i></div>`).join('')}</div>
-    <div class="restbar"><i></i></div><p class="hint">Tes Échos dorment... <b class="left"></b></p><button class="btn center wake">Se réveiller maintenant (sans soin)</button>`;
+    <div class="restbar"><i></i></div><p class="hint">Tes Échos dorment... <b class="left"></b></p><div style="display:flex;gap:6px"><button class="btn center skip">Passer le temps (soin complet)</button><button class="btn center wake">Se réveiller (sans soin)</button></div>`;
   const t0 = Date.now(), dur = CFG.rest.seconds * 1000;
   const done = await new Promise(res => {
     const iv = setInterval(() => { const k = (Date.now() - t0) / dur; if (!b.isConnected) { clearInterval(iv); return res(false); } b.querySelector('.restbar i').style.width = Math.min(100, k * 100) + '%'; b.querySelector('.left').textContent = Math.max(0, Math.ceil((dur - (Date.now() - t0)) / 1000)) + ' s'; if (k >= 1) { clearInterval(iv); res(true); } }, 250);
     b.querySelector('.wake').onclick = () => { clearInterval(iv); res(false); };
+    b.querySelector('.skip').onclick = () => { clearInterval(iv); res(true); };
   });
   closeWin();
   if (!done) return say('Tu réveilles tout le monde. Personne n\'a eu le temps de récupérer.');

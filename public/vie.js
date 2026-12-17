@@ -830,7 +830,7 @@ function vieTick() {
   if (!ko.length) vst().koTip = 0;
   else if (!vst().koTip && !inRun() && ['bourg', 'route', 'tour', 'nuit'].includes(save.map)) { vst().koTip = 1; return script(() => say(`${nm(ko[0])} est K.O. Ysolde soigne tous tes Échos gratuitement, dans sa maison à gauche du village. Le Veilleur Aubin aussi, au pied de la tour. Une potion ne suffit pas : il faut une Plume d'aube.`)); }
   if (tick % 30 === 0) nellStone();
-  const pal = Object.keys(VIE.palier).map(Number).find(n => (save.best || 0) >= n && !save.tiers?.[n]);
+  const pal = Object.keys(VIE.palier).map(Number).find(n => ((save.best || 0) > n || (save.ckpt || 0) >= n || save.story?.['pal' + n]) && !save.tiers?.[n]); // il faut avoir battu le gardien, pas seulement atteint l'étage
   if (pal && save.map !== 'donjon' || pal && DG && !DG.mobs.some(o => o.boss)) { (save.tiers ||= {})[pal] = 1; return script(async () => { sfx('niveau.ogg', .5); await say(`Palier de l'étage ${pal} franchi : tes Échos peuvent apprendre des capacités plus fortes.`, 1400); await palierMenu(pal); }); }
   if (save.map === 'bourg' && vst().fake50 && !hapDone('pleurs') && !document.body.classList.contains('cine')) { hapSet('pleurs'); return script(pleurs); }
 }
@@ -859,3 +859,130 @@ buildFloor = function (...a) {
 // la halte prend la maison du monde où on est, même après un rechargement
 const _placeH = place;
 place = function (mapId, ...a) { if (mapId === 'halte') halteHouses(DG?.fl || save?.dun?.fl || 5); return _placeH(mapId, ...a); };
+
+// ---------- navigation : grande carte (touche C ou clic sur la minicarte), panneau repliable, boussole du portail
+DEFBINDS.w_map = 'c'; BINDNAMES.w_map = 'Grande carte'; SET.binds.w_map ||= 'c'; applySettings();
+const BIG = { z: 0, ox: 0, oy: 0, iv: 0 };
+const _openInfoM = openInfo;
+openInfo = function (w) { return w === 'map' ? openBigMap() : _openInfoM(w); };
+function openBigMap() {
+  const m = map(), b = openWin('Carte : ' + (save.map === 'donjon' && DG ? `étage ${DG.fl}` : m.name), true, true);
+  b.innerHTML = `<canvas class="bigmap" style="width:100%;max-height:62vh;image-rendering:pixelated;background:#10182b;border:2px solid #b08a4f;cursor:grab;touch-action:none"></canvas>
+  <div class="hint" style="margin-top:6px">Molette ou boutons pour zoomer, glisse pour déplacer. <b style="color:#c4a8ff">Violet</b> : le portail. <b style="color:#e6c25a">Doré</b> : porte ou coffre. <b style="color:#6fe3c1">Vert</b> : toi.</div>
+  <div style="display:flex;gap:6px;justify-content:center;margin-top:6px"><button class="btn" data-z="-1" type="button">Dézoomer</button><button class="btn" data-z="1" type="button">Zoomer</button><button class="btn" data-z="0" type="button">Centrer sur moi</button></div>`;
+  const c = b.querySelector('canvas'); c.width = Math.min(900, b.clientWidth || 720); c.height = Math.round(c.width * .62);
+  const pl = miniPlan(m), fitK = Math.min(c.width / pl.width, c.height / pl.height);
+  BIG.z = Math.max(1, Math.floor(fitK * 4) / 4); BIG.ox = BIG.oy = null;
+  const center = () => { const S = BIG.z * 4; BIG.ox = c.width / 2 - P.x * S; BIG.oy = c.height / 2 - P.y * S; };
+  b.querySelectorAll('[data-z]').forEach(x => x.onclick = () => { const d = +x.dataset.z; if (!d) center(); else { BIG.z = Math.max(.5, Math.min(8, BIG.z * (d > 0 ? 1.5 : 1 / 1.5))); center(); } });
+  c.onwheel = e => { e.preventDefault(); const r = c.getBoundingClientRect(), mx = (e.clientX - r.left) * c.width / r.width, my = (e.clientY - r.top) * c.height / r.height, k = e.deltaY < 0 ? 1.25 : .8, nz = Math.max(.5, Math.min(8, BIG.z * k)); BIG.ox = mx - (mx - BIG.ox) * nz / BIG.z; BIG.oy = my - (my - BIG.oy) * nz / BIG.z; BIG.z = nz; };
+  let drag = null; c.onpointerdown = e => { drag = [e.clientX, e.clientY, BIG.ox, BIG.oy]; c.setPointerCapture(e.pointerId); e.stopPropagation(); };
+  c.onpointermove = e => { if (!drag) return; const r = c.getBoundingClientRect(), k = c.width / r.width; BIG.ox = drag[2] + (e.clientX - drag[0]) * k; BIG.oy = drag[3] + (e.clientY - drag[1]) * k; };
+  c.onpointerup = () => drag = null;
+  BIG.ox = (c.width - pl.width * BIG.z) / 2; BIG.oy = (c.height - pl.height * BIG.z) / 2;
+  clearInterval(BIG.iv); BIG.iv = setInterval(() => { if (!c.isConnected || $('#win').classList.contains('hidden')) return clearInterval(BIG.iv); drawBig(c, pl); }, 60);
+  drawBig(c, pl);
+}
+function drawBig(c, pl) {
+  const x = c.getContext('2d'), S = BIG.z * 4, w = curW?.(), at = (tx, ty) => [BIG.ox + tx * S, BIG.oy + ty * S];
+  x.imageSmoothingEnabled = false; x.fillStyle = '#10182b'; x.fillRect(0, 0, c.width, c.height); x.drawImage(pl, BIG.ox, BIG.oy, pl.width * BIG.z, pl.height * BIG.z);
+  const R = (X, Y, a, col) => { x.fillStyle = '#10182b'; x.fillRect(X - a / 2 - 1, Y - a / 2 - 1, a + 2, a + 2); x.fillStyle = col; x.fillRect(X - a / 2, Y - a / 2, a, a); }, a = Math.max(5, S * .9);
+  if (DG && save.map === 'donjon') {
+    for (const ch of DG.chests) if (!w?.fog || Math.abs(ch.x - P.x) + Math.abs(ch.y - P.y) <= w.fog) { const [X, Y] = at(ch.x + .5, ch.y + .5); R(X, Y, a, '#e6c25a'); }
+    for (const o of DG.mobs) if (!o.amb && (!w?.fog || Math.abs(o.x - P.x) + Math.abs(o.y - P.y) <= w.fog)) { const [X, Y] = at(o.x + .5, o.y + .5); R(X, Y, a * (o.boss || o.gate ? 1.3 : .8), '#c4503f'); }
+    const [X, Y] = at(DG.stairs[0] + .5, DG.stairs[1] + .5), k = 1 + Math.sin(Date.now() / 200) * .25; R(X, Y, a * 1.8 * k, '#9a6fe0'); R(X, Y, a * .6, '#fff');
+  }
+  for (const o of map().objs) if (o.door) { const [X, Y] = at(o.x + o.door[0] + .5, o.y + o.door[1] + .5); R(X, Y, a, '#f3c64a'); if (o.label) { x.font = `10px ${FONT}`; x.fillStyle = '#fff3d0'; x.textAlign = 'center'; x.fillText(o.label, X, Y - a); } }
+  for (const n of npcs()) { const [X, Y] = at(n.x + .5, n.y + .5); R(X, Y, a * .8, n.trainer && !save.flags[n.id] ? '#c4503f' : '#d9b878'); }
+  const [X, Y] = at(P.x + .5, P.y + .5); R(X, Y, a * 1.2, Date.now() % 600 < 300 ? '#6fe3c1' : '#fff');
+}
+$('#mini canvas').style.cursor = 'zoom-in'; $('#mini canvas').title = 'Grande carte (C)';
+$('#mini canvas').addEventListener('click', () => { if (mode === 'world' && !lock) openBigMap(); });
+// panneau de droite repliable : on garde la minicarte, les boutons se rangent
+const _renderSideV = renderSide;
+renderSide = function () {
+  _renderSideV(); const n = $('#side'); if (!n) return;
+  const f = document.createElement('button'); f.className = 'btn fold'; f.type = 'button'; f.textContent = document.body.classList.contains('sidefold') ? 'Ouvrir le menu' : 'Replier le menu';
+  f.onclick = () => { f.blur(); document.body.classList.toggle('sidefold'); localStorage.setItem('echos_fold', document.body.classList.contains('sidefold') ? '1' : '0'); renderSide(); };
+  n.prepend(f);
+};
+document.head.insertAdjacentHTML('beforeend', '<style>body.sidefold #side>button:not(.fold){display:none}#side .fold{font-size:8px;padding:3px;justify-content:center;opacity:.85}</style>');
+if (localStorage.getItem('echos_fold') === '1') document.body.classList.add('sidefold');
+renderSide();
+// boussole : après 2 minutes sur un étage, une flèche au bord de l'écran montre le portail
+let FLOORT = { fl: 0, t: 0, tip: 0 };
+function compassDraw() {
+  if (!DG || save.map !== 'donjon' || mode !== 'world') return;
+  if (FLOORT.fl !== DG.fl) FLOORT = { fl: DG.fl, t: Date.now(), tip: 0 };
+  const el = Date.now() - FLOORT.t; if (el < 120000) return;
+  if (!FLOORT.tip) { FLOORT.tip = 1; script(() => say("Perdu ? La flèche violette au bord de l'écran montre le portail. Appuie sur C (ou clique la minicarte) pour la grande carte.")); }
+  const T = 16 * Z, px = DG.stairs[0] * T - cam.x + T / 2, py = DG.stairs[1] * T - cam.y + T / 2, W = cv.width, H = cv.height, m = 40 * Math.max(1, Z / 3);
+  const rc = $('#rcol')?.getBoundingClientRect(), r = cv.getBoundingClientRect(), right = rc ? (rc.left - r.left) * W / r.width - 10 : W - m;
+  if (px > m && px < right && py > m && py < H - m) return;
+  const cx = W / 2, cy = H / 2, ang = Math.atan2(py - cy, px - cx), k = Math.min((Math.cos(ang) > 0 ? right - m - cx : cx - m) / Math.abs(Math.cos(ang) || 1e-6), (H / 2 - m) / Math.abs(Math.sin(ang) || 1e-6));
+  const ax = cx + Math.cos(ang) * k, ay = cy + Math.sin(ang) * k, s = 14 * Math.max(1, Z / 2.5) * (1 + Math.sin(tick / 9) * .12);
+  g.save(); g.translate(ax, ay); g.rotate(ang); g.fillStyle = '#10182b'; g.beginPath(); g.moveTo(s * 1.5, 0); g.lineTo(-s, -s * 1.1); g.lineTo(-s * .4, 0); g.lineTo(-s, s * 1.1); g.fill();
+  g.fillStyle = '#c4a8ff'; g.beginPath(); g.moveTo(s * 1.1, 0); g.lineTo(-s * .7, -s * .75); g.lineTo(-s * .2, 0); g.lineTo(-s * .7, s * .75); g.fill(); g.restore();
+  const fs = 8 * Math.max(1, Math.round(4 * Z / 8)); g.font = `${fs}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#10182b'; g.fillText('Portail', ax - Math.cos(ang) * s * 2.4 + 1, ay - Math.sin(ang) * s * 2.4 + 1); g.fillStyle = '#e4d6ff'; g.fillText('Portail', ax - Math.cos(ang) * s * 2.4, ay - Math.sin(ang) * s * 2.4); g.textBaseline = 'bottom';
+}
+const _storyDrawC = storyDraw;
+storyDraw = function () { _storyDrawC(); compassDraw(); };
+// porte : première fois près d'un bâtiment, on explique
+setInterval(() => {
+  if (!save?.team?.length || mode !== 'world' || lock || msg || save.flags?.doorTip) return;
+  const o = map().objs?.find(o => o.door && o.label && Math.abs(o.x + o.door[0] - P.x) + Math.abs(o.y + o.door[1] - P.y) <= 3);
+  if (o) { save.flags.doorTip = 1; script(() => say(`La flèche dorée montre la porte. Clique dessus, ou marche dedans, pour entrer. Le panneau dit ce que c'est : ici, « ${o.label} ».`)); }
+}, 700);
+
+// ---------- gardiens : on prévient avant (phase 2, pas de fuite) et on chiffre ce qu'on perdrait
+function lossText() {
+  if (!save.snap) return 'rien : tu n\'es pas dans une ascension.';
+  const s = JSON.parse(save.snap), all = x => [...(x.team || []), ...(x.box || [])], ids = new Set(all(s).map(m => m.uid || m.id + m.lvl));
+  const caught = all(save).length - all(s).length, lv = all(save).reduce((a, m) => a + m.lvl, 0) - all(s).reduce((a, m) => a + m.lvl, 0);
+  const items = Object.entries(save.bag || {}).reduce((a, [k, n]) => a + Math.max(0, n - (s.bag?.[k] || 0)), 0), coins = Math.max(0, (save.coins || 0) - s.coins), kept = Math.floor(coins * (save.home?.coffrefort ? .5 : .25));
+  return `${coins} pièce(s) gagnée(s) (tu en garderais ${kept}), ${Math.max(0, items)} objet(s), ${Math.max(0, lv)} niveau(x) et ${Math.max(0, caught)} Écho(s) capturé(s) depuis ${save.ckpt ? "le dernier palier" : "l'entrée de la tour"}.`;
+}
+const _mobFightB = mobFight;
+mobFight = async o => {
+  if (o.boss && !o.warned && DG) {
+    const ko = save.team.filter(m => m.hp <= 0).length, w = WORLDS.find(w => w.boss.fl === DG.fl);
+    await say(`Gardien de l'étage ${DG.fl}. Il est plus fort que tout ce que tu as croisé : à la moitié de ses PV, il change de phase${w ? ' et frappe plus fort' : ''}, et il peut appeler de l'aide. On ne fuit pas un gardien.`);
+    await say(`Si toute ton équipe tombe, tu perds : ${lossText()}${ko ? ` Attention, ${ko} de tes Échos sont déjà K.O.` : ''}`);
+    const c = await menu([{ label: 'Combattre', value: 1, cls: 'c-red center' }, { label: 'Pas encore, je me prépare', value: 0, cls: 'center' }], { cols: 2, title: 'Affronter le gardien ?' });
+    if (!c) { o.rest = tick + 900; const back = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [P.x + a, P.y + b]).filter(([x, y]) => walkable(x, y)).sort((p, q) => (Math.abs(q[0] - o.x) + Math.abs(q[1] - o.y)) - (Math.abs(p[0] - o.x) + Math.abs(p[1] - o.y)))[0]; if (back) { P.x = P.tx = back[0]; P.y = P.ty = back[1]; } return say('Tu recules. Le gardien ne bouge pas : il t\'attendra.', 1200); }
+    o.warned = 1;
+  }
+  return _mobFightB(o);
+};
+
+// ---------- gains lisibles tout de suite : pièces, objets, captures s'affichent en petites bulles près de la carte
+const GAIN = { c: null, b: null, d: null };
+setInterval(() => {
+  if (!save?.team?.length) return;
+  const c = save.coins || 0, b = { ...(save.bag || {}) }, d = Object.values(save.dex || {}).filter(v => v >= 3).length, out = [];
+  if (GAIN.c != null) {
+    if (c !== GAIN.c) out.push([`${c > GAIN.c ? '+' : ''}${c - GAIN.c} pièces`, c > GAIN.c ? '#f3c64a' : '#e08a7a']);
+    for (const k in b) if ((b[k] || 0) > (GAIN.b[k] || 0) && ITEMS[k]) out.push([`+${b[k] - (GAIN.b[k] || 0)} ${ITEMS[k][0]}`, '#bfe3ff']);
+    if (d > GAIN.d) out.push([`+${d - GAIN.d} capture${d - GAIN.d > 1 ? 's' : ''} au carnet`, '#6fe3c1']);
+  }
+  GAIN.c = c; GAIN.b = b; GAIN.d = d;
+  if (!out.length) return;
+  updateHUD(true);
+  const card = $('#party .hcard'); if (!card) return; const r = card.getBoundingClientRect();
+  out.slice(0, 4).forEach(([t, col], i) => {
+    const el = Object.assign(document.createElement('div'), { textContent: t });
+    el.style.cssText = `position:fixed;left:${r.right + 8}px;top:${r.top + 30 + i * 20}px;z-index:30;color:${col};font-size:12px;text-shadow:0 2px 0 #000,0 0 4px #000;pointer-events:none;transition:transform 1.8s ease-out,opacity 1.8s ease-in`;
+    document.body.append(el); requestAnimationFrame(() => { el.style.transform = 'translateY(-26px)'; el.style.opacity = '0'; }); setTimeout(() => el.remove(), 2000);
+  });
+}, 300);
+
+// ---------- après un palier : on peut repartir tout de suite sans retraverser le village
+const _victoryV = victory;
+victory = async fl => {
+  const r = await _victoryV(fl);
+  if (fl < CFG.floors && fl !== CFG.special.ville && fl !== 50 && !DG && save.ckpt === fl && save.map === 'bourg') {
+    const go = await menu([{ html: `<span>Continuer la montée<small>Étage ${fl + 1}, tes Échos sont soignés</small></span>`, value: 1, cls: 'gold center' }, { html: '<span>Rester au village<small>Tu reprendras à l\'étage ' + (fl + 1) + ' par la porte de la tour</small></span>', value: 0, cls: 'center' }], { cols: 1, title: 'Et maintenant ?' });
+    if (go) { startRun(); music(null); await goFloor(fl + 1); }
+  }
+  return r;
+};
