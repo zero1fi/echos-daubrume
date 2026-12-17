@@ -993,25 +993,32 @@ SIDE.splice(SIDE.length - 1, 0, ['voy', 'Voyager']);
 DEFBINDS.w_voy = 'v'; BINDNAMES.w_voy = 'Voyager'; SET.binds.w_voy ||= 'v'; applySettings(); renderSide();
 async function openTravel() {
   const run = !!(save.dun || save.snap || save.map === 'halte' || save.map === 'donjon'), back = (save.ckpt || 0) + 1;
+  const aw = !run && save.away && save.away.cy === (save.cycle || 0) && save.away.fl > (save.ckpt || 0) ? save.away.fl : 0;
   const dest = [
+    ...(aw ? [{ html: `<span>Retour à l'étage ${aw}<small>${esc(THEMES[aw]?.name || '')}, tu repars du début de l'étage</small></span>`, value: 'etage', cls: 'gold center' }] : []),
     { html: '<span>Ta maison<small>Cendrebourg</small></span>', value: 'maison', cls: 'center' },
     { html: '<span>Le village<small>Au pied de la tour</small></span>', value: 'bourg', cls: 'center' },
     ...(save.flags?.ville ? [{ html: '<span>Nocturne<small>La ville du 30e étage</small></span>', value: 'nuit', cls: 'center' }] : []),
     { label: 'Rester ici', value: 0, cls: 'center' }].filter(d => d.value !== save.map);
   const c = await menu(dest, { cols: 1, title: run ? `Quitter la tour ? (étage ${save.dun?.fl || DG?.fl || ''})` : 'Voyager' });
   if (!c) return;
+  if (c === 'etage') {
+    if (!save.team.some(m => m.hp > 0)) return say("Tes Échos sont trop faibles. Soigne-les d'abord.");
+    save.away = null; startRun(); music(null); sfx('temple_bell.mp3', .3); return goFloor(aw);
+  }
   if (run) {
-    const ok = await menu([{ html: `<span>Oui, sortir<small>Tu gardes tes objets, pièces, niveaux et Échos. Tu reprendras à l'étage ${back}.</small></span>`, value: 1, cls: 'gold center' }, { label: 'Non', value: 0, cls: 'center' }], { cols: 1, title: 'Sortir de la tour' });
+    const ok = await menu([{ html: `<span>Oui, sortir<small>Tu gardes tes objets, pièces, niveaux et Échos. Le bouton Voyager te ramènera au début de l'étage ${save.dun?.fl || DG?.fl || back}.</small></span>`, value: 1, cls: 'gold center' }, { label: 'Non', value: 0, cls: 'center' }], { cols: 1, title: 'Sortir de la tour' });
     if (!ok) return;
     const fl = save.dun?.fl || DG?.fl || 0, total = (save.cycle || 0) * CFG.floors + fl;
     if (total > (save.best || 0)) { save.best = total; netRecord(); }
     save.snap = null; save.dun = null; save.run = {}; DG = null;
+    if (fl > (save.ckpt || 0)) save.away = { fl, cy: save.cycle || 0 };
   }
   sfx('temple_bell.mp3', .3);
   if (c === 'nuit') await goCity();
   else await fade(() => c === 'maison' ? place('maison', 5, 8, 'up') : place('bourg', 18, 8, 'down'));
   music(mapMusic());
-  if (run) await say(`Tu sors de la tour avec ce que tu as gagné. La prochaine fois, tu repars de l'étage ${back}.`);
+  if (run) await say(`Tu sors de la tour avec ce que tu as gagné. La prochaine fois, tu repars de l'étage ${back}, ou de l'étage ${save.away?.fl || back} avec le bouton Voyager.`);
 }
 const _openInfoT = openInfo;
 openInfo = w => w === 'voy' ? script(openTravel) : _openInfoT(w);
