@@ -20,8 +20,8 @@ function tone(f, d = .12, type = 'square', v = .06, f2) {
   } catch {}
 }
 const mapMusic = () => ({ maison: 'maison', nuit: 'maison', halte: 'boutique', donjon: DG ? THEMES[DG.fl]?.music : 'donjon' })[save?.map] || 'village';
-addEventListener('pointerdown', () => { if (AUD.on && AUD.cur?.paused) AUD.cur.play().catch(() => {}); else if (AUD.on && !AUD.cur && save?.team.length) music(mapMusic()); });
-function toggleSound() { AUD.on = !AUD.on; localStorage.setItem('echos_son', AUD.on ? '1' : '0'); if (AUD.on) { AUD.name = ''; music(mode === 'battle' ? 'combat' : mapMusic()); } else music(null); if (typeof onSound === 'function') onSound(); }
+addEventListener('pointerdown', () => { if (AUD.on && AUD.cur?.paused) AUD.cur.play().catch(() => {}); else if (AUD.on && !AUD.cur && save?.team.length && mode !== 'battle') music(mapMusic()); });
+function toggleSound() { AUD.on = !AUD.on; localStorage.setItem('echos_son', AUD.on ? '1' : '0'); if (AUD.on) { AUD.name = ''; music(mode === 'battle' ? B?.mus || 'combat' : mapMusic()); } else music(null); if (typeof onSound === 'function') onSound(); }
 const TYPE_SFX = { feu: 'flamey.ogg', eau: 'bubble.ogg', plante: 'kick.ogg', foudre: 'zap1.ogg', roche: 'crumble.ogg', vent: 'tornado1.ogg', ombre: 'bite1.ogg', normal: 'kick.ogg' };
 
 // ---------- les 10 étages
@@ -95,7 +95,7 @@ function elite(m, fl, boss) {
 function rng(s) { return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 let DG = null;
 const netMap = () => save.map === 'donjon' && save.dun ? 'd' + save.dun.fl + '_' + save.dun.seed : save.map;
-const dunAt = (x, y) => DG && save.map === 'donjon' ? DG.mobs.find(o => o.x === x && o.y === y) || DG.chests.find(c => c.x === x && c.y === y) : null;
+let dunAt = (x, y) => DG && save.map === 'donjon' ? DG.mobs.find(o => o.x === x && o.y === y) || DG.chests.find(c => c.x === x && c.y === y) : null;
 function genFloor(fl, seed) {
   const th = THEMES[fl], R = rng(seed), ri = (a, b) => a + Math.floor(R() * (b - a + 1)), rp = a => a[Math.floor(R() * a.length)];
   const sh = (typeof TOWER !== 'undefined' && TOWER.shape[th.shape]) || [6, 10, 5, 8, 1], [W, H, NR0] = CFG.size[Math.min(CFG.size.length - 1, Math.floor((fl - 1) / 10))], NR = Math.max(4, Math.round(NR0 * sh[4]));
@@ -231,12 +231,13 @@ function mobFree(x, y) { return walkable(x, y) && !(x === P.x && y === P.y) && !
 function mobTick() {
   const fl = DG.fl, A = CFG.ai, det = A.detect(fl);
   for (const o of DG.mobs) {
-    if (o.aggro && !o.tame && !(o.rest > tick) && !P.moving && o.t >= 1 && Math.abs(o.x - P.x) + Math.abs(o.y - P.y) === 1) { o.face = P.x > o.x ? 'right' : P.x < o.x ? 'left' : o.face; script(() => mobFight(o)); return true; }
+    if (o.hold && Math.abs(o.x - P.x) + Math.abs(o.y - P.y) > 1) o.hold = 0; // après une fuite, il attend que tu te sois éloigné
+    if (o.aggro && !o.tame && !o.hold && !(o.rest > tick) && !P.moving && o.t >= 1 && Math.abs(o.x - P.x) + Math.abs(o.y - P.y) === 1) { o.face = P.x > o.x ? 'right' : P.x < o.x ? 'left' : o.face; script(() => mobFight(o)); return true; }
     if (o.boss || o.still || o.t < 1 || --o.cd > 0) continue;
     const dist = Math.abs(o.x - P.x) + Math.abs(o.y - P.y);
     o.hx ??= o.x; o.hy ??= o.y;
     const busy = !o.seen && DG.mobs.filter(m => m !== o && m.seen).length >= (A.chasers ? A.chasers(fl) : 1);
-    if (o.aggro && dist <= det && !busy && (typeof sees !== 'function' || sees(o, det)) && Math.abs(o.x - o.hx) + Math.abs(o.y - o.hy) <= A.leash) { if (!o.seen) { o.seen = 1; DG.chaser = o; o.alert = tick; o.cd = fl <= A.calmFloors ? 28 : A.spot; sfx(pick(['cry1.ogg', 'cry2.ogg', 'Growl1.wav']), .3); o.last = tick; continue; } o.last = tick; }
+    if (o.aggro && !o.hold && !(o.rest > tick) && dist <= det && !busy && (typeof sees !== 'function' || sees(o, det)) && Math.abs(o.x - o.hx) + Math.abs(o.y - o.hy) <= A.leash) { if (!o.seen) { o.seen = 1; DG.chaser = o; o.alert = tick; o.cd = fl <= A.calmFloors ? 28 : A.spot; sfx(pick(['cry1.ogg', 'cry2.ogg', 'Growl1.wav']), .3); o.last = tick; continue; } o.last = tick; }
     const chasing = o.aggro && o.seen && tick - o.last < A.chase(fl);
     if (o.seen && Math.abs(o.x - o.hx) + Math.abs(o.y - o.hy) > A.leash) o.seen = 0;
     if (!chasing && o.seen && tick - o.last >= A.chase(fl)) o.seen = 0;
@@ -271,11 +272,13 @@ async function mobFight(o) {
   const r = await battle({ wild, ally: o.boss && allyHere(), noRun: o.boss, boss: o.boss, floor: DG.fl, bg: THEMES[DG.fl].bg });
   await evolutions(); closeBattle();
   if (r === 'lose') return dunLose();
-  if (o.gate && r === 'run') { // le gardien de passage reste là, garde ses blessures, et te laisse reculer d'un pas
-    o.keep = wild; o.rest = tick + 600;
-    const back = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [P.x + a, P.y + b]).filter(([x, y]) => walkable(x, y)).sort((p, q) => (Math.abs(q[0] - o.x) + Math.abs(q[1] - o.y)) - (Math.abs(p[0] - o.x) + Math.abs(p[1] - o.y)))[0];
-    if (back) { P.x = P.tx = back[0]; P.y = P.ty = back[1]; }
-    return say(`Tu recules. ${SP[o.sp].name} garde le passage. Il lui reste ${Math.round(wild.hp / stat(wild, 'hp') * 100)} % de ses PV.`, 1500);
+  if (r === 'run') { // fuite : personne ne bouge. L'ennemi reste là avec ses blessures et attend que tu t'éloignes
+    Object.assign(o, { keep: wild, rest: tick + 300, hold: 1, seen: 0, wind: null, dash: 0, dashD: null }); if (DG.chaser === o) DG.chaser = null;
+    if (!DG.mobs.includes(o)) DG.mobs.push(Object.assign(o, { id: o.id || 'mim' + o.x + '_' + o.y, aggro: true, cd: 60, face: 'left' }));
+    const left = Math.max(1, Math.round(wild.hp / stat(wild, 'hp') * 100));
+    if (o.guard) return say(`Tu as fui, donc le coffre reste fermé. ${SP[o.sp].name} le garde toujours, il lui reste ${left} % de ses PV. Bats-le pour l'ouvrir.`);
+    if (o.gate) return say(`${SP[o.sp].name} garde le passage. Il lui reste ${left} % de ses PV.`, 1500);
+    return;
   }
   const i = DG.mobs.indexOf(o); if (i >= 0) DG.mobs.splice(i, 1);
   if (o.id) save.dun.gone.push(o.id);
@@ -288,7 +291,7 @@ async function gainCoins(n) { save.coins = (save.coins || 0) + n; sfx('coinecho.
 
 // ---------- coffres : la lumière monte de palier en palier
 const RAR = [['Commun', '#d8d0c0'], ['Or', '#ffcc33'], ['Platine', '#bfeaff'], ['Légendaire', '#ff7a1a'], ['Mythique', '#ff4bd8']];
-const STATN = { hp: 'PV', atk: 'Attaque', def: 'Défense', spd: 'Vitesse' };
+const STATN = { hp: 'PV', atk: 'Attaque', def: 'Défense', spd: 'Vitesse', pm: 'PM max' };
 const PERKS = { luck: ['Trèfle de brume', 'Les coffres sont plus généreux'], xp: ['Plume de sage', "+25 % d'expérience"], regen: ['Cœur tranquille', 'Soigne 10 % des PV après chaque combat'] };
 const lead = () => save.team[0];
 function boost(m, k, n) { m.bon ||= {}; m.bon[k] = (m.bon[k] || 0) + n; if (k === 'hp') m.hp += n; }
@@ -474,7 +477,7 @@ async function projects() {
   const w = await menu([{ html: '<span>Améliorations<small>Avec tes pièces et tes matériaux</small></span>', value: 'up', cls: 'gold' }, { html: `<span>Grands projets<small>Avec les clés de maison, tu en as ${h.cles || 0}</small></span>`, value: 'key' }], { cancel: true, cols: 2, title: 'Carnet de la maison' });
   if (!w) return; if (w === 'up') return upgrades();
   await say(`Ton carnet de projets. ${h.cles ? `Tu as ${h.cles} clé${h.cles > 1 ? 's' : ''} de maison.` : "Il te faut une clé de maison : tu en gagnes une à chaque sauvegarde de la tour, tous les 10 étages."}`);
-  const k = await menu(Object.entries(PROJECTS).map(([k, [n, d]]) => ({ html: `<span>${n}${h[k] ? ' <b style="color:#7fd890">construit</b>' : ''}<small>${d}</small></span>`, value: k, disabled: !!h[k] || !h.cles })), { cancel: true, title: 'Carnet de projets', cols: 1, wide: true });
+  const k = await menu(Object.entries(PROJECTS).map(([k, [n, d]]) => ({ html: `<span>${n}${h[k] ? ' <b style="color:var(--hi)">construit</b>' : ''}<small>${d}</small></span>`, value: k, disabled: !!h[k] || !h.cles })), { cancel: true, title: 'Carnet de projets', cols: 1, wide: true });
   if (!k) return;
   h.cles--; h[k] = 1; sfx('tresor.ogg', .45);
   if (k === 'ferme') refreshFarm();
@@ -509,7 +512,7 @@ const BAGPX = ['......aaaaaa......', '.....a......a.....', '....a........a....',
 let BAGURL = null;
 function bagArt() {
   if (BAGURL) return BAGURL;
-  const pal = { a: '#3a1e10', b: '#c0602a', c: '#e08a48', d: '#7a3414', e: '#f3c64a', f: '#a84e20' }, c = mkCanvas(18, 20), x = c.getContext('2d');
+  const pal = { a: '#24160d', b: '#8a5f41', c: '#a9764e', d: '#4a2f1e', e: '#7fe7d2', f: '#6b4630' }, c = mkCanvas(18, 20), x = c.getContext('2d');
   BAGPX.forEach((r, y) => [...r].forEach((ch, i) => { if (pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(i, y, 1, 1); } }));
   return BAGURL = c.toDataURL();
 }
@@ -520,8 +523,8 @@ function openBag() {
   const usable = k => k.startsWith('baie') || (ITEM_FX[k] && !ITEM_FX[k].ball && !ITEM_FX[k].mat);
   b.innerHTML = `<div class="bag"><div class="bagl"><img class="pack" src="${bagArt()}" alt=""><div class="tabs">${POCKETS.map((p, i) => `<button data-tab="${i}" class="${i === bagTab ? 'on' : ''}">${p[0]}</button>`).join('')}</div>
     <div class="coins"><img src="img/items/good_penny.png" alt="">${save.coins || 0} pièces</div>${save.home?.cles ? `<div class="coins"><img src="img/items/yellow-key.png" alt="">${save.home.cles} clé${save.home.cles > 1 ? 's' : ''}</div>` : ''}</div>
-    <div class="bagr"><div class="items">${have.length ? have.map(k => `<button data-k="${k}" class="${k === bagSel ? 'on' : ''}"><img src="img/items/${ITEM_ICON[k]}.png" alt=""><span>${ITEMS[k][0]}</span><b>x${save.bag[k]}</b></button>`).join('') : '<p class="empty">Cette poche est vide.</p>'}</div>
-    ${bagSel ? `<div class="desc"><img src="img/items/${ITEM_ICON[bagSel]}.png" alt=""><div><b>${ITEMS[bagSel][0]}</b><p>${ITEMS[bagSel][1]}</p></div>${usable(bagSel) ? '<button class="btnp" data-use>Utiliser</button>' : ''}</div>` : ''}</div></div>`;
+    <div class="bagr"><div class="poche">${have.map(k => `<button data-k="${k}" class="${k === bagSel ? 'on' : ''}" title="${esc(ITEMS[k][0])}" aria-label="${esc(ITEMS[k][0])}, ${save.bag[k]}"><img src="img/items/${ITEM_ICON[k]}.png" alt=""><b>x${save.bag[k]}</b></button>`).join('')}${'<i></i>'.repeat(Math.max(0, 24 - have.length))}</div>
+    ${bagSel ? `<div class="desc"><img src="img/items/${ITEM_ICON[bagSel]}.png" alt=""><div><b>${ITEMS[bagSel][0]}</b><p>${ITEMS[bagSel][1]}</p></div>${usable(bagSel) ? '<button class="btnp" data-use>Utiliser</button>' : ''}</div>` : '<div class="desc"><p class="empty">Cette poche est vide.</p></div>'}</div></div>`;
   b.querySelectorAll('[data-tab]').forEach(x => x.onclick = () => { bagTab = +x.dataset.tab; sfx('menu.ogg', .3); openBag(); });
   b.querySelectorAll('[data-k]').forEach(x => x.onclick = () => { bagSel = x.dataset.k; sfx('menu.ogg', .3); openBag(); });
   b.querySelector('[data-use]')?.addEventListener('click', () => { const k = bagSel; closeWin(); script(() => k.startsWith('baie') ? feedOne(k) : useOutside(k)); });
@@ -536,7 +539,7 @@ function openTeam() {
   const slot = (x, i) => { const r = x.hp / stat(x, 'hp'); return `<button class="slot ${i === teamSel ? 'on' : ''} ${x.hp ? '' : 'ko'}" data-i="${i}"><span class="ball"></span><img src="${icon(x.id)}" alt=""><span class="nm">${esc(nm(x))}<small>N.${x.lvl}</small></span><span class="hp"><i style="width:${r * 100}%;background:${hpCol(r)}"></i></span><span class="hpt">${x.hp}/${stat(x, 'hp')}</span></button>`; };
   b.innerHTML = `<div class="team"><div class="slots">${t.map(slot).join('')}${Array.from({ length: 6 - t.length }, () => '<div class="slot empty"></div>').join('')}</div>
   <div class="sum"><div class="stage" data-t="${s.types[0]}"><img src="${icon(m.id)}" alt=""></div>
-  <h3>${esc(nm(m))} <small>N.${m.lvl}</small></h3><div>${tags(s.types)}</div>${m.hp ? '' : `<p class="st" style="color:#e08a7a">K.O. Pour le ranimer : une Plume d'aube, ou les soins gratuits (Ysolde au village, le Veilleur au pied de la tour, les Soins d'une halte). Une potion ne suffit pas.</p>`}
+  <h3>${esc(nm(m))} <small>N.${m.lvl}</small></h3><div>${tags(s.types)}</div>${m.hp ? '' : `<p class="st" style="color:#8f2a1a">K.O. Pour le ranimer : une Plume d'aube, ou les soins gratuits (Ysolde au village, le Veilleur au pied de la tour, les Soins d'une halte). Une potion ne suffit pas.</p>`}
   <div class="xp"><span>Expérience</span><i><em style="width:${xr * 100}%"></em></i></div>
   ${['hp', 'atk', 'def', 'spd'].map(k => { const v = stat(m, k), bo = m.bon?.[k] || 0; return `<div class="sbar"><span>${STATN[k]}</span><i><em style="width:${Math.min(100, (v - bo) / (m.lvl * 2.4 + 20) * 100)}%"></em><em class="bo" style="width:${Math.min(40, bo / (m.lvl * 2.4 + 20) * 100)}%"></em></i><b>${v}${bo ? ` <small>+${bo}</small>` : ''}</b></div>`; }).join('')}
   <div class="moves">${m.moves.map(k => `<span style="background:${TYPES[MOVES[k][1]][1]}">${MOVES[k][0]}<small>${MOVES[k][2] || 'effet'}</small></span>`).join('')}</div>
@@ -556,11 +559,11 @@ function drawBubble(bu, cx, by, fs) {
   let cur = ''; for (const w of bu.text.split(' ')) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > max && cur) { lines.push(cur); cur = w; } else cur = t; } lines.push(cur);
   const w = Math.max(...lines.map(l => g.measureText(l).width)) + pad * 2, h = lines.length * f * 1.15 + pad * 1.4, x = Math.round(cx - w / 2), y = Math.round(by - h - Z * 4), b = Math.max(2, Z * .7);
   g.globalAlpha = Math.min(1, left / 500);
-  g.fillStyle = '#b08a4f'; g.fillRect(x - b, y, w + b * 2, h); g.fillRect(x, y - b, w, h + b * 2);
-  g.fillStyle = '#10182b'; g.fillRect(x, y, w, h);
-  g.fillStyle = '#b08a4f'; g.beginPath(); g.moveTo(cx - Z * 3 - b, y + h); g.lineTo(cx + Z * 3 + b, y + h); g.lineTo(cx, y + h + Z * 4 + b); g.fill();
-  g.fillStyle = '#10182b'; g.beginPath(); g.moveTo(cx - Z * 3, y + h - 1); g.lineTo(cx + Z * 3, y + h - 1); g.lineTo(cx, y + h + Z * 4); g.fill();
-  g.fillStyle = '#ece0c4'; g.textAlign = 'center'; g.textBaseline = 'top';
+  g.fillStyle = '#14100c'; g.fillRect(x - b, y, w + b * 2, h); g.fillRect(x, y - b, w, h + b * 2);
+  g.fillStyle = '#efe4c8'; g.fillRect(x, y, w, h);
+  g.fillStyle = '#14100c'; g.beginPath(); g.moveTo(cx - Z * 3 - b, y + h); g.lineTo(cx + Z * 3 + b, y + h); g.lineTo(cx, y + h + Z * 4 + b); g.fill();
+  g.fillStyle = '#efe4c8'; g.beginPath(); g.moveTo(cx - Z * 3, y + h - 1); g.lineTo(cx + Z * 3, y + h - 1); g.lineTo(cx, y + h + Z * 4); g.fill();
+  g.fillStyle = '#2a2018'; g.textAlign = 'center'; g.textBaseline = 'top';
   lines.forEach((l, i) => g.fillText(l, cx, y + pad * .7 + i * f * 1.15));
   g.textBaseline = 'bottom'; g.globalAlpha = 1;
 }
@@ -575,6 +578,7 @@ function cleanMon(m) {
   if (!m || !SP[m.id]) return null;
   const r = { id: m.id, lvl: clamp(m.lvl | 0, 1, 100), moves: (m.moves || []).filter(k => MOVES[k]).slice(0, 4), bon: {} };
   for (const k of ['hp', 'atk', 'def', 'spd']) r.bon[k] = clamp(m.bon?.[k] | 0, 0, 400);
+  r.bon.pm = clamp(m.bon?.pm | 0, 0, PM_CAP);
   r.xp = xpFor(r.lvl); if (!r.moves.length) r.moves = mkMon(r.id, r.lvl).moves; r.hp = stat(r, 'hp'); return r;
 }
 const allyHere = () => { const o = Object.values(net.others).find(o => o.map === netMap() && SP[o.l]); return o && { name: o.name, id: o.l, lv: o.lv || 5 }; };

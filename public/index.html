@@ -6,22 +6,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Échos d'Aubrume</title>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="carnet.css">
 </head>
 <body>
 <canvas id="cv"></canvas>
 
 <div id="hud" class="hidden">
-  <div id="lcol"><div id="party" class="frame"></div></div>
+  <div id="lcol"><div id="party"></div><div id="goal"><b>À faire</b><span class="t"></span></div></div>
   <div id="rcol">
   <div id="mini" class="frame"><div class="zone"></div><canvas width="192" height="136"></canvas><div class="legend"><span><i style="background:#6fe3c1"></i>Toi</span><span><i style="background:#9a6fe0"></i>Portail</span><span><i style="background:#e6c25a"></i>Coffre</span><span><i style="background:#c4503f"></i>Écho</span></div><div class="online"></div></div>
   <nav id="side" class="frame" aria-label="Menu"></nav></div>
   <div id="chat" class="frame"><button class="ctog" type="button">Chat</button><div class="log"></div><form><input maxlength="100" placeholder="Entrée pour écrire..."><button>Envoyer</button></form></div>
 </div>
 
-<div id="dialog" class="frame hidden"><img class="face" alt=""><div class="body"><div class="who"></div><div class="text"></div></div><span class="next">▼</span></div>
+<div id="dialog" class="frame hidden"><img class="face" alt=""><div class="body"><div class="who"></div><div class="text"></div></div><span class="next"></span></div>
 
-<div id="win" class="hidden"><div class="panel frame"><div class="wtitle"><span></span><button class="x" aria-label="Fermer">✕</button></div><div class="wbody"></div></div></div>
+<div id="win" class="hidden"><div class="panel frame"><div class="wtitle"><i class="wi"></i><span></span><button class="x" type="button" aria-label="Fermer"></button></div><div class="wbody"></div></div></div>
 
 <div id="battle" class="hidden">
   <div class="bframe frame">
@@ -35,7 +35,7 @@
   </div>
 </div>
 
-<div id="title" class="hidden"><div class="mist"></div><div class="flies"></div>
+<div id="title" class="hidden"><canvas id="tcv"></canvas>
   <div class="logo">Échos<span>d'Aubrume</span></div>
   <div class="tbody"></div>
   <p class="credit">Monstres, personnages et fonds : projet libre Tuxemon (CC BY-SA 4.0 et CC BY), voir les crédits.</p>
@@ -49,9 +49,15 @@
 <script src="tower.js"></script>
 <script src="story.js"></script>
 <script src="mondes.js"></script>
+<script src="carnet.js"></script>
 <script src="hud.js"></script>
 <script src="fin.js"></script>
 <script src="vie.js"></script>
+<script src="combat.js"></script>
 <script src="intro.js"></script>
+<script src="ambiance.js"></script>
+<script src="fete.js"></script>
+<script src="decor.js"></script>
+<script src="atmo.js"></script>
 </body>
 </html>

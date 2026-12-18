@@ -10,39 +10,26 @@ const hapDone = id => !!save.hap?.[id];
 const hapSet = id => { (save.hap ||= {})[id] = 1; store(); };
 const VSTY = document.createElement('style');
 VSTY.textContent = `
-#arena{position:fixed;inset:0;z-index:60;background:rgba(8,8,20,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:inherit;color:#ece0c4}
+#arena{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:inherit}
 #arena.hidden{display:none}
-#arena .ah{display:flex;gap:16px;align-items:center;font-size:14px}
-#arena .tim{width:280px;height:8px;background:#222;border:2px solid #b08a4f}#arena .tim i{display:block;height:100%;background:#f3c64a;transition:width .4s linear}
-#arena .tim.warn i{background:#e84838}
+#arena .ah{display:flex;gap:16px;align-items:center}
+#arena .tim i{display:block;height:100%;transition:width .4s linear}
 #arena .fld{display:flex;gap:60px;align-items:flex-end}
-#arena .cd{width:220px;padding:10px;border:3px solid #b08a4f;background:#10182b;text-align:center;transition:transform .15s}
+#arena .cd{text-align:center;transition:transform .15s}
 #arena .cd img{width:128px;height:128px;image-rendering:pixelated}
 #arena .cd.me img{transform:scaleX(-1)}
 #arena .cd.lunge{transform:translateY(-14px)}#arena .cd.hit{animation:arh .35s}
 @keyframes arh{0%,100%{filter:none;transform:none}30%{filter:brightness(3);transform:translateX(-8px)}60%{transform:translateX(8px)}}
 #arena .cd.ko img{opacity:.25;filter:grayscale(1)}
-#arena .hp{height:10px;background:#333;border:2px solid #0b0912;margin:6px 0}#arena .hp i{display:block;height:100%;background:#5fd068;transition:width .5s}
+#arena .hp{border:2px solid;margin:6px 0}#arena .hp i{display:block;height:100%;background:#4fbf8c;transition:width .5s}
 #arena .bench{display:flex;gap:4px;justify-content:center}#arena .bench img{width:28px;height:28px;image-rendering:pixelated}#arena .bench .ko{opacity:.25}
-#arena .log{min-height:44px;width:560px;text-align:center;font-size:14px}
-#arena .act{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:640px}
-#arena .act button,#arena .sw button,#arena .ft button{font:inherit;color:#fff;border:2px solid #0b0912;padding:8px 4px;cursor:pointer;font-size:12px}
-#arena .act button small{display:block;opacity:.8}
-#arena button:disabled{opacity:.35;cursor:default}
-#arena .sw{display:flex;gap:6px}#arena .sw button{background:#3a3048}
-#arena .ft{display:flex;gap:8px;align-items:center}#arena .ft button{background:#5a2a2a}
-#arena .chat{width:640px;height:90px;overflow:auto;background:#0b0912;border:2px solid #3a3048;font-size:12px;padding:4px}
-#arena .chat b{color:#f3c64a}
-#arena input{font:inherit;width:420px;background:#10182b;color:#fff;border:2px solid #3a3048;padding:6px}
-#arena .emo button{background:#2a3a58}
-#cafebar{position:fixed;left:12px;bottom:12px;z-index:20;display:flex;gap:6px;align-items:center;background:#10182bdd;border:2px solid #b08a4f;padding:6px 8px;font-size:12px;color:#ece0c4}
-#cafebar.hidden{display:none}#cafebar button{font:inherit;background:#3a3048;color:#fff;border:2px solid #0b0912;cursor:pointer;padding:2px 8px}
-.resv{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.resv .rm{display:flex;gap:8px;align-items:center;border:2px solid #3a3048;padding:6px;background:#10182b;cursor:pointer;text-align:left;color:inherit;font:inherit}
-.resv .rm img{width:40px;height:40px;image-rendering:pixelated}.resv .rm small{display:block;opacity:.8}
-.resv .rm i{display:block;height:5px;background:#333;margin-top:3px}.resv .rm i em{display:block;height:100%;background:#5fd068}
-.bless h3{margin:10px 0 4px}.bless p{margin:3px 0}.bless .bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.bless button{font:inherit;background:#3a3048;color:#fff;border:2px solid #0b0912;cursor:pointer;padding:4px 8px}`;
+#arena .log{min-height:44px;text-align:center}
+#arena .act{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#arena .act button small{display:block}
+#arena .sw{display:flex;gap:6px}
+#arena .ft{display:flex;gap:8px;align-items:center}
+#arena .chat{height:90px;overflow:auto;padding:4px 8px}
+#cafebar.hidden{display:none}`;
 document.head.append(VSTY);
 
 // ---------- identifiant stable par onglet (reprise d'un combat d'arène après un rechargement)
@@ -51,9 +38,9 @@ try { net.id = sessionStorage.getItem('echos_netid') || net.id; sessionStorage.s
 // ---------- état réseau : assis et boisson
 netSend = function (force) {
   if (!net.on || !save?.team.length) return;
-  const d = { id: net.id, name: save.name, map: netMap(), x: P.moving ? P.tx : P.x, y: P.moving ? P.ty : P.y, dir: P.dir, c: save.skin, b: mode === 'battle' || !!AV.m, l: lead()?.id, lv: lead()?.lvl, s: CAFE.sit ? 1 : 0, dr: CAFE.drink && Date.now() < CAFE.drinkEnd ? CAFE.drink : '' };
+  const d = { id: net.id, name: save.name, map: netMap(), x: P.moving ? P.tx : P.x, y: P.moving ? P.ty : P.y, dir: P.dir, c: save.skin, b: mode === 'battle' || !!AV.m, l: lead()?.id, lv: lead()?.lvl, s: CAFE.sit ? 1 : 0, dr: CAFE.drink && Date.now() < CAFE.drinkEnd ? CAFE.drink : '', em: EMO.k, en: EMO.n, et: EMO.to, k: net.k || 0, tr: net.tr || [] };
   const s = JSON.stringify(d); if (s === net.last && !force && Date.now() - (net.lt || 0) < 3000) return; net.last = s; net.lt = Date.now();
-  fetch('/state', { method: 'POST', body: s }).catch(() => {});
+  d.ts = Date.now(); fetch('/state', { method: 'POST', body: JSON.stringify(d) }).catch(() => {});
 };
 
 // ---------- skins uniques : chaque PNJ nommé a sa propre variante de couleurs
@@ -98,9 +85,9 @@ function skinBuild() {
 // ---------- réserve visible
 function openReserve() {
   const b = openWin('Réserve', true, true), box = save.box || [];
-  if (!box.length) { b.innerHTML = '<p>Ta réserve est vide. Quand ton équipe est pleine, les Échos que tu attrapes arrivent ici.</p>'; return; }
+  if (!box.length) { b.innerHTML = ''; mountScene(b, { kind: 'home', line: 'Ta réserve est vide. Quand ton équipe est pleine, les Échos que tu attrapes arrivent ici.' }); return; }
   b.innerHTML = `<p>${box.length} Écho${box.length > 1 ? 's' : ''} sur ${boxCap()} places. Clique sur un Écho pour l'échanger avec un membre de ton équipe.</p>
-  <div class="resv">${box.map((m, i) => { const mx = stat(m, 'hp'), hp = Math.min(m.hp ?? mx, mx); return `<button class="rm" data-r="${i}"><img src="${icon(m.id)}" alt=""><span>${esc(nm(m))} <b>N.${m.lvl}</b>${tags(SP[m.id].types)}<small>PV ${hp}/${mx}, ${m.moves.map(k => MOVES[k][0]).join(', ')}</small><i><em style="width:${hp / mx * 100}%"></em></i></span></button>`; }).join('')}</div>`;
+  <div class="resv">${box.map((m, i) => { const mx = stat(m, 'hp'), hp = Math.min(m.hp ?? mx, mx); return `<button class="rm" data-r="${i}"><img src="${icon(m.id)}" alt=""><span><span class="nmx"><span>${esc(nm(m))}</span><b>N.${m.lvl}</b></span>${tags(SP[m.id].types)}<i><em style="width:${hp / mx * 100}%;background:${hpCol(hp / mx)}"></em></i><small>PV ${hp}/${mx}. ${m.moves.map(k => MOVES[k][0]).join(', ')}</small></span></button>`; }).join('')}</div>`;
   b.querySelectorAll('[data-r]').forEach(x => x.onclick = async () => {
     if (mode !== 'world' || lock) return; const i = +x.dataset.r; closeWin();
     const j = await menu(save.team.map((m, k) => monOpt(m, k + 1)).concat(save.team.length < 6 ? [{ label: "Ajouter à l'équipe", value: 9 }] : [], { label: 'Annuler', value: 0, cls: 'center' }), { title: `Échanger ${nm(box[i])} avec` });
@@ -113,16 +100,16 @@ function openReserve() {
 // ---------- bénédictions visibles
 function openBless() {
   const b = openWin('Bénédictions', true, true), run = save.run || {}, h = save.home || {}, st = vst();
-  const perks = Object.keys(PERKS).filter(k => run[k]).map(k => `<p><b>${PERKS[k][0]}</b>${run[k] > 1 ? ` x${run[k]}` : ''} : ${PERKS[k][1]}${k === 'xp' ? ` (+${25 * run[k]} %)` : ''}. Jusqu'à ta sortie de la tour.</p>`).join('');
-  const bon = allMons().filter(m => m.bon && Object.values(m.bon).some(v => v)).map(m => `<p><b>${esc(nm(m))}</b> : ${Object.entries(m.bon).filter(([, v]) => v).map(([k, v]) => `+${v} ${STATN[k]}`).join(', ')}</p>`).join('');
-  const home = [h.lit && 'Lit douillet : +5 PM pour tous tes Échos', h.garde && 'Garde-manger : 3 Potions et 2 Éthers au début de chaque ascension', save.nextPerk && `Prochaine ascension : ${PERKS[save.nextPerk]?.[0]}`].filter(Boolean).map(t => `<p>${t}</p>`).join('');
+  const perks = Object.keys(PERKS).filter(k => run[k]).map(k => `<div><i class="ci">${ico('star', { c: '#3fa596' })}</i><span>${PERKS[k][0]}${run[k] > 1 ? ` x${run[k]}` : ''}<small>${PERKS[k][1]}${k === 'xp' ? ` (+${25 * run[k]} %)` : ''}. Jusqu'à ta sortie de la tour.</small></span></div>`).join('');
+  const bon = allMons().filter(m => m.bon && Object.values(m.bon).some(v => v)).map(m => `<div><i class="ci"><img src="${icon(m.id)}" alt=""></i><span>${esc(nm(m))}<small>${Object.entries(m.bon).filter(([, v]) => v).map(([k, v]) => `+${v} ${STATN[k] || k.toUpperCase()}`).join(', ')}</small></span></div>`).join('');
+  const home = [h.lit && 'Lit douillet : +5 PM pour tous tes Échos', h.garde && 'Garde-manger : 3 Potions et 2 Éthers au début de chaque ascension', save.nextPerk && `Prochaine ascension : ${PERKS[save.nextPerk]?.[0]}`].filter(Boolean).map(t => { const [n, d] = t.split(' : '); return `<div><i class="ci">${ico('box')}</i><span>${n}<small>${d}</small></span></div>`; }).join('');
   const pal = Object.keys(VIE.palier).filter(n => (save.best || 0) >= +n);
   const titres = [...new Set([...(save.titres || []), st.titre].filter(Boolean))];
-  b.innerHTML = `<div class="bless"><h3>Pour cette ascension</h3>${perks || '<p>Aucune pour l\'instant. Les autels, les runes et les coffres en donnent.</p>'}
-  <h3>Bonus de stats permanents</h3>${bon || '<p>Aucun. Fruits, cristaux, baies et entraînement en donnent.</p>'}
-  ${home ? `<h3>Ta maison</h3>${home}` : ''}
+  b.innerHTML = `<div class="bless"><h3>Pour cette ascension</h3>${perks ? `<div class="tarots">${perks}</div>` : '<p>Aucune pour l\'instant. Les autels, les runes et les coffres en donnent.</p>'}
+  <h3>Bonus de stats permanents</h3>${bon ? `<div class="tarots">${bon}</div>` : '<p>Aucun. Fruits, cristaux, baies et entraînement en donnent.</p>'}
+  ${home ? `<h3>Ta maison</h3><div class="tarots">${home}</div>` : ''}
   <h3>Capacités de palier</h3><p>${pal.length ? `Débloquées aux étages ${pal.join(', ')}.` : "Bats le gardien de l'étage 10 pour la première."}</p>${pal.length ? '<div class="bt"><button data-pal>Apprendre une capacité de palier</button></div>' : ''}
-  ${titres.length ? `<h3>Titres</h3><div class="bt">${titres.map(t => `<button data-t="${esc(t)}">${t === st.titre ? '★ ' : ''}${esc(t)}</button>`).join('')}</div>` : ''}</div>`;
+  ${titres.length ? `<h3>Titres</h3><div class="bt">${titres.map(t => `<button data-t="${esc(t)}" class="${t === st.titre ? 'on' : ''}">${esc(t)}${t === st.titre ? ', porté' : ''}</button>`).join('')}</div>` : ''}</div>`;
   b.querySelector('[data-pal]')?.addEventListener('click', () => { if (mode !== 'world' || lock) return; closeWin(); script(() => palierMenu(+pal[pal.length - 1], true)); });
   b.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { st.titre = x.dataset.t; store(); updateHUD(true); openBless(); });
 }
@@ -425,7 +412,7 @@ function arOpen(d) {
   el.className = ''; el.innerHTML = `<div class="ah"><b>${esc(d.p[L].name)}</b><span>contre</span><b>${esc(d.p[R].name)}</b><span class="tn"></span></div><div class="tim"><i></i></div>
   <div class="fld"><div class="cd me" data-s="${L}"></div><div class="cd" data-s="${R}"></div></div><div class="log"></div>
   <div class="act"></div><div class="sw"></div><div class="ft"><button type="button" data-q>${AV.watch ? 'Quitter' : 'Abandonner'}</button><span class="emo">${['Bien joué', 'Aïe', 'Ha ha', 'Bonne chance'].map(t => `<button type="button" data-e="${t}">${t}</button>`).join('')}</span></div>
-  <div class="chat"></div><input maxlength="80" placeholder="Écrire dans le chat du combat, Entrée pour envoyer">`;
+  <div class="chat"></div><input maxlength="80" placeholder="Un mot, puis Entrée">`;
   el.querySelector('[data-q]').onclick = () => AV.watch || AV.m.over ? arClose() : script(async () => { const y = await menu([{ label: 'Abandonner le combat', value: 1, cls: 'c-red center' }, { label: 'Continuer', value: 0, cls: 'center' }], { cols: 1 }); if (y) arPost({ a: 'act', k: 'quit' }); });
   el.querySelectorAll('[data-e]').forEach(b => b.onclick = () => arPost({ a: 'emote', text: b.dataset.e }));
   const inp = el.querySelector('input'); inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter' && inp.value.trim()) { arPost({ a: 'chat', text: inp.value.trim() }); inp.value = ''; } };
@@ -524,6 +511,56 @@ async function fightHere(trainerName, team, wildMon) {
 const softLose = async who => { for (const m of save.team) if (m.hp <= 0) m.hp = 1; store(); await say(`${who} : On s'arrête là. Je ne vais pas te laisser à terre dans la tour.`); };
 const RIVALN = 'Tilio';
 const rivalTeam = (n, k) => Array.from({ length: n }, () => towerMon(wpick(THEMES[DG.fl].pool), lvlHere(k)));
+// la danse : une ronde dans la clairière, puis ils viennent chercher le joueur et dansent autour de lui
+const RONDE = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
+const roomAt = ([x, y]) => RONDE.filter(([a, b]) => walkable(x + a, y + b)).length;
+const openSpot = () => { let b = null; for (let i = 0; i < 40; i++) { const s = spotFar(4, 16); if (s && (!b || roomAt(s) > roomAt(b))) b = s; } return b; };
+async function danse(a, again) {
+  const ids = THEMES[DG.fl].pool.slice(0, 5); for (const id of ids) await loadMon(id);
+  const known = again && hapDone('fete'), free = (x, y) => WALK.includes(tileAt(x, y)) && !map().block.has(x + ',' + y);
+  const ring = {}, at = (cx, cy, i) => { // les cases libres autour du centre, dans l'ordre de la ronde ; on élargit si c'est trop serré
+    const L = ring[cx + ',' + cy] ||= (() => { const ok = ([dx, dy]) => free(cx + dx, cy + dy) && !(cx + dx === P.x && cy + dy === P.y), l = RONDE.filter(ok); if (l.length <= ids.length) for (const [a, b] of RONDE) if (ok([a * 2, b * 2])) l.push([a * 2, b * 2]); return l.sort((p, q) => Math.atan2(p[1], p[0]) - Math.atan2(q[1], q[0])).map(([a, b]) => [cx + a, cy + b]); })();
+    return L.length ? L[i % L.length] : null;
+  }, slot = (i, cx, cy) => Math.floor(i * Math.max(ids.length, (at(cx, cy, 0), ring[cx + ',' + cy].length)) / ids.length);
+  const ms = ids.map((sp, i) => { const k = slot(i, a.x, a.y), [x, y] = at(a.x, a.y, k) || [a.x, a.y]; return { sp, x, y, fx: x, fy: y, t: 1, face: 'left', nolabel: true, k }; });
+  const go = (m, x, y) => { if (x !== m.x) m.face = x > m.x ? 'right' : 'left'; mvMon(m, x, y); };
+  const beat = async n => { tone([330, 392, 440, 392][n % 4], .1, 'triangle', .05); if (n % 2 === 0) sfx('hop.ogg', .12); await sleep(290); };
+  const tour = async (cx, cy, n) => { for (let b = 0; b < n; b++) { for (const m of ms) { m.k++; const p = at(cx, cy, m.k); p ? go(m, ...p) : hop(m); if ((b + m.k) % 5 === 0) emote(m, 'note', 800); } await beat(b); } };
+  CS.mons.push(...ms); CS.glow = null; music('maison'); await pan(a.x, a.y, 40);
+  await say(known ? "De la musique, si haut dans la tour ? Ce sont les petits Échos de la clairière. Ils dansent encore." : "Dans une clairière cachée, des petits Échos dansent en rond en se tenant par la patte.");
+  await tour(a.x, a.y, 10);
+  for (const m of ms) { m.face = P.x > m.x ? 'right' : 'left'; emote(m, '!', 800); hop(m); } await sleep(700);
+  await say(known ? "L'un d'eux t'a reconnu. Il le dit à tous les autres, très fort." : "L'un d'eux t'a vu. Puis deux. Puis tous.", 1500);
+  // ils traversent la clairière, un bond après l'autre, jusqu'au joueur
+  const cam2 = pan(P.x, P.y, 80);
+  for (let s = 0; s < 16; s++) {
+    let left = 0;
+    ms.forEach((m, i) => {
+      const t = at(P.x, P.y, slot(i, P.x, P.y)) || [P.x, P.y + 1], dx = t[0] - m.x, dy = t[1] - m.y; if (!dx && !dy) return; left++;
+      const hz = Math.abs(dx) >= Math.abs(dy), x = hz ? m.x + Math.sign(dx) : m.x, y = hz ? m.y : m.y + Math.sign(dy); x === P.x && y === P.y ? go(m, ...t) : go(m, x, y);
+    });
+    if (!left) break; await beat(s);
+  }
+  await cam2; ms.forEach((m, i) => { m.k = slot(i, P.x, P.y); });
+  await say("Ils te tirent par la manche pour que tu danses aussi. Tu danses. Mal. Ils adorent.", 1800);
+  const D = ['down', 'left', 'up', 'right']; let spin = 0; const iv = setInterval(() => { P.dir = D[++spin % 4]; }, 290);
+  try { await tour(P.x, P.y, 14); } finally { clearInterval(iv); P.dir = 'down'; }
+  for (const m of ms) { hop(m); emote(m, 'heart', 1500); } emote(P, 'heart', 1500); await sleep(900);
+  await say(`Ils te laissent un cadeau avant de disparaître dans les herbes. Tu reçois : ${give(again ? 'mega' : 'baie_pv')}.`); music(mapMusic());
+}
+// personnages visibles sur l'étage avant même qu'on leur parle : nom, rôle et dialogue
+const HAPNPC = {
+  rival1: [RIVALN, 'grimpeur rival', ['Tilio : Le premier en haut a gagné. Je te laisse même partir avant moi.']], rival2: [RIVALN, 'grimpeur rival', ['Tilio : Aïe, mes doigts. File, je te rattrape.']],
+  rival3: [RIVALN, 'grimpeur rival', ["Tilio : Je souffle cinq minutes. Le Bois des Silences m'a pris toutes mes forces.", "Tilio : Si tu entends ta famille t'appeler, là-bas, ne réponds pas. D'accord ?"]], rival4: [RIVALN, 'grimpeur rival', ["Tilio : Plus que cinq étages. J'ai les jambes qui tremblent, mais c'est de joie."]],
+  villageois: ['Villageois Bastien', 'grimpeur perdu', ['Villageois Bastien : Merci. Vraiment.']],
+};
+const HAPSKIN = { [RIVALN]: 'postboy', 'Villageois Bastien': 'miner' };
+function hapPerson(id) {
+  const c = HAPNPC[id]; if (!c) return null; let sk = IMG['walk/' + HAPSKIN[c[0]]] ? HAPSKIN[c[0]] : SKINS[0];
+  if (c[0] === RIVALN) { for (const k of ['walk/', 'face/']) if (!IMG[k + 'tilio'] && IMG[k + sk]?.width) IMG[k + 'tilio'] = recolor(IMG[k + sk], [150, 1, 1]); if (IMG['walk/tilio']) sk = 'tilio'; } // même visage à chaque rencontre, différent de Coach Théo
+  FACES[c[0]] = sk;
+  return safeSpot(([x, y]) => { const n = actor(c[0], sk, x, y, 'down'); n.nolabel = false; n.role = c[1]; n.lines = c[2]; NPCS.donjon.push(n); return n; }, n => NPCS.donjon.splice(NPCS.donjon.indexOf(n), 1));
+}
 const HAPS = {
   6: ['blesse', async a => {
     const sp = wpick(THEMES[DG.fl].pool); await loadMon(sp); const m = { sp, x: a.x, y: a.y, fx: a.x, fy: a.y, t: 1, face: 'left', nolabel: true }; CS.mons.push(m);
@@ -533,7 +570,7 @@ const HAPS = {
     if (c === 2) { emote(m, '!', 900); for (let i = 0; i < 3; i++) { mvMon(m, m.x + 1, m.y); await sleep(220); } return say("Il se débat, te mord la main et s'enfuit en boitant. Il ne voulait pas d'une balle. Il voulait de l'aide."); }
     if (!c) return say('Tu le laisses là. Ses yeux te suivent longtemps.');
     const used = save.bag.potion > 0 ? (save.bag.potion--, 'une Potion') : 'un bout de ta manche en bandage';
-    emote(m, 'heart', 2000); hop(m); vst().blesse = sp;
+    emote(m, 'heart', 2000); hop(m); vst().blesse = sp; gain(`Tu as aidé ${SP[sp].name}`, 'aide');
     await say(`Tu le soignes avec ${used}. Il se relève, te renifle la main, et disparaît dans la brume. Pas sans se retourner une fois.`);
   }],
   7: ['rival1', async a => {
@@ -551,8 +588,8 @@ const HAPS = {
     await say("Villageois Bastien : Toi ! Tu viens de Cendrebourg ? Je suis monté chercher des champignons et... je ne sais plus où est la sortie.");
     await say("Il tremble. Il a un genou en sang et pas un seul Écho avec lui.");
     const c = await menu([{ html: '<span>Lui donner une Potion<small>Il redescendra seul</small></span>', value: 1, disabled: !(save.bag.potion > 0) }, { html: '<span>Le porter jusqu\'au portail<small>Ça prend du temps, mais il sera en sécurité</small></span>', value: 2 }], { cols: 1, title: 'Bastien est perdu' });
-    if (c === 1) { save.bag.potion--; vst().bastien = 'potion'; return say("Villageois Bastien : Merci... Je vais y arriver. Je crois. Dis à mon oncle Armand que je vais bien."); }
-    vst().bastien = 'porte'; await fade(() => sleep(400));
+    if (c === 1) { save.bag.potion--; vst().bastien = 'potion'; gain('Tu as aidé Bastien', 'aide'); return say("Villageois Bastien : Merci... Je vais y arriver. Je crois. Dis à mon oncle Armand que je vais bien."); }
+    vst().bastien = 'porte'; gain('Tu as aidé Bastien', 'aide'); await fade(() => sleep(400));
     for (const m of save.team) m.hp = Math.max(1, Math.round(m.hp * .85));
     await say("Tu le portes sur ton dos. Il pèse plus lourd qu'il n'en a l'air. Tes Échos montent la garde tout le long. Au portail, il te serre dans ses bras.");
   }],
@@ -565,7 +602,7 @@ const HAPS = {
   19: ['ald19', async a => {
     CS.cam = [a.x, a.y]; await say("Un bout de laine rouge accroché à une ronce. Effiloché, délavé, mais rouge.");
     await say("L'écharpe. Celle qu'il ne quittait jamais, même l'été. Tu la glisses dans ta poche.");
-    vst().echarpe = 1;
+    vst().echarpe = 1; gainPere("L'écharpe rouge de ton père");
   }],
   22: ['rival2', async a => {
     await say(`${RIVALN} : Encore toi ! J'ai attrapé un Écho de feu, il me brûle les doigts à chaque câlin. On remet ça ?`);
@@ -585,14 +622,7 @@ const HAPS = {
     const r = await fightHere(RIVALN, rivalTeam(3, 1)); if (r !== 'win') return softLose(RIVALN);
     await say(`${RIVALN} : T'es vraiment fort. Tu crois qu'on arrivera au cinquantième ? Moi, j'y crois.`);
   }],
-  39: ['fete', async a => {
-    const ids = THEMES[DG.fl].pool.slice(0, 5); for (const id of ids) await loadMon(id);
-    const ms = ids.map((sp, i) => ({ sp, x: a.x + (i % 3) - 1, y: a.y + Math.floor(i / 3), fx: a.x, fy: a.y, t: 0, face: i % 2 ? 'left' : 'right', nolabel: true })); CS.mons.push(...ms); CS.cam = [a.x, a.y];
-    music('maison'); await say("Dans une clairière cachée, des petits Échos dansent en rond autour d'un champignon lumineux.");
-    for (let i = 0; i < 8; i++) { for (const m of ms) { hop(m); if (i % 3 === 0) emote(m, 'note', 700); } await sleep(330); }
-    await say("L'un d'eux te tire par la jambe pour que tu danses aussi. Tu danses. Mal. Ils adorent.");
-    emote(P, 'heart', 1500); await say(`Ils t'offrent une baie avant de disparaître. Tu reçois : ${give('baie_pv')}.`); music(mapMusic());
-  }],
+  39: ['fete', a => danse(a)],
   41: ['nell1', async a => {
     const n = actor('Nell', 'heroine', a.x, a.y, 'down'); n.nolabel = false; NPCS.donjon.push(n); CS.cam = [a.x, a.y];
     await say("Nell : Oh ! Un vrai humain. Je pensais que je finirais par parler aux murs. Je m'appelle Nell. Tu montes ? Moi aussi. On monte ensemble ?");
@@ -629,6 +659,7 @@ const HAPS = {
     const id = 'lampyre'; await loadMon(id); await joinTeam(mkMon(id, lvlHere(-2)));
     await say("Tu gardes sa carte. Il y a une stèle pour elle au village, maintenant. Ysolde y a mis des fleurs."); music(mapMusic());
   }],
+  49: ['fete2', a => danse(a, true)],
   52: ['rival5', async a => {
     if (!vst().fake50) return;
     CS.props.push({ k: 'feather', x: a.x, y: a.y }); CS.cam = [a.x, a.y];
@@ -639,7 +670,7 @@ const HAPS = {
     CS.props.push({ k: 'starry_night', x: a.x, y: a.y, bob: 1 }); CS.glow = { x: a.x, y: a.y, t0: performance.now() }; CS.cam = [a.x, a.y];
     await say("Une lanterne posée par terre. Allumée. La mèche brûle comme si quelqu'un venait de la poser.");
     await say("C'est la sienne. Celle de ton père. Elle devrait être éteinte depuis dix ans. Le verre est encore tiède.");
-    vst().lanterne = 1; await say('Tu la prends. Elle éclaire un peu plus loin que les autres.');
+    vst().lanterne = 1; gainPere('La lanterne de ton père'); await say('Tu la prends. Elle éclaire un peu plus loin que les autres.');
   }],
   62: ['ald62', async a => {
     CS.cam = [a.x, a.y]; await say('Un coquillage, au milieu des pierres. Tu le portes à ton oreille.');
@@ -680,7 +711,7 @@ const HAPS = {
     const sp = THEMES[DG.fl].pool[0]; await loadMon(sp); const m = { sp, x: a.x + 3, y: a.y, fx: a.x + 4, fy: a.y, t: 0, face: 'left', nolabel: true }; CS.mons.push(m);
     await pan(a.x + 2, a.y, 40); emote(m, '!', 900); await sleep(700);
     for (let i = 0; i < 2; i++) { mvMon(m, m.x - 1, m.y); await sleep(260); }
-    emote(k, 'heart', 2000); emote(m, 'heart', 2000); hop(m); await say('Pia : BOUTON ! Tu étais où ? Tu m\'as fait peur !');
+    emote(k, 'heart', 2000); emote(m, 'heart', 2000); hop(m); gain('Tu as aidé Pia', 'aide'); await say('Pia : BOUTON ! Tu étais où ? Tu m\'as fait peur !');
     await sleep(600); await say("Pia : Merci. Tu sais, ça fait longtemps que je le cherche. Les étages changent tout le temps. Les gens aussi.");
     await say("Pia : Il y avait un monsieur avec une écharpe rouge. Il m'a aidée à chercher, une fois. Il y a très, très longtemps.");
     NPCS.donjon.splice(NPCS.donjon.indexOf(k), 1); CS.mons = [];
@@ -717,13 +748,13 @@ function hapTick() {
   if (DG.vie !== DG.fl) {
     DG.vie = DG.fl; DG.hapS = null; DG.amb = null;
     const h = HAPS[DG.fl];
-    if (h && !hapDone(h[0])) { const s = spotFar(); if (s) DG.hapS = { id: h[0], x: s[0], y: s[1], run: h[1] }; }
+    if (h && !hapDone(h[0])) { const n = hapPerson(h[0]), s = n ? [n.x, n.y] : h[0].startsWith('fete') ? openSpot() : spotFar(); if (s) DG.hapS = { id: h[0], x: s[0], y: s[1], run: h[1], n }; }
     else if (Math.random() < VIE.ambient) DG.amb = tick + 400 + Math.floor(Math.random() * 900);
     if (vst().nell === 'suit' && DG.fl > 41 && DG.fl < 47) { const L = ["Nell : Il y a un coffre par là, je le sens. Les coffres ont une odeur. Si.", "Nell : Tu sais ce qui me manque ? Le pain de ma mère. Et ma mère, un peu.", "Nell : Je note tout. Étage " + DG.fl + " : moche, mais vivant.", "Nell : Merci de me laisser venir. Toute seule, j'aurais fait demi-tour au trente."]; script(() => say(L[DG.fl % L.length], 1800)); }
     return;
   }
   const h = DG.hapS;
-  if (h && Math.abs(P.x - h.x) + Math.abs(P.y - h.y) <= 2) { DG.hapS = null; hapSet(h.id); return script(() => cin(() => h.run(h))); }
+  if (h && Math.abs(P.x - h.x) + Math.abs(P.y - h.y) <= 2) { DG.hapS = null; hapSet(h.id); return script(() => cin(async () => { if (h.n) { const dx = P.x - h.x, dy = P.y - h.y; h.n.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy < 0 ? 'up' : 'down'; emote(h.n, '!', 900); await sleep(500); } await h.run(h); if (h.n && h.id === 'villageois') NPCS.donjon.splice(NPCS.donjon.indexOf(h.n), 1); })); }
   if (DG.amb && tick > DG.amb) { DG.amb = null; return script(pick(AMB)); }
 }
 // la compagne suit le joueur
@@ -779,7 +810,7 @@ function haluTick() {
   for (const h of HALU.list) {
     if (tick % 40 === 0) { const dx = Math.sign(P.x - h.x), dy = Math.sign(P.y - h.y); if (walkable(h.x + dx, h.y)) mvMon(h, h.x + dx, h.y); else if (walkable(h.x, h.y + dy)) mvMon(h, h.x, h.y + dy); }
     if (Math.abs(h.x - P.x) + Math.abs(h.y - P.y) <= 1) {
-      HALU.list.splice(HALU.list.indexOf(h), 1); cv.style.filter = 'invert(1)'; setTimeout(() => cv.style.filter = '', 110); sfx('kick.ogg', .35);
+      HALU.list.splice(HALU.list.indexOf(h), 1); gresil(380);
       return script(() => say(pick([`Tu frappes. Il n'y a rien. Il n'y a jamais rien eu.`, `${save.name} : Il était là ! Il était LÀ !`, 'Ton poing traverse la brume. Ton cœur cogne.']), 1400));
     }
   }
@@ -787,7 +818,6 @@ function haluTick() {
   if (tick % 1300 === 1000 && !HALU.mini) {
     const c = $('#mini canvas'); if (c) { HALU.mini = 1; c.style.transform = 'scaleX(-1)'; c.style.filter = 'hue-rotate(140deg)'; setTimeout(() => { c.style.transform = ''; c.style.filter = ''; HALU.mini = 0; }, 2600); }
   }
-  if (tick % 233 === 0 && Math.random() < .4) { tone(45, .08, 'sine', .08); setTimeout(() => tone(45, .08, 'sine', .06), 260); }
 }
 
 // après la fausse fin : les Échos pleurent ensemble
@@ -824,7 +854,7 @@ function vieTick() {
   if (!VIEF.audited) { VIEF.audited = 1; skinAudit(); }
   if (!VIEF.skinOk && tick % 30 === 0 && skinBuild() === 0) VIEF.skinOk = 1;
   cafeTick(); folTick(); haluTick();
-  if (mode !== 'world' || lock || B) return;
+  if (mode !== 'world' || lock || B || FF.on) return;
   hapTick();
   const ko = save.team.filter(m => m.hp <= 0);
   if (!ko.length) vst().koTip = 0;
@@ -846,13 +876,13 @@ storyDraw = function () {
 // ---------- rechargement en plein combat : l'Écho sauvage garde ses blessures
 const _storeV = store;
 store = function () {
-  if (save) { if (B?.wild && CURMOB?.id && !CURMOB.boss && DG) save.foeHold = { id: CURMOB.id, fl: DG.fl, hp: B.foe.hp, sp: B.foe.id, lvl: B.foe.lvl, bon: B.foe.bon }; else if (!B) delete save.foeHold; }
+  if (save) { if (B?.wild && CURMOB?.id && !CURMOB.boss && DG) save.foeHold = { id: CURMOB.id, fl: DG.fl, hp: B.foe.hp, sp: B.foe.id, lvl: B.foe.lvl, bon: B.foe.bon, kd: B.foe.kd }; else if (!B) delete save.foeHold; }
   return _storeV();
 };
 const _buildV = buildFloor;
 buildFloor = function (...a) {
   const r = _buildV(...a), h = save?.foeHold;
-  if (h && DG && DG.fl === h.fl) { const o = DG.mobs.find(o => o.id === h.id); if (o && SP[h.sp]) { const m = mkMon(h.sp, h.lvl); m.bon = h.bon; m.hp = Math.max(1, h.hp); o.keep = m; } delete save.foeHold; }
+  if (h && DG && DG.fl === h.fl) { const o = DG.mobs.find(o => o.id === h.id); if (o && SP[h.sp]) { const m = mkMon(h.sp, h.lvl); m.bon = h.bon; m.kd = h.kd; m.hp = Math.max(1, h.hp); m.boosted = 1; o.keep = m; } delete save.foeHold; }
   return r;
 };
 
@@ -867,15 +897,16 @@ const _openInfoM = openInfo;
 openInfo = function (w) { return w === 'map' ? openBigMap() : _openInfoM(w); };
 function openBigMap() {
   const m = map(), b = openWin('Carte : ' + (save.map === 'donjon' && DG ? `étage ${DG.fl}` : m.name), true, true);
-  b.innerHTML = `<canvas class="bigmap" style="width:100%;max-height:62vh;image-rendering:pixelated;background:#10182b;border:2px solid #b08a4f;cursor:grab;touch-action:none"></canvas>
-  <div class="hint" style="margin-top:6px">Molette ou boutons pour zoomer, glisse pour déplacer. <b style="color:#c4a8ff">Violet</b> : le portail. <b style="color:#e6c25a">Doré</b> : porte ou coffre. <b style="color:#6fe3c1">Vert</b> : toi.</div>
-  <div style="display:flex;gap:6px;justify-content:center;margin-top:6px"><button class="btn" data-z="-1" type="button">Dézoomer</button><button class="btn" data-z="1" type="button">Zoomer</button><button class="btn" data-z="0" type="button">Centrer sur moi</button></div>`;
-  const c = b.querySelector('canvas'); c.width = Math.min(900, b.clientWidth || 720); c.height = Math.round(c.width * .62);
+  b.innerHTML = `<canvas class="bigmap"></canvas>
+  <div class="maplg">${mapLegend()}</div><div class="hint" style="margin-top:6px">Molette pour zoomer, glisse pour déplacer.</div>
+  <div class="zooms"><button class="btn" data-z="-1" type="button">Dézoomer</button><button class="btn" data-z="1" type="button">Zoomer</button><button class="btn" data-z="0" type="button">Centrer sur moi</button></div>`;
+  const c = b.querySelector('canvas'); const dpr = devicePixelRatio || 1, cw = (b.clientWidth || 720) - 14, ch = Math.round(Math.min(cw * .6, innerHeight * .82 - 230)); c.style.width = cw + 'px'; c.style.height = ch + 'px'; c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr);
   const pl = miniPlan(m), fitK = Math.min(c.width / pl.width, c.height / pl.height);
-  BIG.z = Math.max(1, Math.floor(fitK * 4) / 4); BIG.ox = BIG.oy = null;
+  const ZS = [.5, 1, 2, 3, 4, 6, 8, 12], step = d => ZS[Math.max(0, Math.min(ZS.length - 1, ZS.indexOf(BIG.z) + d))]; // zooms entiers : pixels nets
+  BIG.z = ZS.filter(z => z <= fitK).pop() || .5; BIG.dpr = dpr; BIG.ox = BIG.oy = null;
   const center = () => { const S = BIG.z * 4; BIG.ox = c.width / 2 - P.x * S; BIG.oy = c.height / 2 - P.y * S; };
-  b.querySelectorAll('[data-z]').forEach(x => x.onclick = () => { const d = +x.dataset.z; if (!d) center(); else { BIG.z = Math.max(.5, Math.min(8, BIG.z * (d > 0 ? 1.5 : 1 / 1.5))); center(); } });
-  c.onwheel = e => { e.preventDefault(); const r = c.getBoundingClientRect(), mx = (e.clientX - r.left) * c.width / r.width, my = (e.clientY - r.top) * c.height / r.height, k = e.deltaY < 0 ? 1.25 : .8, nz = Math.max(.5, Math.min(8, BIG.z * k)); BIG.ox = mx - (mx - BIG.ox) * nz / BIG.z; BIG.oy = my - (my - BIG.oy) * nz / BIG.z; BIG.z = nz; };
+  b.querySelectorAll('[data-z]').forEach(x => x.onclick = () => { const d = +x.dataset.z; if (!d) center(); else { BIG.z = step(d); center(); } });
+  c.onwheel = e => { e.preventDefault(); const r = c.getBoundingClientRect(), mx = (e.clientX - r.left) * c.width / r.width, my = (e.clientY - r.top) * c.height / r.height, nz = step(e.deltaY < 0 ? 1 : -1); BIG.ox = mx - (mx - BIG.ox) * nz / BIG.z; BIG.oy = my - (my - BIG.oy) * nz / BIG.z; BIG.z = nz; };
   let drag = null; c.onpointerdown = e => { drag = [e.clientX, e.clientY, BIG.ox, BIG.oy]; c.setPointerCapture(e.pointerId); e.stopPropagation(); };
   c.onpointermove = e => { if (!drag) return; const r = c.getBoundingClientRect(), k = c.width / r.width; BIG.ox = drag[2] + (e.clientX - drag[0]) * k; BIG.oy = drag[3] + (e.clientY - drag[1]) * k; };
   c.onpointerup = () => drag = null;
@@ -884,17 +915,21 @@ function openBigMap() {
   drawBig(c, pl);
 }
 function drawBig(c, pl) {
-  const x = c.getContext('2d'), S = BIG.z * 4, w = curW?.(), at = (tx, ty) => [BIG.ox + tx * S, BIG.oy + ty * S];
-  x.imageSmoothingEnabled = false; x.fillStyle = '#10182b'; x.fillRect(0, 0, c.width, c.height); x.drawImage(pl, BIG.ox, BIG.oy, pl.width * BIG.z, pl.height * BIG.z);
-  const R = (X, Y, a, col) => { x.fillStyle = '#10182b'; x.fillRect(X - a / 2 - 1, Y - a / 2 - 1, a + 2, a + 2); x.fillStyle = col; x.fillRect(X - a / 2, Y - a / 2, a, a); }, a = Math.max(5, S * .9);
+  const x = c.getContext('2d'), S = BIG.z * 4, w = curW?.(), ox = Math.round(BIG.ox), oy = Math.round(BIG.oy), at = (tx, ty) => [ox + (tx + .5) * S, oy + (ty + .5) * S];
+  const s = Math.max(1, Math.round(S * 1.5 / 10), Math.round(BIG.dpr)), big = s + 1, seen = o => !w?.fog || Math.abs(o.x - P.x) + Math.abs(o.y - P.y) <= w.fog, ic = (k, tx, ty, n = s) => mapIcon(x, k, ...at(tx, ty), n);
+  x.imageSmoothingEnabled = false; x.fillStyle = '#0d1b22'; x.fillRect(0, 0, c.width, c.height); x.drawImage(pl, ox, oy, pl.width * BIG.z, pl.height * BIG.z);
+  for (const o of map().objs) if (o.door) ic('door', o.x + o.door[0], o.y + o.door[1]);
   if (DG && save.map === 'donjon') {
-    for (const ch of DG.chests) if (!w?.fog || Math.abs(ch.x - P.x) + Math.abs(ch.y - P.y) <= w.fog) { const [X, Y] = at(ch.x + .5, ch.y + .5); R(X, Y, a, '#e6c25a'); }
-    for (const o of DG.mobs) if (!o.amb && (!w?.fog || Math.abs(o.x - P.x) + Math.abs(o.y - P.y) <= w.fog)) { const [X, Y] = at(o.x + .5, o.y + .5); R(X, Y, a * (o.boss || o.gate ? 1.3 : .8), '#c4503f'); }
-    const [X, Y] = at(DG.stairs[0] + .5, DG.stairs[1] + .5), k = 1 + Math.sin(Date.now() / 200) * .25; R(X, Y, a * 1.8 * k, '#9a6fe0'); R(X, Y, a * .6, '#fff');
+    for (const ch of DG.chests) if (seen(ch)) ic('chest', ch.x, ch.y);
+    for (const o of DG.mobs) if (!o.amb && seen(o)) ic(mobIcon(o), o.x, o.y, o.boss || o.gate ? big : s);
+    ic('portal', ...DG.stairs, big);
   }
-  for (const o of map().objs) if (o.door) { const [X, Y] = at(o.x + o.door[0] + .5, o.y + o.door[1] + .5); R(X, Y, a, '#f3c64a'); if (o.label) { x.font = `10px ${FONT}`; x.fillStyle = '#fff3d0'; x.textAlign = 'center'; x.fillText(o.label, X, Y - a); } }
-  for (const n of npcs()) { const [X, Y] = at(n.x + .5, n.y + .5); R(X, Y, a * .8, n.trainer && !save.flags[n.id] ? '#c4503f' : '#d9b878'); }
-  const [X, Y] = at(P.x + .5, P.y + .5); R(X, Y, a * 1.2, Date.now() % 600 < 300 ? '#6fe3c1' : '#fff');
+  for (const n of npcs()) ic(n.trainer && !save.flags[n.id] ? 'gate' : 'npc', n.x, n.y);
+  const who = (skin, dir, tx, ty, col) => { const [X, Y] = at(tx, ty), s = big, u = s / 2; x.fillStyle = '#0d1b22'; x.fillRect(Math.round(X - 6 * s), Math.round(Y + 4 * s), 12 * s, 3 * s); x.fillStyle = col; x.fillRect(Math.round(X - 5 * s), Math.round(Y + 5 * s), 10 * s, s); drawChar(x, IMG['walk/' + skin] ? skin : SKINS[0], dir || 'down', 1, Math.round(X - 8 * u), Math.round(Y + 5 * s - 32 * u), u); };
+  for (const o of Object.values(net.others)) if (o.map === netMap()) who(o.c, o.dir, o.px / 16, o.py / 16, '#efe4c8');
+  who(save.skin, P.dir, P.x, P.y, Date.now() % 800 < 400 ? '#7fe7d2' : '#ffffff');
+  const fs = 8 * Math.max(1, Math.round((innerWidth < 760 ? 1 : 1.5) * BIG.dpr)); x.font = `${fs}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.lineWidth = fs / 3; x.strokeStyle = '#0d1b22'; x.fillStyle = '#fff3d0'; x.lineJoin = 'round';
+  for (const o of map().objs) if (o.door && o.label) { const [X, Y] = at(o.x + o.door[0], o.y + o.door[1]); x.strokeText(o.label, Math.round(X), Math.round(Y - 7 * s)); x.fillText(o.label, Math.round(X), Math.round(Y - 7 * s)); }
 }
 $('#mini canvas').style.cursor = 'zoom-in'; $('#mini canvas').title = 'Grande carte (C)';
 $('#mini canvas').addEventListener('click', () => { if (mode === 'world' && !lock) openBigMap(); });
@@ -906,24 +941,31 @@ renderSide = function () {
   f.onclick = () => { f.blur(); document.body.classList.toggle('sidefold'); localStorage.setItem('echos_fold', document.body.classList.contains('sidefold') ? '1' : '0'); renderSide(); };
   n.prepend(f);
 };
-document.head.insertAdjacentHTML('beforeend', '<style>body.sidefold #side>button:not(.fold){display:none}#side .fold{font-size:8px;padding:3px;justify-content:center;opacity:.85}</style>');
+document.head.insertAdjacentHTML('beforeend', '<style>body.sidefold #side>button:not(.fold){display:none}</style>');
 if (localStorage.getItem('echos_fold') === '1') document.body.classList.add('sidefold');
 renderSide();
-// boussole : après 2 minutes sur un étage, une flèche au bord de l'écran montre le portail
-let FLOORT = { fl: 0, t: 0, tip: 0 };
+// boussole : après 5 minutes de marche sans découvrir de nouvel endroit, une flèche au bord de l'écran montre le portail
+let FLOORT = { key: '', t: 0, tip: 0, seen: new Set(), at: 0, mv: 0, pos: '' };
+setInterval(() => {
+  if (!DG || save?.map !== 'donjon' || mode !== 'world' || lock || curMenu || infoOpen()) return;
+  const key = netMap(), F = FLOORT, pos = P.x + ',' + P.y, zone = (P.x >> 2) + ',' + (P.y >> 2);
+  if (F.key !== key) { FLOORT = { key, t: 0, tip: 0, seen: new Set([zone]), mv: 0, pos }; return; }
+  if (pos !== F.pos) { F.pos = pos; F.mv = 8; }
+  if (!F.seen.has(zone)) { F.seen.add(zone); if (!F.tip) F.t = 0; return; } // nouvel endroit : il avance, on ne dit rien
+  if (F.mv > 0) { F.mv--; F.t++; } // à l'arrêt, le temps ne compte pas
+}, 1000);
 function compassDraw() {
   if (!DG || save.map !== 'donjon' || mode !== 'world') return;
-  if (FLOORT.fl !== DG.fl) FLOORT = { fl: DG.fl, t: Date.now(), tip: 0 };
-  const el = Date.now() - FLOORT.t; if (el < 120000) return;
-  if (!FLOORT.tip) { FLOORT.tip = 1; script(() => say("Perdu ? La flèche violette au bord de l'écran montre le portail. Appuie sur C (ou clique la minicarte) pour la grande carte.")); }
+  if (FLOORT.key !== netMap() || FLOORT.t < 300) return;
+  if (!FLOORT.tip && !lock) { FLOORT.tip = 1; script(() => say("Perdu ? La flèche violette au bord de l'écran montre le portail. Appuie sur C (ou clique la minicarte) pour la grande carte.")); }
   const T = 16 * Z, px = DG.stairs[0] * T - cam.x + T / 2, py = DG.stairs[1] * T - cam.y + T / 2, W = cv.width, H = cv.height, m = 40 * Math.max(1, Z / 3);
   const rc = $('#rcol')?.getBoundingClientRect(), r = cv.getBoundingClientRect(), right = rc ? (rc.left - r.left) * W / r.width - 10 : W - m;
   if (px > m && px < right && py > m && py < H - m) return;
   const cx = W / 2, cy = H / 2, ang = Math.atan2(py - cy, px - cx), k = Math.min((Math.cos(ang) > 0 ? right - m - cx : cx - m) / Math.abs(Math.cos(ang) || 1e-6), (H / 2 - m) / Math.abs(Math.sin(ang) || 1e-6));
   const ax = cx + Math.cos(ang) * k, ay = cy + Math.sin(ang) * k, s = 14 * Math.max(1, Z / 2.5) * (1 + Math.sin(tick / 9) * .12);
-  g.save(); g.translate(ax, ay); g.rotate(ang); g.fillStyle = '#10182b'; g.beginPath(); g.moveTo(s * 1.5, 0); g.lineTo(-s, -s * 1.1); g.lineTo(-s * .4, 0); g.lineTo(-s, s * 1.1); g.fill();
+  g.save(); g.translate(ax, ay); g.rotate(ang); g.fillStyle = '#0d1b22'; g.beginPath(); g.moveTo(s * 1.5, 0); g.lineTo(-s, -s * 1.1); g.lineTo(-s * .4, 0); g.lineTo(-s, s * 1.1); g.fill();
   g.fillStyle = '#c4a8ff'; g.beginPath(); g.moveTo(s * 1.1, 0); g.lineTo(-s * .7, -s * .75); g.lineTo(-s * .2, 0); g.lineTo(-s * .7, s * .75); g.fill(); g.restore();
-  const fs = 8 * Math.max(1, Math.round(4 * Z / 8)); g.font = `${fs}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#10182b'; g.fillText('Portail', ax - Math.cos(ang) * s * 2.4 + 1, ay - Math.sin(ang) * s * 2.4 + 1); g.fillStyle = '#e4d6ff'; g.fillText('Portail', ax - Math.cos(ang) * s * 2.4, ay - Math.sin(ang) * s * 2.4); g.textBaseline = 'bottom';
+  const fs = 8 * Math.max(1, Math.round(4 * Z / 8)); g.font = `${fs}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#0d1b22'; g.fillText('Portail', ax - Math.cos(ang) * s * 2.4 + 1, ay - Math.sin(ang) * s * 2.4 + 1); g.fillStyle = '#e4d6ff'; g.fillText('Portail', ax - Math.cos(ang) * s * 2.4, ay - Math.sin(ang) * s * 2.4); g.textBaseline = 'bottom';
 }
 const _storyDrawC = storyDraw;
 storyDraw = function () { _storyDrawC(); compassDraw(); };
@@ -931,7 +973,7 @@ storyDraw = function () { _storyDrawC(); compassDraw(); };
 setInterval(() => {
   if (!save?.team?.length || mode !== 'world' || lock || msg || save.flags?.doorTip) return;
   const o = map().objs?.find(o => o.door && o.label && Math.abs(o.x + o.door[0] - P.x) + Math.abs(o.y + o.door[1] - P.y) <= 3);
-  if (o) { save.flags.doorTip = 1; script(() => say(`La flèche dorée montre la porte. Clique dessus, ou marche dedans, pour entrer. Le panneau dit ce que c'est : ici, « ${o.label} ».`)); }
+  if (o) { save.flags.doorTip = 1; script(() => say(`La flèche turquoise montre la porte. Clique dessus, ou marche dedans, pour entrer. Le panneau dit ce que c'est : ici, « ${o.label} ».`)); }
 }, 700);
 
 // ---------- gardiens : on prévient avant (phase 2, pas de fuite) et on chiffre ce qu'on perdrait
@@ -949,7 +991,7 @@ mobFight = async o => {
     await say(`Gardien de l'étage ${DG.fl}. Il est plus fort que tout ce que tu as croisé : à la moitié de ses PV, il change de phase${w ? ' et frappe plus fort' : ''}, et il peut appeler de l'aide. On ne fuit pas un gardien.`);
     await say(`Si toute ton équipe tombe, tu perds : ${lossText()}${ko ? ` Attention, ${ko} de tes Échos sont déjà K.O.` : ''}`);
     const c = await menu([{ label: 'Combattre', value: 1, cls: 'c-red center' }, { label: 'Pas encore, je me prépare', value: 0, cls: 'center' }], { cols: 2, title: 'Affronter le gardien ?' });
-    if (!c) { o.rest = tick + 900; const back = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [P.x + a, P.y + b]).filter(([x, y]) => walkable(x, y)).sort((p, q) => (Math.abs(q[0] - o.x) + Math.abs(q[1] - o.y)) - (Math.abs(p[0] - o.x) + Math.abs(p[1] - o.y)))[0]; if (back) { P.x = P.tx = back[0]; P.y = P.ty = back[1]; } return say('Tu recules. Le gardien ne bouge pas : il t\'attendra.', 1200); }
+    if (!c) { o.rest = tick + 300; o.hold = 1; return say('Le gardien ne bouge pas : il t\'attendra.', 1200); }
     o.warned = 1;
   }
   return _mobFightB(o);
@@ -961,9 +1003,8 @@ setInterval(() => {
   if (!save?.team?.length) return;
   const c = save.coins || 0, b = { ...(save.bag || {}) }, d = Object.values(save.dex || {}).filter(v => v >= 3).length, out = [];
   if (GAIN.c != null) {
-    if (c !== GAIN.c) out.push([`${c > GAIN.c ? '+' : ''}${c - GAIN.c} pièces`, c > GAIN.c ? '#f3c64a' : '#e08a7a']);
-    for (const k in b) if ((b[k] || 0) > (GAIN.b[k] || 0) && ITEMS[k]) out.push([`+${b[k] - (GAIN.b[k] || 0)} ${ITEMS[k][0]}`, '#bfe3ff']);
-    if (d > GAIN.d) out.push([`+${d - GAIN.d} capture${d - GAIN.d > 1 ? 's' : ''} au carnet`, '#6fe3c1']);
+    if (c < GAIN.c) out.push([`${c - GAIN.c} pièces`, '#f0998a']); // les gains s'affichent en grand, au centre (ambiance.js)
+    if (d > GAIN.d) out.push([`+${d - GAIN.d} capture${d - GAIN.d > 1 ? 's' : ''} au carnet`, '#7fe7d2']);
   }
   GAIN.c = c; GAIN.b = b; GAIN.d = d;
   if (!out.length) return;
@@ -988,7 +1029,6 @@ victory = async fl => {
 };
 
 // ---------- voyage rapide : maison, village, Nocturne, même depuis la tour
-ICONS.voy = ['....kk....', '...kppk...', '..kpbbpk..', '..kpbbpk..', '...kppk...', '...kppk...', '....kk....', '..k.kk.k..', '.kk....kk.', '..kkkkkk..'];
 SIDE.splice(SIDE.length - 1, 0, ['voy', 'Voyager']);
 DEFBINDS.w_voy = 'v'; BINDNAMES.w_voy = 'Voyager'; SET.binds.w_voy ||= 'v'; applySettings(); renderSide();
 async function openTravel() {
@@ -1000,7 +1040,7 @@ async function openTravel() {
     { html: '<span>Le village<small>Au pied de la tour</small></span>', value: 'bourg', cls: 'center' },
     ...(save.flags?.ville ? [{ html: '<span>Nocturne<small>La ville du 30e étage</small></span>', value: 'nuit', cls: 'center' }] : []),
     { label: 'Rester ici', value: 0, cls: 'center' }].filter(d => d.value !== save.map);
-  const c = await menu(dest, { cols: 1, title: run ? `Quitter la tour ? (étage ${save.dun?.fl || DG?.fl || ''})` : 'Voyager' });
+  const c = await menu(dest, { cols: 1, def: 0, title: run ? `Quitter la tour ? (étage ${save.dun?.fl || DG?.fl || ''})` : 'Voyager' });
   if (!c) return;
   if (c === 'etage') {
     if (!save.team.some(m => m.hp > 0)) return say("Tes Échos sont trop faibles. Soigne-les d'abord.");

@@ -16,3 +16,27 @@ Musique lofi, feu de cheminée et machine à café générés dans le navigateur
 
 ## Intro
 Motif d'Aldric (4 notes de boîte à musique), eau, vent, lucioles et pas : générés dans le navigateur (Web Audio), sans fichier son. L'intro réutilise les cartes et sprites Tuxemon déjà présents.
+
+## Ambiance des mondes (lumière, pluie, brume, reflets, lune, arrière-plans)
+Tout est dessiné par le moteur du jeu (`public/decor.js` et `public/atmo.js`), sans image ajoutée.
+
+Packs regardés pour l'inspiration, aucun fichier repris :
+
+| Pack | Pourquoi il n'est pas dans le jeu |
+|---|---|
+| Pixel Burst Weather, Atmospheric Pixel Effects, Cooked FX | Gratuits, mais interdiction de redistribuer les fichiers, et ce dépôt est public |
+| Mystic Woods | Même interdiction, et usage non commercial seulement |
+| Pixel Weather Ambience | Payant |
+| Pixel Weather Environment FX | Licence non vérifiée |
+| Ninja Adventure (CC0) | Autorisé, mais le moteur fait déjà les mêmes effets à la taille de pixel du jeu |
+
+Inspiration de lumière : Until Then (Polychroma Games), aucune ressource reprise.
+
+## Interface (cadres, boutons, icônes, écran titre)
+Cadres, boutons et textures de papier, parchemin, bois, pierre et brume : générés par `tools/ui.py` dans `public/img/ui`.
+Icônes 16x16 et écran titre : dessinés en code dans `public/carnet.js`. Aucun fichier de pack ajouté.
+
+Packs proposés, non utilisés : Kenney UI RPG, Pixel UI, Minimap, Free Pixel UI (arslaneren), Hearthmark, Gilded Night, Ninja Adventure.
+Raison : chacun a sa propre taille de bordure et sa palette. Un seul jeu de cadres, aux couleurs du carnet et de la brume, tient mieux ensemble.
+
+Inspirations de mise en page, aucune ressource reprise : Pokémon HeartGold, Pokémon Donjon Mystère, Sea of Stars, Chained Echoes. Ambiance de couleurs : palettes « mist » de Lospec.

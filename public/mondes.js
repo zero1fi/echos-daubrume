@@ -50,7 +50,6 @@ const TOWER = {
   floors: 100, fake: 50,                 // la tour compte 100 étages, fausse fin au 50
   lvlKeys: [[1, 3], [10, 9], [20, 15], [30, 21], [40, 27], [50, 34], [60, 40], [70, 46], [80, 52], [90, 58], [100, 64]], // niveau de base des Échos sauvages
   lvl: fl => { const K = TOWER.lvlKeys; for (let i = 1; i < K.length; i++) if (fl <= K[i][0]) { const [a, la] = K[i - 1], [b, lb] = K[i]; return Math.round(la + (lb - la) * (fl - a) / (b - a)); } return K[K.length - 1][1]; },
-  mobCap: .23,                           // un coup d'Écho normal : 23 % des PV max au plus
   xp: { fights: 2.2, over: .22, min: .08 }, // ~2 combats par niveau à niveau égal, beaucoup moins si tu es au-dessus de l'étage
   size: [[44, 34, 7], [50, 38, 8], [56, 42, 9], [60, 46, 10], [66, 50, 12], [66, 50, 12], [70, 52, 13], [72, 54, 13], [76, 56, 14], [72, 54, 12]],
   shape: { boucle: [6, 10, 5, 8, 1], dedale: [4, 7, 4, 6, 1.6], clairiere: [9, 13, 7, 10, .6], S: [6, 9, 5, 7, 1.1], arene: [7, 10, 6, 8, .8], memoire: [9, 12, 7, 9, .55], couloir: [5, 6, 4, 5, 1] },
@@ -66,10 +65,6 @@ const TOWER = {
   charge: { range: 5, wind: 40, cd: 240, feint: .5 },
   shot: { range: 6, wind: 45, cd: 260, speed: .2, dmg: .12 },
   poison: { n: [6, 10], every: 50, dmg: .04 },
-  bossCharge: { every: 3, atk: 1 },      // un gros coup annoncé tous les 3 tours (+1 cran d'attaque)
-  hitCap: .32, bigCap: .45, bossTake: .2,  // un coup sur un gardien : 20 % de ses PV max au plus
-  bossHeal: .2, bossHelp: 1,             // à 25 % : soin annoncé (interrompu si tu frappes fort) et un Écho d'aide
-              // un coup ennemi ne dépasse jamais 28 % des PV max (45 % pour un gros coup annoncé)
   shapes: ['boucle', 'dedale', 'clairiere', 'S'], // formes prévues ; seule la boucle (2 chemins) est active
 };
 
@@ -362,12 +357,12 @@ function worldTick() {
     DG.pz = (DG.pz || 0) + 1;
     if (DG.pz % TOWER.poison.every === 0) { const d = Math.max(1, Math.ceil(stat(lead, 'hp') * TOWER.poison.dmg)); lead.hp = Math.max(1, lead.hp - d); floatTxt(`Poison -${d} PV`); }
   } else DG.pz = 0;
-  // rafales annoncées
-  const push = hasMech('vent') ? 'Rafale vers ' : hasMech('gravite') ? 'La gravité bascule vers ' : hasMech('courant') ? 'Le courant tire vers ' : '';
+  // rafales : annoncées par des traits de vent à l'écran, puis le joueur glisse d'une case
+  const push = hasMech('vent') || hasMech('gravite') || hasMech('courant');
   if (push && !lock) {
-    if (!DG.gust && tick >= DG.nextGust - TOWER.wind.warn) { const d = pick(Object.keys(DIRS)); DG.gust = { d, at: DG.nextGust }; caption(push + { up: 'le nord', down: 'le sud', left: "l'ouest", right: "l'est" }[d] + ' !', 1500); }
+    if (!DG.gust && tick >= DG.nextGust - TOWER.wind.warn) { const d = pick(Object.keys(DIRS)); DG.gust = { d, at: DG.nextGust }; }
     if (DG.gust && tick >= DG.gust.at) {
-      const [dx, dy] = DIRS[DG.gust.d]; if (!P.moving && walkable(P.x + dx, P.y + dy)) place('donjon', P.x + dx, P.y + dy, P.dir);
+      const [dx, dy] = DIRS[DG.gust.d]; if (!P.moving && walkable(P.x + dx, P.y + dy)) { P.tx = P.x + dx; P.ty = P.y + dy; P.prog = 0; P.moving = true; netStep(P.tx, P.ty); }
       DG.gust = null; DG.nextGust = tick + TOWER.wind.every;
     }
   }
@@ -388,12 +383,17 @@ function worldDraw() {
     for (let i = 1; i <= (o.wind.k === 'chg' ? TOWER.charge.range : TOWER.shot.range); i++) { const x = o.x + dx * i, y = o.y + dy * i; if (!'.,=F~'.includes(tileAt(x, y))) break; g.fillRect(sx(x * 16 + 2), sy(y * 16 + 2), T - 4 * Z, T - 4 * Z); }
   }
   for (const s of DG.shots) { const X = sx(s.x * 16 + 8), Y = sy(s.y * 16 + 6); g.fillStyle = '#ffe9a0'; g.beginPath(); g.arc(X, Y, 3 * Z, 0, 7); g.fill(); g.fillStyle = 'rgba(255,200,80,.35)'; g.beginPath(); g.arc(X, Y, 6 * Z, 0, 7); g.fill(); }
+  // traits de vent avant une rafale
+  if (DG.gust) {
+    const [dx, dy] = DIRS[DG.gust.d], k = 1 - Math.max(0, DG.gust.at - tick) / TOWER.wind.warn; g.fillStyle = `rgba(236,224,196,${.12 + k * .3})`;
+    for (let i = 0; i < 26; i++) { const sp2 = 5 + i % 4 * 2, X = ((i * 397 + dx * tick * sp2 * Z / 2) % W + W) % W, Y = ((i * 241 + dy * tick * sp2 * Z / 2) % H + H) % H, l = (10 + i % 3 * 6) * Z; g.fillRect(Math.round(X), Math.round(Y), dx ? l : Z, dy ? l : Z); }
+  }
   // brume violette du dernier monde
   if (w.mech.includes('brume')) { g.fillStyle = `rgba(90,30,140,${.12 + Math.sin(tick / 90) * .03})`; g.fillRect(0, 0, W, H); }
   // obscurité : la lanterne éclaire un rayon, les cristaux brillent près des coffres
   if (w.light) {
-    const R = Math.round(T * w.light), m = darkMask(R); g.drawImage(m, ppx - R, ppy - R); g.fillStyle = 'rgba(4,4,12,.86)';
-    g.fillRect(0, 0, W, Math.max(0, ppy - R)); g.fillRect(0, ppy + R, W, H); g.fillRect(0, ppy - R, Math.max(0, ppx - R), R * 2); g.fillRect(ppx + R, ppy - R, W, R * 2);
+    if (!window.ATMO?.lit) { const R = Math.round(T * w.light), m = darkMask(R); g.drawImage(m, ppx - R, ppy - R); g.fillStyle = 'rgba(4,4,12,.86)';
+    g.fillRect(0, 0, W, Math.max(0, ppy - R)); g.fillRect(0, ppy + R, W, H); g.fillRect(0, ppy - R, Math.max(0, ppx - R), R * 2); g.fillRect(ppx + R, ppy - R, W, R * 2); }
     for (const c of DG.chests) { const k = (Math.sin(tick / 12 + c.x) + 1) / 2; for (const [ox, oy] of [[-6, -2], [14, 4], [4, 14]]) { g.fillStyle = `rgba(150,230,255,${.4 + k * .5})`; const X = sx(c.x * 16 + ox), Y = sy(c.y * 16 + oy); g.fillRect(X, Y, 2 * Z, 4 * Z); g.fillRect(X - Z, Y + Z, 4 * Z, 2 * Z); } }
     const st = DG.stairs; g.fillStyle = `rgba(185,160,255,${.35 + Math.sin(tick / 15) * .2})`; g.beginPath(); g.arc(sx(st[0] * 16 + 8), sy(st[1] * 16 + 8), T * .7, 0, 7); g.fill();
   }
@@ -444,9 +444,10 @@ const _battleW = battle;
 battle = async o => {
   if (o.floor && o.wild) {
     const n = Object.values(net.others).filter(x => x.map === netMap()).length;
-    if (n) boost(o.wild, 'hp', Math.round(stat(o.wild, 'hp') * TOWER.multiHp * n));
-    if (CURMOB?.shiny) { o.wild.shiny = 1; save.story ||= {}; save.story['br' + worldOf(o.floor).n + '_' + (save.cycle || 0)] = 1; boost(o.wild, 'atk', Math.round(stat(o.wild, 'atk') * .1)); boost(o.wild, 'def', Math.round(stat(o.wild, 'def') * .1)); }
-    if (CURMOB?.corrupt) { o.wild.corrupt = 1; boost(o.wild, 'atk', Math.round(stat(o.wild, 'atk') * .1)); }
+    const again = o.wild.boosted; o.wild.boosted = 1; // déjà renforcé avant une fuite
+    if (n && !again) boost(o.wild, 'hp', Math.round(stat(o.wild, 'hp') * TOWER.multiHp * n));
+    if (CURMOB?.shiny && !again) { o.wild.shiny = 1; save.story ||= {}; save.story['br' + worldOf(o.floor).n + '_' + (save.cycle || 0)] = 1; boost(o.wild, 'atk', Math.round(stat(o.wild, 'atk') * .1)); boost(o.wild, 'def', Math.round(stat(o.wild, 'def') * .1)); }
+    if (CURMOB?.corrupt && !again) { o.wild.corrupt = 1; boost(o.wild, 'atk', Math.round(stat(o.wild, 'atk') * .1)); }
   }
   const r = await _battleW(o); return r;
 };
@@ -461,25 +462,8 @@ runTurn = async act => {
   if (!B) return _turnW(act);
   B.turns = (B.turns || 0) + 1;
   const w = B.floor ? worldOf(B.floor) : null;
-  if (B.boss && B.charged) { B.charged = 0; B.st.foe.atk += TOWER.bossCharge.atk; B.bigHit = 1; }
   const r = await _turnW(act);
-  if (B && B.bigHit) { B.bigHit = 0; B.st.foe.atk -= TOWER.bossCharge.atk; }
   if (r || !B || !B.foe || B.foe.hp <= 0) return r;
-  if (B.boss && B.turns % TOWER.bossCharge.every === TOWER.bossCharge.every - 1) { B.charged = 1; await say(`${nm(B.foe)} prend son élan. Son prochain coup sera terrible : soigne-toi ou change d'Écho.`, 1600); }
-  if (B.boss && w?.boss.fl === B.floor && w.boss.phase && !B.phase2 && B.foe.hp < stat(B.foe, 'hp') / 2) {
-    B.phase2 = 1; await say(w.boss.phase, 1800);
-    await say(`${nm(B.foe)} hurle et se protège. Sa défense monte, mais il frappe moins fort.`, 1500); B.st.foe.def += 2; B.st.foe.atk -= 1;
-  }
-  // gardiens : paliers à 75 % et 25 % (le 50 % est la phase de monde)
-  if (B.boss && B.foe && B.foe.hp > 0) {
-    const mx = stat(B.foe, 'hp'), p = B.foe.hp / mx;
-    if (B.healAt && B.turns >= B.healAt) { B.healAt = 0; if (B.foe.hp >= B.healHp - mx * .1) { B.foe.hp = Math.min(mx, B.foe.hp + Math.round(mx * TOWER.bossHeal)); B.dh.foe = B.foe.hp; await say(`${nm(B.foe)} se soigne ! Il fallait frapper plus fort pour l'interrompre.`, 1500); } else await say(`Tes coups ont brisé sa concentration. ${nm(B.foe)} ne se soigne pas !`, 1500); }
-    if (p < .75 && !B.ph75) { B.ph75 = 1; B.st.foe.def += 1; const t = pick(Object.keys(TYPES).filter(t => !SP[B.foe.id].types.includes(t))); B.weak = t; await say(`${nm(B.foe)} change de garde. Sa défense monte, mais une lueur ${TYPES[t][0].toLowerCase()} fissure sa carapace : c'est sa faiblesse maintenant.`, 1800); }
-    if (p < .25 && !B.ph25) {
-      B.ph25 = 1; B.healAt = B.turns + 1; B.healHp = B.foe.hp; await say(`${nm(B.foe)} recule et rassemble sa brume pour se soigner. Frappe fort ce tour-ci pour l'en empêcher !`, 1800);
-      if (TOWER.bossHelp && THEMES[B.floor]?.pool?.length) { const m = towerMon(pick(THEMES[B.floor].pool), Math.max(2, B.foe.lvl - 4)); m.mp ??= maxMp(m); await loadMon(m.id); B.foeTeam.push(m); B.multi = 1; await say(`${nm(B.foe)} appelle à l'aide : ${nm(m)} attend son tour derrière lui.`, 1500); }
-    }
-  }
   if (w?.mech.includes('renfort') && B.wild && !B.boss && !B.called && B.turns >= 5) {
     B.called = 1; const m = towerMon(pick(THEMES[B.floor].pool), Math.max(2, B.foe.lvl - 2)); m.mp ??= maxMp(m); await loadMon(m.id);
     B.foeTeam.push(m); B.multi = 1; await say(`${nm(B.foe)} pousse un cri. Un ${nm(m)} arrive en renfort derrière lui !`, 1500);
@@ -495,17 +479,6 @@ aiPick = () => {
   }
   return _aiW();
 };
-function bossDmg(d, D, t) { // un gardien ne tombe jamais en un coup : 20 % de ses PV max au plus par coup
-  if (!B?.boss || !B.floor || D !== B.foe) return d;
-  if (t && t === B.weak) d = Math.round(d * 1.5);
-  return Math.max(1, Math.min(d, Math.floor(stat(D, 'hp') * TOWER.bossTake)));
-}
-function foeDmg(d, D) { // dégâts reçus dans la tour : facteur du monde + plafond, jamais de one-shot sans annonce
-  if (!B?.floor) return d;
-  const cap = (B.bigHit ? TOWER.bigCap : B.boss ? TOWER.hitCap : TOWER.mobCap) * stat(D, 'hp');
-  const w = worldOf(B.floor), k = B.boss && w.boss.dmg ? w.boss.dmg : w.dmg;
-  return Math.max(1, Math.floor(Math.min(d * k, cap)));
-}
 const _catchW = catchChance;
 catchChance = (f, mult) => { const p = _catchW(f, mult); if (!B?.floor) return p; return clamp(p * worldOf(B.floor).capture * (f.shiny ? 2 : 1), CFG.capture.min, CFG.capture.max); };
 
@@ -622,6 +595,26 @@ genFloor = (fl, seed) => {
 };
 const _genTide = genFloor;
 genFloor = (fl, seed) => { const f = _genTide(fl, seed); if (f.tidal?.length && !f.tideOk) { const keep = []; for (const t of f.tidal) if (reachOK(f, [...keep, t])) keep.push(t); f.tidal = keep; f.tideOk = 1; } return f; };
+// contrôle final avec les vraies collisions : portail accessible coffres fermés, et 2 gardiens à battre même coffres ouverts
+function gatesCrossed(f, solid) {
+  const m = { name: '', rows: f.rows, objs: f.objs, warp: () => null, signs: {} }; prepMap(m);
+  const G = new Set(f.mobs.filter(o => o.gate).map(o => o.x + ',' + o.y)), C = new Set(solid.map(o => o.x + ',' + o.y)), end = f.stairs + '', D = new Map([[f.start + '', 0]]), q = [f.start];
+  while (q.length) {
+    const [x, y] = q.shift(), d = D.get(x + ',' + y);
+    for (const [a, b] of Object.values(DIRS)) {
+      const nx = x + a, ny = y + b, k = nx + ',' + ny; if (k !== end && (!WALK.includes(f.rows[ny]?.[nx] || 'T') || m.block.has(k) || C.has(k))) continue;
+      const w = d + (G.has(k) ? 1 : 0); if (D.has(k) && D.get(k) <= w) continue; D.set(k, w); if (G.has(k)) q.push([nx, ny]); else q.unshift([nx, ny]);
+    }
+  }
+  return D.has(end) ? D.get(end) : -1;
+}
+const floorOK = (f, fl) => gatesCrossed(f, [...f.chests, ...f.npcs]) >= 0 && (fl < GATE.from || THEMES[fl].boss || fl === 99 || gatesCrossed(f, []) >= 2);
+const _genSafe = genFloor;
+genFloor = (fl, seed) => {
+  let f = _genSafe(fl, seed);
+  for (let k = 1; k <= 25 && !floorOK(f, fl); k++) f = _genSafe(fl, seed + 5003 * k);
+  return f;
+};
 // un gardien de passage reste en place après une fuite et laisse le temps de reculer
 const _mobFightG = mobFight;
 mobFight = async o => {

@@ -24,7 +24,7 @@ const CFG = {
   },
   mana: { base: 20, perLvl: .25, regen: 2, status: 4, cost: p => Math.max(0, Math.round((p - 40) / 4)) }, // PM max = base + niveau x perLvl ; coût : 40 gratuit, 70 = 8, 95 = 14
   capture: { min: .01, max: .95, margin: 8, pow: 4 },  // au-delà de (ton meilleur niveau + margin), la capture s'effondre
-  obey: { margin: 10, chance: .5 },             // un Écho capturé trop fort désobéit une fois sur deux
+  obey: { margin: 10, chance: .12, gap: 4 },    // un Écho capturé trop fort désobéit rarement, jamais deux tours de suite
   chest: { base: .3, perSize: .1, perFloor: .004, perLuck: .05, decay: .82, trap: .09 },
   rest: { seconds: 60 },
   build: { repos: .25, help: .25, marchand: .15, puits: .12 },
@@ -33,14 +33,15 @@ const CFG = {
 const lvlAt = fl => clamp(CFG.lvl(fl) + (save.cycle || 0) * CFG.cycleLvl, 2, 100);
 
 // ---------- mana
-const maxMp = m => CFG.mana.base + Math.floor(m.lvl * CFG.mana.perLvl) + (save?.home?.lit ? 5 : 0);
+const PM_CAP = 15; // PM max gagnés avec des Feuilles de brume, au plus, par Écho
+const maxMp = m => CFG.mana.base + Math.floor(m.lvl * CFG.mana.perLvl) + Math.min(PM_CAP, m.bon?.pm || 0) + (save?.home?.lit ? 5 : 0);
 const curMp = m => Math.min(m.mp ?? maxMp(m), maxMp(m));
 const mpCost = k => k === 'lutte' ? 0 : MOVES[k][2] ? CFG.mana.cost(MOVES[k][2]) : CFG.mana.status;
 
 // ---------- obéissance et capture
 const ownMons = () => [...save.team, ...save.box];
-function obeyCap(m) { const o = ownMons().filter(x => x !== m && !x.foreign).map(x => x.lvl); return (o.length ? Math.max(...o) : m?.lvl || 5) + CFG.obey.margin; }
-const disobeys = m => m.foreign && m.lvl > obeyCap(m) && Math.random() < CFG.obey.chance;
+function obeyCap(m) { const o = ownMons().filter(x => x !== m && !x.foreign).map(x => x.lvl); const t = save.team.filter(x => x !== m).map(x => x.lvl); return Math.max(o.length ? Math.max(...o) : m?.lvl || 5, t.length ? t.reduce((a, b) => a + b, 0) / t.length : 0) + CFG.obey.margin; } // l'équipe entière compte, pas seulement tes premiers Échos
+function disobeys(m) { if (!m.foreign || m.lvl <= obeyCap(m)) return false; const t = B.turns || 0; if (t - (B.disT ?? -9) < CFG.obey.gap || Math.random() >= CFG.obey.chance) return false; B.disT = t; return true; }
 function catchChance(f, mult) {
   const mx = stat(f, 'hp'), top = Math.max(...save.team.map(m => m.lvl));
   const hpF = (3 * mx - 2 * f.hp) / (3 * mx), lvF = clamp((top + CFG.capture.margin) / f.lvl, .05, 1) ** CFG.capture.pow;
@@ -54,7 +55,7 @@ Object.assign(ITEMS, {
   ether: ["Fiole d'éther", 'Rend 15 PM'], grand_ether: ['Grand éther', 'Rend tous les PM'], the_brume: ['Thé de brume', "Rend 10 PM à toute l'équipe"],
   lant_argent: ["Lanterne d'argent", 'Capture 3 fois mieux'], lant_aube: ["Lanterne d'aube", 'Capture 5 fois mieux'], lant_ancienne: ['Lanterne ancienne', 'Capture 8 fois mieux'],
   eclat_grand: ['Grand éclat', 'Un Écho gagne 3 niveaux'], vigueur: ['Sève de vigueur', '+6 PV max, pour toujours'], force: ['Poudre de force', '+3 Attaque, pour toujours'],
-  armure: ["Écorce d'armure", '+3 Défense, pour toujours'], vif: ['Plume vive', '+3 Vitesse, pour toujours'],
+  armure: ["Écorce d'armure", '+3 Défense, pour toujours'], vif: ['Plume vive', '+3 Vitesse, pour toujours'], perle: ['Feuille de brume', `+3 PM max, pour toujours (${PM_CAP} au plus par Écho)`],
   bois: ['Bois de brume', 'Matériau : se vend, sert à la maison'], pierre: ['Pierre de lune', 'Matériau : se vend, sert à la maison'], gemme: ["Gemme d'écho", 'Matériau précieux'],
   etoile: ["Fragment d'étoile", 'Matériau rare'], cristal: ['Cristal primordial', 'Matériau légendaire'],
 });
@@ -62,21 +63,22 @@ const ITEM_FX = {
   potion: { heal: 20 }, super: { heal: 60 }, mega: { heal: 150 }, imperial: { heal: 9999 }, plume: { revive: 1 }, elixir: { team: 'heal' },
   ether: { mana: 15 }, grand_ether: { mana: 999 }, the_brume: { team: 'mana' },
   lanterne: { ball: 1 }, grande: { ball: 2 }, lant_argent: { ball: 3 }, lant_aube: { ball: 5 }, lant_ancienne: { ball: 8 },
-  eclat: { lvl: 1 }, eclat_grand: { lvl: 3 }, vigueur: { stat: ['hp', 6] }, force: { stat: ['atk', 3] }, armure: { stat: ['def', 3] }, vif: { stat: ['spd', 3] },
+  eclat: { lvl: 1 }, eclat_grand: { lvl: 3 }, vigueur: { stat: ['hp', 6] }, force: { stat: ['atk', 3] }, armure: { stat: ['def', 3] }, vif: { stat: ['spd', 3] }, perle: { stat: ['pm', 3], max: PM_CAP },
   bois: { mat: 20 }, pierre: { mat: 45 }, gemme: { mat: 120 }, etoile: { mat: 300 }, cristal: { mat: 900 },
 };
 Object.assign(ITEM_ICON, { mega: 'mega_potion', imperial: 'imperial_potion', elixir: 'elixir_of_life', ether: 'blue-potion', grand_ether: 'purple-potion', the_brume: 'tea',
   lant_argent: 'tuxeball_hardened', lant_aube: 'tuxeball_majestic', lant_ancienne: 'tuxeball_ancient', eclat_grand: 'gem_pink_emerald', vigueur: 'raise_hp', force: 'raise_melee',
-  armure: 'raise_armour', vif: 'raise_speed', bois: 'ox_stick', pierre: 'marble', gemme: 'gem_blue_emerald', etoile: 'starry_night', cristal: 'gem_red_triangular' });
+  armure: 'raise_armour', vif: 'raise_speed', perle: 'revive', bois: 'ox_stick', pierre: 'marble', gemme: 'gem_blue_emerald', etoile: 'starry_night', cristal: 'gem_red_triangular' });
 POCKETS.length = 0;
 POCKETS.push(['Soins', ['potion', 'super', 'mega', 'imperial', 'plume', 'elixir', 'ether', 'grand_ether', 'the_brume']], ['Capture', ['lanterne', 'grande', 'lant_argent', 'lant_aube', 'lant_ancienne']],
-  ['Boosts', ['eclat', 'eclat_grand', 'vigueur', 'force', 'armure', 'vif']], ['Matériaux', ['bois', 'pierre', 'gemme', 'etoile', 'cristal']], ['Ferme', ['baie_pv', 'baie_atk', 'baie_def', 'baie_spd']]);
+  ['Boosts', ['eclat', 'eclat_grand', 'vigueur', 'force', 'armure', 'vif', 'perle']], ['Matériaux', ['bois', 'pierre', 'gemme', 'etoile', 'cristal']], ['Ferme', ['baie_pv', 'baie_atk', 'baie_def', 'baie_spd']]);
 function itemTarget(it) {
   const f = ITEM_FX[it];
   if (f.revive) return m => m.hp <= 0;
   if (f.heal) return m => m.hp > 0 && m.hp < stat(m, 'hp');
   if (f.mana) return m => m.hp > 0 && curMp(m) < maxMp(m);
   if (f.lvl) return m => m.lvl < 100;
+  if (f.max) return m => (m.bon?.[f.stat[0]] || 0) < f.max;
   return () => true;
 }
 function applyItem(it, m) {
@@ -86,6 +88,7 @@ function applyItem(it, m) {
   if (f.revive) { m.hp = Math.floor(stat(m, 'hp') / 2); return `${nm(m)} se relève !`; }
   if (f.heal) { const b = m.hp; m.hp = Math.min(stat(m, 'hp'), m.hp + f.heal); return `${nm(m)} récupère ${m.hp - b} PV.`; }
   if (f.mana) { const b = curMp(m); m.mp = Math.min(maxMp(m), b + f.mana); return `${nm(m)} récupère ${m.mp - b} PM${m.mp - b < f.mana && f.mana < 999 ? ` (la fiole en rend ${f.mana}, mais il est au maximum)` : ''}.`; }
+  if (f.max) { const b = m.bon?.[f.stat[0]] || 0, n = Math.min(f.stat[1], f.max - b); boost(m, f.stat[0], n); return `${nm(m)} : +${n} ${STATN[f.stat[0]]}, pour toujours (${b + n} sur ${f.max}).`; }
   if (f.stat) { boost(m, f.stat[0], f.stat[1]); return `${nm(m)} : +${f.stat[1]} ${STATN[f.stat[0]]}, pour toujours.`; }
   return '';
 }
@@ -174,7 +177,7 @@ const LOOT2 = [
   fl => pick([() => [give('potion', 3), 'Soigne 20 PV'], () => [give('lanterne', 2), 'Pour capturer'], () => [give('ether'), 'Rend 15 PM'], () => [coins(10 + fl * 2), 'Pour la Halte et ta maison'], () => [give('bois', 2), 'Matériau']]),
   fl => pick([() => [give('super', 2), 'Soigne 60 PV'], () => [give('ether', 2), 'Rend 15 PM'], () => [give('grande', 2), 'Capture deux fois mieux'], () => [coins(30 + fl * 4), 'Une bourse bien pleine'], () => [give('pierre', 2), 'Matériau']]),
   fl => pick([() => [give('mega'), 'Soigne 150 PV'], () => [give('grand_ether'), 'Rend tous les PM'], () => [give('lant_argent', 2), 'Capture 3 fois mieux'], () => [give('eclat'), '+1 niveau'], () => [give(pick(['vigueur', 'force', 'armure', 'vif'])), 'Boost permanent'], () => [give('gemme'), 'Matériau précieux']]),
-  fl => pick([() => perk('luck'), () => perk('xp'), () => perk('regen'), () => [coins(100 + fl * 10), 'Bourse dorée'], () => { allStats(4); return ['Cristal de force', `+4 dans toutes les stats de ${nm(lead())}`]; }, () => [give('eclat', 2), '+1 niveau chacun'], () => [give('lant_aube'), 'Capture 5 fois mieux']]),
+  fl => pick([() => perk('luck'), () => perk('xp'), () => perk('regen'), () => [coins(100 + fl * 10), 'Bourse dorée'], () => { allStats(4); return ['Cristal de force', `+4 dans toutes les stats de ${nm(lead())}`]; }, () => [give('eclat', 2), '+1 niveau chacun'], () => [give('lant_aube'), 'Capture 5 fois mieux'], () => [give('perle'), ITEMS.perle[1]]]),
   fl => pick([() => (give('imperial', 2), give('elixir'), ['Trousse impériale', '2 Potions impériales et un Élixir de vie']), () => [give('lant_aube', 2), 'Capture 5 fois mieux'], () => [give('eclat_grand'), '+3 niveaux'], () => [give('etoile', 2), 'Matériau rare'], () => (['vigueur', 'force', 'armure', 'vif'].forEach(k => give(k)), ['Coffret de boosts', 'Un de chaque boost permanent'])]),
   fl => pick([() => ['Brume dorée', '+2 niveaux à toute ton équipe', () => teamUp(2)], () => { allStats(8); return ['Couronne de brume', `+8 dans toutes les stats de ${nm(lead())}`]; }, () => { const m = poolMon(0, 2); return ['Un Écho rare', `${nm(m)} N.${m.lvl} sort du coffre`, () => joinTeam(m)]; }, () => [give('lant_ancienne'), 'Capture 8 fois mieux']]),
   fl => pick([() => ["Pluie d'étoiles", '+3 niveaux à toute ton équipe', () => teamUp(3)], () => { teamStats(6); return ['Bénédiction de la tour', '+6 dans toutes les stats de toute ton équipe']; }, () => { const m = poolMon(5, 3); return ['Un Écho des hauteurs', `${nm(m)} N.${m.lvl}, venu de plus haut dans la tour`, () => joinTeam(m)]; }, () => [give('cristal'), 'Matériau légendaire']]),
@@ -214,12 +217,12 @@ function floorBuildings(fl, R) {
 function drawSign(o) {
   const fs = 8 * Math.max(1, Math.round(5.2 * Z / 8)); g.font = `${fs}px ${FONT}`; const cx = (o.x * 16) * Z - cam.x + (g.measureText(o.label).width + fs * 1.4) / 2 - 6 * Z, top = ((o.y + o.h) * 16 + 4) * Z - cam.y - 5 * Z;
   g.font = `${fs}px ${FONT}`; const w = g.measureText(o.label).width + fs * 1.4, h = fs * 1.6;
-  // le panneau ne cache jamais la porte : il se met à côté, et une flèche dorée montre l'entrée quand on approche
+  // le panneau ne cache jamais la porte : il se met à côté, et une flèche claire montre l'entrée quand on approche
   let cx0 = cx;
   if (o.door) {
     const dx = (o.x + o.door[0]) * 16 * Z - cam.x, dy = (o.y + o.door[1]) * 16 * Z - cam.y, T = 16 * Z;
     cx0 = o.door[0] >= o.w / 2 ? dx - 2 * Z - w / 2 : dx + T + 2 * Z + w / 2;
-    if (Math.abs(o.x + o.door[0] - P.x) + Math.abs(o.y + o.door[1] - P.y) <= 5) { const by = dy - 7 * Z + Math.round(Math.sin(tick / 8) * 1.5) * Z, ax = dx + T / 2; g.fillStyle = '#3a2410'; g.beginPath(); g.moveTo(ax - 5 * Z, by - 5 * Z); g.lineTo(ax + 5 * Z, by - 5 * Z); g.lineTo(ax, by + Z); g.fill(); g.fillStyle = '#f3c64a'; g.beginPath(); g.moveTo(ax - 3.5 * Z, by - 4 * Z); g.lineTo(ax + 3.5 * Z, by - 4 * Z); g.lineTo(ax, by - .5 * Z); g.fill(); }
+    if (Math.abs(o.x + o.door[0] - P.x) + Math.abs(o.y + o.door[1] - P.y) <= 5) { const by = dy - 7 * Z + Math.round(Math.sin(tick / 8) * 1.5) * Z, ax = dx + T / 2; g.fillStyle = '#3a2410'; g.beginPath(); g.moveTo(ax - 5 * Z, by - 5 * Z); g.lineTo(ax + 5 * Z, by - 5 * Z); g.lineTo(ax, by + Z); g.fill(); g.fillStyle = '#7fe7d2'; g.beginPath(); g.moveTo(ax - 3.5 * Z, by - 4 * Z); g.lineTo(ax + 3.5 * Z, by - 4 * Z); g.lineTo(ax, by - .5 * Z); g.fill(); }
   }
   const x = Math.round(cx0 - w / 2), y = Math.round(top - h);
   g.fillStyle = '#3a2410'; g.fillRect(x + w * .2 - Z, y + h, Z * 2, 5 * Z); g.fillRect(x + w * .8 - Z, y + h, Z * 2, 5 * Z);
@@ -249,7 +252,7 @@ async function restRoom() {
   await say('Tes Échos se réveillent en pleine forme. PV et PM au maximum !');
 }
 async function wanderShop() {
-  const pool = [['mega', 180], ['grand_ether', 200], ['lant_argent', 320], ['lant_aube', 650], ['eclat_grand', 900], ['imperial', 420], ['vigueur', 380], ['force', 380], ['armure', 380], ['vif', 380], ['the_brume', 260], ['elixir', 1100]];
+  const pool = [['mega', 180], ['grand_ether', 200], ['lant_argent', 320], ['lant_aube', 650], ['eclat_grand', 900], ['imperial', 420], ['vigueur', 380], ['force', 380], ['armure', 380], ['vif', 380], ['perle', 1500], ['the_brume', 260], ['elixir', 1100]];
   const R = rng(save.dun.seed + 7), wares = pool.filter(() => R() < .45).slice(0, 5);
   await say("Marchand ambulant : Je ne reste jamais longtemps au même étage. Profites-en, et je rachète tes matériaux.", 900);
   while (true) {

@@ -29,6 +29,22 @@ function pixSvg(rows, cols = {}) {
   return `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
 }
 
+// icônes des cartes, dessinées à l'échelle entière pour rester nettes
+const MAPIC = {
+  portal: ICONS.portal, chest: ICONS.chest,
+  gate: ['kkkkkkkkkk', 'krrrkkrrrk', 'krrrpprrrk', 'krrrpprrrk', 'krpppppprk', 'krrrpprrrk', 'krrrpprrrk', '.krrpprrk.', '..krrrrk..', '...kkkk...'],
+  door: ['..kkkkkk..', '.kyyyyyyk.', '.kyddddyk.', '.kyddddyk.', '.kyddddyk.', '.kyddpdyk.', '.kyddddyk.', '.kyddddyk.', '.kyddddyk.', '.kkkkkkkk.'],
+  echo: ['.k......k.', 'krk....krk', 'krrkkkkrrk', 'krrrrrrrrk', 'krpkrrpkrk', 'krrrrrrrrk', 'krrkkkkrrk', '.krrrrrrk.', '..kkkkkk..', '..........'],
+  boss: ['k...kk...k', 'kykkyykkyk', 'kyyyyyyyyk', 'kkkkkkkkkk', 'krrrrrrrrk', 'kpkrrrrkpk', 'krrrrrrrrk', 'krkpkkpkrk', '.krrrrrrk.', '..kkkkkk..'],
+  npc: ['..........', '...kkkk...', '..kddddk..', '..kppppk..', '..kppppk..', '...kkkk...', '..kbbbbk..', '.kbbbbbbk.', '.kbbbbbbk.', '.kkkkkkkk.'],
+};
+const MAPICC = {};
+function mapIcon(x, k, cx, cy, s = 1) {
+  const c = MAPICC[k] ||= (() => { const c = mkCanvas(10, 10); drawGrid(c.getContext('2d'), MAPIC[k], 0, 0); return c; })();
+  x.imageSmoothingEnabled = false; x.drawImage(c, Math.round(cx - 5 * s), Math.round(cy - 5 * s), 10 * s, 10 * s);
+}
+const mobIcon = o => o.boss ? 'boss' : o.gate ? 'gate' : 'echo';
+
 // ---------- réglages (son, vitesse du texte, touches)
 const SET_KEY = 'echos_reglages';
 const DEFBINDS = { up: 'z', down: 's', left: 'q', right: 'd', a: ' ', b: 'x', run: 'Shift', w_quest: 'j', w_team: 'e', w_bag: 'i', w_rec: 'r', w_set: 'o', w_son: 'm' };
@@ -37,7 +53,7 @@ const BASEKEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRig
 const SPEEDS = [['Lente', .7], ['Normale', 1.4], ['Rapide', 2.8], ['Instantanée', 999]];
 const SET = Object.assign({ vm: 80, vs: 80, speed: 1.4, binds: {} }, (() => { try { return JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch { return {}; } })());
 SET.binds = Object.assign({}, DEFBINDS, SET.binds);
-const keyName = k => ({ ' ': 'Espace', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Shift: 'Maj', Enter: 'Entrée', Escape: 'Échap', Control: 'Ctrl', Tab: 'Tab', Backspace: 'Retour arr.' })[k] || (k.length === 1 ? k.toUpperCase() : k);
+const keyName = k => ({ ' ': 'Espace', ArrowUp: 'Haut', ArrowDown: 'Bas', ArrowLeft: 'Gauche', ArrowRight: 'Droite', Shift: 'Maj', Enter: 'Entrée', Escape: 'Échap', Control: 'Ctrl', Tab: 'Tab', Backspace: 'Retour arr.' })[k] || (k.length === 1 ? k.toUpperCase() : k);
 function applySettings() {
   for (const k in KEYMAP) delete KEYMAP[k];
   Object.assign(KEYMAP, BASEKEYS);
@@ -60,7 +76,7 @@ function openSettings() {
       <div class="speeds">${SPEEDS.map(([n, v]) => `<button class="btn ${SET.speed === v ? 'sel' : ''}" data-sp="${v}">${n}</button>`).join('')}</div>
       <h3>Graphismes</h3>
       <div class="speeds">${[['auto', 'Auto'], ['low', 'Petit PC'], ['mid', 'Moyen'], ['high', 'Gros PC']].map(([v, n]) => `<button class="btn ${GFX.pick === v ? 'sel' : ''}" data-gfx="${v}">${n}</button>`).join('')}</div>
-      <p class="hint">${esc(NAV)} détecté, ${/swiftshader|llvmpipe|software|basic render|aucun/i.test(GPU) ? 'sans carte graphique active' : 'carte graphique active'}. Réglage utilisé : ${{ low: 'Petit PC', mid: 'Moyen', high: 'Gros PC' }[GFX.key]}.${GFX.key === 'low' ? ' Brume allégée, 30 images par seconde.' : ''}</p>
+      <p class="hint">${esc(NAV)} détecté, ${/swiftshader|llvmpipe|software|basic render|aucun/i.test(GPU) ? 'sans carte graphique active' : 'carte graphique active'}. Réglage utilisé : ${{ low: 'Petit PC', mid: 'Moyen', high: 'Gros PC' }[GFX.key]}.${{ low: ' Lumière et météo simples, sans reflets, 30 images par seconde.', mid: ' Lumière, ombres et reflets simples.', high: ' Tout est activé : reflets complets, premier plan, grain.' }[GFX.key]}</p>
       <h3>Tour</h3>
       <div class="srow"><span>Voir les autres joueurs dans les étages</span><button class="btn" data-a="coop">${SET.coop !== false ? 'Oui' : 'Non'}</button><b></b></div>
       <p class="hint">Vous partagez le plan de l'étage, pas les monstres ni les coffres. Prend effet au prochain étage.</p>
@@ -108,20 +124,20 @@ function questList() {
 function openQuests() {
   const b = openWin('Quêtes'), q = questList(), cur = q.main.findIndex(x => !x[1]);
   b.innerHTML = `<div class="quests"><div class="qnow"><small>En cours</small><p>${esc(goalText() || 'Rien pour l\'instant.')}</p></div>
-    <h3>L'histoire</h3>${q.main.map(([t, ok], i) => `<div class="qrow ${ok ? 'ok' : i === cur ? 'cur' : 'todo'}"><i class="qi">${pixSvg(ok ? ICONS.star : ICONS.stare)}</i><span>${i > cur && cur >= 0 && i > cur + 1 ? '???' : esc(t)}</span></div>`).join('')}
-    <h3>Les traces de ton père</h3><div class="qrow ${q.found === q.total ? 'ok' : 'cur'}"><i class="qi">${pixSvg(ICONS.lantern)}</i><span>${q.found} trouvée${q.found > 1 ? 's' : ''} sur ${q.total}, cachées dans les étages</span></div></div>`;
+    <h3>L'histoire</h3>${q.main.map(([t, ok], i) => `<div class="qrow ${ok ? 'ok' : i === cur ? 'cur' : 'todo'}"><i class="qi">${ico(ok ? 'ok' : i === cur ? 'lamp' : 'todo')}</i><span>${i > cur && cur >= 0 && i > cur + 1 ? '???' : esc(t)}</span></div>`).join('')}
+    <h3>Les traces de ton père</h3><div class="qrow ${q.found === q.total ? 'ok' : 'cur'}"><i class="qi">${ico('lamp')}</i><span>${q.found} trouvée${q.found > 1 ? 's' : ''} sur ${q.total}, cachées dans les étages</span></div></div>`;
 }
 
 // ---------- menu latéral
 const SIDE = [['quest', 'Quêtes'], ['team', 'Équipe'], ['bag', 'Sac'], ['rec', 'Classement'], ['set', 'Réglages']];
 function renderSide() {
   const n = $('#side'); if (!n) return;
-  n.innerHTML = SIDE.map(([w, l]) => `<button class="btn ${w === 'quest' ? 'sq' : ''}" data-w="${w}" type="button"><i class="ic">${pixSvg(ICONS[w])}</i><span class="lb">${l}</span><kbd>${esc(keyName(SET.binds['w_' + w]))}</kbd>${w === 'quest' ? '<small class="qt"></small>' : ''}</button>`).join('');
+  n.innerHTML = SIDE.map(([w, l]) => `<button class="btn ${w === 'quest' ? 'sq' : ''}" data-w="${w}" type="button"><i class="ic">${ico(w)}</i><span class="lb">${l}</span><kbd>${esc(keyName(SET.binds['w_' + w]))}</kbd></button>`).join('');
   n.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { b.blur(); if (mode === 'world' && !lock) openInfo(b.dataset.w); });
   lastGoal = '';
 }
 let lastGoal = '';
-setInterval(() => { const q = $('#side .qt'), t = save?.team?.length ? goalText() : ''; if (q && t !== lastGoal) { lastGoal = t; q.textContent = t; } }, 500);
+setInterval(() => { const q = $('#goal .t'), t = save?.team?.length ? goalText() : ''; if (q && t !== lastGoal) { lastGoal = t; q.textContent = t; } }, 500);
 
 const _openInfoH = openInfo;
 openInfo = w => w === 'quest' ? openQuests() : w === 'set' ? openSettings() : _openInfoH(w);
@@ -139,12 +155,11 @@ updateHUD = function (force) {
   const perks = Object.entries(save.run || {}).map(([k, n]) => PERKS[k][0] + (n > 1 ? ' x' + n : '')).join(', ');
   const p = $('#party');
   p.innerHTML = `<div class="hcard" style="--rk:${col}">
-      <div class="ch"><span>Carte de chasseur</span><span class="no">N° ${cardNo(save.name)}</span></div>
-      <div class="cb"><canvas class="face" width="16" height="16"></canvas><div class="cn"><b>${esc(save.name)}</b><small>${rank}</small></div></div>
+      <div class="cb"><canvas class="face" width="16" height="16"></canvas><div class="cn"><b>${esc(save.name)}</b><small>${rank}, n° ${cardNo(save.name)}</small></div></div>
       <div class="cs"><div><small>Record</small><b>${best}</b></div><div><small>Capturés</small><b>${caught}</b></div><div><small>Pièces</small><b><img class="coin" src="img/items/good_penny.png" alt="">${save.coins || 0}</b></div></div>
       ${where ? `<div class="cw">${esc(where)}</div>` : ''}${perks ? `<div class="cw perk">${esc(perks)}</div>` : ''}
     </div>` +
-    save.team.map((m, i) => { const r = m.hp / stat(m, 'hp'); return `<div class="mon ${i ? '' : 'lead'} ${m.hp ? '' : 'ko'}" data-i="${i}" title="${m.hp ? 'Mettre en tête' : "K.O. : Plume d'aube, ou Soins (village, Veilleur, Halte)"}"><img src="${icon(m.id)}" alt=""><div class="g"><div class="l"><span>${esc(nm(m))}</span><span>N.${m.lvl}</span></div><div class="bar"><i style="width:${r * 100}%;background:${hpCol(r)}"></i></div></div></div>`; }).join('');
+    save.team.map((m, i) => { const r = m.hp / stat(m, 'hp'); return `<div class="mon ${i ? '' : 'lead'} ${m.hp ? '' : 'ko'}" data-i="${i}" title="${m.hp ? 'Mettre en tête' : "K.O. : Plume d'aube, ou Soins (village, Veilleur, Halte)"}"><img src="${icon(m.id)}" alt=""><div class="g"><div class="l"><span>${esc(nm(m))}</span><span>N.${m.lvl}</span></div><div class="pv"><div class="bar"><i style="width:${r * 100}%;background:${hpCol(r)}"></i></div><span>${m.hp ? `${m.hp}/${stat(m, 'hp')}` : 'K.O.'}</span></div></div></div>`; }).join('');
   const fc = p.querySelector('.face').getContext('2d'); fc.imageSmoothingEnabled = false; drawChar(fc, save.skin, 'down', 1, 0, -9, 1);
   p.querySelectorAll('.mon').forEach(el => el.onclick = () => { const i = +el.dataset.i; if (i && !lock && mode === 'world') { save.team.unshift(save.team.splice(i, 1)[0]); store(); updateHUD(true); } });
 };
@@ -153,9 +168,10 @@ applySettings();
 
 // icône devant certains choix de menu, d'après leur libellé
 const LABEL_ICONS = [[/^(Attaque|Combattre)/, 'sword'], [/^Sac$/, 'bag'], [/^Échos$/, 'team'], [/^Fuite|chasser/i, 'boot'], [/^Dormir/, 'bed'], [/^(Acheter|Vendre)/, 'coin'], [/[Ss]oign|[Rr]epos/, 'heart'], [/[ÉE]chang/, 'team'], [/^Ouvrir|coffre/i, 'chest'], [/[Pp]ortail|[ÉE]tage suivant|Monter/, 'portal']];
-const iconFor = label => { const m = LABEL_ICONS.find(([r]) => r.test(label || '')); return m ? `<i class="mic">${pixSvg(ICONS[m[1]])}</i>` : ''; };
+const iconFor = label => { const m = LABEL_ICONS.find(([r]) => r.test(label || '')); return m ? `<i class="mic">${ico(m[1])}</i>` : ''; };
 // légende de la minicarte en icônes
-(() => { const l = $('#mini .legend'); if (l) l.innerHTML = `<span><i class="dot" style="background:#6fe3c1"></i>Toi</span><span>${pixSvg(ICONS.portal)}Portail</span><span>${pixSvg(ICONS.chest)}Coffre</span><span><i class="dot" style="background:#c4503f"></i>Écho</span>`; })();
+const mapLegend = () => `<span><i class="dot" style="background:#7fe7d2"></i>Toi</span>` + [['portal', 'Portail'], ['chest', 'Coffre'], ['door', 'Porte'], ['echo', 'Écho'], ['gate', 'Passage'], ['boss', 'Gardien']].map(([k, t]) => `<span>${pixSvg(MAPIC[k])}${t}</span>`).join('');
+{ const l = $('#mini .legend'); if (l) l.innerHTML = mapLegend(); }
 
 // portail du monde : arche de pierre en pixel, cœur de brume qui tourne, lucioles qui montent
 function drawPortalPx(cx, cyBottom, T) {
@@ -207,7 +223,7 @@ function sceneDraw(c, sc, t) {
     room('plank', { 32: 'window', 112: 'wshelf' }); D('potion_shelf', 4, 4); D('bookshelf', 40, 4); D('crate', 4, 38); D('barrel', 20, 40); D('sack', 56, 40);
     npc(104, 4); for (let x = 80; x < 152; x += 16) D(x === 80 ? 'counter_l' : x === 144 ? 'counter_r' : 'counter_c', x, 38); drawGrid(c, ICONS.coin, 86, 32); drawGrid(c, ICONS.potion, 130, 31);
   } else if (sc.kind === 'stall') {
-    for (let x = 0; x < SW; x += 16) for (let y = 0; y < SH; y += 16) D('stone', x, y); R(0, 0, SW, SH, '#10182b55');
+    for (let x = 0; x < SW; x += 16) for (let y = 0; y < SH; y += 16) D('stone', x, y); R(0, 0, SW, SH, '#0d1b2255');
     D('lamp_post', 4, 8); D('stall_blue', 22, 6); npc(64, 8); D('stall_red', 90, 6); D('crate', 128, 36); D('sack', 142, 38); D('barrel', 128, 20);
   } else if (sc.kind === 'rest' || sc.kind === 'heal') {
     room('plank', { 0: 'window', 144: 'painting' }); D('candle_stand', 4, 14); D('cat_sleeping', 140, 40);
@@ -221,7 +237,7 @@ function sceneDraw(c, sc, t) {
     });
   } else if (sc.kind === 'trade') {
     room('checker', { 48: 'banner', 96: 'window' }); npc(12); D('plant_pot', 144, 6); D('wine_rack', 112, 0);
-    D('chair_right', 48, 32); D('table_long', 64, 32); D('chair_left', 96, 32); drawGrid(c, ICONS.team, 66, 26); drawGrid(c, ICONS.team, 84, 26, { l: '#d9b878' }); D('chest', 128, 38);
+    D('chair_right', 48, 32); D('table_long', 64, 32); D('chair_left', 96, 32); drawGrid(c, ICONS.team, 66, 26); drawGrid(c, ICONS.team, 84, 26, { l: '#c5b184' }); D('chest', 128, 38);
   } else if (sc.kind === 'tower') {
     for (let i = 0; i < 18; i++) R((i * 37) % SW, (i * 13) % 30, 1, 1, '#ece0c4');
     R(96, 0, 64, 38, '#3c3446'); for (let y = 2; y < 38; y += 5) for (let x = 96 + (y % 10 ? 0 : 4); x < SW; x += 9) R(x, y, 7, 4, '#4a4256');
@@ -247,7 +263,7 @@ function sceneDraw(c, sc, t) {
     D('candle_stand', 36, 10); D('candle_stand', 108, 10);
     for (let i = 0; i < 6; i++) { const z = ((t + i * 23) % 90) / 90; c.globalAlpha = 1 - z; R(60 + i * 8, 36 - z * 34, 1, 1, '#6fe3c1'); } c.globalAlpha = 1;
   }
-  c.fillStyle = '#10182b22'; c.fillRect(0, 0, SW, SH);
+  c.fillStyle = '#0d1b2222'; c.fillRect(0, 0, SW, SH);
 }
 function mountScene(host, sc) {
   const w = document.createElement('div'); w.className = 'scene-pix';

@@ -397,7 +397,7 @@ async function finalTrace() {
 }
 async function storyArrive(fl) {
   save.story ||= {};
-  if (fl === 1 && !save.story.tuto) { save.story.tuto = 1; await say("Regarde la carte en haut à droite. Le carré violet, c'est le portail qui mène plus haut. Les jaunes sont des coffres, les rouges des Échos."); await say("Sur les trois premiers étages, les Échos sont calmes. Profites-en pour ouvrir des coffres et gagner des niveaux."); }
+  if (fl === 1 && !save.story.tuto) { save.story.tuto = 1; await say("Regarde la carte en haut à droite. L'ovale violet, c'est le portail qui mène plus haut. Les coffres et les Échos y sont dessinés aussi."); await say("Sur les trois premiers étages, les Échos sont calmes. Profites-en pour ouvrir des coffres et gagner des niveaux."); }
   if (fl === CFG.ai.calmFloors + 1 && !save.story.chasse) { save.story.chasse = 1; await say("Quelque chose a changé dans l'air. À partir d'ici, les Échos te chassent. Un « ! » au-dessus d'eux : ils t'ont vu. Éloigne-toi, ils lâchent vite leur salle."); }
   if (fl === CFG.special.rescue && !save.flags.vasco) await say("Des cris d'Échos, quelque part vers le portail. Des cris de peur.");
   if (TRACES[fl] && !save.story['t' + fl]) { save.story['t' + fl] = 1; await traceScene(fl); }
@@ -410,7 +410,7 @@ async function rescueScene(n) {
   const list = NPCS.donjon, cages = DG.mobs.filter(o => o.caged);
   emote(n, 'dots', 1200); await sleep(900);
   list.splice(list.indexOf(n), 1); sfx('ok.ogg', .4);
-  await say('Tu ouvres les cages une par une.');
+  await say('Tu ouvres les cages une par une.'); gain('Échos libérés', 'aide');
   for (const o of cages) { o.caged = false; emote(o, '!', 900); hop(o); await sleep(250); }
   for (let s = 0; s < 6; s++) { for (const o of cages) { const d = Math.abs(o.x - P.x) + Math.abs(o.y - P.y) > 1 && bfsStep(o); if (d && mobFree(o.x + d[0], o.y + d[1])) { o.fx = o.x; o.fy = o.y; o.x += d[0]; o.y += d[1]; o.t = 0; } } await sleep(230); }
   for (let i = 0; i < 5; i++) { for (const o of cages) { hop(o); if (i % 2 === 0) emote(o, 'heart', 900); } if (i === 1) emote(P, 'heart', 2000); await sleep(380); }
@@ -438,7 +438,7 @@ async function helpScene() {
   await evolutions(); closeBattle();
   if (r === 'lose') return dunLose();
   const i = DG.mobs.indexOf(mob); if (i >= 0) DG.mobs.splice(i, 1);
-  emote(vic, 'heart', 1800);
+  emote(vic, 'heart', 1800); gain(`Tu as aidé ${vic.name}`, 'aide');
   await say(`${vic.name} : Merci... Sans toi, j'y passais. Prends ça, ça m'a sauvé plus d'une fois.`);
   await say(`Tu reçois : ${give('cloche')} et ${give(pick(['mega', 'grand_ether', 'lant_argent', 'eclat']))}.`);
   bye();
@@ -595,6 +595,8 @@ NPCS.nuit = [
 ];
 for (const n of NPCS.nuit) FACES[n.name] = n.skin;
 const LAMPS = [[2, 8], [10, 8], [21, 8], [29, 8], [14, 12], [17, 12], [14, 16], [17, 16], [9, 11], [22, 11]];
+for (const p of LAMPS) MAPS.nuit.block.add(p + ''); // le pied du lampadaire bloque sa case
+function drawLamp([x, y]) { const X = Math.round((x * 16 + 7) * Z - cam.x), Y = Math.round((y * 16 - 5) * Z - cam.y); g.fillStyle = '#1a1620'; g.fillRect(X, Y + 4 * Z, 2 * Z, 14 * Z); g.fillRect(X - Z, Y + 17 * Z, 4 * Z, Z); }
 
 async function cafe() {
   await say("Barman Ozan : Bienvenue au Café de la Lune. Ici on ne parle pas de la tour. Enfin, on essaie.");
@@ -745,14 +747,12 @@ function storyTick() {
   }
   if (DG && save?.map === 'donjon' && DG.fl === CFG.special.horreur && mode === 'world' && !lock) {
     if (tick % 1100 === 500 && Math.random() < .7) caption(pick(['Tu as entendu ton nom ?', 'Quelque chose marche derrière toi.', "Ce rocher n'était pas là tout à l'heure.", 'Ne te retourne pas.', 'Il fait froid, tout à coup.']), 2200);
-    const near = DG.mobs.some(o => o.ghost && Math.abs(o.x - P.x) + Math.abs(o.y - P.y) < 6);
-    if (near && tick % 55 === 0) { tone(55, .09, 'sine', .14); setTimeout(() => tone(50, .09, 'sine', .1), 180); }
     if (!CS.phantom && tick % 900 === 300) {
       const t = [[6, 0], [-6, 0], [0, 5], [0, -5], [5, 4], [-5, -4]].map(([a, b]) => [P.x + a, P.y + b]).find(([x, y]) => walkable(x, y));
       if (t) CS.phantom = { x: t[0], y: t[1], until: tick + 260 };
     }
     if (CS.phantom && (tick > CS.phantom.until || Math.abs(CS.phantom.x - P.x) + Math.abs(CS.phantom.y - P.y) < 4)) { CS.phantom = null; tone(880, .05, 'sine', .04); }
-    if (Math.random() < .0009) { cv.style.filter = 'brightness(.35) contrast(1.4)'; setTimeout(() => cv.style.filter = '', 90); }
+    if (Math.random() < .0009) { gresil(300); }
   } else CS.phantom = null;
 }
 
@@ -767,10 +767,10 @@ function storyDraw() {
     g.fillStyle = 'rgba(12,14,48,.52)'; g.fillRect(0, 0, W, H);
     g.globalCompositeOperation = 'lighter';
     const glow = (x, y, r, col) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
-    for (const [x, y] of LAMPS) glow(sx(x * 16 + 8), sy(y * 16 - 6), T * 2.4 * (1 + Math.sin(tick / 30 + x) * .03), 'rgba(255,180,90,.33)');
+    for (const [x, y] of LAMPS) glow(sx(x * 16 + 8), sy(y * 16 - 3), T * 2.4 * (1 + Math.sin(tick / 30 + x) * .03), 'rgba(255,180,90,.33)');
     for (const o of MAPS.nuit.objs) glow(sx(o.x * 16 + 40), sy((o.y + 4) * 16), T * 2.2, 'rgba(255,200,120,.22)');
     g.globalCompositeOperation = 'source-over';
-    for (const [x, y] of LAMPS) { const X = sx(x * 16 + 7), Y = sy(y * 16 - 16); g.fillStyle = '#1a1620'; g.fillRect(X, Y + 4 * Z, 2 * Z, 14 * Z); g.fillRect(X - Z, Y + 17 * Z, 4 * Z, Z); g.fillStyle = '#ffd27a'; g.fillRect(X - Z, Y, 4 * Z, 4 * Z); g.fillStyle = '#fff4c8'; g.fillRect(X, Y + Z, 2 * Z, 2 * Z); }
+    for (const [x, y] of LAMPS) { const X = sx(x * 16 + 7), Y = sy(y * 16 - 5); g.fillStyle = '#ffd27a'; g.fillRect(X - Z, Y, 4 * Z, 4 * Z); g.fillStyle = '#fff4c8'; g.fillRect(X, Y + Z, 2 * Z, 2 * Z); }
     const [px, py] = NUIT_PORTAL, k = (Math.sin(tick / 15) + 1) / 2, cx = sx(px * 16 + 8), cy = sy(py * 16 + 8), el = (r, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(cx, cy, r, r * .7, 0, 0, 7); g.fill(); };
     el(T * .62, `rgba(150,110,255,${.3 + k * .3})`); el(T * .46, '#2a1850'); el(T * (.12 + k * .22), '#b9a0ff');
   }
@@ -819,7 +819,7 @@ function drawGroundFast(m, x0, y0, x1, y1, T, wf) {
 function goalText() {
   if (!save?.team?.length) return '';
   const fl = save.flags || {};
-  if (save.map === 'donjon' && DG) return 'Étage ' + (save.dun?.fl || DG.fl) + ' : trouve le portail (carré violet sur la carte)';
+  if (save.map === 'donjon' && DG) return 'Étage ' + (save.dun?.fl || DG.fl) + ' : trouve le portail';
   if (save.map === 'nuit') return 'Le portail mène à l\'étage 31';
   if (save.team.length + (save.box || []).length < 2 && !fl.lina) return 'Attrape un Écho dans les herbes de la Route 1 (au nord)';
   if (!fl.lina) return 'Bats la pêcheuse Lina sur la Route 1';

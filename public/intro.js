@@ -1,7 +1,7 @@
-// Échos d'Aubrume : intro jouable dans le moteur (l'étang, la lanterne, les lucioles, le départ d'Aldric, dix ans plus tard).
+// Échos d'Aubrume : intro jouable dans le moteur (rituel de la lanterne, carte et coffre, combat avec Aldric, son départ, dix ans plus tard).
 // Tout passe par les cartes, sprites, dialogues et la caméra du jeu. Rien n'est sauvegardé ni envoyé au réseau pendant l'intro.
 
-const INTRO = { on: false, skip: false, replay: false, lights: [], flies: [], season: null, hint: null, gift: false, silence: false };
+const INTRO = { on: false, skip: false, replay: false, lights: [], flies: [], season: null, hint: null, gift: false, silence: false, marks: [], tut: null, fight: null };
 const INTRO_SKIP = { skip: true };
 
 // ---------- son : motif d'Aldric (4 notes de boîte à musique) et ambiance, tout en Web Audio
@@ -15,11 +15,11 @@ function introAudio() {
   } catch { return null; }
 }
 // les 4 notes d'Aldric : à réutiliser pour ses lettres, la fausse fin et la vraie fin
-function aldricMotif(slow = 1, vol = .22) {
+function aldricMotif(slow = 1, vol = .22, off = []) { // off : fausses notes, en demi-tons
   const A = introAudio(); if (!A) return 0;
   const notes = [69, 72, 76, 74], step = .55 * slow;
   notes.forEach((m, i) => {
-    const t = A.currentTime + .05 + i * step, f = 440 * 2 ** ((m - 69) / 12);
+    const t = A.currentTime + .05 + i * step, f = 440 * 2 ** ((m + (off[i] || 0) - 69) / 12);
     for (const [mul, v] of [[1, 1], [2.01, .35], [4.02, .12]]) {
       const o = A.createOscillator(), g = A.createGain(); o.type = 'sine'; o.frequency.value = f * mul;
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v, t + .006); g.gain.exponentialRampToValueAtTime(.0004, t + 1.6 * slow);
@@ -53,7 +53,7 @@ function introBlip(kind) {
 }
 
 // ---------- outils : tout ce qui attend peut être coupé par « Passer »
-const iwait = async p => { await Promise.race([p, INTRO.skipP]); if (INTRO.skip) throw INTRO_SKIP; };
+const iwait = async p => { const v = await Promise.race([p, INTRO.skipP]); if (INTRO.skip) throw INTRO_SKIP; return v; };
 const isay = t => iwait(say(t));
 const isleep = ms => iwait(sleep(ms));
 const iwalk = (a, pts, spd) => iwait(walk(a, pts, spd));
@@ -65,6 +65,125 @@ function ihint(t) {
   INTRO.hint.textContent = t || ''; INTRO.hint.classList.toggle('show', !!t);
 }
 const near1 = (a, x, y) => Math.abs(a.x - x) + Math.abs(a.y - y) <= 1;
+
+// ---------- musique de l'intro : composée ici, elle remplace toutes les musiques du jeu tant que INTRO.on
+// ch = accord par mesure, mel = 8 croches par mesure (0 = silence). Tout tourne autour des 4 notes d'Aldric : la do mi ré.
+const ISCORE = {
+  etang: { bpm: 66, pad: .05, arp: 0, box: .11, ch: [[45, 60, 64], [41, 57, 60], [48, 55, 64], [43, 59, 62]], mel: [[69, 0, 72, 0, 76, 0, 74, 0], [72, 0, 0, 0, 69, 0, 0, 0], [67, 0, 72, 0, 76, 0, 79, 0], [74, 0, 0, 0, 71, 0, 0, 0]] },
+  jeu: { bpm: 104, pad: .025, arp: .05, box: .09, bass: .09, ch: [[41, 57, 60], [48, 55, 64], [50, 57, 65], [43, 59, 62]], mel: [[69, 72, 76, 74, 0, 72, 69, 0], [67, 0, 72, 0, 76, 0, 0, 0], [77, 76, 74, 72, 0, 74, 69, 0], [71, 0, 74, 0, 67, 0, 0, 0]] },
+  lutte: { bpm: 132, pad: .02, arp: .045, box: .08, bass: .13, drum: 1, ch: [[45, 60, 64], [45, 60, 64], [41, 57, 60], [43, 59, 62]], mel: [[69, 0, 72, 76, 0, 74, 72, 0], [69, 69, 0, 72, 74, 0, 76, 0], [77, 0, 76, 74, 0, 72, 69, 0], [71, 0, 74, 0, 79, 0, 74, 0]] },
+  ombre: { bpm: 54, pad: .11, arp: 0, box: .03, ch: [[33, 40, 46], [33, 41, 45]], mel: [[0, 0, 0, 0, 57, 0, 0, 0], [0, 0, 58, 0, 0, 0, 0, 0]] },
+  foyer: { bpm: 72, pad: .05, arp: .03, box: .09, ch: [[41, 57, 60], [43, 59, 62], [45, 60, 64], [48, 55, 64]], mel: [[69, 0, 72, 0, 76, 0, 74, 0], [74, 0, 0, 71, 67, 0, 0, 0], [72, 0, 76, 0, 81, 0, 79, 0], [76, 0, 0, 0, 72, 0, 0, 0]] },
+  depart: { bpm: 50, pad: .06, arp: 0, box: .1, ch: [[45, 60, 64], [41, 57, 60], [38, 57, 65], [40, 59, 64]], mel: [[69, 0, 0, 0, 72, 0, 0, 0], [76, 0, 0, 0, 74, 0, 0, 0], [72, 0, 0, 0, 69, 0, 0, 0], [71, 0, 0, 0, 0, 0, 0, 0]] },
+};
+const IM = { n: null, iv: 0, bus: null, step: 0, at: 0 };
+function introMusic(n, out = .6) {
+  if (IM.n === n) return; IM.n = n; clearInterval(IM.iv);
+  const old = IM.bus; IM.bus = null;
+  if (old) { try { old.gain.setTargetAtTime(0, ISND.ac.currentTime, out); } catch {} setTimeout(() => old.disconnect(), out * 6000); }
+  if (!n) return;
+  IM.step = 0; IM.at = 0; IM.iv = setInterval(introTick, 90); introTick();
+}
+function inote(t, m, d, v, kind) {
+  const A = ISND.ac; m += (Math.random() - .5) * 1.5 * (IM.warp || 0); // fausse fin : la musique se désaccorde
+  for (const [mul, a] of kind === 'box' ? [[1, 1], [2.01, .3], [4.02, .1]] : [[1, 1]]) {
+    const o = A.createOscillator(), g = A.createGain(), f = A.createBiquadFilter(); o.type = kind === 'box' ? 'sine' : 'triangle'; o.frequency.value = 440 * 2 ** ((m - 69) / 12) * mul * (IM.bend || 1);
+    f.type = 'lowpass'; f.frequency.value = kind === 'pad' ? 800 : 3200; g.gain.setValueAtTime(0, t);
+    if (kind === 'pad') { g.gain.linearRampToValueAtTime(v, t + d * .35); g.gain.setValueAtTime(v, t + d * .7); g.gain.linearRampToValueAtTime(0, t + d * 1.15); d *= 1.15; }
+    else { g.gain.linearRampToValueAtTime(v * a, t + .008); g.gain.exponentialRampToValueAtTime(.0003, t + d); }
+    o.connect(f).connect(g).connect(IM.bus); o.start(t); o.stop(t + d + .03);
+  }
+}
+function introTick() {
+  if (!AUD.on) { if (IM.bus) { IM.bus.disconnect(); IM.bus = null; } return; }
+  const A = introAudio(), S = ISCORE[IM.n]; if (!A || !S || A.state !== 'running') return;
+  if (!IM.bus) { IM.bus = A.createGain(); IM.bus.gain.value = 0; IM.bus.gain.setTargetAtTime(1, A.currentTime, .5); IM.bus.connect(ISND.master); }
+  const q = 30 / S.bpm / (IM.slow || 1); if (IM.at < A.currentTime) IM.at = A.currentTime + .06;
+  while (IM.at < A.currentTime + .3) {
+    const s = IM.step % 8, bar = Math.floor(IM.step / 8), ch = S.ch[bar % S.ch.length], t = IM.at, n = S.mel[bar % S.mel.length][s];
+    if (s === 0) ch.forEach((m, i) => inote(t, m, q * 8, S.pad * (i ? .7 : 1), 'pad'));
+    if (S.arp) inote(t, ch[[0, 1, 2, 1, 0, 2, 1, 2][s]] + 12, q * 2, S.arp, 'arp');
+    if (S.bass && s % 2 === 0) inote(t, ch[0] + (s === 6 ? 7 : 0), q * 1.6, S.bass, 'arp');
+    if (S.drum && s % 2) inote(t, 31, .09, .12, 'arp');
+    if (n && bar > 0) inote(t, n, q * 5, S.box, 'box'); // une mesure d'accords seuls, puis la boîte à musique
+    IM.step++; IM.at += q;
+  }
+}
+// aucune musique du jeu pendant l'intro (le combat et les changements de carte en demandent une)
+const _musicI = music; music = n => INTRO.on ? _musicI(null) : _musicI(n);
+
+// ---------- touches affichées : celles du joueur, ou le doigt sur téléphone
+const ITOUCH = () => matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
+const iKey = k => keyName(SET.binds[k]);
+const iMove = () => ITOUCH() ? 'touche une case' : `${['up', 'left', 'down', 'right'].map(iKey).join('')}, flèches, ou clique sur une case`;
+
+// ---------- repères de l'intro : coffre jaune, Écho rouge, portail violet, porte. Visibles sur les cartes comme dans la tour.
+const introAt = (x, y) => INTRO.marks.find(m => m.x === x && m.y === y && m.solid);
+const _dunAtI = dunAt; dunAt = (x, y) => INTRO.on ? introAt(x, y) : _dunAtI(x, y);
+const _interactI = interact; interact = () => { if (!INTRO.on) return _interactI(); };
+const _miniI = drawMini; drawMini = force => {
+  const r = _miniI(force); if (!INTRO.on || !save?.team.length) return r;
+  const x = $('#mini canvas').getContext('2d'), b = tick % 40 < 20;
+  for (const m of INTRO.marks) if (!m.off) mapIcon(x, m.k, MINI.ox + (m.x + .5) * MINI.s, MINI.oy + (m.y + .5) * MINI.s, m.goal && b ? 1.4 : 1);
+  return r;
+};
+const _bigI = drawBig; drawBig = (c, pl) => {
+  _bigI(c, pl); if (!INTRO.on) return;
+  const S = BIG.z * 4, x = c.getContext('2d'); for (const m of INTRO.marks) if (!m.off) mapIcon(x, m.k, BIG.ox + (m.x + .5) * S, BIG.oy + (m.y + .5) * S, Math.max(2, Math.round(S * 1.5 / 10)) + (m.goal ? 1 : 0));
+};
+function introMarks() {
+  const T = 16 * Z, labels = [];
+  for (const m of INTRO.marks) {
+    if (m.off) continue;
+    const cx = m.x * T - cam.x + T / 2, by = m.y * T - cam.y + T;
+    if (m.goal) { const k = tick % 50 / 50; g.strokeStyle = `rgba(243,198,74,${1 - k})`; g.lineWidth = Z; g.beginPath(); g.ellipse(cx, by - T * .25, T * (.4 + k * .5), T * (.2 + k * .25), 0, 0, 7); g.stroke(); }
+    if (m.k === 'chest') drawChest(m, T); else if (m.k === 'portal') drawPortalPx(cx, by, T); else if (m.sp) { m.t = Math.min(2, m.t + .06); drawMob(m, labels, T); }
+    if (m.goal) { const y = by - T * (m.k === 'portal' ? 1.9 : m.k === 'door' ? 1.2 : m.sp ? 2.4 : 1.7) + Math.sin(tick / 10) * 2 * Z; g.fillStyle = '#0d1b22'; g.beginPath(); g.moveTo(cx - 6 * Z, y - 5 * Z); g.lineTo(cx + 6 * Z, y - 5 * Z); g.lineTo(cx, y + 3 * Z); g.fill(); g.fillStyle = '#f3c64a'; g.beginPath(); g.moveTo(cx - 4 * Z, y - 4 * Z); g.lineTo(cx + 4 * Z, y - 4 * Z); g.lineTo(cx, y + Z); g.fill(); }
+  }
+}
+const introMob = (sp, x, y, lvl) => ({ k: 'echo', sp, x, y, fx: x, fy: y, t: 1, face: 'left', lvl, nolabel: true, solid: 1 });
+
+// ---------- combat guidé : le vrai moteur, avec seulement le bon bouton allumé
+// chaque étape : say = ce que dit Aldric, allow = choix possibles dans l'ordre des menus
+const ITUTO = {
+  pierre: [
+    { say: ["Aldric : La barre verte, ses PV. À zéro, il tombe.", "Aldric : La bleue, les PM. Les grosses attaques en coûtent, chaque tour en rend un peu.", 'Aldric : Vas-y, attaque. Pour voir.'], allow: ['fight', 'flammeche'] },
+    { say: ["Aldric : Peu efficace, tu vois ? Le feu, la pierre s'en fiche.", "Aldric : L'eau, beaucoup moins. Change d'Écho. Ça prend ton tour, alors il va te taper."], allow: ['mons', 1] },
+    { say: ["Aldric : C'est écrit sur l'attaque : super efficace. Lis toujours avant de taper."], allow: ['fight', 'bulle'] },
+    { say: ['Aldric : Ondelin a mal. Ouvre le Sac et donne-lui une Potion.'], allow: ['bag', 'potion', 1] },
+    { say: ["Aldric : Maintenant, une Lanterne. Plus il est fatigué, mieux ça marche."], allow: ['bag', 'lanterne'] },
+  ],
+  ombre: [{ say: ['Aldric : Non. Pas lui. Il est beaucoup trop fort.', "Aldric : Fuir, c'est pas perdre. C'est rentrer. Appuie sur Fuite."], allow: ['run'] }],
+};
+const introTut = () => INTRO.on && B && INTRO.tut;
+const _sayI = say; say = (t, a) => INTRO.on && INTRO.skip ? Promise.resolve() : _sayI(introTut() ? t.replace(/ ! C'est un Écho.*$/, ' !') : t, a);
+const _menuI = menu; menu = (items, o) => _menuI(introTut() ? items.map(i => INTRO.tut.allow.includes(i.value) ? { ...i, cls: (i.cls || '') + ' ituto' } : { ...i, disabled: true }) : items, o);
+const _chooseI = chooseAction; chooseAction = async () => {
+  const T = introTut(); if (!T) return _chooseI();
+  const st = T.steps[Math.min(T.i, T.steps.length - 1)]; T.allow = st.allow;
+  if (!st.said) { for (const l of st.say) await isay(l); st.said = 1; }
+  return iwait(_chooseI());
+};
+const _turnI = runTurn; runTurn = async act => {
+  const T = introTut(); if (!T) return _turnI(act);
+  if (INTRO.skip) throw INTRO_SKIP;
+  if (act.kind === 'run') { await say('Tu prends la fuite !', 900); return 'run'; }
+  const r = await _turnI(act); T.i++; return r;
+};
+const _aiI = aiPick; aiPick = () => introTut() ? 'charge' : _aiI();
+const _catchI = catchChance; catchChance = (f, m) => introTut() ? 1 : _catchI(f, m);
+// personne ne tombe K.O. dans le tuto : un coup enlève un quart des PV, et l'Écho d'en face garde un peu de vie
+const _hitI = hitDmg; hitDmg = (d, side, type) => introTut() ? side === 'foe' ? Math.min(B.me.hp - 1, Math.round(stat(B.me, 'hp') * .28)) : Math.max(1, Math.min(Math.floor(d), B.foe.hp - Math.ceil(stat(B.foe, 'hp') * .25))) : _hitI(d, side, type);
+// Aldric et l'enfant restent debout à côté de l'Écho
+const _fxI = battleFx; battleFx = c => {
+  if (introTut()) { const t = tick - B.t0, x = Math.min(0, t * 5 - 160); drawChar(c, pereSkin(), 'right', 1, 4 + x, 178, 4); drawChar(c, save.skin, B.turns || t > 90 ? 'right' : 'up', 1, 58 + x, 212, 3); }
+  return _fxI(c);
+};
+async function introFight(id, lvl, kind, bgk) {
+  INTRO.tut = { i: 0, steps: ITUTO[kind].map(s => ({ ...s })), allow: [] }; ihint(''); document.body.classList.remove('imap');
+  INTRO.fight = battle({ wild: mkMon(id, lvl), bg: bgk }); INTRO.fight.catch(() => {});
+  await iwait(INTRO.fight); closeBattle(); INTRO.tut = INTRO.fight = null;
+}
 
 // ---------- la carte de l'intro : Cendrebourg sans panneaux ni portes, ni Échos sauvages
 function introMap() {
@@ -84,6 +203,7 @@ function lantern(x, y, lit, r = 1) {
 }
 function introDraw() {
   if (!INTRO.on) return;
+  introMarks();
   const T = 16 * Z, sx = px => px * Z - cam.x, sy = py => py * Z - cam.y, W = cv.width, H = cv.height;
   const se = INTRO.season;
   if (se) {
@@ -121,7 +241,7 @@ setInterval(() => { if (INTRO.on && P.moving && !INTRO.silence && Math.floor(P.p
 // ---------- pendant l'intro : pas de sauvegarde, pas de réseau, pas de fenêtres ni de chat
 const _storeI = store; store = function () { if (INTRO.on) return; return _storeI(); };
 const _netSendI = netSend; netSend = function (f) { if (INTRO.on) return; return _netSendI(f); };
-const _pressI = press; press = function (k) { if (INTRO.on && (k === 'enter' || k.startsWith('w_'))) { if (k !== 'enter') return; k = 'a'; } return _pressI(k); };
+const _pressI = press; press = function (k) { if (INTRO.on && k === 'w_map' && INTRO.mapOk) return _pressI(k); if (INTRO.on && (k === 'enter' || k.startsWith('w_'))) { if (k !== 'enter') return; k = 'a'; } return _pressI(k); };
 // une luciole qu'on attrape au clic (ou avec Espace quand elle passe tout près)
 addEventListener('pointerdown', e => {
   const f = INTRO.catch; if (!f) return;
@@ -136,7 +256,7 @@ addEventListener('keydown', e => {
 // ---------- la séquence
 async function introScene() {
   const prev = { mode, save, P: { ...P }, tint: CS.tint, lock }; lock = 0;
-  INTRO.on = true; INTRO.skip = false; INTRO.lights = []; INTRO.flies = []; INTRO.season = null; INTRO.silence = false; INTRO.catch = null;
+  INTRO.on = true; INTRO.skip = false; INTRO.lights = []; INTRO.flies = []; INTRO.season = null; INTRO.silence = false; INTRO.catch = null; INTRO.marks = []; INTRO.tut = INTRO.fight = null; INTRO.mapOk = 0;
   INTRO.skipP = new Promise(r => INTRO.skipRes = r);
   const btn = Object.assign(document.createElement('button'), { id: 'iskip', type: 'button', className: 'btn', textContent: 'Passer' });
   btn.onclick = () => {
@@ -148,102 +268,152 @@ async function introScene() {
   const map0 = introMap(), kidSkin = 'childactor';
   const pere = actor('Aldric', pereSkin(), 12, 11, 'left'), ysolde = actor('Ysolde', youngSkin('magician', 'ysolde_j', 'saturate(1.25) brightness(1.12)'), 6, 8, 'down');
   NPCS.intro = [pere]; ysolde.hidden = 1;
-  save = { name: '', skin: kidSkin, team: [mkMon(STARTERS[0], 1)], box: [], bag: {}, flags: {}, map: 'intro', x: 7, y: 14, dir: 'left', story: {}, home: {}, dex: {} };
+  save = { name: '', skin: kidSkin, team: [mkMon('braisille', 6), mkMon('ondelin', 6)], box: [], bag: { potion: 2, lanterne: 3 }, flags: { doorTip: 1 }, map: 'intro', x: 7, y: 14, dir: 'left', story: {}, home: {}, dex: {} };
   mode = 'world'; $('#hud').classList.add('hidden'); cine(true); music(null);
   try {
+    // suivre l'enfant, montrer un repère, attendre qu'il y arrive. Au bout d'un moment, Aldric lui prend la main.
+    const quest = async (hint, done, goal) => {
+      lock--; ihint(hint); let idle = performance.now(), last = P.x + ',' + P.y; const trail = [[P.x, P.y]];
+      while (P.moving || !done()) {
+        await isleep(60);
+        const k = P.x + ',' + P.y; if (k !== last) { last = k; idle = performance.now(); trail.push([P.x, P.y]); }
+        if (!pere.walking && trail.length > 2) { const [tx, ty] = trail.splice(0, trail.length - 2).pop(); pere.walking = 1; walk(pere, [[tx, ty]], 1.5).then(() => pere.walking = 0); }
+        if (performance.now() - idle > 20000 && !P.path?.length && !infoOpen()) { idle = performance.now(); P.path = findPath(...goal, true); }
+      }
+      lock++; ihint(''); P.path = P.goal = null; await untilOr(() => !pere.walking, 4000);
+      pere.dir = dirTo(Math.sign(P.x - pere.x), 0) || dirTo(0, Math.sign(P.y - pere.y)) || 'down';
+    };
+    const mark = m => { INTRO.marks.push(m); return m; }, next = m => { for (const q of INTRO.marks) q.goal = q === m; };
+    await Promise.all(['caillouche', 'musaraille', 'nocturne', 'braisille', 'ondelin'].map(loadMon));
+
     // 1. noir, l'eau, les lucioles, les 4 notes. L'étang au crépuscule.
     $('#fade').classList.add('on');
     place('intro', 7, 14, 'left'); music(null); lock++;
     CS.cam = [5, 13.5]; CS.tint = ['#2a1848', .42];
     INTRO.flies = Array.from({ length: 14 }, (_, i) => ({ x: 2 + Math.random() * 9, y: 11 + Math.random() * 5, t: Math.random() * 9, s: i * 2.3 }));
-    introAmbience(true); await isleep(1800);
-    await isleep(aldricMotif(1.15) * .6);
-    $('#fade').classList.remove('on'); await isleep(2400);
+    introAmbience(true); await isleep(1300);
+    await isleep(aldricMotif(1.15) * .7);
+    $('#fade').classList.remove('on'); introMusic('etang'); await isleep(1600);
     INTRO.lights.push({ who: pere, lit: false });
-    await iwalk(pere, [[9, 11]], .7); pere.dir = 'left'; await isleep(600);
-    // 2. l'enfant va jusqu'à Aldric
-    lock--; ihint('');
-    const t0 = performance.now(); let hinted = 0, came = 0;
-    while (!near1(P, pere.x, pere.y) || P.moving) {
-      await isleep(100);
-      if (!hinted && performance.now() - t0 > 5000) { hinted = 1; ihint('Va retrouver ton père : ZQSD, flèches ou clic.'); emote(pere, 'note', 1800); }
-      if (!came && performance.now() - t0 > 22000 && !P.moving) { came = 1; ihint(''); emote(pere, 'heart', 1400); P.path = findPath(pere.x, pere.y, true); } // il te fait signe et tu y vas, sans gronder
-    }
-    lock++; ihint(''); P.path = null;
+    await iwalk(pere, [[9, 11]], .9); pere.dir = 'left';
+
+    // 2. se déplacer : l'enfant va jusqu'à Aldric
+    emote(pere, 'note', 1800);
+    await quest(`Va voir ton père : ${iMove()}.`, () => near1(P, pere.x, pere.y), [9, 11]);
     pere.dir = dirTo(P.x - pere.x, P.y - pere.y) || 'down'; P.dir = dirTo(pere.x - P.x, pere.y - P.y) || 'up';
-    await isleep(400);
     await isay("Aldric : Tu l'as encore éteinte en courant, hein ?");
-    await isay('Enfant : Elle aime pas le vent, c\'est tout.');
-    emote(pere, 'note', 1200); await isleep(700);
-    introBlip('click'); INTRO.lights.push({ who: P, lit: true }); INTRO.lights[0].lit = true; sfx('menu.ogg', .2); await isleep(900);
-    // 3. marche côte à côte jusqu'à la maison, l'enfant tient la lanterne
-    await isay('Aldric : Allez. On rentre.');
-    lock--; CS.cam = null; ihint('Rentre à la maison, à droite du village.');
-    const homeX = 18, homeY = 8, trail = [[P.x, P.y]]; let said = 0, flyDone = 0, idle = performance.now(), lastPos = P.x + ',' + P.y;
-    INTRO.flies.forEach(f => f.goal = [homeX + (Math.random() - .5) * 3, homeY - 1 + Math.random()]);
-    while (!(P.x === homeX && P.y === homeY + 1) && !(Math.abs(P.x - homeX) <= 1 && P.y === homeY)) {
-      await isleep(60);
-      const k = P.x + ',' + P.y; if (k !== lastPos) { lastPos = k; idle = performance.now(); trail.push([P.x, P.y]); }
-      if (!pere.walking && trail.length > 2) { const [tx, ty] = trail.splice(0, trail.length - 2).pop(); pere.walking = 1; walk(pere, [[tx, ty]], 1.5).then(() => pere.walking = 0); }
-      if (!said && P.x >= 11) { said = 1; lock++; await isay('Aldric : Si un jour tu te perds, suis les lucioles.'); await isay('Aldric : Elles rentrent toujours à la maison.'); lock--; }
-      // 4. une luciole se pose presque dans tes mains
-      if (said && !flyDone && P.x >= 13) {
-        flyDone = 1; lock++; ihint('');
-        const f = { x: P.x + 1.6, y: P.y - 1.8, t: 0, s: 1, big: true, goal: [P.x + .3, P.y - .9] }; INTRO.flies.push(f);
-        emote(pere, '!', 900); await isay("Aldric : Regarde, celle-là. Essaie, doucement."); INTRO.catch = f; INTRO.caught = 0;
-        ihint('Clique sur la luciole quand elle passe près de toi (ou Espace).');
-        const ok = await untilOr(() => INTRO.caught, 12000); INTRO.catch = null; ihint('');
-        f.goal = null; f.x = P.x + .1; f.y = P.y - .6; introBlip('fly');
-        if (!ok) await isay("Enfant : Oh... elle s'est posée toute seule.");
-        CS.cam = [P.x + .5, P.y + 3.5]; // l'enfant reste visible au-dessus du choix
-        const c = await iwait(menu([{ label: 'La relâcher', value: 1, cls: 'center' }, { label: 'La garder un peu', value: 2, cls: 'center' }], { cols: 2, title: 'La luciole' }));
-        if (c === 2) { emote(P, 'heart', 2600); await isleep(3000); }
-        f.goal = [homeX, homeY - 2]; introBlip('fly');
-        await isay("Aldric : On garde pas ce qui éclaire. On le remercie, et on le laisse partir.");
-        CS.cam = null;
-        lock--; ihint('');
-      }
-      if (performance.now() - idle > 25000 && !P.path) { idle = performance.now(); ihint(''); P.path = findPath(homeX, homeY + 1, false); } // il te prend la main
-      else if (performance.now() - idle > 6000 && !INTRO.hint?.textContent && !P.path) ihint('La maison est à droite, après le chemin.');
-    }
-    // 5. devant la maison, Ysolde appelle depuis sa porte
-    lock++; ihint(''); P.path = null; await untilOr(() => !P.moving && !pere.walking, 4000); // une seule marche à la fois pour Aldric
-    if (!near1(pere, P.x, P.y)) { pere.walking = 1; await iwalk(pere, [[P.x - 1, P.y]], 1.2); pere.walking = 0; }
-    pere.dir = dirTo(P.x - pere.x, P.y - pere.y) || 'right'; P.dir = dirTo(pere.x - P.x, pere.y - P.y) || 'left';
+    await isay("Enfant : Elle aime pas le vent, c'est tout.");
+
+    // 3. le rituel du soir : une luciole, une phrase, une promesse
+    await isay('Aldric : Alors on fait comme tous les soirs. Ouvre ta lanterne, et appelle une luciole.');
+    CS.cam = [P.x + .5, P.y + 1];
+    const f = { x: P.x + 2.2, y: P.y - 2.2, t: 0, s: 1, big: true, goal: [P.x + .3, P.y - .9] }; INTRO.flies.push(f);
+    INTRO.catch = f; INTRO.caught = 0; ihint(ITOUCH() ? 'Touche la grosse luciole.' : `Clique sur la grosse luciole, ou ${iKey('a')} quand elle est tout près.`);
+    const ok = await untilOr(() => INTRO.caught, 12000); INTRO.catch = null; ihint('');
+    f.goal = null; f.x = P.x + .3; f.y = P.y - .3; introBlip('fly'); await isleep(500);
+    introBlip('click'); INTRO.lights.push({ who: P, lit: true }); INTRO.lights[0].lit = true; sfx('menu.ogg', .2); emote(P, 'heart', 1500);
+    if (!ok) await isay("Enfant : Oh. Elle est venue toute seule.");
+    await isay('Aldric : Et on dit quoi ?');
+    CS.cam = [P.x + .5, P.y + 3.5]; // l'enfant reste visible au-dessus du choix
+    const c = await iwait(menu([{ label: "Tant qu'elle brille, on rentre.", value: 1, cls: 'center' }, { label: 'Dis-le avec moi.', value: 2, cls: 'center' }], { cols: 1, title: 'La promesse' }));
+    CS.cam = [P.x + .5, P.y + 1];
+    if (c === 2) await isay("Aldric et toi : Tant qu'elle brille, on rentre."); else await isay('Aldric : On rentre. Toujours. Promis.');
+    f.goal = [18, 5]; introBlip('fly');
+    await isay("Aldric : Laisse-la filer, maintenant. Elle t'a prêté sa lumière, c'est déjà beaucoup.");
+    CS.cam = null;
+
+    // 4. la carte : jaune, rouge, violet
+    introMusic('jeu');
+    const chest = mark({ k: 'chest', x: 17, y: 13, sz: 0, solid: 1 }), rat = mark(introMob('musaraille', 16, 13, 2)), rock = mark(introMob('caillouche', 14, 11, 3)), gate = mark({ k: 'portal', x: 12, y: 1, solid: 1 }), door = mark({ k: 'door', x: 18, y: 7 });
+    document.body.classList.add('imap'); drawMini(true);
+    await isay('Aldric : Ta petite carte, en haut à droite. Jaune, un coffre. Rouge, un Écho. Violet, un portail.');
+    INTRO.mapOk = 1; lock--; ihint(ITOUCH() ? 'Touche la petite carte pour voir la grande.' : `Appuie sur ${iKey('w_map')} ou clique sur la petite carte pour voir la grande.`);
+    if (!await untilOr(infoOpen, 15000)) openBigMap();
+    lock++; ihint(ITOUCH() ? 'Ferme avec la croix quand tu as repéré le coffre.' : `Repère le coffre, puis ferme avec ${iKey('b')} ou la croix.`);
+    if (!await untilOr(() => !infoOpen(), 25000)) closeWin();
+    next(chest); await isay("Aldric : J'ai rien caché dans le coffre jaune. Alors va pas voir.");
+    await quest('Objectif : le coffre jaune. La flèche le montre.', () => near1(P, 16, 13) || near1(P, 17, 13), [16, 13]);
+
+    // 5. chasser un Écho, ouvrir un coffre
+    rat.alert = tick; await isay('Aldric : Elle croit que le coffre est à elle. Chasse-la : tape du pied.');
+    await iwait(menu([{ label: 'Taper du pied', value: 1, cls: 'gold center' }], { cols: 1, title: 'Une Musaraille garde le coffre' }));
+    sfx('kick.ogg', .4); emote(P, '!', 700); await isleep(250);
+    for (const [x, y] of [[16, 14], [17, 15], [19, 15], [21, 15]]) { hop(rat); rat.x = x; rat.y = y; rat.face = 'right'; await isleep(230); }
+    rat.off = 1; rat.solid = 0;
+    await isay("Aldric : Ha ! Même moi j'ai sursauté.");
+    if (!near1(P, 17, 13)) { lock--; P.path = findPath(17, 13, true); await untilOr(() => near1(P, 17, 13) && !P.moving, 4000); lock++; P.path = null; }
+    P.dir = dirTo(17 - P.x, 13 - P.y) || P.dir; sfx('menu.ogg', .35); chest.off = 1; chest.solid = 0; emote(P, '!', 900);
+    await isay('Deux Potions et trois Lanternes vides. Et un bonbon un peu collant.');
+    await isay("Enfant : C'est toi qui les as mises !");
+    await isay("Aldric : Moi ? Jamais. C'est le coffre.");
+
+    // 6. premier combat, Aldric à côté
+    next(rock); await isay("Aldric : Le rouge, c'est un Écho. Va lui dire bonjour, si tu veux. Je reste à côté.");
+    await quest("Objectif : l'Écho rouge.", () => near1(P, rock.x, rock.y), [rock.x, rock.y]);
+    P.dir = dirTo(rock.x - P.x, rock.y - P.y) || P.dir; rock.alert = tick;
+    await isay('Enfant : Il va me mordre ?');
+    await isay("Aldric : C'est un caillou. Tiens, prends Braisille et Ondelin. Ils t'aiment bien.");
+    introMusic('lutte'); await introFight('caillouche', 3, 'pierre', 'grass');
+    rock.off = 1; rock.solid = 0; introMusic('jeu'); emote(P, 'heart', 1800); await isleep(700);
+    await isay('Aldric : Ton premier ! Tu as ri plus fort que lui.');
+    await isay("Aldric : On le laissera rentrer demain. Lui aussi, quelqu'un l'attend.");
+
+    // 7. quelque chose sort de la brume. Il faut fuir, et Aldric fait semblant de rien.
+    introMusic(null, .2); CS.tint = ['#120c28', .6]; INTRO.flies.forEach(q => q.goal = [18, 5]); await isleep(900);
+    introMusic('ombre'); const big = mark(introMob('nocturne', P.x, P.y - 3, 40)); big.solid = 0; big.alert = tick; P.dir = 'up'; pere.dir = 'up'; emote(P, '!', 1000); sfx('Growl1.wav', .35); await isleep(900);
+    await introFight('nocturne', 40, 'ombre', 'night_forest');
+    big.off = 1; CS.tint = ['#2a1848', .42]; introMusic('foyer'); emote(pere, 'note', 1500); await isleep(500);
+    await isay('Aldric : Ha ha ! Tu as vu ses oreilles ?');
+    await isay('Il rit. Sa main serre la tienne un peu trop fort.');
+    await isay("Enfant : T'as eu peur ?");
+    await isay("Aldric : Moi ? J'avais froid. Allez, à la maison.");
+
+    // 8. la porte
+    next(door); await quest('Objectif : la porte de la maison, sous la flèche.', () => P.x === 18 && P.y === 8, [18, 7]);
+    if (!near1(pere, P.x, P.y)) { pere.walking = 1; await iwalk(pere, [[P.x - 1, pere.y], [P.x - 1, P.y]], 1.4); pere.walking = 0; }
+    next(null); document.body.classList.remove('imap'); INTRO.mapOk = 0;
+    pere.dir = 'right'; P.dir = 'left';
     ysolde.hidden = 0; NPCS.intro.push(ysolde); await isleep(300);
-    await isay('Ysolde : Aldric ! Tu le couches, ou c\'est moi qui viens ?');
-    await isay('Aldric : J\'arrive !');
-    await isleep(500);
+    await isay("Ysolde : Aldric ! Tu le couches, ou c'est moi qui viens ?");
+    await isay("Aldric : J'arrive !");
     await isay("Aldric : Tiens. Une page de mon carnet. Tu la déplieras quand tu seras grand.");
-    INTRO.gift = true; emote(P, 'heart', 1500); sfx('menu.ogg', .25); await isleep(800);
-    await iwait(menu([{ label: 'Tu reviens demain ?', value: 1, cls: 'center' }, { label: 'Je peux venir avec toi ?', value: 2, cls: 'center' }], { cols: 1, title: 'Dire quelque chose' }));
-    emote(pere, 'dots', 700); await isleep(600);
-    await isay('Aldric : Demain. Promis.');
-    emote(pere, 'note', 600); await isleep(500);
-    // 6. il part vers la brume, sa lanterne s'éloigne
+    INTRO.gift = true; emote(P, 'heart', 1500); sfx('menu.ogg', .25); await isleep(700);
+    const d = await iwait(menu([{ label: 'Tu reviens demain ?', value: 1, cls: 'center' }, { label: 'Je peux venir avec toi ?', value: 2, cls: 'center' }], { cols: 1, title: 'Dire quelque chose' }));
+    emote(pere, 'dots', 900); await isleep(900);
+    if (d === 2) await isay("Aldric : Pas cette fois. Garde ta lanterne allumée, que je retrouve la maison.");
+    await isay("Aldric : Demain. Tant qu'elle brille.");
+
+    // 9. il part vers le portail violet, sa lanterne s'éloigne
+    introMusic('depart');
     const pl = { who: pere, lit: true, r: 1 }; INTRO.lights[0] = pl;
     for (let y = 0; y <= 16; y++) map0.block.add('14,' + y); // l'enfant le suit de quelques pas, puis s'arrête
-    lock--; ihint('');
-    pere.walking = 1; const away = walk(pere, [[12, 9], [12, 3], [12, 0]], .55);
-    await untilOr(() => pere.y <= 3, 30000);
-    for (let i = 0; i < 40; i++) { pl.r = Math.max(0, 1 - i / 40); await isleep(60); }
-    lock++; P.path = null;
-    await isleep(aldricMotif(1.7, .16) * .9);
-    NPCS.intro = NPCS.intro.filter(n => n !== pere); INTRO.lights = INTRO.lights.filter(l => l.who !== pere);
-    INTRO.silence = true; introAmbience(false); INTRO.flies = []; await isleep(2000); away.catch(() => {});
-    // 7. les saisons passent sur la maison. La lanterne de l'enfant reste à la porte.
+    lock--; pere.walking = 1; const away = walk(pere, [[12, 9], [12, 2]], .75);
+    await untilOr(() => pere.py <= 7 * 16, 20000);
+    lock++; P.path = null; CS.cam = [P.x, P.y]; await ipan(13, 4, 70); P.dir = 'up';
+    await untilOr(() => pere.py <= 2 * 16, 20000); away.catch(() => {});
+    await isleep(500); pere.dir = 'down'; emote(pere, 'note', 1200); await isleep(1500); pere.dir = 'up'; await isleep(500);
+    pere.walking = 1; walk(pere, [[12, 1]], .4);
+    for (let i = 0; i < 24; i++) { pl.r = Math.max(0, 1 - i / 24); await isleep(50); }
+    NPCS.intro = NPCS.intro.filter(n => n !== pere); INTRO.lights = INTRO.lights.filter(l => l.who !== pere); sfx('menu.ogg', .12);
+    introMusic(null, .5); await isleep(900);
+    await isleep(aldricMotif(1.7, .16) * .95);
+    gate.off = 1; INTRO.silence = true; introAmbience(false); INTRO.flies = []; await isleep(2000);
+    // 10. les saisons passent sur la maison, sans un bruit. La lanterne de l'enfant reste allumée à la porte.
     await ifade(() => { P.hide = true; NPCS.intro = []; INTRO.lights = [{ x: 19.3, y: 7.4, lit: true, r: .7 }]; CS.cam = [17.5, 6.5]; CS.tint = ['#1a1838', .25]; });
     for (const k of ['pluie', 'neige', 'printemps', 'ete']) {
       INTRO.season = { k, a: 0 };
       for (let i = 0; i <= 20; i++) { INTRO.season.a = i / 20; await isleep(40); }
-      await isleep(1700);
+      await isleep(1300);
       for (let i = 20; i >= 0; i--) { INTRO.season.a = i / 20; await isleep(30); }
     }
-    INTRO.season = null;
+    INTRO.season = null; await isleep(1200);
     await iwait(caption('Dix ans plus tard...', 2600));
   } catch (e) { if (e !== INTRO_SKIP) console.error(e); }
   finally {
-    btn.remove(); ihint(''); INTRO.catch = null; introAmbience(false);
+    btn.remove(); ihint(''); INTRO.catch = null; introAmbience(false); introMusic(null, .3); $('#fade').classList.add('on');
+    // passé en plein combat : on le laisse se terminer en accéléré, sans rien afficher, puis on le ferme
+    if (INTRO.fight) { INTRO.skip = true; window.FAST = 1; await Promise.race([INTRO.fight.catch(() => {}), new Promise(r => setTimeout(r, 2500))]); window.FAST = 0; }
+    if (B || battleOpen()) closeBattle(); INTRO.tut = INTRO.fight = null; INTRO.marks = []; INTRO.mapOk = 0; document.body.classList.remove('imap');
     if (msg) finishMsg(); if (curMenu && !$('#win').classList.contains('hidden')) closeWin(); curMenu = null; $('#bact').innerHTML = '';
     lock = prev.lock; P.hide = false; INTRO.lights = []; INTRO.flies = []; INTRO.season = null; delete NPCS.intro;
     Object.assign(CS, { cam: null, tint: null, mons: [], props: [], emotes: [], glow: null });
@@ -275,9 +445,16 @@ openSettings = function () {
   return r;
 };
 document.head.insertAdjacentHTML('beforeend', `<style>
-#iskip{position:fixed;top:calc(9vh + 10px);right:14px;z-index:40;font-size:12px;padding:6px 12px}
-#ihint{position:fixed;left:50%;bottom:calc(9vh + 14px);transform:translateX(-50%);z-index:40;color:#fff3d0;font-size:13px;text-shadow:0 2px 0 #000,0 0 6px #000;opacity:0;transition:opacity .8s;pointer-events:none;max-width:90vw;text-align:center}
-#ihint.show{opacity:.9}
+#iskip{position:fixed;top:calc(9vh + 10px);right:14px;z-index:40}
+#ihint{position:fixed;left:50%;bottom:calc(9vh + 14px);transform:translateX(-50%);z-index:40;opacity:0;transition:opacity .8s;pointer-events:none;max-width:90vw;text-align:center}
+#ihint.show{opacity:1}
+#ihint{width:max-content}
+body.imap #hud{display:block!important;opacity:1!important}
+body.imap #lcol,body.imap #side,body.imap #chat,body.imap #mini .online{display:none!important}
+body.imap #mini{pointer-events:auto}
+body.imap #rcol{top:calc(9vh + 62px)}
+#bact .btn.ituto{outline:2px solid #7fe7d2;outline-offset:2px;animation:ituto 1s steps(4) infinite}
+@keyframes ituto{50%{outline-color:#7fe7d244}}
 </style>`);
 // le motif d'Aldric revient : ses lettres et traces dans la tour, la fausse fin, la vraie fin
 const _traceSceneI = traceScene;

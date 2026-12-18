@@ -157,11 +157,11 @@ http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
 
   if (u.pathname === '/events') {
-    res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
+    res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', 'X-Accel-Buffering': 'no', Connection: 'keep-alive' });
     const c = { res, id: str(u.searchParams.get('id'), 16) };
     clients.add(c);
     send('init', { records, chat: chat.slice(-30), arena: Object.entries(arRank).sort((a, b) => b[1].pts - a[1].pts).slice(0, 20) }, c);
-    req.on('close', () => { clients.delete(c); players.delete(c.id); });
+    req.on('close', () => { clients.delete(c); const p = players.get(c.id); if (p && ![...clients].some(o => o.id === c.id)) p.t = Math.min(p.t, Date.now() - 6000); }); // petite coupure : 4 s pour revenir sans disparaître
     return;
   }
 
@@ -173,7 +173,8 @@ http.createServer((req, res) => {
       if (!d) return;
       if (u.pathname === '/state') {
         const id = str(d.id, 16); if (!id) return;
-        players.set(id, { id, name: str(d.name, 12), map: str(d.map, 24), x: num(d.x, 0, 99), y: num(d.y, 0, 99), dir: str(d.dir, 5), c: str(d.c, 20), b: !!d.b, l: str(d.l, 12), lv: num(d.lv, 0, 100), s: num(d.s, 0, 9), dr: str(d.dr, 8), t: Date.now() });
+        const ts = num(d.ts, 0, 1e15), old = players.get(id); if (old && ts < old.ts && old.ts - ts < 30000) return; // message en retard : on garde le plus récent
+        players.set(id, { id, name: str(d.name, 12), map: str(d.map, 24), x: num(d.x, 0, 99), y: num(d.y, 0, 99), dir: str(d.dir, 5), c: str(d.c, 20), b: !!d.b, l: str(d.l, 12), lv: num(d.lv, 0, 100), s: num(d.s, 0, 9), dr: str(d.dr, 8), k: num(d.k, 0, 1e9), em: str(d.em, 8), en: num(d.en, 0, 1e6), et: str(d.et, 16), tr: (Array.isArray(d.tr) ? d.tr : []).slice(-20).map(v => num(v, 0, 99)), ts, t: Date.now() });
       } else if (u.pathname === '/arena') { arena(d);
       } else if (u.pathname === '/dm') {
         // message privé entre deux joueurs : don, échange, invitation
@@ -204,8 +205,11 @@ http.createServer((req, res) => {
   });
 }).listen(PORT, () => console.log(`Échos d'Aubrume : http://localhost:${PORT}`));
 
+let lastP = '', lastPt = 0, lastN = 0;
 setInterval(() => {
   const now = Date.now();
   for (const [id, p] of players) if (now - p.t > 10000) players.delete(id);
-  send('p', [...players.values()]);
-}, 120);
+  const list = [...players.values()].map(({ t, ts, ...p }) => p), s = JSON.stringify(list);
+  if (s === lastP && now - lastPt < 1500 && clients.size === lastN) return; // rien n'a bougé : on n'envoie rien
+  lastP = s; lastPt = now; lastN = clients.size; send('p', list);
+}, 100);

@@ -39,66 +39,8 @@ function migrate100() {
   store(); if (save.best && typeof netRecord === 'function') netRecord();
 }
 
-// ---------- FAUSSE FIN, ÉTAGE 50
-async function fakeEnding(late) {
-  const st = STY(); st.fake50 = 1; delete st.fakePending;
-  if (!late) {
-    const [bx, by] = [DG.stairs[0], DG.stairs[1] + 1];
-    cine(true); music(null); sfx('shiney.ogg', .5);
-    await say('Brumâtre vacille. Sa brume se défait en milliers de lucioles.', 1800);
-    for (let k = 0; k < 6; k++) { spawnFlies(bx, by, 40); await sleep(260); }
-    flash = tick; await sleep(1400);
-    await tween(k => { FXL.sky = k; }, 150); music('victoire');
-    await bigTitle("La brume s'est dissipée", 3400);
-    save.coins = (save.coins || 0) + 1000; save.bag.super = (save.bag.super || 0) + 5; st.titre = "Sauveur d'Aubrume";
-    await say("Tu reçois 1000 pièces, 5 Super Potions et le titre de Sauveur d'Aubrume.", 1800);
-    save.snap = null; save.dun = null; save.run = {}; DG = null; save.home ||= {}; save.home.cles = (save.home.cles || 0) + 1; save.ckpt = Math.max(save.ckpt || 0, 50);
-    healAll(); FXL.sky = 0; cine(false);
-    await fade(() => place('bourg', 18, 8, 'down'));
-  }
-  const me = actor(save.name || 'Toi', save.skin || 'childactor', 13, 10, 'down'), ys = actor('Ysolde', 'magician', 12, 9, 'down'), li = actor('Pêcheuse Lina', 'fisher', 15, 9, 'down'),
-    au = actor('Veilleur Aubin', 'knight', 11, 11, 'right'), ma = actor('Troqueuse Maëlle', 'heroine', 15, 11, 'left'), lou = actor('Lou', 'childactor', 14, 12, 'up'), ar = actor('Vieil Armand', 'monk', 12, 12, 'up');
-  const team = save.team.slice(0, 3);
-  await scene(souvMap('bourg'), [me, ys, li, au, ma, lou, ar], async () => {
-    FXL.lamps = [[10, 8], [16, 8], [10, 13], [17, 13]]; FXL.festFlies = 36; FXL.festOut = 0;
-    CS.mons = team.map((m, i) => ({ sp: m.id, x: 12 + i, y: 11, fx: 12 + i, fy: 11, t: 0, face: 'left', nolabel: true, happy: 1 }));
-    const bounce = setInterval(() => { for (const m of CS.mons) if (m.happy && Math.random() < .5) hop(m); }, 420);
-    await pan(13, 10, 50);
-    for (const a of [ys, li, au, ma, lou, ar]) emote(a, 'heart', 1500);
-    await say(`Ysolde : ${save.name}... Tu l'as fait. Regarde le ciel. Il est bleu. Je l'avais oublié, ce bleu.`);
-    await say('Pêcheuse Lina : Les poissons remontent ! Je te pardonne pour la dernière fois, tiens.');
-    await say("Veilleur Aubin : J'ai gardé cette tour vingt ans. Ce soir, je dors.");
-    await say("Troqueuse Maëlle : Ce soir, c'est gratuit. Enfin presque.");
-    await say('Lou : Tu es notre héros ! Notre héros !');
-    const cr = credits(CREDITS); music('village');
-    await sleep(3500);
-    // les détails faux
-    FXL.festOut = 1; tone(660, .2, 'sine', .04); await sleep(1600);
-    for (let i = 2; i <= FXL.festFlies; i++) { FXL.festOut = i; await sleep(70); }
-    for (let k = 1; k <= 20; k++) { if (AUD.cur) { AUD.cur.preservesPitch = false; AUD.cur.playbackRate = Math.max(.35, 1 - k * .033); } await sleep(160); }
-    music(null); clearInterval(bounce); await sleep(900);
-    await say('Lou : Tu es notre héros ! Notre héros !', 1300);
-    await say('Lou : Tu es notre héros ! Notre héros !', 1300);
-    await say('Lou : Tu es notre héros ! Notre héros !', 1300);
-    await say('Ysolde sourit. Elle sourit encore. Ses yeux ne bougent plus.');
-    await tween(k => { FXL.cracks = k; }, 120);
-    for (const m of CS.mons) { m.happy = 0; m.sad = 1; m.face = 'right'; emote(m, 'dots', 2400); }
-    tone(220, .5, 'triangle', .03, 160); await sleep(700); tone(196, .6, 'triangle', .025, 140);
-    await say('Tes Échos ne sautent plus. Ils regardent vers la tour, tout bas.');
-    me.dir = 'down'; await walk(me, [[13, 11]], .4); await sleep(700);
-    CS.mons.push({ sp: 'brumatre', x: 13, y: 7, fx: 13, fy: 7, t: 1, face: 'left', nolabel: true, ghostA: .55 });
-    await say("Brumâtre : Ne t'en veux pas. Tu as vaincu un reflet. Celui que tu voulais voir.");
-    await say("Brumâtre : La brume n'est pas une maladie qu'on tue. C'est ce qui reste quand on perd quelqu'un.");
-    await say('Brumâtre : Ton père est allé plus loin que le sommet. Bien plus loin.');
-    CS.mons.pop(); CS.tint = ['#14062a', .58]; FXL.lamps = []; cr.classList.add('broken');
-    await sleep(1400); cr.remove(); FXL.cracks = 0;
-    CS.glow = { x: 13, y: 2, t0: performance.now() }; sfx('temple_bell.mp3', .3);
-    await bigTitle('Étage 51 : Seuil du Rêve', 2800);
-    await say('Au nord, le portail de la tour se rallume. Violet, à l\'envers. La tour continue.');
-  }, { music: null, tint: ['#ffe0a0', .1] });
-  Object.assign(FXL, { festFlies: 0, festOut: 0, lamps: [], cracks: 0, sky: 0 });
-  st.deuilTalk = 0; store(); updateHUD(true);
-}
+// ---------- FAUSSE FIN, ÉTAGE 50 : la scène jouable est dans fete.js
+let fakeEnding = async () => {};
 
 // ---------- VRAI FINAL, ÉTAGE 100
 const ENDINGS = {
@@ -210,7 +152,7 @@ runTurn = async act => {
   }
   // tristesse : au premier tour, un Écho peut hésiter. L'adversaire hésite aussi, aucun coup gratuit.
   if (k && act.kind === 'move' && !B.refTried && !B.boss && !B.comforted && !DG?.morale) {
-    B.refTried = 1;
+    B.refTried = 1; B.disT = (B.turns || 0) + 1;
     if (Math.random() < TOWER.deuil.refuse * k) { await say(`${nm(B.me)} baisse la tête et regarde vers la tour. Il n'attaque pas ce tour-ci.`, 1300); await say(`En face, ${nm(B.foe)} hésite aussi. Personne ne frappe.`, 1100); return; }
   }
   // monde 9 : les Veilleurs se battent en duo, annoncé dès le premier tour
