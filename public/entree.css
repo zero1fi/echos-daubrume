@@ -4,8 +4,9 @@
 #entree canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #entree:not(.cartes) :is(.epas, .epts) { display: none; }
 #entree:not(.cartes) canvas { opacity: 0; }
-.etxt { position: absolute; left: 24px; right: 24px; top: 42%; text-align: center; color: var(--papier); font-size: 24px; line-height: 1.5; opacity: 0; transition: opacity .3s steps(5); }
-.etxt.la { opacity: 1; transition: opacity .6s steps(6) .25s; }
+.etxt { position: absolute; left: 24px; right: 24px; top: 42%; text-align: center; color: var(--papier); font-size: 24px; line-height: 1.5; opacity: 0; transition: opacity .45s steps(6); }
+.etxt.la { opacity: 1; transition: opacity 1.2s steps(10) .5s; }
+.etxt.brume { top: 25%; } .etxt ul { list-style: none; margin: 16px auto 0; padding: 0; width: fit-content; display: grid; grid-template-columns: auto auto; gap: 6px 40px; text-align: left; font-size: 16px; line-height: 1.5; color: #cfe6dd; } .etxt li::before { content: ''; display: inline-block; width: 4px; height: 4px; margin: 0 12px 5px 0; background: var(--luciole); } .etxt small { line-height: 1.6; text-wrap: balance; }
 .etxt p { margin: 0; text-wrap: balance; } .etxt small { display: block; margin-top: 16px; font-size: 16px; color: #9fb9b6; }
 .etxt .av { position: absolute; left: 0; right: 0; bottom: calc(21 * var(--ek) + 24px); } .etxt .ap { position: absolute; left: 0; right: 0; top: calc(21 * var(--ek) + 30px); }
 #entree { --ek: clamp(2px, round(down, min(100vw / 300, 100vh / 180), 1px), 12px); }
@@ -20,7 +21,6 @@
 #tcv { position: absolute; inset: 0; width: 100%; height: 100%; }
 #title::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 #logo { position: absolute; left: calc(var(--x) - 14 * var(--lk)); top: calc(2.5vh - 8 * var(--lk) + 10px); width: calc(166 * var(--lk)); height: calc(114 * var(--lk)); pointer-events: none; }
-#tsous { position: absolute; left: calc(var(--x) + 2px); top: calc(2.5vh + 92 * var(--lk) + 4px); margin: 0; font-size: 16px; line-height: 1.5; color: var(--papier); text-shadow: 0 2px 0 #050d11, 2px 0 0 #050d11, -2px 0 0 #050d11, 0 -2px 0 #050d11; }
 #title > .tbody { left: var(--x); bottom: 48px; width: min(420px, calc(100vw - 48px)); display: flex; flex-direction: column; gap: 3px; }
 #title .tbody .btn { width: 100%; min-height: 38px; padding: 0 12px; text-align: left; justify-content: flex-start; }
 #title .tbody .btn:not(.papier, .c-red) { background: url(img/ui/t-pierre.png) padding-box; --bb1: #56737a; text-shadow: 0 2px 0 #14262d; }
@@ -39,13 +39,13 @@
 #title > :is(.credit, #tbas) { position: absolute; bottom: 16px; margin: 0; font-size: 16px; line-height: 1.4; color: #a9c2be; text-shadow: 0 2px 0 #050d11, 2px 0 0 #050d11, -2px 0 0 #050d11, 0 -2px 0 #050d11; }
 #title > .credit { left: var(--x); right: auto; } #tbas { right: 28px; display: grid; justify-items: end; } #title .tbody .btn small { text-wrap: balance; } #tligne { color: var(--luciole); }
 #title #tlang { right: 28px; top: 20px; background: #060d10a8; padding: 8px 12px; }
-.grand #tsous { font-size: 24px; } #title.grand > .tbody { width: 560px; bottom: 76px; gap: 6px; } #title.grand .tbody :is(.btn, small) { font-size: 24px; } #title.grand .tbody .btn { min-height: 56px; } #title.grand .tbody .cont { min-height: 88px; } #title.grand .tbody img { width: 72px; height: 72px; } .grand .luc { scale: 2; left: -32px; }
-.geant #tsous { font-size: 32px; } #title.geant > .tbody { width: 640px; bottom: 104px; gap: 8px; } #title.geant .tbody .btn, .geant .garde p, #title.geant .tbody small { font-size: 32px; } #title.geant .tbody .btn { min-height: 72px; } #title.geant .tbody .cont { min-height: 116px; } #title.geant .tbody img { width: 96px; height: 96px; } #title.geant > :is(.credit, #tbas), #title.geant #tlang { font-size: 24px; } .geant .luc { left: -40px; }
+#title.grand > .tbody { width: 560px; bottom: 76px; gap: 6px; } #title.grand .tbody :is(.btn, small) { font-size: 24px; } #title.grand .tbody .btn { min-height: 56px; } #title.grand .tbody .cont { min-height: 88px; } #title.grand .tbody img { width: 72px; height: 72px; } .grand .luc { scale: 2; left: -32px; }
+#title.geant > .tbody { width: 640px; bottom: 104px; gap: 8px; } #title.geant .tbody .btn, .geant .garde p, #title.geant .tbody small { font-size: 32px; } #title.geant .tbody .btn { min-height: 72px; } #title.geant .tbody .cont { min-height: 116px; } #title.geant .tbody img { width: 96px; height: 96px; } #title.geant > :is(.credit, #tbas), #title.geant #tlang { font-size: 24px; } .geant .luc { left: -40px; }
 .grand:not(.geant) .garde p { font-size: 24px; }
 /* arrivée : le menu glisse après les lettres */
-#title.la > :is(.tbody, #tsous, .credit, #tbas, #tlang) { animation: entre .7s steps(9) both; } #title.la > #tsous { animation-delay: 2.1s; } #title.la > .tbody { animation-delay: .9s; } #title.la > :is(.credit, #tbas, #tlang) { animation-delay: 1.4s; }
+#title.la > :is(.tbody, .credit, #tbas, #tlang) { animation: entre .7s steps(9) both; } #title.la > .tbody { animation-delay: .9s; } #title.la > :is(.credit, #tbas, #tlang) { animation-delay: 1.4s; }
 @keyframes entre { from { opacity: 0; transform: translateX(-28px); } } #title.la > :is(#tbas, #tlang) { animation-name: entred; } @keyframes entred { from { opacity: 0; } }
-body.calme .luc { animation: none; } body:has(#win:not(.hidden)) #title > :is(#logo, .tbody, #tsous) { opacity: .25; animation: none; }
+body.calme .luc { animation: none; } body:has(#win:not(.hidden)) #title > :is(#logo, .tbody) { opacity: .25; animation: none; }
 @media (max-width: 1180px) { #title > :is(.credit, #tbas) { font-size: 8px; line-height: 2; } }
-@media (max-width: 760px) { .etxt { font-size: 16px; } #tbas { display: none; } #title { --x: 34px; } #title > .tbody { bottom: 44px; } }
-@media (max-height: 690px) { #tsous { display: none; } #title > .tbody { bottom: 40px; gap: 2px; } #title .tbody .btn { min-height: 36px; padding-block: 0; } #title .tbody .cont { min-height: 54px; } #title .tbody img { width: 40px; height: 40px; } #title > :is(.credit, #tbas) { bottom: 10px; } }
+@media (max-width: 760px) { .etxt { font-size: 16px; } .etxt ul { grid-template-columns: auto; } #tbas { display: none; } #title { --x: 34px; } #title > .tbody { bottom: 44px; } }
+@media (max-height: 690px) { #title > .tbody { bottom: 40px; gap: 2px; } #title .tbody .btn { min-height: 36px; padding-block: 0; } #title .tbody .cont { min-height: 54px; } #title .tbody img { width: 40px; height: 40px; } #title > :is(.credit, #tbas) { bottom: 10px; } }
