@@ -15,11 +15,11 @@ const RAC = path.join(__dirname, '..'), CAP = path.join(RAC, 'captures'), PORT =
     const T = require('./cas/' + nom), t0 = Date.now(), ctxs = [], console_ = [];
     const outils = {
       URL, attends: ms => new Promise(r => setTimeout(r, ms)), vrai: (ok, quoi) => { if (!ok) throw new Error(quoi); }, infos: [], photo: (p, n) => p.screenshot({ path: path.join(CAP, n + '.png') }),
-      // joueur : une page neuve avec sa partie de debug ; partie = null garde l'écran titre
-      async joueur(partie = {}, { debug = true, taille = { width: 1280, height: 720 }, langue = process.env.LANGUE || 'fr-FR' } = {}) {
-        const c = await nav.newContext({ viewport: taille, locale: langue }); ctxs.push(c); const p = await c.newPage(); p.setDefaultTimeout(8000);
+      // joueur : une page neuve avec sa partie de debug ; partie = null garde l'écran titre ; accueil = true garde les cartes d'avant le menu
+      async joueur(partie = {}, { debug = true, taille = { width: 1280, height: 720 }, langue = process.env.LANGUE || 'fr-FR', accueil = false } = {}) {
+        const c = await nav.newContext({ viewport: taille, locale: langue }); ctxs.push(c); if (!accueil) await c.addInitScript(() => localStorage.setItem('echos_accueil_vu', 'test')); const p = await c.newPage(); p.setDefaultTimeout(8000);
         p.on('pageerror', e => console_.push(e.stack || e.message)); p.on('console', m => m.type() === 'error' && console_.push(m.text() + ' ' + (m.location()?.url || ''))); p.on('response', r => r.status() >= 400 && console_.push(r.status() + ' ' + r.url()));
-        await p.goto(URL + (debug ? '?debug' : ''), { timeout: 25000 }); await p.waitForFunction(() => mode === 'title' && save && document.querySelector('#title [data-v]')?.offsetParent, null, { timeout: 25000 }); if (partie) await p.evaluate(o => { return __aubrumeDebug.partie(o); }, partie); return p;
+        await p.goto(URL + (debug ? '?debug' : ''), { timeout: 25000 }); if (accueil) return p; await p.waitForFunction(() => mode === 'title' && save && document.querySelector('#title [data-v]')?.offsetParent, null, { timeout: 25000 }); if (partie) await p.evaluate(o => { return __aubrumeDebug.partie(o); }, partie); return p;
       },
     };
     let fin, ko; try { await Promise.race([T.essai(outils), new Promise((_, r) => fin = setTimeout(() => r(new Error(`coupé après ${T.limite || 40} s`)), (T.limite || 40) * 1000))]); if (console_.length) throw new Error('console : ' + [...new Set(console_)].slice(0, 4).join(' / ')); } catch (e) { ko = e; rates++; }

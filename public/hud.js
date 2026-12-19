@@ -80,6 +80,9 @@ function openSettings() {
       <h3>Confort</h3>
       <div class="srow"><span>Flashs, secousses et caméra qui glisse</span><button class="btn" data-a="calme">${SET.calme ? 'Coupés' : 'Activés'}</button><b></b></div>
       <p class="hint">Coupe-les si tu es sensible aux lumières qui clignotent ou si le mouvement te donne la nausée.</p>
+      <h3>Au lancement</h3>
+      <div class="srow"><span>Casque, avertissement et auteur</span><button class="btn" data-a="accueil">${SET.accueil ? 'À chaque fois' : 'Une seule fois'}</button><b></b></div>
+      <div class="speeds"><button class="btn" data-a="revoir">Revoir maintenant</button></div>
       <h3>Son</h3>
       ${slider('vm', 'Musique', SET.vm)}${slider('vs', 'Effets', SET.vs)}
       <div class="srow"><span>Son</span><button class="btn" data-a="mute">${AUD.on ? 'Activé' : 'Coupé'}</button><b></b></div>
@@ -103,6 +106,8 @@ function openSettings() {
   b.querySelectorAll('[data-lang]').forEach(x => x.onclick = () => changeLangue(x.dataset.lang));
   b.querySelector('[data-a=coop]').onclick = () => { SET.coop = SET.coop === false; applySettings(); openSettings(); };
   b.querySelector('[data-a=calme]').onclick = () => { SET.calme = !SET.calme; applySettings(); openSettings(); };
+  b.querySelector('[data-a=accueil]').onclick = () => { SET.accueil = !SET.accueil; applySettings(); openSettings(); };
+  b.querySelector('[data-a=revoir]').onclick = () => revoirEntree();
   b.querySelector('[data-a=mute]').onclick = () => toggleSound();
   b.querySelector('[data-a=credits]').onclick = () => openInfo('credits');
   b.querySelector('[data-a=reset]').onclick = () => { SET.binds = { ...DEFBINDS }; applySettings(); openSettings(); };

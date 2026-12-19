@@ -1,0 +1,51 @@
+/* Entrée du jeu : cartes avant le menu, puis écran titre. --lk = taille d'un pixel du logo, posée par entree.js */
+#entree { position: fixed; inset: 0; z-index: 60; background: #050b0f; cursor: pointer; transition: opacity .5s steps(6), visibility 0s .5s; }
+#entree.fini { opacity: 0; visibility: hidden; pointer-events: none; }
+#entree canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#entree:not(.cartes) :is(.epas, .epts) { display: none; }
+#entree:not(.cartes) canvas { opacity: 0; }
+.etxt { position: absolute; left: 24px; right: 24px; top: 42%; text-align: center; color: var(--papier); font-size: 24px; line-height: 1.5; opacity: 0; transition: opacity .3s steps(5); }
+.etxt.la { opacity: 1; transition: opacity .6s steps(6) .25s; }
+.etxt p { margin: 0; text-wrap: balance; } .etxt small { display: block; margin-top: 16px; font-size: 16px; color: #9fb9b6; }
+.etxt .av { position: absolute; left: 0; right: 0; bottom: calc(21 * var(--ek) + 24px); } .etxt .ap { position: absolute; left: 0; right: 0; top: calc(21 * var(--ek) + 30px); }
+#entree { --ek: clamp(2px, round(down, min(100vw / 300, 100vh / 180), 1px), 12px); }
+.etxt.carnet p { font-size: 16px; line-height: 1.7; }
+#entree button { font: 16px/1.4 var(--f); color: var(--papier); background: #0d1f27; border: 2px solid #3f6b72; padding: 8px 16px; cursor: pointer; }
+#entree button:is(:hover, :focus-visible) { color: #0d2723; background: var(--luciole); border-color: #dcfff7; outline: 0; }
+.ecalme { margin-top: 18px; } .ecalme[aria-pressed=true] { border-color: var(--luciole) !important; }
+.epas { position: absolute; right: 28px; bottom: 24px; } .epts { position: absolute; left: 50%; bottom: 40px; translate: -50% 0; display: flex; gap: 12px; } .epts i { width: 4px; height: 4px; background: #2a515a; } .epts i.on { background: var(--luciole); box-shadow: 0 0 0 4px #7fe7d222; }
+
+/* ---------- écran titre */
+#title { --x: calc(max(24px, 6vw)); }
+#tcv { position: absolute; inset: 0; width: 100%; height: 100%; }
+#title::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+#logo { position: absolute; left: calc(var(--x) - 14 * var(--lk)); top: calc(2.5vh - 8 * var(--lk) + 10px); width: calc(166 * var(--lk)); height: calc(114 * var(--lk)); pointer-events: none; }
+#tsous { position: absolute; left: calc(var(--x) + 2px); top: calc(2.5vh + 92 * var(--lk) + 4px); margin: 0; font-size: 16px; line-height: 1.5; color: var(--papier); text-shadow: 0 2px 0 #050d11, 2px 0 0 #050d11, -2px 0 0 #050d11, 0 -2px 0 #050d11; }
+#title > .tbody { left: var(--x); bottom: 48px; width: min(420px, calc(100vw - 48px)); display: flex; flex-direction: column; gap: 3px; }
+#title .tbody .btn { width: 100%; min-height: 38px; padding: 0 12px; text-align: left; justify-content: flex-start; }
+#title .tbody .btn:not(.papier, .c-red) { background: url(img/ui/t-pierre.png) padding-box; --bb1: #56737a; text-shadow: 0 2px 0 #14262d; }
+#title .tbody .btn:not(.papier, .c-red).sel { background: #4d6a70 padding-box; }
+#title .tbody .papier { --b0: url(img/ui/b-papier.png); --b1: url(img/ui/b-papier-on.png); --b2: url(img/ui/b-papier-bas.png); --bb0: #e3d3ab; --bb1: #fbf4e2; --bf: var(--encre); --bm: #5a4a32; --hi: #1c6b60; }
+#title .tbody .cont { min-height: 60px; padding: 2px 12px 2px 6px; } #title .tbody img { width: 48px; height: 48px; flex: none; } #title .tbody .btn span { min-width: 0; overflow-wrap: anywhere; } #title .tbody .btn small { line-height: 1.3; }
+#title .tbody .btn { transition: translate .12s steps(3); } #title .tbody .btn.sel { translate: 8px 0; outline: 0; } #title .tbody .btn:hover:not(.sel) { border-image-source: var(--b0); }
+#title .tbody .btn.sel::after { content: none; }
+/* la luciole qui montre le choix */
+.luc { position: absolute; left: -22px; width: 16px; height: 16px; margin-top: -10px; pointer-events: none; transition: top .16s steps(5); background: linear-gradient(#fff, #fff) 6px 6px / 4px 4px no-repeat, linear-gradient(var(--luciole), var(--luciole)) 4px 6px / 8px 4px no-repeat, linear-gradient(var(--luciole), var(--luciole)) 6px 4px / 4px 8px no-repeat; animation: lucvol 1.8s steps(6) infinite; scale: 1.25; }
+.luc::before { content: ''; position: absolute; inset: -4px; background: #7fe7d22e; clip-path: polygon(25% 0, 75% 0, 75% 12%, 88% 12%, 88% 25%, 100% 25%, 100% 75%, 88% 75%, 88% 88%, 75% 88%, 75% 100%, 25% 100%, 25% 88%, 12% 88%, 12% 75%, 0 75%, 0 25%, 12% 25%, 12% 12%, 25% 12%); }
+@keyframes lucvol { 25% { translate: 2px -4px; } 50% { translate: 4px 0; } 75% { translate: 0 4px; } }
+/* recommencer : la partie en jeu, sur une page du carnet */
+.garde { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center; padding: 8px 10px; margin-bottom: 6px; color: var(--encre); border: 8px solid transparent; border-bottom-width: 12px; border-image: url(img/ui/papier.png) 8 8 12 8; background: url(img/ui/t-papier.png) padding-box; }
+.garde p { margin: 0; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; } .garde p:last-child { grid-column: 1 / -1; } .garde b { color: var(--luciole-encre); } .garde p:first-child { grid-column: 1 / -1; } .garde p { text-wrap: balance; }
+#title > :is(.credit, #tbas) { position: absolute; bottom: 16px; margin: 0; font-size: 16px; line-height: 1.4; color: #a9c2be; text-shadow: 0 2px 0 #050d11, 2px 0 0 #050d11, -2px 0 0 #050d11, 0 -2px 0 #050d11; }
+#title > .credit { left: var(--x); right: auto; } #tbas { right: 28px; display: grid; justify-items: end; } #title .tbody .btn small { text-wrap: balance; } #tligne { color: var(--luciole); }
+#title #tlang { right: 28px; top: 20px; background: #060d10a8; padding: 8px 12px; }
+.grand #tsous { font-size: 24px; } #title.grand > .tbody { width: 560px; bottom: 76px; gap: 6px; } #title.grand .tbody :is(.btn, small) { font-size: 24px; } #title.grand .tbody .btn { min-height: 56px; } #title.grand .tbody .cont { min-height: 88px; } #title.grand .tbody img { width: 72px; height: 72px; } .grand .luc { scale: 2; left: -32px; }
+.geant #tsous { font-size: 32px; } #title.geant > .tbody { width: 640px; bottom: 104px; gap: 8px; } #title.geant .tbody .btn, .geant .garde p, #title.geant .tbody small { font-size: 32px; } #title.geant .tbody .btn { min-height: 72px; } #title.geant .tbody .cont { min-height: 116px; } #title.geant .tbody img { width: 96px; height: 96px; } #title.geant > :is(.credit, #tbas), #title.geant #tlang { font-size: 24px; } .geant .luc { left: -40px; }
+.grand:not(.geant) .garde p { font-size: 24px; }
+/* arrivée : le menu glisse après les lettres */
+#title.la > :is(.tbody, #tsous, .credit, #tbas, #tlang) { animation: entre .7s steps(9) both; } #title.la > #tsous { animation-delay: 2.1s; } #title.la > .tbody { animation-delay: .9s; } #title.la > :is(.credit, #tbas, #tlang) { animation-delay: 1.4s; }
+@keyframes entre { from { opacity: 0; transform: translateX(-28px); } } #title.la > :is(#tbas, #tlang) { animation-name: entred; } @keyframes entred { from { opacity: 0; } }
+body.calme .luc { animation: none; } body:has(#win:not(.hidden)) #title > :is(#logo, .tbody, #tsous) { opacity: .25; animation: none; }
+@media (max-width: 1180px) { #title > :is(.credit, #tbas) { font-size: 8px; line-height: 2; } }
+@media (max-width: 760px) { .etxt { font-size: 16px; } #tbas { display: none; } #title { --x: 34px; } #title > .tbody { bottom: 44px; } }
+@media (max-height: 690px) { #tsous { display: none; } #title > .tbody { bottom: 40px; gap: 2px; } #title .tbody .btn { min-height: 36px; padding-block: 0; } #title .tbody .cont { min-height: 54px; } #title .tbody img { width: 40px; height: 40px; } #title > :is(.credit, #tbas) { bottom: 10px; } }

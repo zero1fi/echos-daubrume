@@ -14,9 +14,11 @@
 <link rel="stylesheet" href="villes.css">
 <link rel="stylesheet" href="coop.css">
 <link rel="stylesheet" href="cartes.css">
+<link rel="stylesheet" href="entree.css">
 </head>
 <body>
 <canvas id="cv"></canvas>
+<div id="entree"><canvas></canvas><div class="etxt" aria-live="polite"></div><div class="epts"></div><button type="button" class="epas"></button></div>
 
 <div id="hud" class="hidden">
   <div id="lcol"><div id="party"></div><div id="goal"><b>À faire</b><span class="t"></span></div></div>
@@ -43,9 +45,11 @@
 </div>
 
 <div id="title" class="hidden"><canvas id="tcv"></canvas>
-  <div class="logo">Échos<span>d'Aubrume</span></div>
+  <canvas id="logo" role="img" aria-label="Échos d'Aubrume"></canvas>
+  <p id="tsous">Monter. Se souvenir. Revenir.</p>
   <div class="tbody"></div>
-  <p class="credit">Monstres, personnages et fonds : projet libre Tuxemon (CC BY-SA 4.0 et CC BY), voir les crédits.</p>
+  <p class="credit">Monstres et personnages : projet libre Tuxemon (CC BY-SA 4.0, CC BY)</p>
+  <div id="tbas"><span id="tligne"></span><span id="tver"></span></div>
 </div>
 <div id="chest" class="hidden"><div class="rays"></div><div class="confetti"></div><div class="tier"></div><canvas width="16" height="16"></canvas><div class="loot"></div></div>
 <div id="floortitle"></div>
@@ -85,6 +89,8 @@
 <script src="cartes.js"></script>
 <script src="cartes-scenes.js"></script>
 <script src="cartes-jeu.js"></script>
+<script src="entree-scene.js"></script>
+<script src="entree.js"></script>
 <script>if (DEV) document.write('<script src="debug.js"><\/script>');</script>
 </body>
 </html>

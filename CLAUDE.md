@@ -22,7 +22,7 @@ Claude a très bien bossé sur ce projet : structure 100 étages, fake ending, i
 - `public/decor.js` + `public/atmo.js` : décors, lumière, pluie, brume, reflets, particules, arrière-plans. Effets dessinés par le moteur, sans image ajoutée.
 - `public/ambiance.js` : sons et musiques d'ambiance
 - `public/hud.js` : HUD, fenêtres, menus
-- `public/carnet.js` + `public/carnet.css` : carnet du père, quêtes, icônes 16x16 et écran titre dessinés en code
+- `public/carnet.js` + `public/carnet.css` : carnet du père, quêtes et icônes 16x16 dessinées en code
 - `public/intro.js` : intro tutoriel avec le père, motif d'Aldric généré Web Audio
 - `public/story.js` : histoire, dialogues, happenings
 - `public/fin.js` : fake ending et fin
@@ -37,6 +37,7 @@ Claude a très bien bossé sur ce projet : structure 100 étages, fake ending, i
 - `public/coop.js` + `public/coop.css` : côté joueur du donjon à deux (entrée, invitations, groupe, combat). Chargé en dernier
 - `public/duo.js` : règles du gardien à deux, partagées par le serveur et le navigateur ; difficulté par étage dans `R.force`
 - `public/cartes.js` : moteur des cartes illustrées (toile 296×104 peinte en code : ciel, sol du biome, arche, lanternes, brume) ; `cartes-scenes.js` : une peinture par lieu (`PEINT`) et la liste de toutes les cartes par titre (`CARTES`), à compléter pour tout nouveau menu ; `cartes-jeu.js` : branchement sur les fenêtres, boutons, chiffres du clavier, textes et coffre ; `cartes.css` : mise en page. Chargés en dernier
+- `public/entree.js` : cartes avant le menu (casque, avertissement, auteur, crédits, vues une fois, `echos_accueil_vu`), logo, menu du titre, musique du titre, numéro `VERSION` ; `entree-scene.js` : lettres du logo et décor (Tour, lac, village) peints en code ; `entree.css`. Chargés en dernier
 - `public/simduo.js` : simulation du gardien à deux, non chargée par le jeu
 - `public/village.js` : Cendrebourg agrandi (place, fontaine, jardin, épicerie, La Veillée). Les lignes 0 à 15 de la carte gardent leurs coordonnées
 - `public/guide.js` : guide du premier jour, points dorés au sol, `save.guide`, seulement pour une nouvelle partie ou depuis les Réglages

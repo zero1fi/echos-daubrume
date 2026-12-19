@@ -1090,27 +1090,7 @@ function plates() {
   $('.floor').textContent = B.floor ? 'Étage ' + B.floor : '';
 }
 
-// ---------- titre et intro
-async function title() {
-  mode = 'title'; save = { map: 'bourg', team: [], flags: {} };
-  $('#hud').classList.add('hidden'); $('#title').classList.remove('hidden');
-  const old = loadSave(), tb = $('#title .tbody');
-  const choice = await new Promise(res => {
-    tb.innerHTML = (old ? `<button class="btn gold" data-v="cont"><span>Continuer<small>${esc(old.name)}, record étage ${old.best || 0}</small></span></button>` : '') + '<button class="btn center" data-v="new">Nouvelle partie</button><button class="btn center" data-v="rec">Classement</button>';
-    tb.querySelectorAll('button').forEach(b => b.onclick = () => b.dataset.v === 'rec' ? openInfo('rec') : res(b.dataset.v));
-    curMenu = { key: k => { if (k === 'a') res(old ? 'cont' : 'new'); } };
-  });
-  curMenu = null; $('#title').classList.add('hidden');
-  if (choice === 'cont') { save = old; save.box ||= []; startWorld(); return; }
-  if (old) {
-    $('#title').classList.remove('hidden'); tb.innerHTML = `<div class="hint" style="margin-bottom:10px">Ta partie de ${esc(old.name)} (record étage ${old.best || 0}) sera effacée.</div><button class="btn c-red center" data-v="1">Effacer et recommencer</button><button class="btn center" data-v="0">Retour</button>`;
-    const ok = await new Promise(res => { tb.querySelectorAll('button').forEach(b => b.onclick = () => res(b.dataset.v === '1')); curMenu = { key: k => { if (k === 'b') res(false); } }; });
-    curMenu = null; $('#title').classList.add('hidden');
-    if (!ok) return title();
-    localStorage.removeItem(SAVE_KEY);
-  }
-  await intro();
-}
+// ---------- début de partie et intro (écran titre : entree.js)
 function startWorld() {
   mode = 'world'; $('#hud').classList.remove('hidden');
   save.run ||= {}; save.coins ||= 0; save.home ||= {}; save.dex ||= {}; fixSave(); for (const m of save.team) seen(m.id, 3);

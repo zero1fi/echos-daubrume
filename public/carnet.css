@@ -337,14 +337,11 @@ body #arena { background: url(img/ui/t-pierre.png); color: var(--papier); paddin
 /* ---------- 10. écran titre : la Tour, au-dessus du village */
 #title { display: block; background: var(--nuit); overflow: hidden; }
 #tcv { position: absolute; inset: 0; width: 100%; height: 100%; }
-#title > .logo { position: absolute; left: clamp(20px, 7vw, 140px); top: 12vh; margin: 0; text-align: left; font-size: clamp(48px, round(8vw, 16px), 128px); line-height: 1; letter-spacing: 0; color: var(--papier); text-shadow: 0 8px 0 #060d10; }
-#title > .logo span { font-size: .5em; letter-spacing: 0; margin: 12px 0 0; color: var(--luciole); text-shadow: 0 4px 0 #060d10; }
 #title > .tbody { position: absolute; left: clamp(20px, 7vw, 140px); bottom: 13vh; width: min(380px, calc(100vw - 40px)); gap: 6px; }
 #tlang { position: absolute; right: 20px; top: 20px; padding: 10px 14px; border: 0; background: #060d10b8; color: var(--papier); font: 16px/1 "Echos Pixel", monospace; cursor: pointer; }
 #tlang:is(:hover, :focus-visible) { color: var(--luciole); outline: 2px solid var(--luciole); }
 .tbody .btn { justify-content: flex-start; text-align: left; font-size: 16px; } .tbody .hint { text-align: left; padding: 8px 0; color: var(--papier); }
 .credit { left: clamp(20px, 7vw, 140px); right: 20px; bottom: 14px; font-size: 8px; line-height: 1.7; color: #9fb3b3; text-shadow: none; text-align: left; }
-body:has(#win:not(.hidden)) #title > :is(.logo, .tbody) { opacity: .25; }
 
 /* ---------- 11. écrans étroits ou bas */
 @media (max-width: 1000px) { #lcol { width: 232px; } #chat:not(.min) { width: 290px !important; } body:has(#chat:not(.min)) #emobar { left: 310px; } }
@@ -365,8 +362,7 @@ body:has(#win:not(.hidden)) #title > :is(.logo, .tbody) { opacity: .25; }
   .bframe { width: 100%; padding: 2px; } .bbottom { height: auto; grid-template-columns: 1fr; } #bmsg { min-height: 96px; } .plate { min-width: 47%; width: auto; padding: 0 2px; } .plate .num { white-space: pre; } .plate .nm, .plate .nm em, .plate .num { font-size: 8px !important; line-height: 1.6; } .plate .hp { height: 8px; } .floor { font-size: 8px; padding: 0 4px; } .scene { min-height: 230px; background: #060d10; display: flex; align-items: center; }
   body #arena .fld { gap: 6px; width: 100%; } body #arena .cd { width: auto; flex: 1; min-width: 0; } body #arena .cd > img { width: 80px; height: 80px; } body #arena .act { grid-template-columns: 1fr 1fr; } body #arena .ah { flex-wrap: wrap; justify-content: center; gap: 4px 12px; } #bact .btn .ef { float: none; display: table; margin: 2px 0 0; }
   #floortitle b { font-size: 24px; } #floortitle { padding: 6px 10px; } .gn { font-size: 8px; line-height: 1.8; }
-  #title > .logo { top: 8vh; } #title > .tbody { bottom: 18vh; }
-}
+  }
 @media (max-height: 800px) and (min-width: 761px) { body #arena { gap: 6px; } body #arena .cd > img { width: 96px; height: 96px; } body #arena .chat { height: 60px; } }
 @media (max-height: 700px) and (min-width: 761px) { #side .btn { min-height: 28px; } body.indun #mini .legend { display: none; } #mini canvas { height: 102px; width: 144px; } .bbottom { height: 160px; } #dialog { min-height: 100px; } .bagr { min-height: 240px; } }
 

@@ -36,7 +36,7 @@ Inspiration de lumière : Until Then (Polychroma Games), aucune ressource repris
 Cadres, boutons et textures de papier, parchemin, bois, pierre et brume : générés par `tools/ui.py` dans `public/img/ui`.
 
 Icônes `page.png`, `bottes.png` et `cloche.png` (`public/img/items`) : dessinées pour le jeu par `tools/objets.py`, sans ressource extérieure.
-Icônes 16x16 et écran titre : dessinés en code dans `public/carnet.js`. Aucun fichier de pack ajouté.
+Icônes 16x16 : dessinées en code dans `public/carnet.js`. Écran titre, logo, cartes d'entrée et musique du titre : faits en code dans `public/entree.js` et `public/entree-scene.js`. Aucun fichier de pack ajouté.
 
 Packs proposés, non utilisés : Kenney UI RPG, Pixel UI, Minimap, Free Pixel UI (arslaneren), Hearthmark, Gilded Night, Ninja Adventure.
 Raison : chacun a sa propre taille de bordure et sa palette. Un seul jeu de cadres, aux couleurs du carnet et de la brume, tient mieux ensemble.

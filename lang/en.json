@@ -1,5 +1,6 @@
 {
 "mots": {
+"entree.js": {"Quitter":"Quit"},
 "game.js": {"effet":"effect","PM":"MP","gratuit":"free","maximum":"as high","minimum":"as low","augmente":"rises","baisse":"falls","${0} (toi)":"${0} (you)"},
 "extra.js": {"PV":"HP","3 Potions":"3 Potions","3 Lanternes":"3 Lanterns","rien":"nothing","effet":"effect","L'atelier":"The workshop"},
 "tower.js": {"+1 niveau":"+1 level","+3 niveaux":"+3 levels","la ferme":"the farm"},
@@ -26,7 +27,8 @@
 ["Entrée pour écrire...","Press Enter to write..."],
 ["<button>Envoyer</button>","<button>Send</button>"],
 ["aria-label=\"Fermer\"","aria-label=\"Close\""],
-["Monstres, personnages et fonds : projet libre Tuxemon (CC BY-SA 4.0 et CC BY), voir les crédits.","Monsters, characters and backgrounds: the open Tuxemon project (CC BY-SA 4.0 and CC BY), see the credits."]
+["Monter. Se souvenir. Revenir.","Climb. Remember. Come back."],
+["Monstres et personnages : projet libre Tuxemon (CC BY-SA 4.0, CC BY)","Monsters and characters: the open Tuxemon project (CC BY-SA 4.0, CC BY)"]
 ],
 "style.css": [
 ["' pièces'","' coins'"]
@@ -259,6 +261,27 @@
 "Le gardien barre encore l'escalier.",
 "Pas de réponse."],
 "t": {
+"Ce jeu est mieux avec un casque.": "This game is better with headphones.",
+"Ici on parle de deuil et de disparition.": "This story deals with grief and loss.",
+"Des lumières clignotent dans la brume.": "Lights flicker in the mist.",
+"Effets réduits": "Effects reduced",
+"Réduire les effets": "Reduce effects",
+"Se change à tout moment dans les Réglages, partie Confort.": "You can change this anytime in Settings, under Comfort.",
+"Un jeu de": "A game by",
+"Monstres et personnages : Tuxemon, CC BY-SA 4.0 et CC BY.": "Monsters and characters: Tuxemon, CC BY-SA 4.0 and CC BY.",
+"Musiques : Yubatake, CC BY 3.0. Meubles : Arslan Eren, CC0.": "Music: Yubatake, CC BY 3.0. Furniture: Arslan Eren, CC0.",
+"Version ${0}. Tous les noms sont dans les crédits.": "Version ${0}. Every name is in the credits.",
+"Version ${0}": "Version ${0}",
+"${0} joueurs en ligne": "${0} players online",
+"1 joueur en ligne": "1 player online",
+"Garder ma partie": "Keep my game",
+"Recommencer efface cette partie. On ne peut pas revenir en arrière.": "Starting over erases this game. There is no going back.",
+", record étage ${0}": ", record floor ${0}",
+"Au lancement": "On launch",
+"Casque, avertissement et auteur": "Headphones, warning and author",
+"À chaque fois": "Every time",
+"Une seule fois": "Only once",
+"Revoir maintenant": "Watch again",
 "Feu": "Fire",
 "Eau": "Water",
 "Plante": "Plant",
@@ -502,7 +525,6 @@
 "${0}, record étage ${1}": "${0}, record floor ${1}",
 "Nouvelle partie": "New game",
 "Classement": "Rankings",
-"Ta partie de ${0} (record étage ${1}) sera effacée.": "Your game as ${0} (record floor ${1}) will be erased.",
 "Effacer et recommencer": "Erase and start over",
 "Le combat a été interrompu. Tes Échos gardent leurs blessures.": "The battle was interrupted. Your Echoes keep their wounds.",
 "Ysolde : Tu es réveillé ? Tu as encore rêvé de lui, je le vois à ta tête.": "Ysolde : You're awake? You dreamed about him again, I can see it on your face.",
