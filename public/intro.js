@@ -131,16 +131,6 @@ const iMove = () => ITOUCH() ? 'touche une case' : `${['up', 'left', 'down', 'ri
 const introAt = (x, y) => INTRO.marks.find(m => m.x === x && m.y === y && m.solid);
 const _dunAtI = dunAt; dunAt = (x, y) => INTRO.on ? introAt(x, y) : _dunAtI(x, y);
 const _interactI = interact; interact = () => { if (!INTRO.on) return _interactI(); };
-const _miniI = drawMini; drawMini = force => {
-  const r = _miniI(force); if (!INTRO.on || !save?.team.length) return r;
-  const x = $('#mini canvas').getContext('2d'), b = tick % 40 < 20;
-  for (const m of INTRO.marks) if (!m.off) mapIcon(x, m.k, MINI.ox + (m.x + .5) * MINI.s, MINI.oy + (m.y + .5) * MINI.s, m.goal && b ? 1.4 : 1);
-  return r;
-};
-const _bigI = drawBig; drawBig = (c, pl) => {
-  _bigI(c, pl); if (!INTRO.on) return;
-  const S = BIG.z * 4, x = c.getContext('2d'); for (const m of INTRO.marks) if (!m.off) mapIcon(x, m.k, BIG.ox + (m.x + .5) * S, BIG.oy + (m.y + .5) * S, Math.max(2, Math.round(S * 1.5 / 10)) + (m.goal ? 1 : 0));
-};
 function introMarks() {
   const T = 16 * Z, labels = [];
   for (const m of INTRO.marks) {

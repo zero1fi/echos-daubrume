@@ -70,7 +70,6 @@ a { color: var(--hi); }
 .btn[class*="c-"] { background: var(--bb0) padding-box !important; border-color: transparent !important; }
 .btn.gold { background: var(--bb0) padding-box; color: var(--bf); border-color: transparent; } .btn.gold:is(.sel, :hover) { background: var(--bb1) padding-box; }
 .btn[class*="c-"] small { color: var(--bm); } .btn.c-gold small, .btn.gold small { color: #1d4a44; }
-.zooms { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 6px; }
 .btn[class*="c-"]:disabled { background: #1b2b32 padding-box !important; }
 .btn .mic { display: inline-block; flex: none; width: 16px; height: 16px; margin-right: 2px; vertical-align: -3px; }
 .back { margin-top: 10px; }
@@ -300,10 +299,7 @@ body:has(#chat:not(.min)) #cafebar { bottom: 260px; }
 .setw .speeds { display: flex; flex-wrap: wrap; gap: 4px; } .setw .btn { min-height: 0; padding: 3px 8px; justify-content: center; text-align: center; } .setw .speeds .btn { flex: 1 1 auto; }
 .setw .hint { text-align: left; padding: 4px 0; font-size: 8px; line-height: 1.8; } .setw .binds { display: grid; } .setw .brow { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 2px dotted var(--trait); padding: 1px 0; } .setw .key { min-width: 100px; }
 
-/* carte */
-.bigmap { display: block; border: 4px solid #6e5530; background: var(--nuit); cursor: grab; touch-action: none; }
-.maplg { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; margin: 8px 0; } .maplg span { display: flex; align-items: center; gap: 6px; } .maplg svg { width: 20px; height: 20px; } .maplg i { width: 12px; height: 12px; border: 2px solid var(--noir); }
-@media (min-width: 1800px) { #win.wide .panel:has(.bigmap) { width: min(1400px, 80vw); } }
+/* carte : voir carte-monde.css */
 
 /* scènes des lieux, repos, runes */
 .scene-pix { margin: 0 auto 10px; width: 480px; max-width: 100%; } .scene-pix canvas { display: block; width: 100%; aspect-ratio: 160 / 56; border: 4px solid #24160d; background: var(--nuit); }

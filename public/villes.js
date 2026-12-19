@@ -281,19 +281,6 @@ drawGroundFast = (m, x0, y0, x1, y1, T, wf) => {
   lightsNow(m, B, T); groundLife(m, B, T, x0, y0, x1, y1); if (LVQ()) reflections(m, B);
 };
 
-// ---------- minicarte et grande carte
-const _miniPlanV = miniPlan;
-miniPlan = m => {
-  if (!m.city) return _miniPlanV(m); if (m.plan) return m.plan;
-  const S = 4, c = mkCanvas(m.w * S, m.h * S), x = c.getContext('2d'), R = (X, Y, w, h, col) => { x.fillStyle = col; x.fillRect(X, Y, w, h); }, C = m.C, f = (q, k) => `rgb(${q.map(v => Math.min(255, v * k | 0))})`;
-  for (let y = 0; y < m.h; y++) for (let X = 0; X < m.w; X++) { const q = m.rows[y][X], col = q === '~' ? (C.neige ? C.mat.glace : C.mat.eau) : C.mat[VM[m.mt[y * m.w + X]]] || [120, 120, 130], h = hsh(X, y); R(X * S, y * S, S, S, f(col, q === 'T' ? .5 : .92)); if (q === 'T') R(X * S + 1, y * S, 2, 3, f(C.mat.herbe, .72)); else if (h % 5 === 0) R(X * S + h % 3, y * S + (h >> 3) % 3, 1, 1, f(col, 1.12)); if (q === 'F') R(X * S + 1, y * S + 1, 1, 1, '#f2a0c8'); }
-  for (const [a, b] of m.arbres) { R(a * S - 1, b * S - 4, 6, 6, f(C.mat.herbe, .55)); R(a * S, b * S - 4, 3, 3, f(C.mat.herbe, .8)); }
-  for (const o of m.all) if (o.bat) { const X = o.x * S, Y = o.y * S, w = o.w * S, h = o.h * S; R(X, Y, w, h, INK); R(X + 1, Y + 1, w - 2, h - 6, o.col[1]); R(X + 1, Y + 1, w - 2, 2, o.col[2]); R(X + 1, Y + h - 5, w - 2, 4, '#dcc9a0'); R(X + o.door[0] * S, Y + h - 4, 3, 4, '#4a2c1a'); }
-  return m.plan = c;
-};
-const _drawMiniV = drawMini; drawMini = f => { V.tout = 1; try { _drawMiniV(f); } finally { V.tout = 0; } };
-const _drawBigV = drawBig; drawBig = (c, pl) => { V.tout = 1; try { _drawBigV(c, pl); } finally { V.tout = 0; } };
-
 // ---------- arbres teintés pour chaque ville, remis comme avant en sortant
 const TREES0 = [...TREES];
 function vArbres(id) {

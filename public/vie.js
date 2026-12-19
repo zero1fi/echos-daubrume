@@ -893,45 +893,9 @@ place = function (mapId, ...a) { if (mapId === 'halte') halteHouses(DG?.fl || sa
 
 // ---------- navigation : grande carte (touche C ou clic sur la minicarte), panneau repliable, boussole du portail
 DEFBINDS.w_map = 'c'; BINDNAMES.w_map = 'Grande carte'; SET.binds.w_map ||= 'c'; applySettings();
-const BIG = { z: 0, ox: 0, oy: 0, iv: 0 };
 const _openInfoM = openInfo;
 openInfo = function (w) { return w === 'map' ? openBigMap() : _openInfoM(w); };
-function openBigMap() {
-  const m = map(), b = openWin('Carte : ' + (save.map === 'donjon' && DG ? `étage ${DG.fl}` : m.name), true, true);
-  b.innerHTML = `<canvas class="bigmap"></canvas>
-  <div class="maplg">${mapLegend()}</div><div class="hint" style="margin-top:6px">Molette pour zoomer, glisse pour déplacer.</div>
-  <div class="zooms"><button class="btn" data-z="-1" type="button">Dézoomer</button><button class="btn" data-z="1" type="button">Zoomer</button><button class="btn" data-z="0" type="button">Centrer sur moi</button></div>`;
-  const c = b.querySelector('canvas'); const dpr = devicePixelRatio || 1, cw = (b.clientWidth || 720) - 14, ch = Math.round(Math.min(cw * .6, innerHeight * .82 - 230)); c.style.width = cw + 'px'; c.style.height = ch + 'px'; c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr);
-  const pl = miniPlan(m), fitK = Math.min(c.width / pl.width, c.height / pl.height);
-  const ZS = [.5, 1, 2, 3, 4, 6, 8, 12], step = d => ZS[Math.max(0, Math.min(ZS.length - 1, ZS.indexOf(BIG.z) + d))]; // zooms entiers : pixels nets
-  BIG.z = ZS.filter(z => z <= fitK).pop() || .5; BIG.dpr = dpr; BIG.ox = BIG.oy = null;
-  const center = () => { const S = BIG.z * 4; BIG.ox = c.width / 2 - P.x * S; BIG.oy = c.height / 2 - P.y * S; };
-  b.querySelectorAll('[data-z]').forEach(x => x.onclick = () => { const d = +x.dataset.z; if (!d) center(); else { BIG.z = step(d); center(); } });
-  c.onwheel = e => { e.preventDefault(); const r = c.getBoundingClientRect(), mx = (e.clientX - r.left) * c.width / r.width, my = (e.clientY - r.top) * c.height / r.height, nz = step(e.deltaY < 0 ? 1 : -1); BIG.ox = mx - (mx - BIG.ox) * nz / BIG.z; BIG.oy = my - (my - BIG.oy) * nz / BIG.z; BIG.z = nz; };
-  let drag = null; c.onpointerdown = e => { drag = [e.clientX, e.clientY, BIG.ox, BIG.oy]; c.setPointerCapture(e.pointerId); e.stopPropagation(); };
-  c.onpointermove = e => { if (!drag) return; const r = c.getBoundingClientRect(), k = c.width / r.width; BIG.ox = drag[2] + (e.clientX - drag[0]) * k; BIG.oy = drag[3] + (e.clientY - drag[1]) * k; };
-  c.onpointerup = () => drag = null;
-  BIG.ox = (c.width - pl.width * BIG.z) / 2; BIG.oy = (c.height - pl.height * BIG.z) / 2;
-  clearInterval(BIG.iv); BIG.iv = setInterval(() => { if (!c.isConnected || $('#win').classList.contains('hidden')) return clearInterval(BIG.iv); drawBig(c, pl); }, 60);
-  drawBig(c, pl);
-}
-function drawBig(c, pl) {
-  const x = c.getContext('2d'), S = BIG.z * 4, w = curW?.(), ox = Math.round(BIG.ox), oy = Math.round(BIG.oy), at = (tx, ty) => [ox + (tx + .5) * S, oy + (ty + .5) * S];
-  const s = Math.max(1, Math.round(S * 1.5 / 10), Math.round(BIG.dpr)), big = s + 1, seen = o => !w?.fog || Math.abs(o.x - P.x) + Math.abs(o.y - P.y) <= w.fog, ic = (k, tx, ty, n = s) => mapIcon(x, k, ...at(tx, ty), n);
-  x.imageSmoothingEnabled = false; x.fillStyle = '#0d1b22'; x.fillRect(0, 0, c.width, c.height); x.drawImage(pl, ox, oy, pl.width * BIG.z, pl.height * BIG.z);
-  for (const o of map().objs) if (o.door) ic('door', o.x + o.door[0], o.y + o.door[1]);
-  if (DG && save.map === 'donjon') {
-    for (const ch of DG.chests) if (seen(ch)) ic('chest', ch.x, ch.y);
-    for (const o of DG.mobs) if (!o.amb && seen(o)) ic(mobIcon(o), o.x, o.y, o.boss || o.gate ? big : s);
-    ic('portal', ...DG.stairs, big);
-  }
-  for (const n of npcs()) ic(n.trainer && !save.flags[n.id] ? 'gate' : 'npc', n.x, n.y);
-  const who = (skin, dir, tx, ty, col) => { const [X, Y] = at(tx, ty), s = big, u = s / 2; x.fillStyle = '#0d1b22'; x.fillRect(Math.round(X - 6 * s), Math.round(Y + 4 * s), 12 * s, 3 * s); x.fillStyle = col; x.fillRect(Math.round(X - 5 * s), Math.round(Y + 5 * s), 10 * s, s); drawChar(x, IMG['walk/' + skin] ? skin : SKINS[0], dir || 'down', 1, Math.round(X - 8 * u), Math.round(Y + 5 * s - 32 * u), u); };
-  for (const o of Object.values(net.others)) if (o.map === netMap()) who(cosSkinOf(o), o.dir, o.px / 16, o.py / 16, '#efe4c8');
-  who(cosMoi(), P.dir, P.x, P.y, Date.now() % 800 < 400 ? '#7fe7d2' : '#ffffff');
-  const fs = 8 * Math.max(1, Math.round((innerWidth < 760 ? 1 : 1.5) * BIG.dpr)); x.font = `${fs}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.lineWidth = fs / 3; x.strokeStyle = '#0d1b22'; x.fillStyle = '#fff3d0'; x.lineJoin = 'round';
-  for (const o of map().objs) if (o.door && o.label) { const [X, Y] = at(o.x + o.door[0], o.y + o.door[1]); x.strokeText(o.label, Math.round(X), Math.round(Y - 7 * s)); x.fillText(o.label, Math.round(X), Math.round(Y - 7 * s)); }
-}
+function openBigMap() {} // remplacée par carte-monde.js
 $('#mini canvas').style.cursor = 'zoom-in'; $('#mini canvas').title = 'Grande carte (C)';
 $('#mini canvas').addEventListener('click', () => { if (mode === 'world' && !lock) openBigMap(); });
 // panneau de droite repliable : on garde la minicarte, les boutons se rangent

@@ -38,6 +38,7 @@ Claude a très bien bossé sur ce projet : structure 100 étages, fake ending, i
 - `public/duo.js` : règles du gardien à deux, partagées par le serveur et le navigateur ; difficulté par étage dans `R.force`
 - `public/cartes.js` : moteur des cartes illustrées (toile 296×104 peinte en code : ciel, sol du biome, arche, lanternes, brume) ; `cartes-scenes.js` : une peinture par lieu (`PEINT`) et la liste de toutes les cartes par titre (`CARTES`), à compléter pour tout nouveau menu ; `cartes-jeu.js` : branchement sur les fenêtres, boutons, chiffres du clavier, textes et coffre ; `cartes.css` : mise en page. Chargés en dernier
 - `public/entree.js` : cartes avant le menu (casque, thèmes durs, lumières, auteur, crédits, vues une fois, `echos_accueil_vu2`), logo, menu du titre, musique du titre, numéro `VERSION` ; `entree-scene.js` : lettres du logo et décor (Tour, lac, village) peints en code ; `entree.css`. Chargés en dernier
+- `public/carte-peinte.js` : plan peint d'un lieu (papier, aquarelle, encre, arbres et maisons réduits), gardé en mémoire dans `m.cmP` ; `carte-monde.js` : grande carte et minicarte (`drawMini`, `openBigMap`), repères, noms sans chevauchement, zoom, légende et filtres (`SET.carteOff`) ; `carte-monde.css`. Un nouveau lieu avec `label` ou `act` apparaît tout seul, son icône vient de `CMGENRE`. Test : `node lancer.js carte`
 - `public/simduo.js` : simulation du gardien à deux, non chargée par le jeu
 - `public/village.js` : Cendrebourg agrandi (place, fontaine, jardin, épicerie, La Veillée). Les lignes 0 à 15 de la carte gardent leurs coordonnées
 - `public/guide.js` : guide du premier jour, points dorés au sol, `save.guide`, seulement pour une nouvelle partie ou depuis les Réglages
@@ -68,7 +69,7 @@ Note : `README.md` est dépassé, il parle encore d'une tour de 20 étages. Le j
 - Sauvegarde joueur et migration des anciennes sauvegardes.
 - Déplacement principal : cliquer la case de destination, le personnage y va automatiquement. ZQSD pour ajustements fins.
 - Cliquer directement la porte d'un bâtiment pour entrer. Les panneaux servent seulement à identifier le bâtiment.
-- Minimap : jaune coffre, rouge écho, violet portail. Grande carte touche C ou clic minimap.
+- Minimap : jaune coffre, rouge écho, violet portail, « ! » quête. Grande carte touche C ou clic minimap.
 - Écho KO : soin chez Ysolde au village, soins/Halte, ou Plume d'aube.
 - Structure : 100 étages d'histoire en 10 mondes, fake ending étage 50, vrai final étage 100. Pas 500 étages d'histoire. Mode infini seulement après le 100 si demandé.
 - Combat dur, long, mais possible. Boss adaptatif au dresseur attaqué, environ 50/50 préparé, jamais one-shot sans annonce.

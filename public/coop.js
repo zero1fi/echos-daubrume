@@ -282,11 +282,6 @@ drawWorld = function () {
   if (x > 0 && y > 0 && x < cv.width && y < cv.height) return; const cx = cv.width / 2, cy = cv.height / 2, r = Math.atan2(y - cy, x - cx), q = Math.min((cx - m) / Math.abs(Math.cos(r) || 1e-6), (cy - m) / Math.abs(Math.sin(r) || 1e-6)), X = Math.round(cx + Math.cos(r) * q), Y = Math.round(cy + Math.sin(r) * q);
   g.save(); g.translate(X, Y); g.rotate(Math.round(r / (Math.PI / 4)) * Math.PI / 4); g.fillStyle = '#0d1b22'; for (let i = 0; i < 5; i++) g.fillRect((i - 1) * 2 * Z - Z, (-5 + i) * Z - Z, 2 * Z + 2 * Z, (10 - 2 * i) * Z + 2 * Z); g.fillStyle = coAmi().terre ? '#f0998a' : '#7fe7d2'; for (let i = 0; i < 5; i++) g.fillRect((i - 1) * 2 * Z, (-5 + i) * Z, 2 * Z, (10 - 2 * i) * Z); g.restore();
 };
-const _drawMiniK = drawMini;
-drawMini = function (f) {
-  _drawMiniK(f); if (!CO.s || !save?.team.length || (!f && tick % 2)) return; const c = $('#mini canvas'), x = c.getContext('2d'), S = MINI.s, W = c.width, H = c.height, pt = (tx, ty, col, n) => { const X = clamp(Math.round(MINI.ox + tx * S + S / 2), 5, W - 5), Y = clamp(Math.round(MINI.oy + ty * S + S / 2), 5, H - 5); x.fillStyle = '#0d1b22'; x.fillRect(X - n - 1, Y - n - 1, n * 2 + 2, n * 2 + 2); x.fillStyle = col; x.fillRect(X - n, Y - n, n * 2, n * 2); };
-  const a = coVoit(); if (a) pt(a.px / 16, a.py / 16, coAmi().terre ? (tick % 30 < 15 ? '#f0998a' : '#fff') : '#e9fffa', 3); const now = performance.now(); for (const p of CO.pings) if ((now - p.t) % 600 < 350) pt(p.x, p.y, '#7fe7d2', 2);
-};
 
 // ---------- combat du gardien à deux
 const coI = () => Math.max(0, CO.duo.v.p.findIndex(p => p.id === net.id)), coNom = m => m.n || SP[m.id].name, coAct = p => p.team[p.act];

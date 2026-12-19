@@ -150,7 +150,6 @@ const OBJ = {
 const TREES = ['tree', 'tree', 'pine', 'treeY', 'pineD'];
 const TALL = (() => { const c = mkCanvas(16, 16), x = c.getContext('2d'); for (const [a, b] of [[1, 2], [6, 0], [11, 3], [3, 8], [8, 7], [13, 9], [0, 12], [6, 12], [11, 13]]) { x.fillStyle = '#1f6b47'; x.fillRect(a, b + 1, 1, 3); x.fillRect(a + 2, b + 1, 1, 3); x.fillStyle = '#7ed99a'; x.fillRect(a + 1, b, 1, 4); x.fillStyle = '#2e8a5a'; x.fillRect(a, b + 4, 3, 1); } return c; })();
 const WALK = '.,=FH';
-const MINICOL = { '.': '#4fb77a', ',': '#2e8a5a', '=': '#e2c98e', '~': '#3f6fd2', T: '#1f5a3a', H: '#1f5a3a', F: '#7fd890', S: '#b88a50' };
 const hsh = (x, y) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
 function drawGround(ctx, m, ch, x, y, dx, dy, k, wf) {
   if (m.inside) return drawInside(ctx, m, ch, x, y, dx, dy, k);
@@ -773,69 +772,9 @@ function renderChat() {
   log.scrollTop = 1e6;
   $('#mini .online').textContent = net.on ? `${Object.keys(net.others).length + 1} dresseur(s) en ligne` : 'Hors ligne';
 }
-// minicarte : la carte dessinée vue de haut, 4 px par case, centrée sur le joueur
+// minicarte et grande carte : voir carte-monde.js, qui remplace drawMini
 const MINI = { s: 4, ox: 0, oy: 0 };
-function miniPlan(m) {
-  const th = curTheme(), key = (th?.id || 0) + (m.inside ? 'i' : '');
-  if (m.plan && m.plan.r === m.rows && m.plan.key === key) return m.plan;
-  const S = 4, c = mkCanvas(m.w * S, m.h * S), x = c.getContext('2d');
-  const R = (X, Y, w, h, col) => { x.fillStyle = col; x.fillRect(X, Y, w, h); };
-  // couleurs prises sur le vrai décor (sol de la carte, sprite d'arbre du thème)
-  const avg = (im, sx, sy, w, h) => { if (!im) return null; const t = mkCanvas(w, h), tc = t.getContext('2d', { willReadFrequently: true }); tc.drawImage(im, sx, sy, w, h, 0, 0, w, h); const d = tc.getImageData(0, 0, w, h).data; let r = 0, g2 = 0, b = 0, n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { r += d[i]; g2 += d[i + 1]; b += d[i + 2]; n++; } return n ? [r / n, g2 / n, b / n] : null; };
-  const sh = (c, f) => `rgb(${c.map(v => Math.max(0, Math.min(255, Math.round(v * f)))).join(',')})`;
-  const gc = groundCache(m, 0), base = {};
-  const tcol = (t, tx, ty) => base[t] ||= avg(gc, (tx + GM) * 16, (ty + GM) * 16, 16, 16);
-  const tr = OBJ[(th?.trees || TREES)[0]], treeC = avg(sheetFor(tr[0]), tr[1], tr[2], tr[3], tr[4] - 16) || [44, 107, 69];
-  const CT = { T1: sh(treeC, .55), T2: sh(treeC, .95), T3: sh(treeC, 1.3) };
-  for (let ty = 0; ty < m.h; ty++) for (let tx = 0; tx < m.w; tx++) {
-    const t0 = m.rows[ty][tx], bc = t0 === 'T' || t0 === 'H' ? null : tcol(t0, tx, ty);
-    if (bc) { const X = tx * S, Y = ty * S, h = hsh(tx, ty); R(X, Y, S, S, sh(bc, 1));
-      if (t0 === ',') { R(X + 1, Y + 1, 1, 2, sh(bc, 1.35)); R(X + 3, Y, 1, 2, sh(bc, 1.35)); }
-      else if (t0 === '~') { if ((tx + ty) % 3 === 0) R(X, Y + 1, 2, 1, sh(bc, 1.4)); }
-      else if (t0 === 'F') { R(X + 1, Y + 1, 1, 1, h % 2 ? '#f2a0c8' : '#f5e06a'); R(X + 3, Y + 2, 1, 1, '#ffffff'); }
-      else if (h % 5 === 0) R(X + h % 3, Y + (h >> 3) % 3, 1, 1, sh(bc, 1.15));
-      continue; }
-    const t = m.rows[ty][tx], X = tx * S, Y = ty * S, h = hsh(tx, ty);
-    if (t === '.' || t === 'F') { R(X, Y, S, S, '#4fb77a'); if (h % 5 === 0) R(X + h % 3, Y + (h >> 3) % 3, 1, 1, '#66c98c'); if (t === 'F') { R(X + 1, Y + 1, 1, 1, h % 2 ? '#f2a0c8' : '#f5e06a'); R(X + 3, Y + 2, 1, 1, '#ffffff'); } }
-    else if (t === ',') { R(X, Y, S, S, '#2e8a5a'); R(X + 1, Y + 1, 1, 2, '#57c27f'); R(X + 3, Y, 1, 2, '#57c27f'); }
-    else if (t === '=' || t === 'S') { R(X, Y, S, S, t === 'S' ? '#c99a5c' : '#dcc38c'); if (h % 4 === 0) R(X + h % 4, Y + (h >> 2) % 4, 1, 1, '#c4a86e'); }
-    else if (t === '~') { R(X, Y, S, S, '#3f6fd2'); if ((tx + ty) % 3 === 0) R(X, Y + 1, 2, 1, '#7aa2ee'); }
-    else if (t === 'T' || t === 'H') { R(X, Y, S, S, CT.T1); R(X, Y + 1, 4, 2, CT.T2); R(X + 1, Y, 2, 4, CT.T2); R(X + 1, Y + 1, 1, 1, CT.T3); }
-    else { R(X, Y, S, S, MINICOL[t] || '#7a5f45'); if (!MINICOL[t]) R(X, Y + 3, S, 1, '#5e4734'); }
-  }
-  for (const o of m.objs) {
-    if (o.deco) continue;
-    const X = o.x * S, Y = o.y * S, w = o.w * S, hh = o.h * S;
-    if (w >= 12 && hh >= 8) { R(X, Y, w, hh, '#4a2418'); R(X + 1, Y + 1, w - 2, hh - 5, '#a8553c'); R(X + 1, Y + 1 + ((hh - 5) >> 1), w - 2, 1, '#c97a52'); R(X + 1, Y + hh - 4, w - 2, 3, '#d9c39a'); R(X + (w >> 1) - 1, Y + hh - 3, 2, 3, '#4a2c1a'); }
-    else { R(X + 1, Y + 1, Math.max(2, w - 2), Math.max(2, hh - 2), '#8a5a30'); R(X + 1, Y + 1, Math.max(2, w - 2), 1, '#b07a44'); }
-  }
-  let out = c;
-  if (th?.filter) { out = mkCanvas(c.width, c.height); const o2 = out.getContext('2d'); o2.filter = th.filter; o2.drawImage(c, 0, 0); }
-  m.plan = out; out.r = m.rows; out.key = key; return out;
-}
-function drawMini(force) {
-  if (!save?.team.length || (!force && tick % 2)) return;
-  const c = $('#mini canvas'), x = c.getContext('2d'), m = map(), pl0 = miniPlan(m), W = c.width, H = c.height;
-  const k = Math.max(1, Math.min(3, Math.round(Math.min(W / pl0.width, H / pl0.height)))), S = MINI.s = 4 * k, pl = { width: pl0.width * k, height: pl0.height * k };
-  x.imageSmoothingEnabled = false;
-  const fx = P.x + (P.tx - P.x) * P.prog / 16, fy = P.y + (P.ty - P.y) * P.prog / 16;
-  const fit = (size, view, p) => size <= view ? Math.round((view - size) / 2) : Math.round(Math.min(0, Math.max(view - size, view / 2 - p * S - S / 2)));
-  const ox = MINI.ox = fit(pl.width, W, fx), oy = MINI.oy = fit(pl.height, H, fy);
-  x.fillStyle = '#0d1b22'; x.fillRect(0, 0, W, H); x.drawImage(pl0, ox, oy, pl.width, pl.height);
-  const R = (X, Y, w, h, col) => { x.fillStyle = col; x.fillRect(Math.round(X), Math.round(Y), w, h); }, at = (tx, ty) => [ox + tx * S, oy + ty * S];
-  const ic = (k, tx, ty) => { const [X, Y] = at(tx, ty); mapIcon(x, k, X + S / 2, Y + S / 2); };
-  for (const o of m.objs) if (o.door) ic('door', o.x + o.door[0], o.y + o.door[1]);
-  if (DG && save.map === 'donjon') {
-    for (const ch of DG.chests) ic('chest', ch.x, ch.y);
-    for (const o of DG.mobs) ic(mobIcon(o), o.x, o.y);
-    const [X, Y] = at(...DG.stairs); mapIcon(x, 'portal', Math.max(6, Math.min(W - 6, X + S / 2)), Math.max(6, Math.min(H - 6, Y + S / 2)));
-  }
-  for (const n of npcs()) ic(n.trainer && !save.flags[n.id] ? 'gate' : 'npc', n.x, n.y);
-  for (const o of Object.values(net.others)) if (o.map === netMap()) { const [X, Y] = at(o.px / 16, o.py / 16); R(X + S / 2 - 4, Y + S - 2, 8, 2, '#6fe3c1'); drawChar(x, cosSkinOf(o), o.dir || 'down', 1, Math.round(X + S / 2 - 4), Math.round(Y + S - 16), .5); }
-  const [X, Y] = at(fx, fy);
-  R(X + S / 2 - 5, Y + S - 2, 10, 3, tick % 50 < 25 ? '#7fe7d2' : '#3fa596'); R(X + S / 2 - 4, Y + S - 1, 8, 1, '#0d1b22');
-  drawChar(x, cosMoi(), P.dir, 1, Math.round(X + S / 2 - 4 * k), Math.round(Y + S - 16 * k), .5 * k);
-}
+function drawMini() {}
 
 function onlineList() {
   const os = Object.values(net.others); if (!os.length) return '';

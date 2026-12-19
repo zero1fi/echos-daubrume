@@ -9,6 +9,7 @@
 "vie.js": {", porté":", worn",", effet":", effect","effet":"effect","augmente":"rises","baisse":"falls","grimpeur rival":"rival climber","grimpeur perdu":"lost climber","et frappe plus fort":"and hits harder"},
 "ambiance.js": {"et":"and"},
 "guilde.js": {"J'arrive.":"On my way.","et":"and"},
+"carte-monde.js": {"Quête":"Quest","Passage":"Gate","Café":"Café","Magasins":"Shops","Autres lieux":"Other places","Sorties":"Exits","Maisons ouvertes":"Open houses","Habitants":"Residents","Joueurs":"Players","Noms":"Names","Brume":"Mist","Tout voir":"See all","La statue":"The Statue","Lit":"Bed","Autel":"Altar","Barrière":"Barrier","Vers ${0}":"To ${0}","Vers ${0}, fermé":"To ${0}, closed","le pied de la Tour":"the Foot of the Tower","la Route 1":"Route 1","la Tour":"the Tower","Parc des Murmures":"Murmur Park","Canal des Dormeuses":"Sleepers' Canal","Les quais":"The Docks","Carte":"Map","Centrer sur moi":"Center on me"},
 "villes-vie.js": {"D'accord":"All right","cent":"a hundred"},
 "coop.js": {"L'attaque":"attack","monte":"rises","baisse":"falls","attaque":"attacks","normal":"normal",", effet":", effect","fr-FR":"en-US"}
 },
@@ -1926,7 +1927,9 @@
 "${0} est K.O. Ysolde soigne tous tes Échos gratuitement, dans sa maison à gauche du village. Le Veilleur Aubin aussi, au pied de la tour. Une potion ne suffit pas : il faut une Plume d'aube.": "${0} is KO'd. Ysolde heals all your Echoes for free, in her house on the left side of the village. So does Warden Aubin, at the foot of the tower. A potion isn't enough: you need a Dawn Feather.",
 "Grande carte": "World Map",
 "Carte :": "Map:",
-"Molette pour zoomer, glisse pour déplacer.": "Scroll to zoom, drag to move.",
+"La Première Lanterne": "The First Lantern",
+"étage ${0}, ${1}": "floor ${0}, ${1}",
+"Molette pour zoomer, glisse pour déplacer. Clique une ligne pour la cacher.": "Scroll to zoom, drag to move. Click a line to hide it.",
 "Dézoomer": "Zoom out",
 "Zoomer": "Zoom in",
 "Centrer sur moi": "Center on me",

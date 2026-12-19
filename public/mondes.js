@@ -422,20 +422,6 @@ storyDraw = () => { _storyDrawW(); worldDraw(); };
 const _storyTickW = storyTick;
 storyTick = () => { _storyTickW(); worldTick(); };
 
-// minicarte : brouillard du marais, luciole dorée
-const _miniW = drawMini;
-drawMini = force => {
-  const w = curW(); if (!w) return _miniW(force);
-  if (!save?.team.length || (!force && tick % 2)) return;
-  const near = o => Math.abs(o.x - P.x) + Math.abs(o.y - P.y) <= w.fog, ch = DG.chests, mo = DG.mobs;
-  if (w.fog) { DG.chests = ch.filter(near); DG.mobs = mo.filter(near); }
-  DG.mobs = DG.mobs.filter(o => !o.amb);
-  try { _miniW(true); } finally { DG.chests = ch; DG.mobs = mo; }
-  const sh = mo.find(o => o.shiny); if (!sh) return;
-  const x = $('#mini canvas').getContext('2d'), X = MINI.ox + sh.x * MINI.s, Y = MINI.oy + sh.y * MINI.s;
-  x.fillStyle = tick % 40 < 20 ? '#ffd75a' : '#fff4c0'; x.fillRect(X - 1, Y + 1, 6, 2); x.fillRect(X + 1, Y - 1, 2, 6);
-};
-
 // ---------- combat : gardiens annoncés, protection, renfort, multijoueur, brillants
 let CURMOB = null;
 const _mobFightW = mobFight;
