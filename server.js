@@ -237,8 +237,9 @@ http.createServer((req, res) => {
         const name = str(d.name, 12), floor = num(d.floor, 0, 9999);
         if (!name || !floor) return;
         const r = records.find(r => r.name === name);
-        if (r) { if (floor <= r.floor) return; r.floor = floor; } else records.push({ name, floor });
-        records.sort((a, b) => b.floor - a.floor); records = records.slice(0, 20);
+        const plus = d.c ? { c: str(d.c, 20), cs: str(d.cs, 24).replace(/[^a-z0-9]/g, ''), cap: num(d.cap, 0, 999), ...(guWho.has(str(d.id, 16)) ? { gt: gTag(str(d.id, 16)) } : {}) } : {}; // tenue, captures et guilde, pour l'affichage seulement
+        if (r) { if (floor < r.floor) return; const av = JSON.stringify(r); Object.assign(r, plus, { floor }); if (JSON.stringify(r) === av) return; } else records.push({ name, floor, ...plus });
+        records.sort((a, b) => b.floor - a.floor); records = records.slice(0, 100);
         fs.writeFile(REC_FILE, JSON.stringify(records), () => {});
         send('rec', records);
       }

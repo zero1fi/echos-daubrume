@@ -533,13 +533,6 @@ async function runeEffect(res) {
 }
 
 // ---------- maison : guide des types, garde-robe
-function typeGuide() {
-  const b = openWin('Guide des Échos', true, true), R = CFG.rarity;
-  b.innerHTML = `<div class="guide"><p class="gi">Une attaque forte fait deux fois plus mal. Une attaque contre un type qui résiste fait moitié moins mal.</p>` +
-    Object.keys(TYPES).map(t => `<div class="gt"><div class="gh">${tags([t])}</div><p><b>Fort contre</b> ${STRONG[t].length ? tags(STRONG[t]) : '<i>rien</i>'}</p><p><b>Craint</b> ${tags(weakTo([t])) || '<i>rien</i>'}</p><p><b>Résiste à</b> ${tags(resists([t])) || '<i>rien</i>'}</p></div>`).join('') +
-    `<h4>Raretés</h4><p class="gi">${R.names.map((n, i) => `<span class="tag" style="background:${R.col[i]}">${n}</span>`).join(' ')}</p><p class="gi">Plus un Écho est rare, plus il est fort, plus il se cache, et plus il est dur à capturer. Un Légendaire se capture environ cinq fois moins bien qu'un Commun.</p>` +
-    `<h4>Mana et fuite</h4><p class="gi">Chaque attaque puissante coûte des PM. Tes Échos en récupèrent un peu à chaque tour, et tout au repos. Fuir fait disparaître un Écho sauvage, sans expérience ni butin. La première fuite réussit toujours face à un Écho de ton niveau, à 80 % face à plus fort (3 niveaux ou plus). Chaque fuite récente enlève 15 %, jamais sous 50 %, et s'oublie en une minute. Ceux qui gardent un coffre ou un passage ne partent pas. Rater sa fuite donne un coup gratuit à l'ennemi, mais l'essai suivant est plus facile. On ne fuit ni un gardien, ni un dresseur.</p></div>`;
-}
 const SHOPSKINS = [['postboy', 250, 'Veste de coursier'], ['florist', 300, 'Tablier fleuri'], ['fisher', 300, 'Ciré de pêcheur'], ['miner', 350, 'Bleu de mineur'], ['knight', 450, 'Armure de veilleur'], ['monk', 500, 'Bure de moine'], ['magician', 650, 'Robe de mage'], ['rogue', 800, 'Cape de rôdeur']];
 async function outfits() {
   const own = [...SKINS, ...(save.skins || [])];

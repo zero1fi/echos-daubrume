@@ -1,0 +1,52 @@
+// Sac, Classement et Guide des Échos : plein, vide, souris, clavier, recherche, tailles d'écran, données du serveur
+exports.limite = 110;
+exports.essai = async ({ joueur, vrai, infos, attends, photo, URL }) => {
+  const ko = [], EN = (process.env.LANGUE || '').startsWith('en');
+  // rien ne sort de la fenêtre, aucun texte coupé, aucune image cassée
+  const propre = (p, quoi) => p.evaluate(quoi => {
+    const o = [], W = document.querySelector('#win .panel').getBoundingClientRect(), r = document.querySelector('#win .wbody > div'); if (W.left < 0 || W.top < 0 || W.right > innerWidth || W.bottom > innerHeight) o.push('fenêtre hors écran');
+    if (document.querySelector('#win .wbody').scrollHeight > document.querySelector('#win .wbody').clientHeight + 4) o.push('contenu plus haut que la fenêtre');
+    for (const e of r.querySelectorAll('*')) { const b = e.getBoundingClientRect(); if (!b.width || e.closest('svg, .poches, .scene, .tour')) continue; if (b.right > W.right || b.left < W.left) o.push('déborde : ' + (e.className || e.tagName) + ' ' + e.textContent.slice(0, 20)); if (e.childElementCount < 3 && e.textContent && e.scrollWidth > e.clientWidth + 2 && e.clientWidth && !['INPUT', 'CANVAS'].includes(e.tagName)) o.push('coupé : ' + e.textContent.slice(0, 30)); if (e.tagName === 'IMG' && e.complete && !e.naturalWidth) o.push('image : ' + e.src); }
+    // deux textes voisins qui se marchent dessus
+    const T = [...r.querySelectorAll('.li > *, .dal > *, .inf > span, .onglets > button, .duo > *, .ban h4, .ban + .ex > figure')].map(e => { const g = document.createRange(); g.selectNodeContents(e); return [e, g.getBoundingClientRect()]; });
+    T.forEach(([e, a], i) => { for (const [f, b] of T.slice(i + 1, i + 8)) if (e.parentNode === f.parentNode && a.width && b.width && a.left < b.right - 2 && a.right > b.left + 2 && a.top < b.bottom - 6 && a.bottom > b.top + 6) o.push(`l'un sur l'autre : ${e.textContent.slice(0, 16)} / ${f.textContent.slice(0, 16)}`); });
+    return [...new Set(o)].slice(0, 4).map(x => quoi + ' : ' + x);
+  }, quoi).then(l => ko.push(...l));
+  const calme = p => p.evaluate(async () => { await __aubrumeDebug.attends(600); await __aubrumeDebug.passer(2500); });
+  const plein = p => p.evaluate(() => { for (const k in ITEMS) save.bag[k] = 1 + k.length * 3; save.bag.bois = 999; save.coins = 1234567; save.home.cles = 3; for (const k of Object.keys(SP).slice(0, 90)) save.dex[k] = 1 + k.length % 3; });
+  const foule = (p, n) => p.evaluate(n => { const S = ['heroine', 'adventurer', 'postboy', '']; const L = Array.from({ length: n }, (_, i) => ({ name: ['MMMMMMMMMMMM', 'Cleo', 'Ana'][i] || 'Joueur' + i, floor: 100 - i, c: S[i % 4], cap: 60 - i, gt: i % 2 ? 'WWWWWWWWWWWWWWWW~1~2' : '' })); Object.defineProperty(net, 'records', { get: () => L, set() {}, configurable: true }); }, n); // le vrai classement du serveur ne remplace pas la foule
+
+  const p = await joueur({ niveau: 40, best: 47 }, { taille: { width: 1600, height: 900 } }); await calme(p);
+  const sac = async () => {
+    await plein(p); await p.evaluate(() => openInfo('bag')); await attends(250); vrai(await p.evaluate(() => document.querySelectorAll('.poches [data-k]').length === Object.keys(ITEMS).length), 'un objet manque dans « Tout »'); await propre(p, 'sac plein'); await photo(p, 'sac-plein');
+    for (let i = 1; i < 7; i++) { await p.click(`[data-tab="${i}"]`); vrai(await p.evaluate(i => [...document.querySelectorAll('.poches [data-k]')].map(x => x.dataset.k).join() === POCKETS[i - 1][1].filter(k => save.bag[k] > 0).join(), i), 'onglet ' + i); for (const x of await p.$$('.poches [data-k]')) { await x.click(); await propre(p, 'fiche'); } }
+    await p.keyboard.press('1'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowDown'); const k = await p.evaluate(() => [EC.sel, POCKETS.flatMap(x => x[1])[1 + getComputedStyle(document.querySelector('.poches')).gridTemplateColumns.split(' ').length], P.x + ',' + P.y, P.moving]); vrai(k[0] === k[1] && !k[3], 'flèches du sac : ' + k);
+    for (const t of ['rareté', 'quantité', 'nom']) { await p.click('[data-tri]'); if (t === 'quantité') vrai(await p.evaluate(() => document.querySelector('.poches [data-k]').dataset.k === 'bois'), 'tri par quantité'); } await p.click('[data-tri]');
+    await p.fill('.cherche input', EN ? 'echo' : 'écho'); await p.keyboard.press('i'); vrai(await p.evaluate(() => !!ecWin('sac')), 'taper dans la recherche ferme le sac'); await p.fill('.cherche input', 'zzzz'); vrai(await p.evaluate(() => !!document.querySelector('.poches.vide p') && !EC.sel), 'recherche sans résultat'); await propre(p, 'recherche vide'); await p.keyboard.press('Escape'); vrai(await p.evaluate(() => document.querySelectorAll('.poches [data-k]').length > 20), 'Échap ne vide pas la recherche');
+    const av = await p.evaluate(() => { save.team[0].hp = 5; ecOnglet(1); ecPrend('potion'); return save.bag.potion; }); await p.keyboard.press('Enter'); await p.waitForFunction(() => curMenu); await p.waitForFunction(() => !document.querySelector('#win .arming')); await attends(250); await p.click('#win .grid .btn:not(:disabled)'); await p.waitForFunction(() => save.team[0].hp > 5); await calme(p); vrai(await p.evaluate(() => save.bag.potion) === av - 1, 'la potion ne se retire pas'); // un vrai soin
+    await p.evaluate(() => { save.bag = {}; openInfo('bag'); }); for (let i = 1; i < 8; i++) { await p.keyboard.press(String(i)); await propre(p, 'sac vide ' + i); } await photo(p, 'sac-vide'); await p.keyboard.press('i'); vrai(!await p.evaluate(() => infoOpen()), 'la touche du sac ne le ferme pas'); infos.push('sac : plein, vide, onglets, tri, recherche, flèches, vrai soin');
+  };
+  const rang = async () => {
+    for (const n of [1, 3, 19]) { await foule(p, n); await p.evaluate(n => { if (n === 3) for (const [i, name, map] of [['z1', 'Cleo', 'd47_x'], ['z2', 'WWWWWWWWWWWW', 'bourg']]) net.others[i] = { name, map, c: 'miner', cs: '', px: 0, py: 0, x: 1, y: 1, wp: [] }; openInfo('rec'); }, n); await attends(350); await propre(p, `classement ${n}`); await photo(p, 'classement-' + n); if (n === 19) vrai(await p.evaluate(() => !!document.querySelector('.bas .moi') && document.querySelectorAll('.dalles .dal[data-n]').length === 12), 'ma ligne manque sous les quinze premiers'); await p.evaluate(() => closeWin()); }
+  };
+  const guide = async () => {
+    await p.evaluate(() => typeGuide()); await attends(500); await propre(p, 'guide'); await photo(p, 'guide-types');
+    vrai(await p.evaluate(() => [...document.querySelectorAll('.ct')].every((c, i) => { const t = Object.keys(TYPES)[i], l = [...c.querySelectorAll('.li')].map(x => [...x.querySelectorAll('[data-type]')].map(q => q.dataset.type).sort().join()); return l[0] === [...STRONG[t]].sort().join() && l[1] === weakTo([t]).sort().join() && l[2] === resists([t]).sort().join(); })), 'les types ne disent pas la même chose que les combats');
+    for (const i of [2, 3, 4]) { await p.keyboard.press(String(i)); await attends(700); vrai(await p.evaluate(i => EC.ch === i - 1, i), 'chapitre ' + i); } const y = await p.evaluate(() => document.querySelector('.pages').scrollTop); await p.mouse.move(900, 500); await p.mouse.wheel(0, -400); await attends(300); vrai(await p.evaluate(() => document.querySelector('.pages').scrollTop) < y, 'la molette ne défile pas');
+    await p.click('[data-ft=feu]'); await attends(300); vrai(await p.evaluate(() => document.querySelectorAll('.ct.prin').length === 1 && document.querySelectorAll('.ct').length === 1 + weakTo(['feu']).length), 'filtre feu'); await propre(p, 'guide filtré'); await photo(p, 'guide-feu'); await p.click('.ct [data-type=plante]'); vrai(await p.evaluate(() => EC.gt === 'plante'), 'une étiquette de type ne mène pas à sa page');
+    await p.fill('.cherche input', EN ? 'fire' : 'feu'); vrai(await p.evaluate(() => document.querySelectorAll('.ct').length >= 1), 'recherche feu'); await p.fill('.cherche input', 'qqqq'); await propre(p, 'guide sans résultat'); await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); vrai(!await p.evaluate(() => infoOpen()), 'Échap ne ferme pas le guide'); infos.push('guide : types vérifiés, chapitres, filtre, recherche, molette');
+  };
+  const petit = async (w, h, q) => {
+    const p = await joueur({ niveau: 40, best: 47 }, { taille: { width: w, height: h } }); await calme(p); await plein(p); await foule(p, 19); const t = [];
+    await p.evaluate(q => { SET.gfx = q; setGfx(q); }, q); for (const [n, f] of [['sac', "openInfo('bag')"], ['classement', "openInfo('rec')"], ['guide', 'typeGuide()']]) { t.push(await p.evaluate(f => { const a = performance.now(); eval(f); return Math.round(performance.now() - a); }, f)); await attends(400); await propre(p, `${n} ${w}x${h}`); await photo(p, `${n}-${w}`); }
+    t.push(await p.evaluate(async () => { openInfo('rec'); let n = 0; const a = performance.now(); while (performance.now() - a < 1000) { await new Promise(requestAnimationFrame); n++; } return n; })); infos.push(`${w}x${h} ${q} : ouverture ${t.slice(0, 3)} ms, ${t[3]} images par seconde`); if (t[2] > 900) ko.push(`${w}x${h} : guide ouvert en ${t[2]} ms`);
+  };
+  // le serveur : garde les vieux records, ajoute tenue, guilde et captures, ne baisse jamais un étage
+  const serveur = async () => {
+    const env = d => fetch(URL + 'record', { method: 'POST', body: JSON.stringify(d) }), lit = async () => { const r = await fetch(URL + 'events?id=tst'), l = r.body.getReader(); let s = ''; while (!s.includes('\n\n')) s += new TextDecoder().decode((await l.read()).value); await l.cancel(); return JSON.parse(/data: (.*)/.exec(s)[1]).records; };
+    await env({ name: 'Ancien', floor: 70 }); await env({ name: 'Neuf', floor: 71, c: 'heroine', cs: 'h1', cap: 12, id: 'x' }); await env({ name: 'Neuf', floor: 3, c: 'miner', cap: 1 }); await env({ name: 'Ancien', floor: 70, c: 'postboy', cap: 4 }); await attends(150);
+    const r = await lit(), a = r.find(x => x.name === 'Ancien'), n = r.find(x => x.name === 'Neuf'); vrai(a.floor === 70 && a.cap === 4 && n.floor === 71 && n.c === 'heroine' && n.cap === 12, 'records du serveur : ' + JSON.stringify([a, n]));
+  };
+  await Promise.all([sac().then(rang).then(guide), serveur().then(() => petit(1024, 640, 'low')).then(() => petit(1366, 768, 'mid')), petit(1920, 1080, 'mid').then(() => petit(2560, 1440, 'high'))]);
+  vrai(!ko.length, [...new Set(ko)].join('\n     '));
+};

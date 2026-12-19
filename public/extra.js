@@ -513,27 +513,6 @@ function silURL(id) { if (SILU[id]) return SILU[id]; const c = mkCanvas(64, 64),
 const ITEM_ICON = { potion: 'potion', super: 'super_potion', plume: 'feather', lanterne: 'tuxeball', grande: 'tuxeball_grand', eclat: 'gem_cyan_emerald', baie_pv: 'wood_berry', baie_atk: 'fire_berry', baie_def: 'earth_berry', baie_spd: 'sky_berry' };
 Object.assign(ITEMS, { baie_pv: ['Baie de sève', '+2 PV pour toujours'], baie_atk: ['Baie de braise', '+2 Attaque pour toujours'], baie_def: ['Baie de roc', '+2 Défense pour toujours'], baie_spd: ['Baie de vent', '+2 Vitesse pour toujours'] });
 const POCKETS = [['Soins', ['potion', 'super', 'plume', 'eclat']], ['Capture', ['lanterne', 'grande']], ['Ferme', ['baie_pv', 'baie_atk', 'baie_def', 'baie_spd']]];
-const BAGPX = ['......aaaaaa......', '.....a......a.....', '....a........a....', '..aaaaaaaaaaaaaa..', '.abbbbbbbbbbbbbbba.', 'abccccccccccccccba', 'abcbbbbbbbbbbbbcba', 'abcbbbbbbbbbbbbcba', 'abbbbbbbeebbbbbbba', 'abbbbbbbeebbbbbbba', 'abbbbbbbbbbbbbbbba', 'abbbbddddddddbbbba', 'abbbbdffffffdbbbba', 'abbbbdffffffdbbbba', 'abbbbdffeeffdbbbba', 'abbbbdffffffdbbbba', 'abbbbddddddddbbbba', 'abbbbbbbbbbbbbbbba', '.abbbbbbbbbbbbbba.', '..aaaaaaaaaaaaaa..'];
-let BAGURL = null;
-function bagArt() {
-  if (BAGURL) return BAGURL;
-  const pal = { a: '#24160d', b: '#8a5f41', c: '#a9764e', d: '#4a2f1e', e: '#7fe7d2', f: '#6b4630' }, c = mkCanvas(18, 20), x = c.getContext('2d');
-  BAGPX.forEach((r, y) => [...r].forEach((ch, i) => { if (pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(i, y, 1, 1); } }));
-  return BAGURL = c.toDataURL();
-}
-let bagTab = 0, bagSel = null;
-function openBag() {
-  const b = openWin('Sac à dos', true, true), keys = POCKETS[bagTab][1], have = keys.filter(k => save.bag[k] > 0);
-  if (!have.includes(bagSel)) bagSel = have[0] || null;
-  const usable = k => k.startsWith('baie') || (ITEM_FX[k] && !ITEM_FX[k].ball && !ITEM_FX[k].mat);
-  b.innerHTML = `<div class="bag"><div class="bagl"><img class="pack" src="${bagArt()}" alt=""><div class="tabs">${POCKETS.map((p, i) => `<button data-tab="${i}" class="${i === bagTab ? 'on' : ''}">${p[0]}</button>`).join('')}</div>
-    <div class="coins"><img src="img/items/good_penny.png" alt="">${save.coins || 0} pièces</div>${save.home?.cles ? `<div class="coins"><img src="img/items/yellow-key.png" alt="">${save.home.cles} clé${save.home.cles > 1 ? 's' : ''}</div>` : ''}</div>
-    <div class="bagr"><div class="poche">${have.map(k => `<button data-k="${k}" class="${k === bagSel ? 'on' : ''}" title="${esc(ITEMS[k][0])}" aria-label="${esc(ITEMS[k][0])}, ${save.bag[k]}"><img src="img/items/${ITEM_ICON[k]}.png" alt=""><b>x${save.bag[k]}</b></button>`).join('')}${'<i></i>'.repeat(Math.max(0, 24 - have.length))}</div>
-    ${bagSel ? `<div class="desc"><img src="img/items/${ITEM_ICON[bagSel]}.png" alt=""><div><b>${ITEMS[bagSel][0]}</b><p>${ITEMS[bagSel][1]}</p></div>${usable(bagSel) ? '<button class="btnp" data-use>Utiliser</button>' : ''}</div>` : '<div class="desc"><p class="empty">Cette poche est vide.</p></div>'}</div></div>`;
-  b.querySelectorAll('[data-tab]').forEach(x => x.onclick = () => { bagTab = +x.dataset.tab; sfx('menu.ogg', .3); openBag(); });
-  b.querySelectorAll('[data-k]').forEach(x => x.onclick = () => { bagSel = x.dataset.k; sfx('menu.ogg', .3); openBag(); });
-  b.querySelector('[data-use]')?.addEventListener('click', () => { const k = bagSel; closeWin(); script(() => k.startsWith('baie') ? feedOne(k) : useOutside(k)); });
-}
 async function feedOne(k) { const i = await pickMon('Qui a faim ?', true, () => true); if (i === null) return; save.bag[k]--; boost(save.team[i], BERRIES[k][1], 2); sfx('niveau.ogg', .35); await say(`${nm(save.team[i])} adore. +2 ${STATN[BERRIES[k][1]]}.`, 900); }
 
 // ---------- équipe

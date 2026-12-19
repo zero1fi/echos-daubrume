@@ -751,14 +751,9 @@ function updateHUD(force) {
 }
 function openInfo(w) {
   if (w === 'team') return openTeam();
-  if (w === 'bag') return openBag();
+  if (w === 'bag') return openBag(); // sac, classement et guide : ecrans.js
   if (w === 'pc') return save.home?.pc && openPC();
-  if (w === 'rec') {
-    const b = openWin('Classement de la Tour');
-    if (save.best && !net.records.some(r => r.name === save.name)) { net.records.push({ name: save.name, floor: save.best }); net.records.sort((a, b) => b.floor - a.floor); netRecord(); }
-    b.classList.add('dalles');
-    b.innerHTML = `<div class="hint">Ton record : étage ${save.best || (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY))?.best; } catch {} })() || 0}</div>` + (net.records.length ? net.records.slice(0, 15).map((r, i) => `<div class="row rk${i < 3 ? i + 1 : ''} ${r.name === save?.name ? 'me' : ''}"><b class="rank">${i < 3 ? ico('crown', { c: ['#c9a45c', '#c4ced1', '#a9764e'][i], C: ['#8a6c34', '#8496a0', '#6b4630'][i] }) : i + 1}</b><span class="g">${esc(r.name)}${r.name === save?.name ? ' (toi)' : ''}</span><span class="et">étage ${r.floor}</span></div>`).join('') + (() => { const i = net.records.findIndex(r => r.name === save?.name); return i >= 15 ? `<div class="row me"><b class="rank">${i + 1}</b><span class="g">${esc(save.name)} (toi)</span><span>étage ${net.records[i].floor}</span></div>` : i < 0 && save?.name ? `<div class="hint">Tu n'es pas encore classé : monte au moins d'un étage et passe un portail.</div>` : ''; })() : `<div class="hint">${net.on ? 'Personne encore. Sois le premier.' : 'Classement en ligne indisponible : lance le serveur.'}</div>` + onlineList());
-  } else if (w === 'credits') {
+  if (w === 'credits') {
     const b = openWin('Crédits');
     b.innerHTML = `<p style="line-height:1.5">Jeu, histoire et noms : Échos d'Aubrume.<br><br>Sprites des monstres, des personnages et fonds de combat : projet libre <a href="https://github.com/Tuxemon/Tuxemon" target="_blank" rel="noopener">Tuxemon</a>, sous licences CC BY-SA 4.0 et CC BY. Auteurs : Mike Bramson, Sanglorian, Leo et la communauté Tuxemon.<br><br>Musiques : JRPG Collection 1 et 2 de Yubatake (CC BY 3.0, OpenGameArt). Bruitages : Kelvin Shadewing (CC BY 3.0), wubitog (CC0), broumbroum (CC BY 3.0), Mike Koenig (CC BY 3.0). Meubles et objets : ArMM1998 et la communauté Tuxemon.<br><br>Police : PKMN RBYGSC de David Fens (FontStruct, licence non commerciale), complétée des accents français. Interface, cadres et icônes : dessinés pour le jeu.<br><br>Meubles des scènes de bâtiments : RPG Town &amp; World Tileset d'Arslan Eren (Pixemith, CC0).<br><br><a href="CREDITS-Tuxemon.md" target="_blank">Liste complète des auteurs</a></p>`;
   }
@@ -776,11 +771,6 @@ function renderChat() {
 const MINI = { s: 4, ox: 0, oy: 0 };
 function drawMini() {}
 
-function onlineList() {
-  const os = Object.values(net.others); if (!os.length) return '';
-  const where = m => /^d\d+_/.test(m) ? 'Tour, étage ' + m.slice(1).split('_')[0] : MAPS[m]?.name || m;
-  return `<div class="hint" style="margin-top:14px">En ligne maintenant</div>` + os.map(o => `<div class="row"><span class="g">${esc(o.name)}</span><span>${esc(where(o.map))}</span></div>`).join('') + `<div class="hint" style="margin-top:8px">Clique sur un joueur près de toi pour lui donner des pièces, un objet ou proposer un échange. Au gardien d'un étage, tu peux l'appeler en renfort.</div>`;
-}
 // ---------- réseau (multijoueur)
 const net = { bubbles: {}, on: false, id: Math.random().toString(36).slice(2, 10), others: {}, records: [], chat: [], last: '' };
 function netStart() {
@@ -793,7 +783,7 @@ function netStart() {
   es.addEventListener('co', e => window.coRecu?.(JSON.parse(e.data)));
   es.addEventListener('dm', e => onDM(JSON.parse(e.data)));
   es.addEventListener('chat', e => { const m = JSON.parse(e.data); bubble(m); net.chat.push(m); if (net.chat.length > 60) net.chat.shift(); renderChat(); });
-  es.addEventListener('rec', e => { net.records = JSON.parse(e.data); });
+  es.addEventListener('rec', e => { net.records = JSON.parse(e.data); ecClasse(); });
   es.addEventListener('p', e => {
     const seen = new Set(), before = Object.keys(net.others).length;
     for (const p of JSON.parse(e.data)) {
@@ -834,7 +824,7 @@ function netSend(force) {
   fetch('/state', { method: 'POST', body: s }).catch(() => {});
 }
 function netChat(text) { fetch('/chat', { method: 'POST', body: JSON.stringify({ name: save.name, text }) }).catch(() => {}); }
-function netRecord() { if (net.on) fetch('/record', { method: 'POST', body: JSON.stringify({ name: save.name, floor: save.best }) }).catch(() => {}); }
+function netRecord() { if (net.on) fetch('/record', { method: 'POST', body: JSON.stringify({ name: save.name, floor: save.best, id: net.id, c: save.skin, cs: cosNet().cs, cap: Object.values(save.dex || {}).filter(v => v >= 3).length }) }).catch(() => {}); }
 
 // ---------- boucle
 let last = 0, acc = 0, Z = 3;
