@@ -1,0 +1,147 @@
+# Échos d'Aubrume — contexte projet
+
+Jeu web PC pixel art, Pokémon-like + donjon type SAO, histoire du père Aldric, brume et lucioles. Créé par zero pour jouer avec ses amis. Version actuelle en ligne sur Render, multijoueur. Objectif possible plus tard : version solo offline Steam à 5 €, donc garder le code et les licences aussi propres que possible.
+
+Claude a très bien bossé sur ce projet : structure 100 étages, fake ending, intro père, ambiance, biomes et HUD ont fait un vrai saut de qualité. Continuer dans cette direction. Corriger les bugs signalés sans tout refaire, sans casser les systèmes qui marchent.
+
+## Lancer / tester
+
+- Node >= 18, aucune dépendance à installer.
+- Lancer : `node server.js` ou `npm start`
+- Ouvrir : http://localhost:3210
+- Déploiement : Render, `render.yaml`
+- Avant commit : tester en PC paysage, console sans erreur, sauvegarde existante intacte, aucun softlock.
+
+## Structure des fichiers
+
+- `public/index.html` : entrée du jeu
+- `public/game.js` : boucle principale, monde, déplacements
+- `public/combat.js` : combats, boss, captures, lanternes
+- `public/tower.js` : étages, génération, portails, bloqueurs, coffres
+- `public/mondes.js` : biomes, niveaux, difficulté, configuration des mondes
+- `public/decor.js` + `public/atmo.js` : décors, lumière, pluie, brume, reflets, particules, arrière-plans. Effets dessinés par le moteur, sans image ajoutée.
+- `public/ambiance.js` : sons et musiques d'ambiance
+- `public/hud.js` : HUD, fenêtres, menus
+- `public/carnet.js` + `public/carnet.css` : carnet du père, quêtes, icônes 16x16 et écran titre dessinés en code
+- `public/intro.js` : intro tutoriel avec le père, motif d'Aldric généré Web Audio
+- `public/story.js` : histoire, dialogues, happenings
+- `public/fin.js` : fake ending et fin
+- `public/fete.js` : fête et séquences spéciales
+- `public/vie.js` : vie des PNJ et du monde
+- `public/arcs.js` + `public/quetes.js` : quêtes et personnes
+- `public/villes.js` : moteur des 5 villes (bâtiments, sols, fontaine, cartes) ; `villes-plans.js` : plans ; `villes-int.js` : intérieurs ; `villes-vie.js` : découverte, secrets, services, étals
+- `public/citoyens.js` : habitants et horaires, calculés par chaque client avec l'heure du serveur (rien sur le réseau)
+- `public/cosmetiques.js` : tenues, galerie, vélo, maison du joueur
+- `public/guilde.js` + `public/villes.css` : guilde, missions, épreuves de palier ; côté serveur route `/guild` et `guilds.json`
+- `coop-serveur.js` (racine) : donjon à deux en guilde, sessions, invitations, votes, monde partagé, combat de gardien ; route `/coop`
+- `public/coop.js` + `public/coop.css` : côté joueur du donjon à deux (entrée, invitations, groupe, combat). Chargé en dernier
+- `public/duo.js` : règles du gardien à deux, partagées par le serveur et le navigateur ; difficulté par étage dans `R.force`
+- `public/cartes.js` : moteur des cartes illustrées (toile 296×104 peinte en code : ciel, sol du biome, arche, lanternes, brume) ; `cartes-scenes.js` : une peinture par lieu (`PEINT`) et la liste de toutes les cartes par titre (`CARTES`), à compléter pour tout nouveau menu ; `cartes-jeu.js` : branchement sur les fenêtres, boutons, chiffres du clavier, textes et coffre ; `cartes.css` : mise en page. Chargés en dernier
+- `public/simduo.js` : simulation du gardien à deux, non chargée par le jeu
+- `public/village.js` : Cendrebourg agrandi (place, fontaine, jardin, épicerie, La Veillée). Les lignes 0 à 15 de la carte gardent leurs coordonnées
+- `public/guide.js` : guide du premier jour, points dorés au sol, `save.guide`, seulement pour une nouvelle partie ou depuis les Réglages
+- `public/suite.js` : arrêt de l'histoire à l'étage 89 (`CFG.histoire`, et `C.etageMax` dans `coop-serveur.js`). Étages 90 à 100 : direction artistique réservée à zero
+- `public/poses.js` : poses assises et vélo, fabriqués en code à partir des planches de marche ; places assises (`poSieges`)
+- `public/debug.js` : outils `window.__aubrumeDebug`, en local seulement avec `?debug`, sauvegarde séparée
+- `tests/` : tests de régression. `cd tests && npm install`, puis `node lancer.js` ou `node lancer.js fuite village` (trois ou quatre à la fois)
+- `public/audit.js` : contrôles automatiques des données, villes, fenêtres et dialogues, non chargé par le jeu
+- `public/dex.js` : échos, types, attaques
+- `public/sim.js` : simulations d'équilibrage
+- `public/extra.js` : divers
+- `public/style.css` : styles globaux
+- `public/fonts`, `public/img`, `public/snd` : assets
+- `public/img/ui` : cadres, boutons, textures papier/parchemin/bois/pierre/brume générés par `tools/ui.py`
+- `tools/ui.py` : génération de l'UI
+- `tools/objets.py` : icônes d'objets dessinées en code (page, bottes, cloche)
+- `server.js` : serveur multijoueur
+- `records.json` : classement
+- `CREDITS.md` + `public/CREDITS-Tuxemon.md` : licences, toujours à jour
+
+Note : `README.md` est dépassé, il parle encore d'une tour de 20 étages. Le jeu vise 100 étages d'histoire.
+
+## Règles à ne jamais casser
+
+- Sauvegarde joueur et migration des anciennes sauvegardes.
+- Déplacement principal : cliquer la case de destination, le personnage y va automatiquement. ZQSD pour ajustements fins.
+- Cliquer directement la porte d'un bâtiment pour entrer. Les panneaux servent seulement à identifier le bâtiment.
+- Minimap : jaune coffre, rouge écho, violet portail. Grande carte touche C ou clic minimap.
+- Écho KO : soin chez Ysolde au village, soins/Halte, ou Plume d'aube.
+- Structure : 100 étages d'histoire en 10 mondes, fake ending étage 50, vrai final étage 100. Pas 500 étages d'histoire. Mode infini seulement après le 100 si demandé.
+- Combat dur, long, mais possible. Boss adaptatif au dresseur attaqué, environ 50/50 préparé, jamais one-shot sans annonce.
+- Aucun asset Pokémon officiel. Inspirations seulement.
+- Packs en ajout seulement, harmonisés au style existant, licences vérifiées et notées dans `CREDITS.md`.
+- Police PKMN RBYGSC : usage personnel seulement, à remplacer avant toute version commerciale/Steam.
+
+## Licences et assets, état connu
+
+- Jeu actuellement non commercial.
+- Sprites, sons et musiques : projets libres Tuxemon et OpenGameArt, crédits dans le jeu et `public/CREDITS-Tuxemon.md`.
+- Pack utilisé : Free RPG Town / Interior / World Map 16x16, Arslan Eren, CC0, meubles/sols/murs/objets de bâtiments dans `public/img/deco.png`.
+- Maisons des mondes `public/img/tiles/houses2.png` : découpées et recolorées depuis planches Tuxemon/Superpowers, licences d'origine à vérifier avant commercial.
+- Café, intro, ambiance des mondes, UI : générés par le moteur, Web Audio ou `tools/ui.py`, sans fichier de pack ajouté.
+- Packs regardés mais non repris : Pixel Burst Weather, Atmospheric Pixel Effects, Cooked FX, Mystic Woods, Pixel Weather Ambience, Pixel Weather Environment FX, Ninja Adventure, Kenney UI, Hearthmark, Gilded Night. Ne pas les ajouter sans vérifier licence et redistribution, dépôt public.
+- Inspirations sans ressource reprise : Until Then pour lumière/pluie/reflets, Pokémon HeartGold, Donjon Mystère, Sea of Stars, Chained Echoes pour mise en page UI, palettes mist Lospec.
+
+## Ressources déjà utilisées
+
+- Tuxemon / OpenGameArt : sprites, sons, musiques, crédits dans le jeu et `public/CREDITS-Tuxemon.md`.
+- Free RPG Town, Interior & World Map 16x16, Arslan Eren, CC0 : https://arslaneren-dev.itch.io/free-rpg-town-world-tileset-16x16 — meubles, sols, murs, objets bâtiments, `public/img/deco.png`.
+- Maisons Tuxemon/Superpowers recolorées : `public/img/tiles/houses2.png`, licences d'origine à vérifier avant commercial.
+- Moteur maison : `public/decor.js`, `public/atmo.js`, `public/ambiance.js`, `public/intro.js`, `tools/ui.py`, `public/carnet.js` pour pluie, brume, lumière, reflets, sons Web Audio, UI papier/pierre, icônes et titre.
+
+## Ressources à utiliser si besoin, vérifier licence avant ajout
+
+- Kenney UI Pack RPG Expansion, CC0 : https://kenney.nl/assets/ui-pack-rpg-expansion — panneaux, boutons, barres fantasy.
+- Kenney Pixel UI / UI Pack Pixel Adventure, CC0 : https://kenney.nl/assets/ui-pack-pixel-adventure — base pixel boutons/panneaux.
+- Kenney Minimap Pack, CC0 : https://kenney.nl/assets/minimap-pack — marqueurs carte.
+- Free Pixel UI Pack, CC0 : https://arslaneren-dev.itch.io/free-pixel-ui-pack — gros pack UI pixel.
+- Ninja Adventure, CC0 : https://pixel-boy.itch.io/ninja-adventure-asset-pack — éléments génériques seulement, pas thème ninja.
+- Hearthmark RPG UI : https://colefoster.itch.io/hearthmark-rpg-ui — bois/parchemin, icônes, kit minimap, licence à vérifier.
+- Gilded Night UI : https://lebez.itch.io/gilded-night-ui — bleu nuit/doré/cyan, petites touches seulement, licence à vérifier.
+- Pixel Burst Weather : https://dotplays.itch.io/pixel-burst-weather — pluie, neige, brume, feuilles, lucioles. Attention redistribution dépôt public.
+- Atmospheric Pixel Effects : https://nogitsunegurl.itch.io/cozy-pixel-vfx-pack-50-animated-effects — pluie, feuilles, ripples, vapeur, lucioles. Attention redistribution.
+- Pixel Weather Environment FX : https://michelclauwaertgmailcom.itch.io/pixel-weather-environment-fx-pixel-fx-series-pack-7-free — pluie 3 couches, éclaboussures, flaques, foudre, neige, brume. Licence à vérifier.
+- Cooked FX Environment & Emotes : https://the-cooked-works.itch.io/cooked-fx-environment-emotes — météo, feuilles, lucioles, flaques. Attention redistribution.
+- Mystic Woods : https://game-endeavor.itch.io/mystic-woods — forêt, non commercial seulement selon état connu, ne pas utiliser pour Steam sans licence adaptée.
+- Lospec palettes mist : https://lospec.com/palette-list/tag/mist — recolorer ajouts palette brume.
+
+Règle : télécharger seulement utile, harmoniser/recolorer, atlas propre, `image-rendering: pixelated`, noter nom + lien + licence + usage dans `CREDITS.md`. Si un pack ne colle pas visuellement, ne pas l'utiliser.
+
+## Inspirations visuelles, aucune ressource copiée
+
+- Until Then : lumière cinématique, pluie, reflets, ombres, couleurs émotionnelles. https://www.nintendo.com/au/games/nintendo-switch/until-then/
+- Pokémon HeartGold/SoulSilver : menu, sac, équipe lisibles. https://images.nintendolife.com/screenshots/143804/300x.jpg et sac https://www.4gamer.net/games/091/G009105/SS/011.jpg
+- Pokémon Donjon Mystère Explorers of Sky : donjon, équipe, sac, HUD compact. https://cdn.gamegrin.com/assets/game/pokemon-mystery-dungeon-explorers-of-sky/screenshots/pokemon-mystery-dungeon-explorers-of-sky-screenshots-6.jpg
+- Sea of Stars : panneaux RPG, portraits, stats alignées, boutique. https://sabotagestudio.com/presskits/sea_of_stars_(Current)/images/24.png
+- Chained Echoes : combat, portraits, PV/PM, menu commandes. https://nintendoeverything.com/wp-content/uploads/Chained-Echoes-release-date.jpg
+
+## Direction artistique
+
+### Biomes
+Style Until Then adapté top-down : pixel art moitié réaliste, lumière cinématique, belle pluie en couches avec éclaboussures, flaques et reflets, brume, parallaxe, particules, ombres, couleurs émotionnelles. La qualité vient du moteur procédural, pas de nouveaux sprites complexes.
+Chaque monde doit être reconnaissable en capture sans HUD.
+Avant/après biomes validé le 2026-12-18 : vrai saut de qualité, surtout Forêt de Cristal, Jardin Céleste, Marché des Ombres.
+Reste à corriger plus tard : salles trop carrées, murs d'arbres répétés, bords rectangulaires de certains effets, Banquise Noire trop violette/foudre, Bibliothèque des Noms sans livres, Désert de Verre trop lave.
+
+### HUD / UI
+Direction carnet du père + brume + lucioles : papier, encre, bois, pierre de la Tour, accent cyan luciole.
+Interdit : marine générique, orange/moutarde comme couleur active, emoji, dégradés web, chips mobile, damier tableur, fenêtres empilées sur HUD, textes tronqués ou espaces écrasés.
+
+### Histoire / émotion
+Intro = tutoriel émotionnel avec Aldric proche du joueur. Fake ending longue, triste, malaise psychologique. Quêtes qui attachent aux personnes et au père, étages secrets débloqués, village qui évolue. Objectif contenu : 10 h minimum sans répétition ni farm obligatoire.
+
+## Méthode de travail économe en crédits
+
+- Une session par domaine : technique/bugs/combat, DA map/biomes, HUD/UI, histoire/quêtes, Steam/build.
+- Un objectif par prompt. Test, commit, résumé court fait/testé/reste + fichiers touchés.
+- Ne pas explorer tout le projet si les fichiers concernés sont connus ci-dessus.
+- Captures avant/après pour DA et HUD. Simulations pour combat et difficulté.
+- À la fin d'une session, laisser un résumé court réutilisable dans la session suivante.
+- Bugs signalés par zero ou Muse : corriger précisément, expliquer cause, ne pas refondre les systèmes validés.
+
+## État au 2026-12-18 soir
+
+- Prompts Muse envoyés un par un : bugs monde/multi, combat, intro, ambiance, fake ending, biomes, HUD. Zero dit avoir fait 7 prompts, crédits Claude à 100 %, reprise vers 23 h.
+- Biomes : avant/après montré à Muse, différence énorme et validée.
+- Restent ensuite : quêtes/structure 10 h, polish final, bugs restants à signaler par zero, retest Muse complet après push.
+- Montage vidéo reporté. PWA/Tauri non choisis. Steam solo 5 € seulement envisagé, pas commencé.

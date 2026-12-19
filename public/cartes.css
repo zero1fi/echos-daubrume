@@ -1,0 +1,32 @@
+/* Cartes illustrées : image du lieu, une ligne de texte, puis les choix. Matières dans carnet.css. */
+#win { background: #060d11b8; } #win .panel { max-height: min(93vh, 940px); }
+body:has(#win:not(.hidden)) #floortitle, body:has(#win:not(.hidden)) #emobar { visibility: hidden; }
+#win.illus .panel { box-shadow: 0 10px 0 #05090c66, 0 0 0 2px #060d10; }
+.carte { flex: none; width: 600px; max-width: 100%; margin: 4px auto 8px; } #win.wide .carte { width: 904px; }
+.carte canvas { display: block; width: 100%; height: auto; border: 4px solid #1c120b; background: var(--nuit); image-rendering: pixelated; box-shadow: inset 0 0 0 2px #000; }
+#win[data-mat=pierre] .carte canvas { border-color: #141f25; } #win[data-mat=brume] .carte canvas { border-color: #0b181e; }
+.carte p { margin: 0; padding: 9px 14px 10px; font-size: 16px; line-height: 1.5; text-align: center; text-wrap: balance; color: var(--encre); background: url(img/ui/t-papier.png); border: 4px solid #1c120b; border-top: 0; }
+#win[data-mat=pierre] .carte p { border-color: #141f25; } #win[data-mat=brume] .carte p { border-color: #0b181e; } .carte p b { color: var(--luciole-encre); font-weight: 400; }
+#win.illus[data-kind=menu] .wbody { padding: 4px; }
+#win.illus[data-kind=menu] .wbody > .grid { width: 600px; max-width: 100%; margin: 0 auto; gap: 8px; } #win.illus.wide[data-kind=menu] .wbody > .grid { width: 904px; }
+#win.illus .grid .btn { position: relative; min-height: 48px; padding: 7px 34px 7px 14px; line-height: 1.35; overflow: visible; overflow-wrap: break-word; }
+#win.illus .grid[style*="repeat(3"] .btn:is(.btn, .center) { padding: 24px 10px 10px; gap: 8px; } .wtitle em { font-style: normal; font-size: 16px; color: var(--mut); } #win.illus .grid .btn.center { padding-left: 34px; }
+#win.illus .grid .large { grid-column: 1 / -1; } #win.illus .grid .btn > span { min-width: 0; }
+.tk { position: absolute; right: 8px; top: 8px; min-width: 16px; padding: 0 2px; font: inherit; font-size: 8px; line-height: 14px; text-align: center; color: inherit; opacity: .6; box-shadow: 0 0 0 1px currentColor; background: none; border: 0; }
+.btn:is(.sel, :hover) > .tk { opacity: 1; } #win.illus .btn.sel::after { display: none; } .btn:disabled > .tk { opacity: .3; }
+#win.illus .back { position: relative; width: 600px; max-width: 100%; margin: 8px auto 0; min-height: 40px; } .back .tk { top: 50%; translate: 0 -50%; padding: 0 5px; }
+#win.illus .grid .btn.sel:not(:disabled) { outline: 2px solid var(--sel, #7fe7d2); outline-offset: 1px; } #win:is([data-mat=papier], [data-mat=parchemin]).illus { --sel: #1c6b60; } #win.illus .grid .btn.gold.sel { outline-color: #dcfff7; } #win:is([data-mat=papier], [data-mat=parchemin]).illus .grid .btn.gold.sel { outline-color: #123f39; }
+/* danger : rouge éteint, jamais plus voyant que l'action principale */
+.btn.perte { --bm: #e9c3b4; --hi: #ffd9c2; background: #3a1714 padding-box; color: #f6ddd0; border-image-source: url(img/ui/b-alerte.png); } .btn.perte small { color: #e9c3b4; }
+.btn.perte:is(.sel, :hover):not(:disabled) { background: #5a211b padding-box; border-image-source: url(img/ui/b-alerte.png); color: #fff1de; } #win.illus .grid .btn.perte.sel { outline-color: #e08a72; }
+/* image au-dessus d'un texte */
+#dialog > .illus { position: absolute; left: 50%; bottom: calc(100% + 38px); width: 600px; max-width: 92vw; translate: -50% 0; } #dialog > .illus canvas { display: block; width: 100%; image-rendering: pixelated; border: 4px solid #1c120b; box-shadow: 0 0 0 2px #060d10, 0 8px 0 #05090c66; }
+/* coffre */
+#chest { background: #060d11f2; gap: 16px; } #chest .rays, #chest > canvas { display: none; } #chest .cof { position: relative; z-index: 2; width: min(896px, 94vw, 150vh); }
+#chest .cof canvas { display: block; width: 100%; height: auto; filter: none !important; animation: none !important; image-rendering: pixelated; border: 4px solid #1c120b; box-shadow: 0 0 0 2px #060d10; }
+#chest .confetti i { width: 4px; height: 4px; background: var(--c) !important; } #chest .loot { min-height: 104px; } #chest .tier { animation-name: tpop !important; }
+@media (max-width: 760px) { #win.illus .grid .btn { padding-right: 14px; } .tk { display: none; } #win.illus .grid .btn.center { padding-left: 14px; } }
+/* rien ne passe par-dessus une carte, un coffre ou une image */
+body:has(#chest:not(.hidden)) :is(#floortitle, #caption), body:has(#win.illus:not(.hidden)) #caption, body:has(#dialog:not(.hidden) > .illus) #floortitle { visibility: hidden; }
+body:has(#win:not(.hidden)) #gains { z-index: 5; }
+#win.illus .grid[style*="repeat(3"] .btn:has(img):not(.big) { padding: 8px 30px 8px 10px; }

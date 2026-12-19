@@ -2,7 +2,7 @@
    Papier et encre pour ce qu'on lit, bois et pierre pour les lieux, brume pour le HUD, luciole pour ce qui est actif.
    L'orange (--feu) ne sert qu'aux attaques feu et aux alertes. L'or (--fil) est le fil du père, rien d'autre.
    Cadres et textures : img/ui, fabriqués par tools/ui.py. Tailles de texte en multiples de 8 (police pixel). */
-@font-face { font-family: "Echos Pixel"; src: url(fonts/pkmn-rbygsc-fr.ttf?2) format("truetype"); font-display: block; }
+@font-face { font-family: "Echos Pixel"; src: url(fonts/pkmn-rbygsc-fr.ttf?3) format("truetype"); font-display: block; }
 :root {
   --nuit: #0d1b22; --nuit2: #091318; --ardoise: #1d343d;
   --papier: #efe4c8; --encre: #2a2018; --encre2: #66543a;

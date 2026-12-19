@@ -187,7 +187,7 @@ async function stairsEvent() {
     const total = (save.cycle || 0) * CFG.floors + DG.fl;
     if (total > (save.best || 0)) { save.best = total; netRecord(); }
     if (c === 'quit') {
-      const ok = await menu([{ label: 'Oui, abandonner', value: 1, cls: 'c-red center' }, { label: 'Non', value: 0, cls: 'center' }], { cols: 1, title: 'Tout perdre ?' });
+      const ok = await menu([{ label: 'Oui, abandonner', value: 1, cls: 'c-red center' }, { label: 'Non, rester dans la tour', value: 0, cls: 'center' }], { cols: 1, title: 'Tout perdre ?', def: 0 });
       if (!ok) continue;
       restoreSnap(); healAll(); save.dun = null; save.run = {}; DG = null; await fade(() => place('tour', 11, 14, 'down'));
       return say(`Tu redescends les mains vides. La tour garde ce qu'elle t'a donné. Tu retrouves tes ${save.coins || 0} pièces du départ.`);

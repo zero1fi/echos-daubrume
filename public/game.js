@@ -331,10 +331,18 @@ function menu(items, { cols = 2, cancel = false, title = '', wide = false, def }
     let sel = Math.max(0, items.findIndex(i => !i.disabled && (def === undefined || i.value === def)));
     const upd = () => btns.forEach((b, i) => b.classList.toggle('sel', i === sel)); upd();
     const move = d => { const n = sel + d; if (n >= 0 && n < items.length) sel = n; upd(); };
+    // hors combat : les flèches vont au bouton le plus proche dans cette direction, la souris et Tab déplacent la même sélection
+    const va = (dx, dy) => {
+      const R = btns.map(b => b.getBoundingClientRect()), o = R[sel], cx = o.x + o.width / 2, cy = o.y + o.height / 2; let best = -1, bd = 1e9;
+      R.forEach((q, i) => { if (i === sel || btns[i].disabled) return; const ax = q.x + q.width / 2 - cx, ay = q.y + q.height / 2 - cy, av = ax * dx + ay * dy, co = dx ? Math.abs(ay) : Math.max(0, Math.abs(ax) - (q.width + o.width) / 2 + 8); if (av < 4 || dx && co > 8) return; const s = av + co * 3 + (dy ? Math.abs(ax) * .01 : 0); if (s < bd) { bd = s; best = i; } });
+      if (best >= 0) { sel = best; btns[best].scrollIntoView({ block: 'nearest' }); upd(); }
+    };
+    if (!inBattle) btns.forEach((b, i) => { b.onpointermove = b.onfocus = () => { if (sel !== i && !b.disabled) { sel = i; upd(); } }; });
     const slow = guard;
     curMenu = { key(k) {
       if ((k === 'a' || k === 'b') && performance.now() - t0 < slow) return;
-      if (k === 'left') move(-1); else if (k === 'right') move(1); else if (k === 'up') move(-c); else if (k === 'down') move(c);
+      if (!inBattle && /left|right|up|down/.test(k)) va(k === 'left' ? -1 : k === 'right' ? 1 : 0, k === 'up' ? -1 : k === 'down' ? 1 : 0);
+      else if (k === 'left') move(-1); else if (k === 'right') move(1); else if (k === 'up') move(-c); else if (k === 'down') move(c);
       else if (k === 'a' && !items[sel].disabled) done(items[sel].value); else if (k === 'b' && cancel) done(null); else if (k === 'b' && def !== undefined) done(def);
     } };
     function done(v) { if (!curMenu) return; curMenu = null; sfx('menu.ogg', .25); if (inBattle) host.innerHTML = ''; else closeWin(); res(v); }
