@@ -10,7 +10,7 @@ Object.assign(CFG, {
     trade: [60, 180, 450, 1100, 2800], tradeLvl: 3, // prix chez la troqueuse : base + niveau x tradeLvl
   },
   lvlCap: { until: 10, gap: 3 }, // jusqu'à l'étage 10, un Écho errant n'a jamais plus de 3 niveaux de plus que ton meilleur Écho
-  flee: { freeGap: 3, first: .8, drop: .2, min: .2, reset: 180 }, // écart < 3 : fuite quasi sûre ; sinon 80 %, -20 % par fuite récente (3 min), échec = coup gratuit
+  flee: { freeGap: 3, first: .8, drop: .15, min: .5, rest: 60, again: .25 }, // écart < 3 : fuite sûre ; sinon 80 %, -15 % par fuite récente (une de moins par minute), 50 % au pire ; échec = coup gratuit, puis +25 % à l'essai suivant
   guard: { calmFloors: 5, calm: .3, p: fl => Math.min(.75, .45 + fl * .006) }, // Écho qui garde un coffre
   runes: { from: 2, chance: .35 },
   help: { from: 3, chance: .12, lvl: 1.1 }, // personne attaquée : Écho 10 % plus fort que l'étage
@@ -158,6 +158,9 @@ buildFloor = () => { _buildFloor(); DG.secret = LASTF?.secret; DG.help = LASTF?.
 
 // ---------- fuite, fantômes
 let ghostNext = false;
+// souffle : une fuite récente de moins par minute. Avant, chaque fuite relançait tout le délai et la chance restait au plus bas.
+const fuiteSouffle = () => Math.max(0, (save.fleeN || 0) - Math.floor((Date.now() - (save.fleeT || 0)) / (CFG.flee.rest * 1000)));
+const fuiteChance = () => { const F = CFG.flee; return B.foe.lvl - B.me.lvl < F.freeGap ? 1 : Math.min(1, Math.max(F.min, F.first - F.drop * fuiteSouffle()) + F.again * (B.fuiteRate || 0) + (save.flags?.bottes ? .15 : 0)); };
 const _runTurn = runTurn;
 runTurn = async act => {
   if (ghostNext) {
@@ -166,16 +169,16 @@ runTurn = async act => {
     await say("...Il n'y a rien. Ton Écho fixe le vide, les poils hérissés.", 1500); return 'run';
   }
   if (act.kind !== 'run' || B.tr || B.noRun) return _runTurn(act);
-  const gap = B.foe.lvl - B.me.lvl, n = Date.now() - (save.fleeT || 0) > CFG.flee.reset * 1000 ? 0 : save.fleeN || 0;
-  const p = gap < CFG.flee.freeGap ? .95 : Math.min(.95, Math.max(CFG.flee.min, CFG.flee.first - CFG.flee.drop * n) + (save.flags?.bottes ? .15 : 0));
+  const gap = B.foe.lvl - B.me.lvl, n = fuiteSouffle(), p = fuiteChance();
   if (gap >= CFG.flee.freeGap && Math.random() >= p) {
     if (save.bag.cloche > 0) { save.bag.cloche--; await say("Tu agites la Cloche de fuite. La brume t'ouvre un passage !", 1200); return 'run'; }
-    await say(`Tu n'arrives pas à fuir (${Math.round(p * 100)} % de chances). ${nm(B.foe)} en profite !`, 1500);
+    B.fuiteRate = (B.fuiteRate || 0) + 1;
+    await say(`Tu n'arrives pas à fuir (${Math.round(p * 100)} % de chances). ${nm(B.foe)} en profite ! Le prochain essai sera plus facile.`, 1700);
     const r = await doMove('foe', aiPick()); return r === 'next' ? undefined : r;
   }
   save.fleeN = gap >= CFG.flee.freeGap ? n + 1 : n; save.fleeT = Date.now();
-  const nx = Math.max(CFG.flee.min, CFG.flee.first - CFG.flee.drop * save.fleeN);
-  await say(gap >= CFG.flee.freeGap ? `Tu prends la fuite ! Tu es essoufflé : prochaine fuite contre un plus fort, ${Math.round(nx * 100)} % de chances.` : 'Tu prends la fuite !', gap >= CFG.flee.freeGap ? 1800 : 800);
+  B.fuiteRate = 0;
+  await say(gap >= CFG.flee.freeGap ? `Tu prends la fuite ! Tu es essoufflé : ${Math.round(fuiteChance() * 100)} % de chances la prochaine fois contre un plus fort. Ton souffle revient en une minute.` : 'Tu prends la fuite !', gap >= CFG.flee.freeGap ? 2000 : 800);
   return 'run';
 };
 const HALLU = ["Il n'y avait personne. Tu es sûr de l'avoir vu ?", "La brume se referme là où il était. Ton cœur cogne.", "Rien. Juste le vent. Mais le vent n'a pas d'yeux.", "Tu as peur de la tour. Elle le sait, et elle joue avec toi."];
@@ -217,7 +220,9 @@ trainerEvent = async (n, seen) => { await _trainerEvent(n, seen); if (n.after &&
 
 // ---------- moteur de scènes (mêmes cartes, mêmes sprites, texte dans la boîte de dialogue)
 const CS = { cam: null, tint: null, stars: false, mons: [], props: [], emotes: [], glow: null, phantom: null };
-const frame = () => new Promise(r => requestAnimationFrame(r));
+// une étape de scène = un pas de l'horloge du jeu (60 par seconde), pas une image de l'écran :
+// sur un écran 144 Hz, les personnages des scènes marchaient 2,4 fois trop vite. Rend le nombre de pas écoulés.
+const frame = () => new Promise(r => { const t = tick, t0 = performance.now(), f = () => tick > t || performance.now() - t0 > 120 ? r(clamp(tick - t, 1, 4)) : requestAnimationFrame(f); requestAnimationFrame(f); });
 function pereSkin() {
   if (!IMG['walk/pere'] && IMG['walk/miner']) { const im = IMG['walk/miner'], c = mkCanvas(im.width, im.height), x = c.getContext('2d'); x.filter = 'hue-rotate(150deg) saturate(.9) brightness(.95)'; x.drawImage(im, 0, 0); IMG['walk/pere'] = c; }
   return IMG['walk/pere'] ? 'pere' : 'miner';
@@ -227,10 +232,12 @@ const actor = (name, skin, x, y, dir = 'down') => ({ id: 'a' + Math.random(), na
 async function walk(a, pts, spd = 1) {
   for (const [tx, ty] of pts) {
     const ex = tx * 16, ey = ty * 16;
+    let n = 1;
     while (a.px !== ex || a.py !== ey) {
-      if (a.px !== ex) { const d = Math.sign(ex - a.px); a.dir = d > 0 ? 'right' : 'left'; a.px += clamp(ex - a.px, -spd, spd); }
-      else { const d = Math.sign(ey - a.py); a.dir = d > 0 ? 'down' : 'up'; a.py += clamp(ey - a.py, -spd, spd); }
-      a.d = (a.d || 0) + spd; a.f = [0, 1, 2, 1][Math.floor(a.d / 8) % 4]; await frame();
+      const s = spd * n;
+      if (a.px !== ex) { const d = Math.sign(ex - a.px); a.dir = d > 0 ? 'right' : 'left'; a.px += clamp(ex - a.px, -s, s); }
+      else { const d = Math.sign(ey - a.py); a.dir = d > 0 ? 'down' : 'up'; a.py += clamp(ey - a.py, -s, s); }
+      a.d = (a.d || 0) + s; a.f = [0, 1, 2, 1][Math.floor(a.d / 8) % 4]; a.x = Math.round(a.px / 16); a.y = Math.round(a.py / 16); n = await frame();
     }
     a.x = tx; a.y = ty;
   }
@@ -531,7 +538,7 @@ function typeGuide() {
   b.innerHTML = `<div class="guide"><p class="gi">Une attaque forte fait deux fois plus mal. Une attaque contre un type qui résiste fait moitié moins mal.</p>` +
     Object.keys(TYPES).map(t => `<div class="gt"><div class="gh">${tags([t])}</div><p><b>Fort contre</b> ${STRONG[t].length ? tags(STRONG[t]) : '<i>rien</i>'}</p><p><b>Craint</b> ${tags(weakTo([t])) || '<i>rien</i>'}</p><p><b>Résiste à</b> ${tags(resists([t])) || '<i>rien</i>'}</p></div>`).join('') +
     `<h4>Raretés</h4><p class="gi">${R.names.map((n, i) => `<span class="tag" style="background:${R.col[i]}">${n}</span>`).join(' ')}</p><p class="gi">Plus un Écho est rare, plus il est fort, plus il se cache, et plus il est dur à capturer. Un Légendaire se capture environ cinq fois moins bien qu'un Commun.</p>` +
-    `<h4>Mana et fuite</h4><p class="gi">Chaque attaque puissante coûte des PM. Tes Échos en récupèrent un peu à chaque tour, et tout au repos. Face à un Écho de ton niveau, la fuite réussit toujours. Face à plus fort (3 niveaux ou plus), c'est 80 %, puis 20 % de moins à chaque fuite des 3 dernières minutes. Rater sa fuite donne un coup gratuit à l'ennemi.</p></div>`;
+    `<h4>Mana et fuite</h4><p class="gi">Chaque attaque puissante coûte des PM. Tes Échos en récupèrent un peu à chaque tour, et tout au repos. Face à un Écho de ton niveau, la fuite réussit toujours. Face à plus fort (3 niveaux ou plus), c'est 80 %, puis 15 % de moins par fuite récente, jamais sous 50 %. Ton souffle revient en une minute. Rater sa fuite donne un coup gratuit à l'ennemi, mais l'essai suivant est plus facile. On ne fuit ni un gardien, ni un dresseur.</p></div>`;
 }
 const SHOPSKINS = [['postboy', 250, 'Veste de coursier'], ['florist', 300, 'Tablier fleuri'], ['fisher', 300, 'Ciré de pêcheur'], ['miner', 350, 'Bleu de mineur'], ['knight', 450, 'Armure de veilleur'], ['monk', 500, 'Bure de moine'], ['magician', 650, 'Robe de mage'], ['rogue', 800, 'Cape de rôdeur']];
 async function outfits() {
@@ -746,7 +753,7 @@ function storyTick() {
     if (n.wander) { n.hx ??= n.x; n.hy ??= n.y; n.px ??= n.x * 16; n.py ??= n.y * 16; const dx = n.x * 16 - n.px, dy = n.y * 16 - n.py; n.px += clamp(dx, -.7, .7); n.py += clamp(dy, -.7, .7); n.f = dx || dy ? [0, 1, 2, 1][Math.floor((n.px + n.py) / 8) % 4] : 1; }
   }
   if (DG && save?.map === 'donjon' && DG.fl === CFG.special.horreur && mode === 'world' && !lock) {
-    if (tick % 1100 === 500 && Math.random() < .7) caption(pick(['Tu as entendu ton nom ?', 'Quelque chose marche derrière toi.', "Ce rocher n'était pas là tout à l'heure.", 'Ne te retourne pas.', 'Il fait froid, tout à coup.']), 2200);
+    if (tick % 1100 === 500 && Math.random() < .7) caption(pick(['Tu as entendu ton nom ?', 'Quelque chose marche derrière toi.', 'Ne te retourne pas.', 'Il fait froid, tout à coup.']), 2200);
     if (!CS.phantom && tick % 900 === 300) {
       const t = [[6, 0], [-6, 0], [0, 5], [0, -5], [5, 4], [-5, -4]].map(([a, b]) => [P.x + a, P.y + b]).find(([x, y]) => walkable(x, y));
       if (t) CS.phantom = { x: t[0], y: t[1], until: tick + 260 };

@@ -75,6 +75,7 @@ const MATS = {
 // ---------- sol d'une carte : matière, bords de chemin, flaques, ombres portées, coins sombres, objets
 const isOpen = c => c !== 'T' && c !== 'H' && c !== undefined;
 function paintGround(m, c, B, first) {
+  const wf = m.gc?.c?.[1] === c ? 1 : 0; // image de l'eau en cours : les rides bougent de l'une à l'autre
   const x = c.getContext('2d', { willReadFrequently: true }), W = c.width, off = GM * 16, id = x.getImageData(0, 0, W, c.height), p = id.data, src = new Uint8ClampedArray(p), at = (a, b) => m.rows[b]?.[a], o = [0, 0, 0, 0, 0, 1], mat = MATS[B.mat];
   const wet = first ? (m.wetC = mkCanvas(W, c.height)) : null, wi = wet && wet.getContext('2d').createImageData(W, c.height), emi = first && ['chair', 'brise'].includes(B.mat) ? (m.emiC = mkCanvas(W, c.height)) : null, ei = emi && emi.getContext('2d').createImageData(W, c.height);
   // teinte moyenne du sol d'origine : chaque étage garde sa couleur à lui
@@ -84,7 +85,26 @@ function paintGround(m, c, B, first) {
     const ch = at(tx, ty); if (ch === undefined) continue;
     const bx = (tx + GM) * 16, by = (ty + GM) * 16;
     if (ch === '~') { // la berge occupe 14 pixels sur les cases du bord : seul le bleu reflète
+      if ((B.mat !== 'herbe' && B.mat !== 'aube') || m.pave) { mareDraw(); continue; }
       const q = (a, b) => at(tx + a, ty + b) === '~' ? 0 : 14, l = q(-1, 0), r = 16 - q(1, 0), u = q(0, -1), d = 16 - q(0, 1); if (wi) for (let j = u; j < d; j++) for (let i = l; i < r; i++) wi.data[((by + j) * W + bx + i) * 4 + 3] = 190; continue; }
+    // hors des prairies, la tuile de rive (sable sur herbe verte) faisait un carré vert : l'eau est peinte au pixel, dans la matière du lieu
+    function mareDraw() {
+      const w = (a, b) => { const c = at(tx + a, ty + b); return c === '~' || c === undefined; }, G = [w(-1, 0), w(1, 0), w(0, -1), w(0, 1), w(-1, -1), w(1, -1), w(-1, 1), w(1, 1)], T = B.eau || [44, 92, 150];
+      for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) {
+        const X = tx * 16 + i, Y = ty * 16 + j, q = ((by + j) * W + bx + i) * 4, r = 15 - i, v = 15 - j, d = BAY[(Y & 3) * 4 + (X & 3)], n = nAt(N32, X, Y) * .62 + nAt(N8, X, Y) * .38; let e = 99;
+        if (!G[0]) e = Math.min(e, i); if (!G[1]) e = Math.min(e, r); if (!G[2]) e = Math.min(e, j); if (!G[3]) e = Math.min(e, v);
+        const coin = (a, b, x, y) => { if (!a && !b && x < 9 && y < 9) e = Math.min(e, 9 - Math.hypot(9 - x, 9 - y)); }; coin(G[0], G[2], i, j); coin(G[1], G[2], r, j); coin(G[0], G[3], i, v); coin(G[1], G[3], r, v);
+        for (const [k, x2, y2] of [[4, i, j], [5, r, j], [6, i, v], [7, r, v]]) if (!G[k] && G[k & 1] && G[k < 6 ? 2 : 3]) e = Math.min(e, Math.hypot(x2, y2) + 1);
+        const f = e - 1 - nAt(N8, X + 31, Y + 77) * 3; let c;
+        if (f < 0 && m.pave) { const s = (f > -1.6 ? .62 : f > -3 ? .86 : .96 + (n - .5) * .3); c = av.map(v => v * s); } // village : l'herbe descend jusqu'à l'eau
+        else if (f < 0) { o[3] = o[4] = 0; o[5] = 1; mat(X, Y, n, d, o); const z = o[4] ? [1, 1, 1] : hue, k = Math.max(o[3], .75), s = o[5] * (f > -1.5 ? .7 : .9); c = [0, 1, 2].map(h => (av[h] * (1 - k) + o[h] * z[h] * k) * s); if (wi) wi.data[q + 3] = B.sheen * 255; }
+        else {
+          const on = Math.sin((Y + nAt(N16, X, Y) * 9 + wf * 2) * .85 + Math.sin(X * .16 + wf) * 1.4) + d * .5, p0 = f < 1 ? .5 : Math.min(1.12, .74 + f * .035);
+          c = T.map(h => h * p0 + (f >= 1 && f < 2.4 ? 46 : 0) + (on > 1.05 && f > 2 ? 26 : 0)); if (wi) wi.data[q + 3] = f < 1 ? 120 : 215;
+        }
+        p[q] = c[0]; p[q + 1] = c[1]; p[q + 2] = c[2]; p[q + 3] = 255;
+      }
+    }
     const path = ch === '=', U = at(tx, ty - 1), D = at(tx, ty + 1), L = at(tx - 1, ty), R = at(tx + 1, ty), sf = q => q !== undefined && q !== '=' && isOpen(q) && q !== '~', wall = !isOpen(ch);
     for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) {
       const X = tx * 16 + i, Y = ty * 16 + j, q = ((by + j) * W + bx + i) * 4, d = BAY[(Y & 3) * 4 + (X & 3)], n = nAt(N32, X, Y) * .62 + nAt(N8, X, Y) * .38;
@@ -98,6 +118,10 @@ function paintGround(m, c, B, first) {
       let k = o[3], s = o[5];
       if (way) { // chemin usé : plus clair au milieu, quelques graviers
         s = .95 + (n + d * .2 > .6 ? .06 : n + d * .2 < .36 ? -.09 : 0) + (nAt(N4, X + 9, Y + 5) > .86 ? -.16 : 0); k = k > .3 ? .5 : 0; if (o[4]) k = .9; if (B.mat === 'dalle' || B.mat === 'pave' || B.mat === 'pierre' || B.mat === 'miroir') { k = .6; s = o[5] * 1.16; }
+        if (m.pave?.has(tx + ',' + ty)) { // pavés de la place : rangs décalés, deux anneaux clairs autour du centre
+          const l = Math.floor(Y / 8), u = X + (l & 1) * 5, v = Y & 7, w = u % 10, h = hsh(Math.floor(u / 10), l) % 11, D = Math.hypot((X - m.paveC[0]) / 1.12, Y - m.paveC[1]), an = (D > 62 && D < 68) || (D > 80 && D < 83);
+          const q2 = v === 0 || w === 0 ? .66 : v === 1 || w === 1 ? 1.12 : 1 + (h - 5) * .012; r = (an ? 206 : 158 + h) * q2; g2 = (an ? 194 : 150 + h) * q2; b = (an ? 160 : 142) * q2; k = 0; s = .97 + (n - .5) * .16;
+        }
       }
       const f = o[4] ? [1, 1, 1] : hue;
       r = (r * (1 - k) + o[0] * f[0] * k) * s; g2 = (g2 * (1 - k) + o[1] * f[1] * k) * s; b = (b * (1 - k) + o[2] * f[2] * k) * s;
@@ -142,6 +166,7 @@ function placeDeco(m, B, at) {
     if (h < B.dens * (edge ? 1.7 : .55)) { const k = B.deco[h2 % B.deco.length], w = DSPR[k][0].length, X = x * 16 + h2 % Math.max(1, 15 - w), Y = y * 16 + 1 + (h2 >> 3) % Math.max(1, 14 - DSPR[k].length); out.push([k, X, Y]); if (DLIGHT[k]) m.lamps.push({ x: X + w / 2, y: Y + 3, r: DLIGHT[k][1], c: DLIGHT[k][0], s: h2 }); }
   }
   for (const b of m.objs) if (b.k.startsWith('cabin') && b.door) m.lamps.push({ x: (b.x + b.door[0]) * 16 + 8, y: (b.y + b.door[1]) * 16 - 2, r: 2.4, c: '255,186,96', s: b.x * 31, k: 'porte' });
+  for (const b of m.objs) if (b.k === 'vo_fer' || b.k === 'vb_lanterne') m.lamps.push({ x: b.x * 16 + b.w * 8, y: b.y * 16 + (b.k === 'vo_fer' ? 11 : 18), r: b.k === 'vo_fer' ? 2.6 : 3.6, c: b.k === 'vo_fer' ? '255,186,96' : '120,240,190', s: b.x * 17 + b.y, k: 'reverbere' });
   return out;
 }
 // distance au sol praticable : sert au vide autour des îles et à l'ombre des bois profonds

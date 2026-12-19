@@ -31,7 +31,7 @@ function auVue(w, out, rac = document.body) {
   }
 }
 async function auFenetres() {
-  const out = new Set(), l = ['quest', 'team', 'bag', 'rec', 'set', 'dex', 'box', 'bless', 'map', 'voy', 'guilde'];
+  const out = new Set(), l = ['quest', 'team', 'bag', 'rec', 'set', 'box', 'bless', 'map', 'voy', 'guilde'];
   auVue('monde', out); for (const w of l) { openInfo(w); await auCalme(350); const W = $('#win'); if (W.classList.contains('hidden')) { out.add('ne s\'ouvre pas ' + w); continue; } auVue(w, out, W); for (let i = 0; i < 12; i++) { const t = W.querySelectorAll('.tabs button, [data-tab], [data-q], [data-t]')[i]; if (!t) break; t.click(); await auCalme(120); auVue(w + ' ' + i, out, W); } if (curMenu && curMenu.key) curMenu.key('b'); closeWin(); await auCalme(150); }
   return [...out];
 }

@@ -36,7 +36,7 @@ a { color: var(--hi); }
 @supports not selector(::-webkit-scrollbar) { * { scrollbar-color: var(--hi) #0006; scrollbar-width: thin; } }
 
 /* ---------- 1. matières : un cadre = une image découpée en neuf, coins biseautés, double filet, ombre dure */
-.frame, .plate, .floor, #bmsg, #goal, #party .hcard, #cafebar, #runes .rbox, #arena .cd, .tarots > div, .gn, #floortitle, #ihint {
+.frame, .plate, .floor, #bmsg, #goal, #guide, #party .hcard, #cafebar, #runes .rbox, #arena .cd, .tarots > div, .gn, #floortitle, #ihint {
   border: 8px solid transparent; border-bottom-width: 12px; border-radius: 0; box-shadow: none; text-shadow: none; border-image: url(img/ui/papier.png) 8 8 12 8; }
 .frame { color: var(--fg); position: relative; border-image-source: url(img/ui/nuit.png); background: url(img/ui/t-brume.png) padding-box; }
 .frame::before, .frame::after { content: none; }

@@ -6,7 +6,7 @@ const coPost = (a, o = {}) => fetch('/coop', { method: 'POST', body: JSON.string
 const coMoi = () => CO.s?.j.find(j => j.id === net.id), coAmi = () => CO.s?.j.find(j => j.id !== net.id) || null;
 const coVoit = () => { const a = coAmi(), o = a?.on && net.others[a.id]; return o && o.map === netMap() ? o : null; }; // l'allié, s'il est sur la même carte
 const coLoin = o => Math.abs(o.x - P.x) + Math.abs(o.y - P.y), coCy = () => save.cycle || 0;
-const coFe = () => clamp(Math.max((save.best || 0) - coCy() * CFG.floors, (save.ckpt || 0) + 1), 1, CFG.floors); // étage le plus haut débloqué dans cette ascension
+const coFe = () => clamp(Math.max((save.best || 0) - coCy() * CFG.floors, (save.ckpt || 0) + 1), 1, CFG.histoire || CFG.floors); // étage le plus haut débloqué dans cette ascension
 const coDispo = () => { const t = gTitre(); return t && net.on ? Object.entries(net.others).filter(([, o]) => o.gt === t).map(([id, o]) => ({ id, ...o })) : []; };
 const coLibre = () => mode === 'world' && !lock && !curMenu && !msg && save?.team.length && !INTRO.on && !FF.on;
 window.coNet = () => ({ fe: coFe(), cy: coCy(), oc: (CO.s || inRun() || INTRO.on || FF.on || Q.play ? 1 : 0) + (lock > 0 || mode !== 'world' ? 2 : 0) });

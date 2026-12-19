@@ -240,10 +240,13 @@ place = (id, ...r) => {
 };
 
 // ---------- petits événements par biome : une phrase, un son, puis une vraie pause
+// [phrase, son, condition] : la phrase ne s'affiche que si ce qu'elle dit est vraiment à l'écran, sinon rien du tout
+const voitCase = ch => { for (let y = -4; y <= 4; y++) for (let x = -7; x <= 7; x++) if (tileAt(P.x + x, P.y + y) === ch) return true; return false; };
+const meteo = k => !!ATMO.B?.wx.some(a => a[0] === k);
 const BIOEV = {
-  feu: [['Des braises crépitent sous la cendre.', 'braise']], eau: [['Des bulles remontent près de toi.', 'bulles'], ['On entend des vagues, sans voir la mer.', 'vague']], plante: [['Les feuilles bougent. Quelque chose de tout petit vient de passer.', 'feuilles']],
-  foudre: [['Le tonnerre roule, loin au-dessus.', 'tonnerre']], roche: [['Quelques cailloux dévalent la paroi.', 'cailloux']], vent: [['Une rafale te pousse dans le dos.', 'vent']], ombre: [['On chuchote derrière les arbres.', 'murmure']], normal: [['Un Écho éternue, quelque part.', 'eternue'], ['Le vent passe dans les herbes.', 'vent']],
-  glace: [['Les glaçons se mettent à chanter.', 'cristal']], metal: [['Un choc de métal, au loin. Puis un autre.', 'metal']], poison: [['La vase fait de grosses cloques.', 'poison']], astral: [["Quelqu'un fredonne dans les étoiles.", 'berceuse']],
+  feu: [['Des braises tombent autour de toi.', 'braise', () => meteo('ember')]], eau: [["Des bulles remontent à la surface de l'eau.", 'bulles', () => voitCase('~')]], plante: [['Les hautes herbes bougent.', 'feuilles', () => voitCase(',')]],
+  foudre: [['Le tonnerre roule au-dessus de toi.', 'tonnerre', () => ATMO.rain > 0 || !!ATMO.B?.storm]], vent: [['Le vent emporte les feuilles.', 'vent', () => meteo('leaf') || meteo('autumn')]], glace: [['La neige tombe sans un bruit.', 'cristal', () => meteo('snow')]],
+  poison: [['La mare fait de grosses cloques.', 'poison', () => voitCase('~')]], roche: [], ombre: [], normal: [], metal: [], astral: [],
 };
 const LOST = {
   eau: 'Elle est où, ma mare ?', feu: "J'ai froid... Où suis-je ?", plante: "C'est pas mon buisson, ça !", glace: 'Ça fond ! Où suis-je ?', ombre: 'Il fait tout noir... Où suis-je ?', foudre: 'Trop de bruit ! Où suis-je ?',
@@ -276,6 +279,7 @@ function lostDraw() {
   if (!DG || save.map !== 'donjon') return;
   for (const o of DG.mobs) if (o.lost && !o.calm && o.txt && Date.now() < o.txt.until) { const [x, y] = mobPos(o); drawBubble(o.txt, x * Z - cam.x + 8 * Z, (y - 22) * Z - cam.y, 8 * Math.max(1, Math.round(4 * Z / 8))); }
 }
+const BIODIT = { l: '' }; // jamais deux fois la même phrase de suite, ni deux fois sur le même étage
 function bioTick() {
   if (!DG || save?.map !== 'donjon' || INTRO.on || mode !== 'world') return;
   if (DG.bio !== DG.fl) { DG.bio = DG.fl; DG.bioAt = tick + 2000 + Math.random() * 1500; lostSpawn(); }
@@ -284,7 +288,7 @@ function bioTick() {
     if (tick > o.bub && Math.abs(o.x - P.x) + Math.abs(o.y - P.y) < 9) { o.bub = tick + 520; const l = LOST[THEMES[DG.fl].types?.[0]]; o.txt = { text: o.n++ % 2 && l ? l : 'Où suis-je ??', until: Date.now() + 3200 }; an(780, 0, .12, .06, 'triangle', 980); an(980, .16, .14, .05, 'triangle', 720); }
   }
   if (lock || msg || curMenu || quiet(DG.fl) || tick < DG.bioAt) return;
-  DG.bioAt = tick + 4500 + Math.random() * 3900; const l = pick((THEMES[DG.fl].types || ['normal']).flatMap(t => BIOEV[t] || [])); if (!l) return;
+  DG.bioAt = tick + 4500 + Math.random() * 3900; const l = pick((THEMES[DG.fl].types || ['normal']).flatMap(t => BIOEV[t] || []).filter(l => l[2]() && l[0] !== DG.bioDit && l[0] !== BIODIT.l)); if (!l) return; DG.bioDit = BIODIT.l = l[0];
   _capA(l[0], 2600); amb(l[1]);
 }
 

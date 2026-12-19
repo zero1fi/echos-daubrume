@@ -414,7 +414,7 @@ function atmoDraw(m, B) {
 }
 const _moodD = drawMood;
 drawMood = th => { const B = biomeNow(); if (!B) { ATMO.B = null; ATMO.lit = false; return _moodD(th); } atmoDraw(map(), B); };
-ATMO.out = () => { const B = biomeNow(); if (!B) { ATMO.B = null; ATMO.key = ''; ATMO.lit = false; return; } if (save.map !== 'nuit') atmoDraw(map(), B); };
+ATMO.out = () => { const B = biomeNow(); if (!B) { ATMO.B = null; ATMO.key = ''; ATMO.lit = false; ATMO.rain = 0; return; } if (save.map !== 'nuit') atmoDraw(map(), B); };
 // en ville la nuit existante passe avant : on ajoute seulement brume, lucioles et bords
 const _storyDrawD = storyDraw;
 storyDraw = () => {

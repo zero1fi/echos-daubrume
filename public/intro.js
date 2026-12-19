@@ -64,6 +64,16 @@ function ihint(t) {
   INTRO.hint ||= Object.assign(document.createElement('div'), { id: 'ihint' }); document.body.append(INTRO.hint);
   INTRO.hint.textContent = t || ''; INTRO.hint.classList.toggle('show', !!t);
 }
+// chemin case par case d'un personnage de l'intro : il contourne l'eau, les maisons, les repères et l'enfant, jamais en diagonale
+function iroute(a, tx, ty, adj) {
+  const m = map(), k = (x, y) => x + ',' + y, s = [Math.round(a.px / 16), Math.round(a.py / 16)], from = new Map([[k(...s), null]]), q = [s];
+  const ok = (x, y) => WALK.includes(m.rows[y]?.[x] || 'T') && !m.block.has(k(x, y)) && !introAt(x, y) && !(x === P.x && y === P.y) && !(x === P.tx && y === P.ty);
+  for (const [x, y] of q) {
+    if (adj ? Math.abs(x - tx) + Math.abs(y - ty) === 1 : x === tx && y === ty) { const r = []; for (let c = [x, y]; c; c = from.get(k(...c))) r.unshift(c); return r.slice(1); }
+    for (const [dx, dy] of Object.values(DIRS)) { const X = x + dx, Y = y + dy; if (!from.has(k(X, Y)) && ok(X, Y)) { from.set(k(X, Y), [x, y]); q.push([X, Y]); } }
+  }
+  return [];
+}
 const near1 = (a, x, y) => Math.abs(a.x - x) + Math.abs(a.y - y) <= 1;
 
 // ---------- musique de l'intro : composée ici, elle remplace toutes les musiques du jeu tant que INTRO.on
@@ -256,7 +266,7 @@ addEventListener('keydown', e => {
 // ---------- la séquence
 async function introScene() {
   const prev = { mode, save, P: { ...P }, tint: CS.tint, lock }; lock = 0;
-  INTRO.on = true; INTRO.skip = false; INTRO.lights = []; INTRO.flies = []; INTRO.season = null; INTRO.silence = false; INTRO.catch = null; INTRO.marks = []; INTRO.tut = INTRO.fight = null; INTRO.mapOk = 0;
+  INTRO.on = true; INTRO.skip = false; INTRO.lights = []; INTRO.flies = []; INTRO.season = null; INTRO.silence = false; INTRO.catch = null; INTRO.marks = []; INTRO.tut = INTRO.fight = null; INTRO.mapOk = 0; INTRO.suit = 0;
   INTRO.skipP = new Promise(r => INTRO.skipRes = r);
   const btn = Object.assign(document.createElement('button'), { id: 'iskip', type: 'button', className: 'btn', textContent: 'Passer' });
   btn.onclick = () => {
@@ -273,14 +283,16 @@ async function introScene() {
   try {
     // suivre l'enfant, montrer un repère, attendre qu'il y arrive. Au bout d'un moment, Aldric lui prend la main.
     const quest = async (hint, done, goal) => {
-      lock--; ihint(hint); let idle = performance.now(), last = P.x + ',' + P.y; const trail = [[P.x, P.y]];
+      lock--; ihint(hint); let idle = performance.now(), last = P.x + ',' + P.y; const loin = () => Math.abs(P.x - pere.x) + Math.abs(P.y - pere.y);
+      // Aldric suit à deux cases, une case après l'autre, à peine plus vite que l'enfant quand il est en retard
+      const suivre = min => { if (pere.walking || !INTRO.suit || loin() <= min) return; const r = iroute(pere, P.x, P.y, true); if (!r.length) return; pere.walking = 1; walk(pere, [r[0]], loin() > 4 ? 1.9 : 1.45).then(() => pere.walking = 0); };
       while (P.moving || !done()) {
-        await isleep(60);
-        const k = P.x + ',' + P.y; if (k !== last) { last = k; idle = performance.now(); trail.push([P.x, P.y]); }
-        if (!pere.walking && trail.length > 2) { const [tx, ty] = trail.splice(0, trail.length - 2).pop(); pere.walking = 1; walk(pere, [[tx, ty]], 1.5).then(() => pere.walking = 0); }
+        await isleep(16);
+        const k = P.x + ',' + P.y; if (k !== last) { last = k; idle = performance.now(); }
+        suivre(2);
         if (performance.now() - idle > 20000 && !P.path?.length && !infoOpen()) { idle = performance.now(); P.path = findPath(...goal, true); }
       }
-      lock++; ihint(''); P.path = P.goal = null; await untilOr(() => !pere.walking, 4000);
+      lock++; ihint(''); P.path = P.goal = null; await untilOr(() => { suivre(1); return !pere.walking && (!INTRO.suit || loin() <= 1); }, 6000);
       pere.dir = dirTo(Math.sign(P.x - pere.x), 0) || dirTo(0, Math.sign(P.y - pere.y)) || 'down';
     };
     const mark = m => { INTRO.marks.push(m); return m; }, next = m => { for (const q of INTRO.marks) q.goal = q === m; };
@@ -320,7 +332,7 @@ async function introScene() {
     if (c === 2) await isay("Aldric et toi : Tant qu'elle brille, on rentre."); else await isay('Aldric : On rentre. Toujours. Promis.');
     f.goal = [18, 5]; introBlip('fly');
     await isay("Aldric : Laisse-la filer, maintenant. Elle t'a prêté sa lumière, c'est déjà beaucoup.");
-    CS.cam = null;
+    CS.cam = null; INTRO.suit = 1; // à partir d'ici, Aldric marche avec l'enfant
 
     // 4. la carte : jaune, rouge, violet
     introMusic('jeu');
@@ -338,7 +350,7 @@ async function introScene() {
     rat.alert = tick; await isay('Aldric : Elle croit que le coffre est à elle. Chasse-la : tape du pied.');
     await iwait(menu([{ label: 'Taper du pied', value: 1, cls: 'gold center' }], { cols: 1, title: 'Une Musaraille garde le coffre' }));
     sfx('kick.ogg', .4); emote(P, '!', 700); await isleep(250);
-    for (const [x, y] of [[16, 14], [17, 15], [19, 15], [21, 15]]) { hop(rat); rat.x = x; rat.y = y; rat.face = 'right'; await isleep(230); }
+    for (const [x, y] of iroute({ px: rat.x * 16, py: rat.y * 16 }, 22, 15)) { hop(rat); if (x !== rat.x) rat.face = x > rat.x ? 'right' : 'left'; rat.x = x; rat.y = y; await isleep(190); } // une case par bond
     rat.off = 1; rat.solid = 0;
     await isay("Aldric : Ha ! Même moi j'ai sursauté.");
     if (!near1(P, 17, 13)) { lock--; P.path = findPath(17, 13, true); await untilOr(() => near1(P, 17, 13) && !P.moving, 4000); lock++; P.path = null; }
@@ -370,7 +382,7 @@ async function introScene() {
 
     // 8. la porte
     next(door); await quest('Objectif : la porte de la maison, sous la flèche.', () => P.x === 18 && P.y === 8, [18, 7]);
-    if (!near1(pere, P.x, P.y)) { pere.walking = 1; await iwalk(pere, [[P.x - 1, pere.y], [P.x - 1, P.y]], 1.4); pere.walking = 0; }
+    if (pere.x !== P.x - 1 || pere.y !== P.y) { pere.walking = 1; await iwalk(pere, iroute(pere, P.x - 1, P.y), 1.2); pere.walking = 0; }
     next(null); document.body.classList.remove('imap'); INTRO.mapOk = 0;
     pere.dir = 'right'; P.dir = 'left';
     ysolde.hidden = 0; NPCS.intro.push(ysolde); await isleep(300);
@@ -387,7 +399,7 @@ async function introScene() {
     introMusic('depart');
     const pl = { who: pere, lit: true, r: 1 }; INTRO.lights[0] = pl;
     for (let y = 0; y <= 16; y++) map0.block.add('14,' + y); // l'enfant le suit de quelques pas, puis s'arrête
-    lock--; pere.walking = 1; const away = walk(pere, [[12, 9], [12, 2]], .75);
+    lock--; pere.walking = 1; const away = walk(pere, iroute(pere, 12, 2), .75); INTRO.suit = 0;
     await untilOr(() => pere.py <= 7 * 16, 20000);
     lock++; P.path = null; CS.cam = [P.x, P.y]; await ipan(13, 4, 70); P.dir = 'up';
     await untilOr(() => pere.py <= 2 * 16, 20000); away.catch(() => {});
@@ -415,7 +427,7 @@ async function introScene() {
     if (INTRO.fight) { INTRO.skip = true; window.FAST = 1; await Promise.race([INTRO.fight.catch(() => {}), new Promise(r => setTimeout(r, 2500))]); window.FAST = 0; }
     if (B || battleOpen()) closeBattle(); INTRO.tut = INTRO.fight = null; INTRO.marks = []; INTRO.mapOk = 0; document.body.classList.remove('imap');
     if (msg) finishMsg(); if (curMenu && !$('#win').classList.contains('hidden')) closeWin(); curMenu = null; $('#bact').innerHTML = '';
-    lock = prev.lock; P.hide = false; INTRO.lights = []; INTRO.flies = []; INTRO.season = null; delete NPCS.intro;
+    lock = Math.min(prev.lock, scripts); P.hide = false; INTRO.lights = []; INTRO.flies = []; INTRO.season = null; delete NPCS.intro;
     Object.assign(CS, { cam: null, tint: null, mons: [], props: [], emotes: [], glow: null });
     $('#fade').classList.add('on'); await sleep(300);
     save = prev.save; mode = prev.mode; INTRO.on = false; INTRO.silence = false;

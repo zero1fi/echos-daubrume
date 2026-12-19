@@ -1,0 +1,11 @@
+// Anciennes sauvegardes : format minimal, position dans un mur, donjon en cours, combat coupé, champs manquants. Rien ne se perd, le guide ne s'impose pas.
+exports.limite = 50;
+exports.essai = async ({ joueur, vrai, infos, attends }) => {
+  const mon = (id, lvl) => ({ id, lvl, xp: 0, hp: 10, moves: ['charge'] }); const cas = {
+    minimale: { name: 'Vieux', skin: 'adventurer', starter: 'braisille', team: [mon('braisille', 9)], box: [], bag: { potion: 3 }, map: 'bourg', x: 6, y: 8, flags: { lina: 1 }, best: 4 },
+    mur: { name: 'Mur', skin: 'adventurer', starter: 'ondelin', team: [mon('ondelin', 20)], box: [mon('pipeau', 5)], bag: { potion: 3, lanterne: 2 }, coins: 77, map: 'bourg', x: 0, y: 0, flags: {}, best: 12, ckpt: 10 },
+    donjon: { name: 'Don', skin: 'heroine', starter: 'pousson', team: [mon('pousson', 30)], box: [], bag: { potion: 1 }, coins: 5, map: 'donjon', x: 3, y: 3, flags: {}, best: 25, ckpt: 20, dun: { fl: 24, seed: 4242, gone: [] }, run: {}, inFight: 1 },
+    haut: { name: 'Haut', skin: 'heroine', starter: 'pousson', team: [mon('pousson', 70)], box: [], bag: { potion: 1 }, coins: 5, map: 'maison', x: 5, y: 8, flags: {}, best: 97, ckpt: 90, story: { fake50: 1 }, home: { cles: 3 } } };
+  await Promise.all(Object.entries(cas).map(async ([k, s]) => { const p = await joueur(null); await p.evaluate(s => localStorage.setItem(SAVE_KEY, JSON.stringify(s)), s); await p.reload(); await p.waitForFunction(() => mode === 'title' && save); await p.locator('#title [data-v=cont]').click(); await p.waitForFunction(() => mode === 'world', null, { timeout: 9000 }); await attends(1500);
+    const r = await p.evaluate(async () => { await __aubrumeDebug.passer(3000); store(); const s = loadSave(); return { nom: s.name, map: s.map, pos: [P.x, P.y], libre: walkable(P.x, P.y) || MAPS[s.map].doors, best: s.best, coins: s.coins, eq: s.team.map(m => m.id + m.lvl), guide: s.guide, ouv: suiteOuverte(), box: s.box.length }; }); r.libre = !!r.libre; infos.push(k + ' ' + JSON.stringify(r)); vrai(r.nom === s.name && r.best === s.best && r.eq[0] === s.team[0].id + s.team[0].lvl && !r.guide && r.box === s.box.length && (s.coins == null || r.coins === s.coins), 'sauvegarde abîmée : ' + k); if (k === 'donjon') vrai(r.map === 'donjon', 'étage en cours perdu'); if (k === 'haut') vrai(r.ouv, 'accès perdu'); }));
+};

@@ -261,7 +261,8 @@ function finDraw() {
     if (DG.tidal?.size) for (const k of DG.tidal) { const [x, y] = k.split(',').map(Number), X = sx(x * 16), Y = sy(y * 16); g.fillStyle = DG.tideUp ? `rgba(40,110,170,${.75 + Math.sin(tick / 15 + x) * .08})` : 'rgba(40,60,70,.28)'; g.fillRect(X, Y, T, T); if (DG.tideUp && (tick + x * 9) % 40 < 20) { g.fillStyle = '#cfefff88'; g.fillRect(X + 3 * Z, Y + 6 * Z, 6 * Z, Z); } }
     if (w.mech.includes('bulles')) for (const o of DG.mobs) if (o.amb) for (let i = 0; i < 3; i++) { const t = (tick + i * 23 + o.x * 5) % 70, X = sx(o.x * 16 + 5 + i * 3), Y = sy(o.y * 16 + 14 - t * .25); g.strokeStyle = `rgba(200,240,255,${1 - t / 70})`; g.lineWidth = Z * .7; g.strokeRect(X, Y, 2 * Z, 2 * Z); }
     if (deuilNow() && worldOf(DG.fl).n < 10 && tick % 2 === 0) {} // la pluie vient de fx2
-  } else if (save && !save.map.startsWith('souv') && deuilNow()) { g.fillStyle = 'rgba(20,10,40,.22)'; g.fillRect(0, 0, cv.width, cv.height); drawFx('rain', .5); }
+  } else if (save && !map()?.inside && !save.map.startsWith('souv') && deuilNow()) { // dehors seulement : il ne pleut pas dans une maison
+    g.fillStyle = 'rgba(20,10,40,.22)'; g.fillRect(0, 0, cv.width, cv.height); drawFx('rain', .5); }
   else if (save?.story?.ending && ['bourg', 'route', 'tour'].includes(save.map)) { const c = save.story.ending; if (c === 'liberer') drawFx('fireflies2', .6); else if (c === 'gardien') { g.fillStyle = 'rgba(40,20,80,.15)'; g.fillRect(0, 0, cv.width, cv.height); } }
   fxlDraw();
 }

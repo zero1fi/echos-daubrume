@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
 
 module.exports = ({ G, players, clients, send, str, num, guOf, guWho, pub }) => {
-  const C = { invite: 30000, refus: 60000, vote: 30000, pres: 8, presBoss: 6, coupure: 90000, vide: 600000, terre: 60000, tour: 45000, absent: 8000, equipes: 15000 };
+  const C = { etageMax: 89, invite: 30000, refus: 60000, vote: 30000, pres: 8, presBoss: 6, coupure: 90000, vide: 600000, terre: 60000, tour: 45000, absent: 8000, equipes: 15000 };
   const S = new Map(), inv = new Map(), froid = new Map(), debit = new Map();
   let DUO = null; try { const x = { SP: G.SP, MOVES: G.MOVES, eff: G.eff, stat: G.stat, Math, OUT: {} }; vm.runInNewContext(fs.readFileSync(path.join(pub, 'duo.js'), 'utf8') + '\nOUT.DUO = DUO;', x); DUO = x.OUT.DUO; } catch (e) { console.log('Combat à deux : moteur non chargé', e.message); }
 
@@ -15,7 +15,7 @@ module.exports = ({ G, players, clients, send, str, num, guOf, guWho, pub }) => 
   const plein = s => ({ ...vue(s), gone: s.gone, drap: s.drap, mobs: s.mobs, pris: Object.fromEntries(Object.entries(s.pris).map(([k, j]) => [k, j.id])), vote: s.vote && vueVote(s), duo: s.duo ? vueDuo(s) : null });
   const vueVote = s => ({ quoi: s.vote.quoi, oui: s.vote.oui, left: s.vote.fin - Date.now(), de: s.vote.de });
   const vueDuo = s => ({ n: s.nd, tour: s.duo.tour, qui: s.duo.qui, left: Math.max(0, s.duoT - Date.now()), boss: s.duo.boss, mul: s.duo.mul, annonce: s.duo.annonce, fissure: s.duo.fissure, ph: s.duo.ph, soin: s.duo.soin, p: s.duo.p, fin: s.duo.fin });
-  const fe = d => num(d.fe, 1, 100);
+  const fe = d => num(d.fe, 1, C.etageMax);
 
   function annuleVote(s, text) { if (!s.vote) return; const quoi = s.vote.quoi; s.vote = null; tous(s, { k: 'votefin', quoi, ok: 0, text }); }
   function annuleEquipes(s, text) { if (!s.prep) return; s.prep = null; tous(s, { k: 'duo', annule: 1, text }); }
@@ -100,7 +100,8 @@ module.exports = ({ G, players, clients, send, str, num, guOf, guWho, pub }) => 
       const quoi = str(d.quoi, 8), oui = d.oui ? 1 : 0; if (!['monter', 'boss', 'fuite'].includes(quoi)) return;
       if (!s.vote) {
         if (!oui || !o) return; if (!o.on) return msg(id, `${o.name} est déconnecté. Attends son retour, ou quitte le groupe pour continuer seul.`); if (o.terre || j.terre) return msg(id, "Quelqu'un est à terre. On relève d'abord.");
-        if (quoi === 'fuite' ? !s.duo : s.duo || s.prep) return; if (quoi === 'monter' && s.lieu === 'etage' && s.fl % 10 === 0 && !s.gone.includes('boss')) return msg(id, "Le gardien barre encore l'escalier.");
+        if (quoi === 'fuite' ? !s.duo : s.duo || s.prep) return; if (quoi === 'monter' && s.fl >= C.etageMax) return msg(id, `L'histoire s'arrête à l'étage ${C.etageMax} pour l'instant.`);
+        if (quoi === 'monter' && s.lieu === 'etage' && s.fl % 10 === 0 && !s.gone.includes('boss')) return msg(id, "Le gardien barre encore l'escalier.");
         if (quoi !== 'fuite' && !proche(j, o, quoi === 'boss' ? C.presBoss : C.pres)) { msg(id, `${o.name} est trop loin. Il vient d'être prévenu.`); return a1(o.id, { k: 'appel', name, quoi, x: num(d.x, 0, 255), y: num(d.y, 0, 255) }); }
         s.vote = { quoi, oui: d.seul ? [] : [id], fin: now + C.vote, de: name }; return tous(s, { k: 'vote', ...vueVote(s) });
       }

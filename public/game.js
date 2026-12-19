@@ -200,7 +200,7 @@ function prepMap(m) {
   m.block = new Set(); m.doors = {}; m.objs ||= [];
   for (const o of m.objs) {
     const s = OBJ[o.k]; o.w = Math.ceil(s[3] / 16); o.h = Math.ceil(s[4] / 16);
-    for (let y = o.k.startsWith('cabin') ? m.gwall ? 2 : 1 : 0; y < o.h; y++) for (let x = 0; x < o.w; x++) { m.block.add((o.x + x) + ',' + (o.y + y)); if (o.act && !o.door) m.doors[(o.x + x) + ',' + (o.y + y)] = o.act; }
+    for (let y = s[5] ? o.h - s[5] : o.k.startsWith('cabin') ? m.gwall ? 2 : 1 : 0; y < o.h; y++) for (let x = 0; x < o.w; x++) { m.block.add((o.x + x) + ',' + (o.y + y)); if (o.act && !o.door) m.doors[(o.x + x) + ',' + (o.y + y)] = o.act; }
     if (o.door) m.doors[(o.x + o.door[0]) + ',' + (o.y + o.door[1])] = o.act;
   }
 }
@@ -235,7 +235,8 @@ for (const list of Object.values(NPCS)) for (const n of list) FACES[n.name] = n.
 
 // ---------- sauvegarde
 let save = null;
-const SAVE_KEY = 'echos_save_v2';
+const DEV = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]debug\b/.test(location.search); // outils de debug : en local seulement, avec ?debug
+const SAVE_KEY = DEV ? 'echos_save_debug' : 'echos_save_v2';
 function loadSave() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { return null; } }
 function store() { if (save && save.team.length) localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }
 function healAll() { for (const m of save.team) { m.hp = stat(m, 'hp'); m.mp = maxMp(m); } store(); }
@@ -354,7 +355,8 @@ const npcAt = (x, y) => npcs().find(n => n.x === x && n.y === y);
 const tileAt = (x, y) => map().rows[y]?.[x] || 'T';
 const walkable = (x, y) => WALK.includes(tileAt(x, y)) && !map().block.has(x + ',' + y) && !npcs().some(n => n.x === x && n.y === y && !n.pas) && !dunAt(x, y); // n.pas : un citoyen qui marche ne barre jamais la route
 
-async function script(fn) { lock++; P.path = null; P.goal = null; try { await fn(); } finally { lock--; store(); updateHUD(true); } }
+let scripts = 0; // scripts en cours : une scène qui se termine ne rend jamais un verrou dont le script est déjà fini
+async function script(fn) { lock++; scripts++; P.path = null; P.goal = null; try { await fn(); } finally { lock--; scripts--; store(); updateHUD(true); } }
 async function fade(fn) { $('#fade').classList.add('on'); await sleep(260); await fn(); $('#fade').classList.remove('on'); }
 function place(mapId, x, y, dir) {
   Object.assign(save, { map: mapId, x, y, dir }); Object.assign(P, { x, y, tx: x, ty: y, prog: 0, moving: false, dir, path: null, goal: null });
@@ -530,7 +532,7 @@ async function sendOut(i) {
 }
 async function chooseAction() {
   $('#bmsg').innerHTML = `<div class="t">Que doit faire ${esc(nm(B.me))} ?</div>`;
-  const c = await menu([{ label: 'Attaque', value: 'fight', cls: 'c-red center' }, { label: 'Sac', value: 'bag', cls: 'c-yel center' }, { label: 'Échos', value: 'mons', cls: 'c-grn center' }, { label: 'Fuite', value: 'run', cls: 'c-blu center' }]);
+  const c = await menu([{ label: 'Attaque', value: 'fight', cls: 'c-red center' }, { label: 'Sac', value: 'bag', cls: 'c-yel center' }, { label: 'Échos', value: 'mons', cls: 'c-grn center' }, { label: fuiteTexte(), value: 'run', cls: 'c-blu center' }]);
   if (c === 'fight') {
     const mp = curMp(B.me), list = B.me.moves.map(k => { const [n, t, p] = MOVES[k], c = mpCost(k), ef = p ? eff(t, SP[B.foe.id].types) : 1, et = ef > 1 ? '<em class="ef up">Super efficace</em>' : ef < 1 ? '<em class="ef down">Peu efficace</em>' : ''; const est = p ? Math.max(1, Math.round(hitDmg(rawHit(B.me, B.foe, k, B.st.me.atk, B.st.foe.def) * .925, 'me', t) / stat(B.foe, 'hp') * 100)) : 0;
       return { html: `<span class="mv"><i class="ty" style="background:${TYPES[t][1]}"></i>${esc(n)}${p && t === B.weak ? '<em class="ef up">Fissure</em>' : et}<small>${TYPES[t][0]}, ${p ? 'puiss. ' + p : 'effet'}, ${c ? c + ' PM' : 'gratuit'}${est ? `, ~${Math.min(100, est)} % de ses PV` : ''}</small></span>`, value: k, disabled: c > mp, cls: 'move' }; });
@@ -551,8 +553,12 @@ async function chooseAction() {
     return ti === null ? null : { kind: 'item', it, ti };
   }
   if (c === 'mons') { const i = await pickMon("Changer pour qui ? (ça prend ton tour : l'ennemi frappe le nouvel arrivant)", true, (m, i) => m.hp > 0 && i !== B.mi); return i === null ? null : { kind: 'switch', i }; }
-  if (c === 'run') return { kind: 'run' };
+  if (c === 'run') { // fuite interdite : on explique, sans perdre le tour (avant, ça annulait aussi le coup annoncé d'un gardien)
+    if (!INTRO.on && (B.tr || B.noRun)) { await say(B.tr ? `On ne fuit pas un combat de dresseur. ${B.tr.name} attend ton coup.` : B.boss ? "On ne fuit pas un gardien : la brume a fermé la sortie. Il faut gagner, ou tomber." : 'Impossible de fuir ici : quelqu\'un compte sur toi.', 1500); return null; }
+    return { kind: 'run' };
+  }
 }
+const fuiteTexte = () => { if (INTRO.on || B.tr || B.noRun || typeof fuiteChance !== 'function') return 'Fuite'; const p = Math.round(fuiteChance() * 100); return p < 100 ? `Fuite (${p} %)` : 'Fuite'; };
 const sm = s => s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
 const speed = s => stat(s === 'me' ? B.me : B.foe, 'spd');
 // dégâts d'une attaque avant hasard, plafonds et adaptation
@@ -1099,6 +1105,7 @@ function startWorld() {
   if (!MAPS[save.map]) save.map = 'bourg';
   place(save.map, save.x, save.y, save.dir || 'down');
   if (map().vu && !map().vu[P.y * map().w + P.x]) place(save.map, ...vPres(map(), P.x, P.y), 'down'); // ancienne sauvegarde arrêtée sur un toit
+  if (save.map === 'donjon' && DG && !walkable(P.x, P.y)) place('donjon', DG.start[0], DG.start[1], 'down'); // étage en cours, case devenue un mur : début de l'étage, pas le village
   if (!walkable(P.x, P.y)) { const h = save.heal || { map: 'bourg', x: 6, y: 8 }; place(h.map, h.x, h.y, 'down'); }
   updateHUD(true); renderChat();
   if (save.inFight) { delete save.inFight; store(); script(() => say('Le combat a été interrompu. Tes Échos gardent leurs blessures.', 1400)); }
@@ -1136,7 +1143,8 @@ async function intro() {
     await say(`${save.name} reçoit ${SP[pickId].name} !`);
     await say('Ysolde : Prends aussi 5 Lanternes et 5 Potions. La Route 1 part au nord du village, la tour est au bout.');
     await say("Ysolde : Dans les hautes herbes, des Échos sauvages t'attendent. Le premier que tu croiseras se laissera attraper, lance-lui une Lanterne. Un Écho plante, ce serait parfait contre la pêcheuse de la route.");
-    await say('Ysolde : Clique où tu veux aller. Si tes Échos sont fatigués, frappe à ma porte. Bonne route.');
+    await say('Ysolde : Avant de partir, fais le tour du village. Suis les points dorés, ils mènent chez toi.');
+    guideStart();
   });
 }
 

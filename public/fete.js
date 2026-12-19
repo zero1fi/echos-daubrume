@@ -382,7 +382,7 @@ fakeEnding = async (late, replay) => {
     if (msg) finishMsg(); ihint(''); introMusic(null, .3); $('#fcred')?.remove(); $('#page50')?.remove(); const bt = $('#bigt'); if (bt) bt.className = '';
     await new Promise(r => setTimeout(r, 350)); cv.style.filter = ''; IM.slow = IM.bend = 1; IM.warp = 0;
     Object.assign(FXL, { festFlies: 0, festOut: 0, lamps: [], cracks: 0, sky: 0, skyCol: '255,190,110', flies: [] }); Object.assign(CS, { cam: null, tint: null, stars: false, mons: [], props: [], emotes: [], glow: null });
-    P.hide = prev.hide; lock = prev.lock; cine(false); localStorage.setItem(FFSEEN, 1);
+    P.hide = prev.hide; lock = Math.min(prev.lock, scripts); cine(false); localStorage.setItem(FFSEEN, 1);
     for (const k of ['fete', 'maison50']) { delete MAPS[k]; delete NPCS[k]; }
     if (replay) { save = prev.save; FF.on = false; Object.assign(P, prev.P); place(save.map, save.x, save.y, save.dir || 'down'); (save.story ||= {}).ffSeen = 1; }
     else {

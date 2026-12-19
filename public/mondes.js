@@ -597,7 +597,7 @@ const _genTide = genFloor;
 genFloor = (fl, seed) => { const f = _genTide(fl, seed); if (f.tidal?.length && !f.tideOk) { const keep = []; for (const t of f.tidal) if (reachOK(f, [...keep, t])) keep.push(t); f.tidal = keep; f.tideOk = 1; } return f; };
 // contrôle final avec les vraies collisions : portail accessible coffres fermés, et 2 gardiens à battre même coffres ouverts
 function gatesCrossed(f, solid) {
-  const m = { name: '', rows: f.rows, objs: f.objs, warp: () => null, signs: {} }; prepMap(m);
+  const m = { name: '', rows: f.rows, objs: f.objs, warp: () => null, signs: {}, gwall: new Set() }; prepMap(m); // gwall : mêmes collisions qu'en jeu, on passe derrière le haut des maisons
   const G = new Set(f.mobs.filter(o => o.gate).map(o => o.x + ',' + o.y)), C = new Set(solid.map(o => o.x + ',' + o.y)), end = f.stairs + '', D = new Map([[f.start + '', 0]]), q = [f.start];
   while (q.length) {
     const [x, y] = q.shift(), d = D.get(x + ',' + y);

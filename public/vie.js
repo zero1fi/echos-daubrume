@@ -738,10 +738,9 @@ const HAPS = {
 };
 const AMB = [
   async () => { const c = DG.chests.find(c => !c.open); if (!c) return; emote(c, '!', 2200); await say('Une luciole se pose un instant sur un coffre, puis s\'envole.', 1600); },
-  async () => { save.coins = (save.coins || 0) + 15; sfx('coinecho.wav', .3); await say('Une pièce brille entre deux pavés. 15 pièces de plus.', 1300); },
-  async () => { await caption(pick(['Le vent passe. Il sent la pluie et le pain chaud.', 'Quelque part, une cloche sonne trois coups.', 'Tu entends rire, très loin. Un rire d\'enfant.', 'La brume se lève une seconde. Tu vois le ciel.']), 2400); },
+  async () => { save.coins = (save.coins || 0) + 15; sfx('coinecho.wav', .3); await say('Une pièce brille par terre. 15 pièces de plus.', 1300); },
   async () => { const m = lead(); m.hp = Math.min(stat(m, 'hp'), m.hp + Math.round(stat(m, 'hp') * .1)); emote(P, 'heart', 1200); await say(`Une plume tiède tombe sur ${nm(m)}. Il se sent mieux.`, 1400); },
-  async () => { await say(pick(['Des dessins à la craie sur le mur : un soleil, une maison, un Écho qui sourit.', 'Une vieille gourde, vide. Quelqu\'un est passé ici avant toi.', 'Ton Écho de tête éternue. Il a l\'air très fier de lui.']), 1600); },
+  async () => { await say(`${nm(lead())} éternue dans sa lanterne. Il a l'air très fier de lui.`, 1600); },
 ];
 const VIEF = { hide: 0, trail: [], fol: null };
 let folExtra = () => null; // autre compagnon de route (quetes.js) : renvoie son apparence

@@ -1,0 +1,6 @@
+{
+  "name": "echos-tests",
+  "private": true,
+  "scripts": { "test": "node lancer.js" },
+  "devDependencies": { "playwright-core": "^1.66.1" }
+}
