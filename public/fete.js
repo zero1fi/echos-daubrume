@@ -32,10 +32,12 @@ const ffSpot = (x, y) => FF.spots.find(s => s.x === x && s.y === y);
 const _dunAtFF = dunAt; dunAt = (x, y) => FF.on ? ffSpot(x, y) : _dunAtFF(x, y);
 const _interactFF = interact; interact = () => {
   if (!FF.on) return _interactFF();
+  if (!FF.free || FF.busy || msg || curMenu || performance.now() < FF.calm) return; // on ne parle que quand on a la main, une seule personne à la fois
   const at = d => { const x = P.x + DIRS[d][0], y = P.y + DIRS[d][1]; return npcAt(x, y) || ffSpot(x, y); };
   if (!at(P.dir)) { const d = Object.keys(DIRS).find(at); if (d) P.dir = d; }
   const t = at(P.dir); if (!t) return; const run = t.run || t.talk; if (!run) return;
-  FF.busy++; script(async () => { try { await run(t); } catch (e) { if (e !== FF_SKIP) console.error(e); } finally { FF.busy--; } });
+  FF.busy = 1; lock = 1; P.path = P.goal = null; // pas de script() ici : le verrou appartient à free(), il ne peut plus se décaler
+  (async () => { try { await run(t); } catch (e) { if (e !== FF_SKIP) console.error(e); } finally { FF.busy = 0; FF.calm = performance.now() + 700; if (FF.free) lock = 0; store(); updateHUD(true); } })(); // calm : la touche qui ferme le texte ne relance pas la même personne
 };
 
 // ---------- attentes : toutes coupées par « Passer »
@@ -48,15 +50,15 @@ const fback = async n => { await fpan(P.x, P.y, n); CS.cam = null; };
 const fmenu = (list, title) => fw(menu(list.map((l, i) => ({ label: l, value: i + 1, cls: 'center' })), { cols: list.length > 2 ? 1 : 2, title }));
 // le joueur reprend la main. goal : s'il reste immobile longtemps, ses pas l'y mènent tout seuls. max : la suite arrive de toute façon.
 async function free(hint, done, { goal, max } = {}) {
-  const l0 = lock; lock = 0; FF.goal = goal || null; ihint(hint || ''); const t0 = performance.now(); let idle = t0, last = '', tries = 0;
-  while (lock || msg || curMenu || P.moving || FF.busy || !(done() || (max && performance.now() - t0 > max) || tries > 3)) {
-    if (FF.skip) throw FF_SKIP;
+  lock = 0; FF.free = 1; FF.goal = goal || null; ihint(hint || ''); const t0 = performance.now(); let idle = t0, last = '', tries = 0;
+  while (msg || curMenu || P.moving || FF.busy || !(done() || (max && performance.now() - t0 > max) || tries > 3)) {
+    if (FF.skip) { FF.free = 0; lock = 1; throw FF_SKIP; }
     INTRO.hint?.classList.toggle('show', !!hint && !msg && !curMenu && !lock);
     const k = P.x + ',' + P.y, now = performance.now(); if (k !== last || msg || curMenu || lock) { last = k; idle = now; }
     if (goal && now - idle > 25000 && !P.path?.length) { idle = now; tries++; const [x, y] = goal; if (Math.abs(x - P.x) + Math.abs(y - P.y) === 1) { P.dir = dirTo(x - P.x, y - P.y); interact(); } else { P.path = findPath(x, y, true); P.goal = P.path ? goal : null; } }
     await frame();
   }
-  lock = l0; FF.goal = null; ihint(''); P.path = P.goal = null; for (const k in pressed) pressed[k] = false;
+  FF.free = 0; lock = 1; FF.goal = null; ihint(''); P.path = P.goal = null; for (const k in pressed) pressed[k] = false;
 }
 const ffMark = n => { const st = STY(); st.ffStep = n; store(); };
 
@@ -181,7 +183,8 @@ async function ffTower() {
 function ffVillage(empty) {
   const s = MAPS.bourg, said = {}, n50 = (id, name, x, y, dir, ok, rep) => ffNpc(id, name, 'ff_' + id, x, y, dir, async me => {
     if (FF.smile) return ffMalaise(me, ok, rep);
-    emote(me, 'heart', 1500); await fsay(`${name} : ${ok}`); said[id] = 1; FF.met = Object.keys(said).length;
+    if (said[id]) { FF.more = (FF.more || 0) + 1; FF.met = Object.keys(said).length + FF.more; return fsay(`${name} : Va voir les autres, ils t'attendent !`); } // reparler à la même personne fait aussi avancer la fête
+    emote(me, 'heart', 1500); await fsay(`${name} : ${ok}`); said[id] = 1; FF.met = Object.keys(said).length + (FF.more || 0);
   });
   MAPS.fete = { ...s, name: 'Cendrebourg', objs: s.objs.filter(o => o.k !== 'farm' && o.k !== 'stone').map(o => ({ k: o.k, x: o.x, y: o.y })), warp: () => null, signs: {}, wild: null, gc: null };
   prepMap(MAPS.fete); FF.met = 0;
@@ -204,7 +207,7 @@ async function ffMalaise(me, ok, rep) {
   const n = me.name, k = me.seen = (me.seen || 0) + 1;
   await fsay(`${n} : ${ok}`);
   if (k === 1) { FF.mad++; FF.malTo = Math.min(.75, .25 + FF.mad * .16); await fsay(`${n} : ${ok}`, 1100); an(196, 0, 1.6, .05, 'sine', 183); await fsay(`${n} : ${rep}`); }
-  else { await fsay(`${n} : ${rep}`); await fsay(`${n} sourit. Ses lèvres ne bougent plus quand sa voix sort.`); }
+  else { if (k < 4) FF.mad++; await fsay(`${n} : ${rep}`); await fsay(`${n} sourit. Ses lèvres ne bougent plus quand sa voix sort.`); }
 }
 
 async function ffEnter(x, y, dir) {
@@ -360,7 +363,7 @@ fakeEnding = async (late, replay) => {
   const prev = { lock, save, P: { ...P }, hide: P.hide, mode }; FF.replay = !!replay;
   if (replay) { save = JSON.parse(JSON.stringify(save)); save.story.fake50 = 0; save.story.ending = null; }
   const st = STY(), from = late ? clamp(st.ffStep || 1, 1, 5) : 0;
-  Object.assign(FF, { on: true, skip: false, busy: 0, mal: 0, malTo: 0, crack: 0, gris: 0, smile: 0, head: 0, spots: [], conf: 0, dust: [], alpha: {}, bref: null, portal: 0, flyNext: 0, dance: 0, cred: 0, met: 0, mad: 0, page: 0 });
+  Object.assign(FF, { on: true, skip: false, busy: 0, mal: 0, malTo: 0, crack: 0, gris: 0, smile: 0, head: 0, spots: [], conf: 0, dust: [], alpha: {}, bref: null, portal: 0, flyNext: 0, dance: 0, cred: 0, met: 0, mad: 0, page: 0, more: 0, free: 0, calm: 0 });
   FF.skipP = new Promise(r => FF.skipRes = r); if (!lock) lock = 1; P.path = P.goal = null; const btn = ffButton();
   music(null); introAudio();
   if (!replay) { if (!late) ffReward(); st.ffGift = 1; st.fakePending = 1; if (!late) st.ffStep = 1; }

@@ -19,7 +19,7 @@ function tone(f, d = .12, type = 'square', v = .06, f2) {
     g2.gain.setValueAtTime(v, t); g2.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g2).connect(ac.destination); o.start(t); o.stop(t + d + .02);
   } catch {}
 }
-const mapMusic = () => ({ maison: 'maison', nuit: 'maison', halte: 'boutique', donjon: DG ? THEMES[DG.fl]?.music : 'donjon' })[save?.map] || 'village';
+const mapMusic = () => ({ maison: 'maison', nuit: 'maison', halte: 'boutique', donjon: DG ? THEMES[DG.fl]?.music : 'donjon' })[save?.map] || MAPS[save?.map]?.music || 'village';
 addEventListener('pointerdown', () => { if (AUD.on && AUD.cur?.paused) AUD.cur.play().catch(() => {}); else if (AUD.on && !AUD.cur && save?.team.length && mode !== 'battle') music(mapMusic()); });
 function toggleSound() { AUD.on = !AUD.on; localStorage.setItem('echos_son', AUD.on ? '1' : '0'); if (AUD.on) { AUD.name = ''; music(mode === 'battle' ? B?.mus || 'combat' : mapMusic()); } else music(null); if (typeof onSound === 'function') onSound(); }
 const TYPE_SFX = { feu: 'flamey.ogg', eau: 'bubble.ogg', plante: 'kick.ogg', foudre: 'zap1.ogg', roche: 'crumble.ogg', vent: 'tornado1.ogg', ombre: 'bite1.ogg', normal: 'kick.ogg' };
@@ -262,7 +262,7 @@ function drawMob(o, labels, T) {
   const bx = px * Z - cam.x + T / 2, by = py * Z - cam.y + T * .92, lift = hop * 5 * Z;
   g.fillStyle = '#0008'; g.beginPath(); g.ellipse(bx, by, sw * .3 * (1 - hop * .25), sw * .09, 0, 0, 7); g.fill();
   g.save(); g.translate(bx, by - lift); if (o.face === 'right') g.scale(-1, 1);
-  g.drawImage(monSheet(o.sp), 0, 0, 64, 64, -sw / 2, -sh * .94, sw, sh); g.restore();
+  g.drawImage(o.img || monSheet(o.sp), 0, 0, 64, 64, -sw / 2, -sh * .94, sw, sh); g.restore();
   if (o.alert && tick - o.alert < 40) { g.fillStyle = '#e84838'; g.font = `${8 * Math.round(9 * Z / 8)}px ${FONT}`; g.textAlign = 'center'; g.fillText('!', bx, by - sh - lift - 2 * Z); }
   if (!o.nolabel) labels.push([{ name: (o.boss ? 'Gardien ' : '') + SP[o.sp].name + ' N.' + o.lvl, foe: true }, bx - T / 2, by - lift - sh * .62 + T]);
 }

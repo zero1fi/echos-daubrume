@@ -37,7 +37,7 @@ const _catch = catchChance;
 catchChance = (f, mult) => !B.floor && save.team.length + (save.box || []).length < 2 ? 1 : clamp(_catch(f, mult) * CFG.rarity.catch[SP[f.id].rar || 0], CFG.capture.min, CFG.capture.max);
 
 Object.assign(ITEMS, { cloche: ['Cloche de fuite', 'Fuite garantie, même face à plus fort'] });
-ITEM_ICON.cloche = 'marble'; POCKETS[1][1].push('cloche');
+ITEM_ICON.cloche = 'cloche'; POCKETS[1][1].push('cloche'); POCKETS.push(['Souvenirs', ['page_aldric', 'carnet_50', 'bottes']]);
 
 // ---------- étages spéciaux
 Object.assign(THEMES[CFG.special.maze], { name: 'Dédale de Fer', intro: "Des couloirs de fer, tous pareils. Le portail est quelque part au bout. Les coffres dorment dans les culs-de-sac." });

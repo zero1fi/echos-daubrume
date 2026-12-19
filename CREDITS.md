@@ -34,9 +34,15 @@ Inspiration de lumière : Until Then (Polychroma Games), aucune ressource repris
 
 ## Interface (cadres, boutons, icônes, écran titre)
 Cadres, boutons et textures de papier, parchemin, bois, pierre et brume : générés par `tools/ui.py` dans `public/img/ui`.
+
+Icônes `page.png`, `bottes.png` et `cloche.png` (`public/img/items`) : dessinées pour le jeu par `tools/objets.py`, sans ressource extérieure.
 Icônes 16x16 et écran titre : dessinés en code dans `public/carnet.js`. Aucun fichier de pack ajouté.
 
 Packs proposés, non utilisés : Kenney UI RPG, Pixel UI, Minimap, Free Pixel UI (arslaneren), Hearthmark, Gilded Night, Ninja Adventure.
 Raison : chacun a sa propre taille de bordure et sa palette. Un seul jeu de cadres, aux couleurs du carnet et de la brume, tient mieux ensemble.
 
 Inspirations de mise en page, aucune ressource reprise : Pokémon HeartGold, Pokémon Donjon Mystère, Sea of Stars, Chained Echoes. Ambiance de couleurs : palettes « mist » de Lospec.
+
+## Villes, guilde, vélo, cosmétiques
+Bâtiments, fontaines, mobilier, sols, vélo, chapeaux, auras et blasons : dessinés en code (`public/villes.js`, `villes-int.js`, `cosmetiques.js`, `guilde.js`). Aucun fichier de pack ajouté.
+Habitants : planches Tuxemon déjà créditées, recolorées par le moteur.

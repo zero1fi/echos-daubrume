@@ -426,7 +426,7 @@ async function introScene() {
 }
 // la page d'Aldric reste dans le sac de la nouvelle partie
 Object.assign(ITEMS, { page_aldric: ['Page pliée', "Une page du carnet d'Aldric. Il a dit de la déplier quand tu serais grand."] });
-if (typeof ITEM_ICON !== 'undefined') ITEM_ICON.page_aldric = ITEM_ICON.cloche || 'feather';
+if (typeof ITEM_ICON !== 'undefined') ITEM_ICON.page_aldric = 'page';
 const _startWorldI = startWorld;
 startWorld = function () {
   if (INTRO.gift && save?.bag && !save.flags?.pageAldric) { save.bag.page_aldric = 1; (save.flags ||= {}).pageAldric = 1; }

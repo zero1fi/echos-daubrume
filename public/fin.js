@@ -156,8 +156,9 @@ runTurn = async act => {
     if (Math.random() < TOWER.deuil.refuse * k) { await say(`${nm(B.me)} baisse la tête et regarde vers la tour. Il n'attaque pas ce tour-ci.`, 1300); await say(`En face, ${nm(B.foe)} hésite aussi. Personne ne frappe.`, 1100); return; }
   }
   // monde 9 : les Veilleurs se battent en duo, annoncé dès le premier tour
-  if (B.floor && B.wild && !B.boss && !B.duo && worldOf(B.floor).mech.includes('duo') && Math.random() < .35) {
-    B.duo = 1; const m = towerMon(pick(THEMES[B.floor].pool), Math.max(2, B.foe.lvl - 1)); m.mp ??= maxMp(m); await loadMon(m.id);
+  if (B.floor && B.wild && !B.boss && B.duo === undefined && worldOf(B.floor).mech.includes('duo')) B.duo = Math.random() < .35 ? 1 : 0; // un seul tirage par combat
+  if (B.duo === 1) {
+    B.duo = 2; const m = towerMon(pick(THEMES[B.floor].pool), Math.max(2, B.foe.lvl - 1)); adapt(m, B.floor, 'wild'); m.mp ??= maxMp(m); await loadMon(m.id);
     B.foeTeam.push(m); B.multi = 1; await say(`Un second Veilleur se place derrière ${nm(B.foe)}. Il entrera quand le premier tombera : ${nm(m)}.`, 1500);
   }
   const r = await _runTurnF(act);

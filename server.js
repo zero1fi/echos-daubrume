@@ -147,6 +147,52 @@ setInterval(() => {
   for (const [k, v] of invites) if (now - v.t > 60000) invites.delete(k);
 }, 500);
 
+// ---------- guildes : création, invitations, rangs, contributions. « u » est la clé secrète du joueur, jamais renvoyée aux autres
+const GU_FILE = path.join(__dirname, 'guilds.json');
+let guilds = {}; try { guilds = JSON.parse(fs.readFileSync(GU_FILE, 'utf8')); } catch {}
+const guWho = new Map(), guInv = new Map(), guCd = new Map(), guRate = new Map(), guPts = new Map(); // joueur connecté -> clé, invitations, délais
+const rid = n => require('crypto').randomBytes(n).toString('hex'), gName = v => str(v, 16).replace(/[~<>]/g, '').replace(/\s+/g, ' ').trim();
+const guOf = u => Object.values(guilds).find(x => x.mem[u]), guSend = (id, d) => { for (const c of clients) if (c.id === id) send('gu', d, c); }, guMsg = (id, text, ok) => guSend(id, { k: 'msg', text, ok: ok ? 1 : 0 });
+const gTag = id => { const x = guWho.has(id) && guOf(guWho.get(id)); return x ? `${x.name}~${x.e}~${x.c}` : ''; };
+let guT = null; const guSave = () => { clearTimeout(guT); guT = setTimeout(() => fs.writeFile(GU_FILE, JSON.stringify(guilds), () => {}), 1500); };
+function guView(x, u) { const on = new Set([...guWho].filter(([id]) => players.has(id)).map(([, k]) => k)); return { id: x.id, tok: x.tok, name: x.name, e: x.e, c: x.c, pts: x.pts, role: x.mem[u].r, ref: x.mem[u].ref, mem: Object.entries(x.mem).map(([k, m]) => ({ n: m.n, r: m.r, p: m.p, ref: m.ref, on: on.has(k) ? 1 : 0 })) }; }
+function guPush(x) { for (const [id, u] of guWho) if (x.mem[u]) guSend(id, { k: 'g', g: guView(x, u) }); guSave(); }
+function guild(d) {
+  const id = str(d.id, 16), u = str(d.u, 32), a = str(d.a, 8), name = str(d.name, 12), now = Date.now(); if (!id || !/^[0-9a-f]{16,32}$/.test(u) || !name) return;
+  const rt = (guRate.get(u) || []).filter(t => now - t < 60000); if (rt.length >= 40) return guMsg(id, 'Doucement. Réessaie dans une minute.'); rt.push(now); guRate.set(u, rt); guWho.set(id, u);
+  let x = guOf(u); const me = x?.mem[u]; if (me) me.n = name;
+  if (a === 'sync') {
+    const gid = str(d.g, 16), cp = d.copie; if (!x && gid && cp && typeof cp === 'object') {
+      const o = guilds[gid], tok = str(d.tok, 32);
+      if (o && tok && o.tok === tok && !o.out?.includes(u) && Object.keys(o.mem).length < 30) { o.mem[u] = { n: name, r: 'membre', p: 0, ref: rid(4), t: now }; x = o; }
+      else if (!o && gName(cp.name).length >= 3 && !Object.values(guilds).some(q => q.name.toLowerCase() === gName(cp.name).toLowerCase())) { const ng = /^[0-9a-f]{8,16}$/.test(gid) ? gid : rid(5); x = guilds[ng] = { id: ng, tok: /^[0-9a-f]{16,32}$/.test(tok) ? tok : rid(8), name: gName(cp.name), e: num(cp.e, 0, 7), c: num(cp.c, 0, 7), pts: num(cp.pts, 0, 5000), mem: { [u]: { n: name, r: 'chef', p: 0, ref: rid(4), t: now } } }; }
+    }
+    return x ? guPush(x) : guSend(id, { k: 'g', g: null, why: gid ? "Tu ne fais plus partie de ta guilde." : '' });
+  }
+  if (a === 'create') {
+    if (x) return guMsg(id, 'Tu as déjà une guilde.'); const n = gName(d.n); if (n.length < 3) return guMsg(id, 'Trois lettres au moins.'); if (Object.values(guilds).some(q => q.name.toLowerCase() === n.toLowerCase())) return guMsg(id, 'Ce nom est déjà pris.');
+    const g = rid(5); x = guilds[g] = { id: g, tok: rid(8), name: n, e: num(d.e, 0, 7), c: num(d.c, 0, 7), pts: 0, mem: { [u]: { n: name, r: 'chef', p: 0, ref: rid(4), t: now } } }; guPush(x); return guMsg(id, `La guilde ${n} est née.`, 1);
+  }
+  if (a === 'accept' || a === 'refuse') {
+    const k = str(d.g, 16) + '>' + id, inv = guInv.get(k); guInv.delete(k); if (!inv || now - inv.t > 60000) return a === 'accept' ? guMsg(id, "L'invitation a expiré.") : undefined; const o = guilds[str(d.g, 16)]; if (!o) return guMsg(id, "Cette guilde n'existe plus.");
+    if (a === 'refuse') return guMsg(inv.from, `${name} a refusé l'invitation.`); if (x) return guMsg(id, 'Tu as déjà une guilde.'); if (Object.keys(o.mem).length >= 30) return guMsg(id, 'Cette guilde est pleine.');
+    o.mem[u] = { n: name, r: 'membre', p: 0, ref: rid(4), t: now }; o.out = (o.out || []).filter(q => q !== u); guPush(o); guMsg(inv.from, `${name} rejoint ${o.name}.`, 1); return guMsg(id, `Bienvenue dans ${o.name}.`, 1);
+  }
+  if (!x) return guMsg(id, "Tu n'as pas de guilde.");
+  if (a === 'invite') {
+    const to = str(d.to, 16), p = players.get(to); if (me.r !== 'chef') return guMsg(id, 'Seul le chef peut inviter.'); if (!p || to === id) return guMsg(id, "Ce joueur n'est plus là."); if (!p.go) return guMsg(id, `Impossible : ${p.name} n'a pas débloqué la guilde.`); if (guWho.has(to) && guOf(guWho.get(to))) return guMsg(id, `${p.name} est déjà dans une guilde.`); if (Object.keys(x.mem).length >= 30) return guMsg(id, 'La guilde est pleine : trente membres.');
+    const ck = u + '>' + to, l = (guCd.get(u) || []).filter(t => now - t < 60000); if (now - (guCd.get(ck) || 0) < 30000) return guMsg(id, `Tu viens d'inviter ${p.name}. Laisse-lui trente secondes.`); if (l.length >= 5) return guMsg(id, 'Trop d\'invitations d\'un coup. Attends une minute.'); l.push(now); guCd.set(u, l); guCd.set(ck, now);
+    guInv.set(x.id + '>' + to, { from: id, t: now }); guSend(to, { k: 'inv', g: x.id, gn: x.name, e: x.e, c: x.c, name }); return;
+  }
+  if (a === 'kick') { if (me.r !== 'chef') return guMsg(id, 'Seul le chef peut exclure.'); const k = Object.keys(x.mem).find(k => x.mem[k].ref === str(d.m, 8)); if (!k || k === u) return; const n = x.mem[k].n; delete x.mem[k]; x.out = [...(x.out || []), k].slice(-60); for (const [i, q] of guWho) if (q === k) guSend(i, { k: 'g', g: null, why: `Tu as été exclu de ${x.name}.` }); guPush(x); return guMsg(id, `${n} ne fait plus partie de la guilde.`); }
+  if (a === 'leave') { delete x.mem[u]; x.out = [...(x.out || []), u].slice(-60); const r = Object.values(x.mem).sort((p, q) => p.t - q.t); if (!r.length) { delete guilds[x.id]; guSave(); } else { if (!r.some(m => m.r === 'chef')) r[0].r = 'chef'; guPush(x); } return guSend(id, { k: 'g', g: null, why: `Tu as quitté ${x.name}.` }); }
+  if (a === 'contrib') { const w = (guPts.get(u) || []).filter(q => now - q.t < 3600000), s = w.reduce((q, z) => q + z.n, 0), n = Math.min(num(d.n, 0, 50), Math.max(0, 400 - s)); if (!n) return; w.push({ t: now, n }); guPts.set(u, w); me.p += n; x.pts += n; return guPush(x); }
+}
+setInterval(() => { const now = Date.now(); for (const [k, v] of guInv) if (now - v.t > 60000) guInv.delete(k); for (const [k, v] of guCd) if (typeof v === 'number' && now - v > 60000) guCd.delete(k); for (const [id] of guWho) if (![...clients].some(c => c.id === id)) guWho.delete(id); }, 20000);
+
+// ---------- expéditions de guilde à deux
+const coop = require('./coop-serveur.js')({ G, players, clients, send, str, num, guOf, guWho, pub: PUB });
+
 function readBody(req, cb) {
   let b = '';
   req.on('data', d => { b += d; if (b.length > 16000) req.destroy(); });
@@ -160,7 +206,7 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', 'X-Accel-Buffering': 'no', Connection: 'keep-alive' });
     const c = { res, id: str(u.searchParams.get('id'), 16) };
     clients.add(c);
-    send('init', { records, chat: chat.slice(-30), arena: Object.entries(arRank).sort((a, b) => b[1].pts - a[1].pts).slice(0, 20) }, c);
+    send('init', { now: Date.now(), records, chat: chat.slice(-30), arena: Object.entries(arRank).sort((a, b) => b[1].pts - a[1].pts).slice(0, 20) }, c);
     req.on('close', () => { clients.delete(c); const p = players.get(c.id); if (p && ![...clients].some(o => o.id === c.id)) p.t = Math.min(p.t, Date.now() - 6000); }); // petite coupure : 4 s pour revenir sans disparaître
     return;
   }
@@ -174,8 +220,10 @@ http.createServer((req, res) => {
       if (u.pathname === '/state') {
         const id = str(d.id, 16); if (!id) return;
         const ts = num(d.ts, 0, 1e15), old = players.get(id); if (old && ts < old.ts && old.ts - ts < 30000) return; // message en retard : on garde le plus récent
-        players.set(id, { id, name: str(d.name, 12), map: str(d.map, 24), x: num(d.x, 0, 99), y: num(d.y, 0, 99), dir: str(d.dir, 5), c: str(d.c, 20), b: !!d.b, l: str(d.l, 12), lv: num(d.lv, 0, 100), s: num(d.s, 0, 9), dr: str(d.dr, 8), k: num(d.k, 0, 1e9), em: str(d.em, 8), en: num(d.en, 0, 1e6), et: str(d.et, 16), tr: (Array.isArray(d.tr) ? d.tr : []).slice(-20).map(v => num(v, 0, 99)), ts, t: Date.now() });
+        players.set(id, { id, name: str(d.name, 12), map: str(d.map, 24), x: num(d.x, 0, 255), y: num(d.y, 0, 255), dir: str(d.dir, 5), c: str(d.c, 20), cs: str(d.cs, 24).replace(/[^a-z0-9]/g, ''), bk: str(d.bk, 2).replace(/[^b0-9]/g, ''), gt: gTag(id), go: d.go ? 1 : 0, fe: num(d.fe, 0, 100), cy: num(d.cy, 0, 999), oc: num(d.oc, 0, 3), b: !!d.b, l: str(d.l, 12), lv: num(d.lv, 0, 100), s: num(d.s, 0, 9), dr: str(d.dr, 8), k: num(d.k, 0, 1e9), em: str(d.em, 8), en: num(d.en, 0, 1e6), et: str(d.et, 16), tr: (Array.isArray(d.tr) ? d.tr : []).slice(-20).map(v => num(v, 0, 255)), ts, t: Date.now() });
       } else if (u.pathname === '/arena') { arena(d);
+      } else if (u.pathname === '/guild') { guild(d);
+      } else if (u.pathname === '/coop') { coop.recoit(d);
       } else if (u.pathname === '/dm') {
         // message privé entre deux joueurs : don, échange, invitation
         const to = [...clients].find(c => c.id === str(d.to, 16));

@@ -484,7 +484,7 @@ catchChance = (f, mult) => { const p = _catchW(f, mult); if (!B?.floor) return p
 
 // ---------- paliers : récompense, fragment d'histoire, réaction d'Ysolde
 Object.assign(ITEMS, { bottes: ['Bottes de brume', '+15 % de chances de fuite, pour toujours'] });
-ITEM_ICON.bottes = ITEM_ICON.cloche || ITEM_ICON.potion;
+ITEM_ICON.bottes = 'bottes';
 const _victW = victory;
 victory = async fl => {
   const w = WORLDS.find(w => w.boss.fl === fl), first = w && !(save.story ||= {})['pal' + fl];

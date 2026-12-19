@@ -38,7 +38,7 @@ try { net.id = sessionStorage.getItem('echos_netid') || net.id; sessionStorage.s
 // ---------- état réseau : assis et boisson
 netSend = function (force) {
   if (!net.on || !save?.team.length) return;
-  const d = { id: net.id, name: save.name, map: netMap(), x: P.moving ? P.tx : P.x, y: P.moving ? P.ty : P.y, dir: P.dir, c: save.skin, b: mode === 'battle' || !!AV.m, l: lead()?.id, lv: lead()?.lvl, s: CAFE.sit ? 1 : 0, dr: CAFE.drink && Date.now() < CAFE.drinkEnd ? CAFE.drink : '', em: EMO.k, en: EMO.n, et: EMO.to, k: net.k || 0, tr: net.tr || [] };
+  const d = { id: net.id, name: save.name, map: netMap(), x: P.moving ? P.tx : P.x, y: P.moving ? P.ty : P.y, dir: P.dir, c: save.skin, b: mode === 'battle' || !!AV.m, l: lead()?.id, lv: lead()?.lvl, s: CAFE.sit ? 1 : 0, dr: CAFE.drink && Date.now() < CAFE.drinkEnd ? CAFE.drink : '', em: EMO.k, en: EMO.n, et: EMO.to, k: net.k || 0, tr: net.tr || [], ...cosNet(), ...window.coNet?.() };
   const s = JSON.stringify(d); if (s === net.last && !force && Date.now() - (net.lt || 0) < 3000) return; net.last = s; net.lt = Date.now();
   d.ts = Date.now(); fetch('/state', { method: 'POST', body: JSON.stringify(d) }).catch(() => {});
 };
@@ -54,8 +54,8 @@ function recolor(im, [dh, ks, kl]) {
     if (mx === mn || l < .12) continue;
     const dd = mx - mn, s = l > .5 ? dd / (2 - mx - mn) : dd / (mx + mn);
     let h = mx === r ? (gg - b) / dd + (gg < b ? 6 : 0) : mx === gg ? (b - r) / dd + 2 : (r - gg) / dd + 4; h *= 60;
-    if (h >= 8 && h <= 42 && s > .2 && s < .8 && l > .5) continue; // peau : on ne touche pas
-    const H = ((h + dh) % 360 + 360) % 360 / 360, S = Math.min(1, s * ks), L = Math.min(1, l * kl);
+    if (h >= 5 && h <= 46 && s > .15 && (l > .5 && s < .86 || l > .64)) continue; // peau : on ne touche pas
+    const H = ((h + dh) % 360 + 360) % 360 / 360, S = Math.min(Math.max(s, .62), s * ks), L = Math.min(1, l * kl);
     const q = L < .5 ? L * (1 + S) : L + S - L * S, pp = 2 * L - q, hue = t => { t = (t + 1) % 1; return t < 1 / 6 ? pp + (q - pp) * 6 * t : t < .5 ? q : t < 2 / 3 ? pp + (q - pp) * (2 / 3 - t) * 6 : pp; };
     p[i] = hue(H + 1 / 3) * 255; p[i + 1] = hue(H) * 255; p[i + 2] = hue(H - 1 / 3) * 255;
   }
@@ -103,12 +103,12 @@ function openBless() {
   const perks = Object.keys(PERKS).filter(k => run[k]).map(k => `<div><i class="ci">${ico('star', { c: '#3fa596' })}</i><span>${PERKS[k][0]}${run[k] > 1 ? ` x${run[k]}` : ''}<small>${PERKS[k][1]}${k === 'xp' ? ` (+${25 * run[k]} %)` : ''}. Jusqu'à ta sortie de la tour.</small></span></div>`).join('');
   const bon = allMons().filter(m => m.bon && Object.values(m.bon).some(v => v)).map(m => `<div><i class="ci"><img src="${icon(m.id)}" alt=""></i><span>${esc(nm(m))}<small>${Object.entries(m.bon).filter(([, v]) => v).map(([k, v]) => `+${v} ${STATN[k] || k.toUpperCase()}`).join(', ')}</small></span></div>`).join('');
   const home = [h.lit && 'Lit douillet : +5 PM pour tous tes Échos', h.garde && 'Garde-manger : 3 Potions et 2 Éthers au début de chaque ascension', save.nextPerk && `Prochaine ascension : ${PERKS[save.nextPerk]?.[0]}`].filter(Boolean).map(t => { const [n, d] = t.split(' : '); return `<div><i class="ci">${ico('box')}</i><span>${n}<small>${d}</small></span></div>`; }).join('');
-  const pal = Object.keys(VIE.palier).filter(n => (save.best || 0) >= +n);
+  const pal = Object.keys(VIE.palier).filter(n => gParch(n) > 0);
   const titres = [...new Set([...(save.titres || []), st.titre].filter(Boolean))];
   b.innerHTML = `<div class="bless"><h3>Pour cette ascension</h3>${perks ? `<div class="tarots">${perks}</div>` : '<p>Aucune pour l\'instant. Les autels, les runes et les coffres en donnent.</p>'}
   <h3>Bonus de stats permanents</h3>${bon ? `<div class="tarots">${bon}</div>` : '<p>Aucun. Fruits, cristaux, baies et entraînement en donnent.</p>'}
   ${home ? `<h3>Ta maison</h3><div class="tarots">${home}</div>` : ''}
-  <h3>Capacités de palier</h3><p>${pal.length ? `Débloquées aux étages ${pal.join(', ')}.` : "Bats le gardien de l'étage 10 pour la première."}</p>${pal.length ? '<div class="bt"><button data-pal>Apprendre une capacité de palier</button></div>' : ''}
+  <h3>Capacités de palier</h3><p>${pal.length ? `Parchemins : ${pal.map(n => `palier ${n}, ${gParch(n)}`).join(' ; ')}.` : "Elles se gagnent à la guilde de Valombre, auprès de Maître Oriane. Celles déjà apprises restent."}</p>${pal.length ? '<div class="bt"><button data-pal>Apprendre une capacité de palier</button></div>' : ''}
   ${titres.length ? `<h3>Titres</h3><div class="bt">${titres.map(t => `<button data-t="${esc(t)}" class="${t === st.titre ? 'on' : ''}">${esc(t)}${t === st.titre ? ', porté' : ''}</button>`).join('')}</div>` : ''}</div>`;
   b.querySelector('[data-pal]')?.addEventListener('click', () => { if (mode !== 'world' || lock) return; closeWin(); script(() => palierMenu(+pal[pal.length - 1], true)); });
   b.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { st.titre = x.dataset.t; store(); updateHUD(true); openBless(); });
@@ -128,8 +128,9 @@ function palierMoves(m, n) {
 }
 const mvTxt = k => { const v = MOVES[k]; return `${v[0]}, ${TYPES[v[1]][0]}, puissance ${v[2] || '-'}, précision ${v[3]}, ${mpCost(k)} PM${v[4] ? ', effet' : ''}`; };
 async function palierMenu(n, again) {
-  const all = Object.keys(VIE.palier).map(Number).filter(x => x <= n);
+  let all = Object.keys(VIE.palier).map(Number).filter(x => x <= n); // un Parchemin de guilde par capacité apprise
   while (true) {
+    all = all.filter(x => gParch(x) > 0); if (!all.length) { await say("Tu n'as plus de Parchemin de capacité.", 1000); break; }
     const list = allMons().filter(m => all.some(x => palierMoves(m, x).length && !(m.pal || {})[x]));
     if (!list.length) { await say(again ? 'Tes Échos connaissent déjà toutes les capacités de palier débloquées.' : 'Aucun de tes Échos ne peut apprendre de nouvelle capacité pour ce palier.'); break; }
     const i = await menu(list.map((m, i) => monOpt(m, i + 1)).concat({ label: 'Terminé', value: 0, cls: 'center' }), { title: `Capacités de palier, étage ${n}` });
@@ -143,7 +144,7 @@ async function palierMenu(n, again) {
       if (!o) continue;
       m.moves[m.moves.indexOf(o)] = k;
     }
-    (m.pal ||= {})[x] = 1; sfx('niveau.ogg', .4); store();
+    (m.pal ||= {})[x] = 1; save.v.g.par[x]--; sfx('niveau.ogg', .4); store();
     await say(`${nm(m)} apprend ${MOVES[k][0]} !`, 900);
   }
   (save.tiers ||= {})[n] = 1; store();
@@ -641,7 +642,7 @@ const HAPS = {
     await say(`${RIVALN} : On se voit en haut. Promis. Le premier arrivé paie le chocolat chaud.`);
   }],
   47: ['nell2', async a => {
-    if (vst().nell !== 'suit') return;
+    if (vst().nell !== 'suit') { CS.props.push({ k: 'feather', x: a.x, y: a.y }); CS.cam = [a.x, a.y]; await say("Une carte roulée, par terre. Quarante-sept étages dessinés à la main. Dans un coin : « Nell, cartographe. Si vous trouvez ceci, la moitié est juste. »"); return say("Elle était seule, ici. Tu ne l'as jamais croisée. Tu gardes la carte."); }
     const n = actor('Nell', 'heroine', P.x, P.y + 1, 'up'); n.nolabel = false; NPCS.donjon.push(n); VIEF.hide = 1;
     CS.cam = [P.x, P.y]; music('donjon2');
     await say("Nell : Attends. Tu sens ? L'air est lourd. Comme avant un orage.");
@@ -743,6 +744,8 @@ const AMB = [
   async () => { await say(pick(['Des dessins à la craie sur le mur : un soleil, une maison, un Écho qui sourit.', 'Une vieille gourde, vide. Quelqu\'un est passé ici avant toi.', 'Ton Écho de tête éternue. Il a l\'air très fier de lui.']), 1600); },
 ];
 const VIEF = { hide: 0, trail: [], fol: null };
+let folExtra = () => null; // autre compagnon de route (quetes.js) : renvoie son apparence
+const folWho = () => vst().nell === 'suit' ? 'heroine' : folExtra();
 function hapTick() {
   if (!DG || save.map !== 'donjon' || mode !== 'world' || lock || B || CS.cam) return;
   if (DG.vie !== DG.fl) {
@@ -759,7 +762,7 @@ function hapTick() {
 }
 // la compagne suit le joueur
 function folTick() {
-  if (!(DG && save.map === 'donjon' && vst().nell === 'suit')) { VIEF.fol = null; VIEF.trail = []; return; }
+  if (!(DG && save.map === 'donjon' && folWho())) { VIEF.fol = null; VIEF.trail = []; return; }
   const t = VIEF.trail, last = t[t.length - 1];
   if (!last || last[0] !== P.x || last[1] !== P.y) { t.push([P.x, P.y, P.dir]); if (t.length > 3) t.shift(); }
   const tg = t.length > 1 ? t[0] : [P.x, P.y + 1, P.dir];
@@ -771,7 +774,7 @@ function folDraw() {
   const f = VIEF.fol, T = 16 * Z; if (!f || VIEF.hide || CS.cam) return;
   const x = Math.round(f.px * Z - cam.x), y = Math.round(f.py * Z - cam.y);
   g.fillStyle = '#0006'; g.beginPath(); g.ellipse(x + T / 2, y + T * .88, T * .32, T * .12, 0, 0, 7); g.fill();
-  drawChar(g, 'heroine', f.dir, f.f, x, y - T, Z);
+  drawChar(g, typeof qSkin === 'function' ? qSkin(folWho()) : 'heroine', f.dir, f.f, x, y - T, Z);
 }
 // Nell aide en combat
 const _doMoveV = doMove;
@@ -860,8 +863,7 @@ function vieTick() {
   if (!ko.length) vst().koTip = 0;
   else if (!vst().koTip && !inRun() && ['bourg', 'route', 'tour', 'nuit'].includes(save.map)) { vst().koTip = 1; return script(() => say(`${nm(ko[0])} est K.O. Ysolde soigne tous tes Échos gratuitement, dans sa maison à gauche du village. Le Veilleur Aubin aussi, au pied de la tour. Une potion ne suffit pas : il faut une Plume d'aube.`)); }
   if (tick % 30 === 0) nellStone();
-  const pal = Object.keys(VIE.palier).map(Number).find(n => ((save.best || 0) > n || (save.ckpt || 0) >= n || save.story?.['pal' + n]) && !save.tiers?.[n]); // il faut avoir battu le gardien, pas seulement atteint l'étage
-  if (pal && save.map !== 'donjon' || pal && DG && !DG.mobs.some(o => o.boss)) { (save.tiers ||= {})[pal] = 1; return script(async () => { sfx('niveau.ogg', .5); await say(`Palier de l'étage ${pal} franchi : tes Échos peuvent apprendre des capacités plus fortes.`, 1400); await palierMenu(pal); }); }
+  // les capacités de palier ne s'ouvrent plus toutes seules : ce sont des récompenses rares de la guilde (guilde.js)
   if (save.map === 'bourg' && vst().fake50 && !hapDone('pleurs') && !document.body.classList.contains('cine')) { hapSet('pleurs'); return script(pleurs); }
 }
 const _storyTickV = storyTick;
@@ -926,8 +928,8 @@ function drawBig(c, pl) {
   }
   for (const n of npcs()) ic(n.trainer && !save.flags[n.id] ? 'gate' : 'npc', n.x, n.y);
   const who = (skin, dir, tx, ty, col) => { const [X, Y] = at(tx, ty), s = big, u = s / 2; x.fillStyle = '#0d1b22'; x.fillRect(Math.round(X - 6 * s), Math.round(Y + 4 * s), 12 * s, 3 * s); x.fillStyle = col; x.fillRect(Math.round(X - 5 * s), Math.round(Y + 5 * s), 10 * s, s); drawChar(x, IMG['walk/' + skin] ? skin : SKINS[0], dir || 'down', 1, Math.round(X - 8 * u), Math.round(Y + 5 * s - 32 * u), u); };
-  for (const o of Object.values(net.others)) if (o.map === netMap()) who(o.c, o.dir, o.px / 16, o.py / 16, '#efe4c8');
-  who(save.skin, P.dir, P.x, P.y, Date.now() % 800 < 400 ? '#7fe7d2' : '#ffffff');
+  for (const o of Object.values(net.others)) if (o.map === netMap()) who(cosSkinOf(o), o.dir, o.px / 16, o.py / 16, '#efe4c8');
+  who(cosMoi(), P.dir, P.x, P.y, Date.now() % 800 < 400 ? '#7fe7d2' : '#ffffff');
   const fs = 8 * Math.max(1, Math.round((innerWidth < 760 ? 1 : 1.5) * BIG.dpr)); x.font = `${fs}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.lineWidth = fs / 3; x.strokeStyle = '#0d1b22'; x.fillStyle = '#fff3d0'; x.lineJoin = 'round';
   for (const o of map().objs) if (o.door && o.label) { const [X, Y] = at(o.x + o.door[0], o.y + o.door[1]); x.strokeText(o.label, Math.round(X), Math.round(Y - 7 * s)); x.fillText(o.label, Math.round(X), Math.round(Y - 7 * s)); }
 }

@@ -215,7 +215,7 @@ function emissive(m, a, add) {
 // ---------- reflets : tout est redessiné à l'envers en petit, découpé par les flaques, puis posé ligne par ligne avec une ondulation
 let RFC = null;
 function reflections(m, B) {
-  if (!m.wetC || (!B.wet && !B.sheen && !(m.hasW ??= m.rows.some(r => r.includes('~'))))) return;
+  if ((!m.wetC && !m.wetView) || (!B.wet && !B.sheen && !(m.hasW ??= m.rows.some(r => r.includes('~'))))) return;
   const w = Math.ceil(cv.width / Z) + 2, h = Math.ceil(cv.height / Z) + 2, O = GM * 16; if (!RFC || RFC.width !== w || RFC.height !== h) RFC = mkCanvas(w, h);
   const r = RFC.getContext('2d'), cx = Math.floor(cam.x / Z), cy = Math.floor(cam.y / Z); r.globalCompositeOperation = 'source-over'; r.globalAlpha = 1; r.imageSmoothingEnabled = false; r.clearRect(0, 0, w, h);
   const s = B.vig[0].split(',').map(v => Math.round(Math.min(255, v * 1.4 + 70))); r.fillStyle = `rgba(${s},.34)`; r.fillRect(0, 0, w, h);
@@ -236,11 +236,11 @@ function reflections(m, B) {
   }
   for (const o of m.objs) if (!o.deco && OBJ[o.k]) { const q = OBJ[o.k], fy = (o.y + o.h) * 16 - cy - 2; if (fy > -q[4] && fy < h + 10) flip(fy, () => blit(r, q[0], q[1], q[2], q[3], q[4], o.x * 16 + (o.w * 16 - q[3]) / 2 - cx, fy - q[4], 1)); }
   const who = (sk, d, f, x, y) => { const fy = y + 15 - cy; if (fy < -32 || fy > h + 32) return; flip(fy, () => drawChar(r, sk, d, f, Math.round(x - cx), Math.round(fy - 31), 1)); };
-  for (const n of npcs()) who(n.skin, n.dir, n.f ?? 1, n.px ?? n.x * 16, n.py ?? n.y * 16);
-  for (const o of Object.values(net.others)) if (o.map === netMap()) who(IMG['walk/' + o.c] ? o.c : SKINS[0], o.dir || 'down', o.mov ? [0, 1, 2, 1][Math.floor(o.step * 2) % 4] : 1, o.px, o.py);
-  if (save.team.length && !P.hide) who(save.skin, P.dir, P.moving ? [0, 1, 2, 1][Math.floor((P.step * 16 + P.prog) / 8) % 4] : 1, P.x * 16 + (P.tx - P.x) * P.prog, P.y * 16 + (P.ty - P.y) * P.prog);
+  for (const n of npcs()) if (!n.dedans && !(m.city && horsVue(n))) who(n.skin, n.dir, n.f ?? 1, n.px ?? n.x * 16, n.py ?? n.y * 16);
+  for (const o of Object.values(net.others)) if (o.map === netMap()) who(cosSkinOf(o), o.dir || 'down', o.mov ? [0, 1, 2, 1][Math.floor(o.step * 2) % 4] : 1, o.px, o.py);
+  if (save.team.length && !P.hide) who(cosMoi(), P.dir, P.moving ? [0, 1, 2, 1][Math.floor((P.step * 16 + P.prog) / 8) % 4] : 1, P.x * 16 + (P.tx - P.x) * P.prog, P.y * 16 + (P.ty - P.y) * P.prog);
   if (DG && save.map === 'donjon') for (const o of DG.mobs) if (!o.amb) { const [x, y] = mobPos(o), z = 64 * (o.boss ? .95 : .56), fy = y + 15 - cy; if (fy > -z && fy < h + z) flip(fy, () => r.drawImage(monSheet(o.sp), 0, 0, 64, 64, x + 8 - z / 2 - cx, fy - z * .94, z, z)); }
-  r.globalAlpha = 1; r.globalCompositeOperation = 'destination-in'; r.drawImage(m.wetC, -cx - O, -cy - O);
+  r.globalAlpha = 1; r.globalCompositeOperation = 'destination-in'; if (m.wetView) r.drawImage(m.wetView(cx, cy, w, h), 0, 0); else r.drawImage(m.wetC, -cx - O, -cy - O);
   g.globalAlpha = .62; const ox = cx * Z - cam.x, oy = cy * Z - cam.y, step = LVQ() > 1 ? 2 : 4;
   for (let y = 0; y < h; y += step) g.drawImage(RFC, 0, y, w, step, ox + Math.round(Math.sin((y + cy) * .55 + tick / 13) * .7 * Z), oy + y * Z, w * Z, step * Z);
   g.globalAlpha = 1;
@@ -429,7 +429,7 @@ drawFx = (fx, amt) => { if (ATMO.B && fx === 'rain') return; _drawFxD(fx, amt); 
 
 // ---------- horloge : vent, éclairs, éclaboussures, pas, fumée, sons lointains
 function thunder(v) { if (!ambAc()) return; nz(300, 0, 2.6, .5 * v, .8, 70, 'lowpass'); nz(180, .5, 3, .5 * v, .8, 60, 'lowpass'); }
-function puddle(m, x, y) { if (!m.wetC) return false; m.wetD ||= m.wetC.getContext('2d').getImageData(0, 0, m.wetC.width, m.wetC.height).data; return m.wetD[((Math.round(y) + GM * 16) * m.wetC.width + Math.round(x) + GM * 16) * 4 + 3] > 180; }
+function puddle(m, x, y) { if (m.wetAt) return m.wetAt(x, y); if (!m.wetC) return false; m.wetD ||= m.wetC.getContext('2d').getImageData(0, 0, m.wetC.width, m.wetC.height).data; return m.wetD[((Math.round(y) + GM * 16) * m.wetC.width + Math.round(x) + GM * 16) * 4 + 3] > 180; }
 function stepFx(m, B, x, y, ox, oy, dir) {
   const at = m.rows[y]?.[x], px = x * 16 + 8, py = y * 16 + 14, n = LVQ() ? 5 : 2, puff = (c, v, vy, l) => ATMO.puffs.push({ x: px + (Math.random() - .5) * 6, y: py, vx: (Math.random() - .5) * v, vy: -vy * (.5 + Math.random()), c, t: tick, l });
   if (m.rows[oy]?.[ox] === ',') ATMO.crush.set(ox + ',' + oy, tick);
