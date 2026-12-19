@@ -272,7 +272,12 @@ async function mobFight(o) {
   const r = await battle({ wild, ally: o.boss && allyHere(), noRun: o.boss, boss: o.boss, floor: DG.fl, bg: THEMES[DG.fl].bg });
   await evolutions(); closeBattle();
   if (r === 'lose') return dunLose();
-  if (r === 'run') { // fuite : personne ne bouge. L'ennemi reste là avec ses blessures et attend que tu t'éloignes
+  // fuite devant un Écho sauvage : il s'en va pour de bon, sans rien laisser. Restent en place ceux qui gardent quelque chose (coffre, passage, cage, agresseur)
+  if (r === 'run' && !o.guard && !o.gate && !o.boss && !/^(cage|agresseur)/.test(o.id || '')) {
+    const i = DG.mobs.indexOf(o); if (i >= 0) DG.mobs.splice(i, 1); if (DG.chaser === o) DG.chaser = null; if (o.id && !save.dun.gone.includes(o.id)) save.dun.gone.push(o.id);
+    return say(`${SP[o.sp].name} disparaît dans la brume.`, 900);
+  }
+  if (r === 'run') { // un garde reste là avec ses blessures et attend que tu t'éloignes
     Object.assign(o, { keep: wild, rest: tick + 300, hold: 1, seen: 0, wind: null, dash: 0, dashD: null }); if (DG.chaser === o) DG.chaser = null;
     if (!DG.mobs.includes(o)) DG.mobs.push(Object.assign(o, { id: o.id || 'mim' + o.x + '_' + o.y, aggro: true, cd: 60, face: 'left' }));
     const left = Math.max(1, Math.round(wild.hp / stat(wild, 'hp') * 100));

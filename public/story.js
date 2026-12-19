@@ -10,7 +10,7 @@ Object.assign(CFG, {
     trade: [60, 180, 450, 1100, 2800], tradeLvl: 3, // prix chez la troqueuse : base + niveau x tradeLvl
   },
   lvlCap: { until: 10, gap: 3 }, // jusqu'à l'étage 10, un Écho errant n'a jamais plus de 3 niveaux de plus que ton meilleur Écho
-  flee: { freeGap: 3, first: .8, drop: .15, min: .5, rest: 60, again: .25 }, // écart < 3 : fuite sûre ; sinon 80 %, -15 % par fuite récente (une de moins par minute), 50 % au pire ; échec = coup gratuit, puis +25 % à l'essai suivant
+  flee: { freeGap: 3, first: .8, drop: .15, min: .5, rest: 60, again: .25 }, // écart < 3 : 100 % ; sinon 80 % ; -15 % par fuite récente (une de moins par minute), 50 % au pire ; échec = coup gratuit, puis +25 % à l'essai suivant
   guard: { calmFloors: 5, calm: .3, p: fl => Math.min(.75, .45 + fl * .006) }, // Écho qui garde un coffre
   runes: { from: 2, chance: .35 },
   help: { from: 3, chance: .12, lvl: 1.1 }, // personne attaquée : Écho 10 % plus fort que l'étage
@@ -160,7 +160,7 @@ buildFloor = () => { _buildFloor(); DG.secret = LASTF?.secret; DG.help = LASTF?.
 let ghostNext = false;
 // souffle : une fuite récente de moins par minute. Avant, chaque fuite relançait tout le délai et la chance restait au plus bas.
 const fuiteSouffle = () => Math.max(0, (save.fleeN || 0) - Math.floor((Date.now() - (save.fleeT || 0)) / (CFG.flee.rest * 1000)));
-const fuiteChance = () => { const F = CFG.flee; return B.foe.lvl - B.me.lvl < F.freeGap ? 1 : Math.min(1, Math.max(F.min, F.first - F.drop * fuiteSouffle()) + F.again * (B.fuiteRate || 0) + (save.flags?.bottes ? .15 : 0)); };
+const fuiteChance = () => { const F = CFG.flee; return Math.min(1, Math.max(F.min, (B.foe.lvl - B.me.lvl < F.freeGap ? 1 : F.first) - F.drop * fuiteSouffle()) + F.again * (B.fuiteRate || 0) + (save.flags?.bottes ? .15 : 0)); };
 const _runTurn = runTurn;
 runTurn = async act => {
   if (ghostNext) {
@@ -169,16 +169,16 @@ runTurn = async act => {
     await say("...Il n'y a rien. Ton Écho fixe le vide, les poils hérissés.", 1500); return 'run';
   }
   if (act.kind !== 'run' || B.tr || B.noRun) return _runTurn(act);
-  const gap = B.foe.lvl - B.me.lvl, n = fuiteSouffle(), p = fuiteChance();
-  if (gap >= CFG.flee.freeGap && Math.random() >= p) {
+  const n = fuiteSouffle(), p = fuiteChance();
+  if (Math.random() >= p) {
     if (save.bag.cloche > 0) { save.bag.cloche--; await say("Tu agites la Cloche de fuite. La brume t'ouvre un passage !", 1200); return 'run'; }
     B.fuiteRate = (B.fuiteRate || 0) + 1;
     await say(`Tu n'arrives pas à fuir (${Math.round(p * 100)} % de chances). ${nm(B.foe)} en profite ! Le prochain essai sera plus facile.`, 1700);
     const r = await doMove('foe', aiPick()); return r === 'next' ? undefined : r;
   }
-  save.fleeN = gap >= CFG.flee.freeGap ? n + 1 : n; save.fleeT = Date.now();
+  save.fleeN = n + 1; save.fleeT = Date.now();
   B.fuiteRate = 0;
-  await say(gap >= CFG.flee.freeGap ? `Tu prends la fuite ! Tu es essoufflé : ${Math.round(fuiteChance() * 100)} % de chances la prochaine fois contre un plus fort. Ton souffle revient en une minute.` : 'Tu prends la fuite !', gap >= CFG.flee.freeGap ? 2000 : 800);
+  await say(n ? `Tu prends la fuite ! Tu es essoufflé : plus que ${Math.round(fuiteChance() * 100)} % de chances la prochaine fois. Ton souffle revient peu à peu, en une minute par fuite.` : `Tu prends la fuite ! La prochaine : ${Math.round(fuiteChance() * 100)} % de chances, le temps de reprendre ton souffle.`, 1600);
   return 'run';
 };
 const HALLU = ["Il n'y avait personne. Tu es sûr de l'avoir vu ?", "La brume se referme là où il était. Ton cœur cogne.", "Rien. Juste le vent. Mais le vent n'a pas d'yeux.", "Tu as peur de la tour. Elle le sait, et elle joue avec toi."];
@@ -538,7 +538,7 @@ function typeGuide() {
   b.innerHTML = `<div class="guide"><p class="gi">Une attaque forte fait deux fois plus mal. Une attaque contre un type qui résiste fait moitié moins mal.</p>` +
     Object.keys(TYPES).map(t => `<div class="gt"><div class="gh">${tags([t])}</div><p><b>Fort contre</b> ${STRONG[t].length ? tags(STRONG[t]) : '<i>rien</i>'}</p><p><b>Craint</b> ${tags(weakTo([t])) || '<i>rien</i>'}</p><p><b>Résiste à</b> ${tags(resists([t])) || '<i>rien</i>'}</p></div>`).join('') +
     `<h4>Raretés</h4><p class="gi">${R.names.map((n, i) => `<span class="tag" style="background:${R.col[i]}">${n}</span>`).join(' ')}</p><p class="gi">Plus un Écho est rare, plus il est fort, plus il se cache, et plus il est dur à capturer. Un Légendaire se capture environ cinq fois moins bien qu'un Commun.</p>` +
-    `<h4>Mana et fuite</h4><p class="gi">Chaque attaque puissante coûte des PM. Tes Échos en récupèrent un peu à chaque tour, et tout au repos. Face à un Écho de ton niveau, la fuite réussit toujours. Face à plus fort (3 niveaux ou plus), c'est 80 %, puis 15 % de moins par fuite récente, jamais sous 50 %. Ton souffle revient en une minute. Rater sa fuite donne un coup gratuit à l'ennemi, mais l'essai suivant est plus facile. On ne fuit ni un gardien, ni un dresseur.</p></div>`;
+    `<h4>Mana et fuite</h4><p class="gi">Chaque attaque puissante coûte des PM. Tes Échos en récupèrent un peu à chaque tour, et tout au repos. Fuir fait disparaître un Écho sauvage, sans expérience ni butin. La première fuite réussit toujours face à un Écho de ton niveau, à 80 % face à plus fort (3 niveaux ou plus). Chaque fuite récente enlève 15 %, jamais sous 50 %, et s'oublie en une minute. Ceux qui gardent un coffre ou un passage ne partent pas. Rater sa fuite donne un coup gratuit à l'ennemi, mais l'essai suivant est plus facile. On ne fuit ni un gardien, ni un dresseur.</p></div>`;
 }
 const SHOPSKINS = [['postboy', 250, 'Veste de coursier'], ['florist', 300, 'Tablier fleuri'], ['fisher', 300, 'Ciré de pêcheur'], ['miner', 350, 'Bleu de mineur'], ['knight', 450, 'Armure de veilleur'], ['monk', 500, 'Bure de moine'], ['magician', 650, 'Robe de mage'], ['rogue', 800, 'Cape de rôdeur']];
 async function outfits() {

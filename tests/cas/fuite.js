@@ -15,6 +15,7 @@ exports.essai = async ({ joueur, vrai, infos }) => {
       }, [fl, genre]);
       if (r.rien) { infos.push(`${fl} ${genre} : aucun`); continue; }
       infos.push(`${fl} ${genre} N.${niveau} : ${r.n} essai(s), ${r.fini ? 'sorti' : 'BLOQUE'}, ${r.map}, ${r.reprise ? 'REATTAQUE, ' : ''}${r.la ? 'Écho resté' : 'Écho parti'} ${r.textes.join(' / ')}`);
+      if (r.fini) vrai(r.la === (genre === 'passage') && !r.reprise, `étage ${fl} ${genre} : ${r.la ? 'Écho resté après la fuite' : 'garde du passage parti'}${r.reprise ? ', réattaque' : ''}`);
       vrai(r.fini, `étage ${fl} ${genre} : impossible de sortir du combat`);
     } };
   await Promise.all([suite([2, 5, 13, 27, 38], 20), suite([44, 58, 66, 78, 86], 60), suite([22, 47, 73, 84], 12)]);
