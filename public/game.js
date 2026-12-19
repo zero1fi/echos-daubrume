@@ -236,7 +236,9 @@ for (const list of Object.values(NPCS)) for (const n of list) FACES[n.name] = n.
 // ---------- sauvegarde
 let save = null;
 const DEV = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]debug\b/.test(location.search); // outils de debug : en local seulement, avec ?debug
-const SAVE_KEY = DEV ? 'echos_save_debug' : 'echos_save_v2';
+const SAVE_KEY = DEV ? 'echos_save_debug' : 'echos_save_v3';
+// Remise à zéro du 19/12/2026 : les parties d'avant (v2) sont effacées, tout le monde repart d'une nouvelle partie
+if (!DEV) try { if (localStorage.getItem('echos_save_v2') !== null) { localStorage.removeItem('echos_save_v2'); localStorage.removeItem('echos_fin50_vue'); } } catch {}
 function loadSave() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { return null; } }
 function store() { if (save && save.team.length) localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }
 function healAll() { for (const m of save.team) { m.hp = stat(m, 'hp'); m.mp = maxMp(m); } store(); }
