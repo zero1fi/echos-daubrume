@@ -288,7 +288,7 @@ const PT = { // [quantité, vx, vy, balancement, parallaxe, dessin, couleurs, fo
   turq: [24, .05, -.04, 24, 1, 'glow', ['110,240,220'], 1.2], lantern: [10, .08, -.1, 20, 1, 'glow', ['255,190,100'], 2], bluefire: [16, 0, -.25, 6, 1, 'glow', ['110,170,255'], 1.3], onefly: [1, .1, 0, 60, 1, 'glow', ['255,245,180'], 2],
 };
 function particles(kind, amt, dim = 1) {
-  const q = PT[kind]; if (!q) return; const [n0, vx, vy, sw, par, how, cols, sc = 1] = q, M = 30 * Z, W = cv.width + M * 2, H = cv.height + M * 2, n = Math.max(1, Math.round(n0 * amt * GFX.part * (CALM.matches ? .4 : 1))), px = Math.max(1, Math.round(Z / 2));
+  const q = PT[kind]; if (!q) return; const [n0, vx, vy, sw, par, how, cols, sc = 1] = q, M = 30 * Z, W = cv.width + M * 2, H = cv.height + M * 2, n = Math.max(1, Math.round(n0 * amt * GFX.part)), px = Math.max(1, Math.round(Z / 2));
   for (let i = 0; i < n; i++) {
     const a = ((i * 7919 + 13) % 1009) / 1009, b = ((i * 104729 + 71) % 997) / 997, sp = .6 + ((i * 31) % 10) / 12, big = i % 5 === 0, tw = (Math.sin(tick / 22 + i * 2.3) + 1) / 2, col = cols[i % cols.length];
     let x = a * W + (tick * vx * sp + (vx > .1 ? ATMO.off * sp : 0) + Math.sin(tick / 52 + i * 1.7) * sw * .5) * Z - cam.x * par, y = b * H + (tick * vy * sp + Math.cos(tick / 61 + i) * sw * .25) * Z - cam.y * par;
@@ -388,7 +388,7 @@ function vigC(B) { const W = 192, H = 108, k = B.vig + ''; if (VIGC[k]) return V
 let GRAINC = null;
 function edges(B) {
   frontDraw(B); g.imageSmoothingEnabled = true; g.drawImage(vigC(B), 0, 0, cv.width, cv.height); g.imageSmoothingEnabled = false;
-  if (LVQ() < 2 || CALM.matches) return;
+  if (LVQ() < 2) return;
   if (!GRAINC) { GRAINC = mkCanvas(128, 128); const x = GRAINC.getContext('2d'), id = x.createImageData(128, 128); for (let i = 0; i < id.data.length; i += 4) { const v = Math.random() < .5 ? 0 : 255; id.data.set([v, v, v, Math.random() * 12], i); } x.putImageData(id, 0, 0); GRAINC.pat = g.createPattern(GRAINC, 'repeat'); }
   const k = Math.floor(tick / 5), ox = k * 37 % 128, oy = k * 59 % 128; g.save(); g.translate(-ox, -oy); g.fillStyle = GRAINC.pat; g.fillRect(0, 0, cv.width + 128, cv.height + 128); g.restore();
 }
@@ -438,7 +438,7 @@ function stepFx(m, B, x, y, ox, oy, dir) {
 function atmoTick() {
   const B = ATMO.B, m = save && map(); if (!B || !m?.gc || battleOpen()) return; const t = tick;
   ATMO.wind = Math.sin(t / 210) * .6 + Math.sin(t / 77) * .3 + (DG?.gust && save.map === 'donjon' ? 1.5 : 0); ATMO.off += .12 + ATMO.wind * .3; ATMO.flash *= .93;
-  if ((B.storm || (ATMO.rain && !ATMO.red)) && t > ATMO.bolt) { const s = B.storm; ATMO.bolt = t + (s ? 420 + Math.random() * 700 : 1500 + Math.random() * 2400); ATMO.flash = (s ? .9 : .35) * (CALM.matches ? .3 : 1); setTimeout(() => thunder(s ? .8 : .4), (s ? 500 : 1400) + Math.random() * 1200); }
+  if ((B.storm || (ATMO.rain && !ATMO.red)) && t > ATMO.bolt) { const s = B.storm; ATMO.bolt = t + (s ? 420 + Math.random() * 700 : 1500 + Math.random() * 2400); ATMO.flash = (s ? .9 : .35) * (CALM.matches ? 0 : 1); setTimeout(() => thunder(s ? .8 : .4), (s ? 500 : 1400) + Math.random() * 1200); }
   if (ATMO.rain) { // gouttes au sol : anneau dans une flaque, petite couronne ailleurs
     for (let i = Math.ceil(ATMO.rain * GFX.part * 2); i--;) { const x = (cam.x + Math.random() * cv.width) / Z, y = (cam.y + Math.random() * cv.height) / Z, c = m.rows[Math.floor(y / 16)]?.[Math.floor(x / 16)]; if (isOpen(c)) { const w = c === '~' || puddle(m, x, y); if (w || Math.random() < .5) ATMO.rings.push({ x, y, t, l: w ? 46 : 16, w, s: 4 + Math.random() * 4 }); } }
     if (t % 150 === 0 && ambAc()) { nz(3600, 0, 3.4, .045 * ATMO.rain, .5); nz(900, 0, 3.4, .03 * ATMO.rain, .4); }
@@ -466,7 +466,7 @@ function battleAir(c, bi) {
   const f = glowC(bi.fog[0]); c.imageSmoothingEnabled = true; for (let i = 0; i < 6; i++) { c.globalAlpha = Math.min(.26, bi.fog[1] * .6) * (.7 + Math.sin(tick / 70 + i) * .3); c.drawImage(f, (i * 210 + tick * (.25 + i % 3 * .12)) % (W + 460) - 460, 190 + i % 3 * 22, 460, 150); }
   if (B.boss && t < 130) { // entrée du gardien : la brume s'ouvre, deux lueurs douces à la couleur du monde
     for (let i = 0; i < 14; i++) { const s = i % 2 ? 1 : -1; c.globalAlpha = clamp(1.15 - t / 95, 0, 1) * .6; c.drawImage(f, W / 2 - 210 + s * (t * t * .035 + t * 1.6 + (i >> 1) * 62), -60 + (i * 97) % 300, 420, 210); }
-    const k = Math.max(0, 1 - Math.abs(t - 44) / 12, .7 - Math.abs(t - 70) / 18); if (k > 0) { c.globalAlpha = k * (CALM.matches ? .15 : .42); c.fillStyle = bi.snow ? '#e8f4ff' : `rgb(${bi.lamp?.[0] || bi.fog[0]})`; c.fillRect(0, 0, W, H); }
+    const k = Math.max(0, 1 - Math.abs(t - 44) / 12, .7 - Math.abs(t - 70) / 18); if (k > 0) { c.globalAlpha = k * (CALM.matches ? 0 : .42); c.fillStyle = bi.snow ? '#e8f4ff' : `rgb(${bi.lamp?.[0] || bi.fog[0]})`; c.fillRect(0, 0, W, H); }
     if (t >= 44 && ATMO.bt !== B.t0) { ATMO.bt = B.t0; thunder(.7); }
   }
 }

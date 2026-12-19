@@ -43,4 +43,3 @@
 .dfin h2 { margin: 0; font-weight: 400; font-size: 24px; } .dfin p { margin: 0; font-size: 16px; line-height: 24px; } .dcon { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 100%; text-align: left; font-size: 16px; } .dcon b { font-weight: 400; color: var(--luciole-encre); } .dcon .pv { margin: 6px 0; } .dcon dl { display: grid; grid-template-columns: auto auto; margin: 0; line-height: 24px; } .dcon dd { margin: 0; text-align: right; }
 @media (max-height: 760px) { .dbas { height: 148px; } .dfr { width: min(1040px, 96vw, calc((100vh - 320px) * 2.37)); } }
 @media (max-width: 900px) { #cobox { right: 8px; top: 180px; } .dj, .dbas { grid-template-columns: 1fr; height: auto; } .dlog { height: 72px; } .dcar { grid-template-columns: 24px 40px 1fr; } .dcar .ech { width: 40px; height: 40px; } .dcar .dre { width: 24px; height: 48px; } }
-@media (prefers-reduced-motion: reduce) { .cobi { animation: none; } }

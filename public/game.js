@@ -1058,7 +1058,7 @@ function drawBattle() {
   const si = B.inT && tick - B.inT < 16 ? (16 - (tick - B.inT)) * 14 : 0;
   if (!B.hideMe) monDraw(B.me.id, true, 200 - si + slide, 302, 3, 'me');
   battleFx(c);
-  const f = tick - flash; if (f < 12) { c.fillStyle = `rgba(255,255,255,${1 - f / 12})`; c.fillRect(0, 0, W, Hh); }
+  const f = tick - flash; if (f < 12 && !CALM.matches) { c.fillStyle = `rgba(255,255,255,${1 - f / 12})`; c.fillRect(0, 0, W, Hh); }
   plates();
 }
 function monDraw(id, back, x, y, k, side) {

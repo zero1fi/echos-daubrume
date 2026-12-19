@@ -58,7 +58,7 @@ function applySettings() {
   for (const k in KEYMAP) delete KEYMAP[k];
   Object.assign(KEYMAP, BASEKEYS);
   for (const [act, key] of Object.entries(SET.binds)) KEYMAP[key] = act;
-  AUD.vm = SET.vm / 100; AUD.vs = SET.vs / 100; window.TXT_SPD = SET.speed;
+  AUD.vm = SET.vm / 100; AUD.vs = SET.vs / 100; window.TXT_SPD = SET.speed; document.body.classList.toggle('calme', SET.calme === true);
   if (AUD.cur) AUD.cur.volume = .32 * AUD.vm;
   localStorage.setItem(SET_KEY, JSON.stringify(SET));
   renderSide();
@@ -72,11 +72,14 @@ function changeLangue(l) { if (l === langue()) return; SET.lang = l; const b = S
 { const x = Object.assign(document.createElement('button'), { type: 'button', id: 'tlang', lang: langue() === 'en' ? 'fr' : 'en', textContent: langue() === 'en' ? 'Français' : 'English' }); x.onclick = () => changeLangue(x.lang); $('#title').append(x); }
 
 function openSettings() {
-  const b = openWin('Réglages', true, true);
+  const y = $('#win .setw') && !$('#win').classList.contains('hidden') ? $('#win .wbody').scrollTop : 0, b = openWin('Réglages', true, true);
   const slider = (id, label, v) => `<label class="srow"><span>${label}</span><input type="range" min="0" max="100" step="5" value="${v}" data-s="${id}"><b>${v}</b></label>`;
   b.innerHTML = `<div class="setw">
     <section><h3>Langue</h3>
       <div class="speeds">${[['fr', 'Français'], ['en', 'English']].map(([v, n]) => `<button class="btn ${langue() === v ? 'sel' : ''}" data-lang="${v}" lang="${v}">${n}</button>`).join('')}</div>
+      <h3>Confort</h3>
+      <div class="srow"><span>Flashs, secousses et caméra qui glisse</span><button class="btn" data-a="calme">${SET.calme ? 'Coupés' : 'Activés'}</button><b></b></div>
+      <p class="hint">Coupe-les si tu es sensible aux lumières qui clignotent ou si le mouvement te donne la nausée.</p>
       <h3>Son</h3>
       ${slider('vm', 'Musique', SET.vm)}${slider('vs', 'Effets', SET.vs)}
       <div class="srow"><span>Son</span><button class="btn" data-a="mute">${AUD.on ? 'Activé' : 'Coupé'}</button><b></b></div>
@@ -93,12 +96,13 @@ function openSettings() {
     </section>
     <section><h3>Touches</h3><p class="hint">Clique sur une touche, puis appuie sur la nouvelle. Les flèches, Entrée et Échap marchent toujours.</p>
       <div class="binds">${Object.keys(DEFBINDS).map(a => `<div class="brow"><span>${BINDNAMES[a]}</span><button class="btn key" data-k="${a}">${esc(keyName(SET.binds[a]))}</button></div>`).join('')}</div>
-    </section></div>`;
+    </section></div>`; b.scrollTop = y;
   b.querySelectorAll('input[type=range]').forEach(i => i.oninput = () => { SET[i.dataset.s] = +i.value; i.nextElementSibling.textContent = i.value; applySettings(); if (i.dataset.s === 'vs') tone(660, .08); });
   b.querySelectorAll('[data-sp]').forEach(x => x.onclick = () => { SET.speed = +x.dataset.sp; applySettings(); openSettings(); });
   b.querySelectorAll('[data-gfx]').forEach(x => x.onclick = () => { SET.gfx = x.dataset.gfx; GFX.down = null; setGfx(SET.gfx); applySettings(); openSettings(); });
   b.querySelectorAll('[data-lang]').forEach(x => x.onclick = () => changeLangue(x.dataset.lang));
   b.querySelector('[data-a=coop]').onclick = () => { SET.coop = SET.coop === false; applySettings(); openSettings(); };
+  b.querySelector('[data-a=calme]').onclick = () => { SET.calme = !SET.calme; applySettings(); openSettings(); };
   b.querySelector('[data-a=mute]').onclick = () => toggleSound();
   b.querySelector('[data-a=credits]').onclick = () => openInfo('credits');
   b.querySelector('[data-a=reset]').onclick = () => { SET.binds = { ...DEFBINDS }; applySettings(); openSettings(); };

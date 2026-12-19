@@ -69,5 +69,4 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #guide b{display:block;font-size:16px;line-height:1.5}
 #guide p{margin:2px 0 8px;font-size:16px;line-height:1.35}
 #guide .btn{font-size:8px;padding:4px 8px;min-height:0;width:auto}
-@media (prefers-reduced-motion:reduce){#guide.on{animation:none}}
 </style>`);

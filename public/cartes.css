@@ -30,3 +30,5 @@ body:has(#win:not(.hidden)) #floortitle, body:has(#win:not(.hidden)) #emobar { v
 body:has(#chest:not(.hidden)) :is(#floortitle, #caption), body:has(#win.illus:not(.hidden)) #caption, body:has(#dialog:not(.hidden) > .illus) #floortitle { visibility: hidden; }
 body:has(#win:not(.hidden)) #gains { z-index: 5; }
 #win.illus .grid[style*="repeat(3"] .btn:has(img):not(.big) { padding: 8px 30px 8px 10px; }
+/* Réglages, Confort : plus de flash, de secousse ni de couleur qui tourne */
+body.calme #chest.flash::after { display: none; } body.calme :is(#chest, #chest .tier, #chest .loot, #chest .confetti i) { animation: none !important; }

@@ -78,7 +78,8 @@ const _capA = caption; caption = (t, ...r) => {
 
 // ---------- étage 35 : musique angoissante, cœur, cloche, grésillement, paupières, reflet
 const HOR = { t: 0, dg: null, bpm: 58, next: 0, beat: 0, stat: 0, blink: 0, refl: null, seen: 0, dim: 0 };
-const CALM = matchMedia('(prefers-reduced-motion: reduce)');
+// les animations jouent toujours à fond, même coupées dans le système ou le navigateur. Seul le réglage du jeu (Réglages, Confort) coupe flashs, secousses et glissements de caméra
+const CALM = { get matches() { return SET.calme === true; } };
 const inHor = () => !!(DG && save?.map === 'donjon' && DG.fl === CFG.special.horreur && !INTRO.on);
 THEMES[CFG.special.horreur].music = 'angoisse';
 function drone(on) {
@@ -139,8 +140,8 @@ function horDraw() {
     if (im) { g.save(); g.globalAlpha = .85 * k; g.translate(0, 2 * fy); g.scale(1, -1); drawChar(g, R.skin, R.dir, 1, Math.round(px + Math.sin(now / 420) * Z * .4), fy - 2 * T, Z); if (R.skin !== save.skin) { g.fillStyle = '#c8323c'; g.fillRect(Math.round(px + 4 * Z), fy - 10 * Z, 8 * Z, 2 * Z); g.fillRect(Math.round(px + 10 * Z), fy - 8 * Z, 2 * Z, 4 * Z); } g.restore(); }
   }
   // le bord de l'écran se resserre à chaque battement
-  const b = Math.max(0, 1 - (now - HOR.beat) / 420), a = .3 + (HOR.dgr || 0) * .2 + b * .16, v = g.createRadialGradient(W / 2, H / 2, H * .28, W / 2, H / 2, H * .85); v.addColorStop(0, 'rgba(10,0,6,0)'); v.addColorStop(1, `rgba(16,0,8,${a})`); g.fillStyle = v; g.fillRect(0, 0, W, H);
-  const dt = now - HOR.dim; if (HOR.dim && dt < 4600) { const q = Math.max(0, 1 - (dt % 1500) / 1200); g.fillStyle = `rgba(2,2,10,${.42 * q})`; g.fillRect(0, 0, W, H); }
+  const b = CALM.matches ? 0 : Math.max(0, 1 - (now - HOR.beat) / 420), a = .3 + (HOR.dgr || 0) * .2 + b * .16, v = g.createRadialGradient(W / 2, H / 2, H * .28, W / 2, H / 2, H * .85); v.addColorStop(0, 'rgba(10,0,6,0)'); v.addColorStop(1, `rgba(16,0,8,${a})`); g.fillStyle = v; g.fillRect(0, 0, W, H);
+  const dt = now - HOR.dim; if (HOR.dim && dt < 4600 && !CALM.matches) { const q = Math.max(0, 1 - (dt % 1500) / 1200); g.fillStyle = `rgba(2,2,10,${.42 * q})`; g.fillRect(0, 0, W, H); }
   if (now < HOR.stat) {
     if (!CALM.matches) for (let i = 0; i < 4; i++) { const y = Math.random() * H | 0, h = Z * (2 + Math.random() * 5) | 0; g.drawImage(cv, 0, y, W, h, (Math.random() - .5) * 8 * Z | 0, y, W, h); }
     for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${i % 3 ? '205,210,220' : '20,18,30'},${.08 + Math.random() * .2})`; g.fillRect(Math.random() * W | 0, Math.random() * H | 0, Z * (1 + i % 4), Z); }
@@ -306,6 +307,5 @@ body:has(#dialog:not(.hidden)) #gains{bottom:232px}
 .gn{display:flex;align-items:center;gap:12px;animation:gnin .28s cubic-bezier(.2,.9,.3,1)}
 .gn img{width:32px;height:32px;image-rendering:pixelated}.gn canvas{flex:none;image-rendering:pixelated}
 .gn.out{opacity:0;transition:opacity .35s}@keyframes gnin{from{opacity:0;transform:translateY(18px)}}
-@media(max-width:700px){#gains{bottom:112px}body:has(#dialog:not(.hidden)) #gains{bottom:300px}}
-@media(prefers-reduced-motion:reduce){.gn{animation:none}}`;
+@media(max-width:700px){#gains{bottom:112px}body:has(#dialog:not(.hidden)) #gains{bottom:300px}}`;
 document.head.append(ASTY);

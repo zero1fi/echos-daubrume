@@ -385,10 +385,9 @@ function ctScene(kind, o = {}, W = 296) {
   };
   return S;
 }
-const CTLENT = matchMedia('(prefers-reduced-motion: reduce)');
 function ctAnime(S, cv2) {
   const g2 = cv2.getContext('2d'); let der = 0; cv2.ctS = S; const joue = t => { g2.imageSmoothingEnabled = false; S.joue(g2, t, cv2.height); }; joue(300);
-  const pas = now => { if (!cv2.isConnected || cv2.ctS !== S) return; if (now - der > 45 && cv2.offsetParent) { der = now; joue(CTLENT.matches ? 300 : now / 16.7); } requestAnimationFrame(pas); }; requestAnimationFrame(pas);
+  const pas = now => { if (!cv2.isConnected || cv2.ctS !== S) return; if (now - der > 45 && cv2.offsetParent) { der = now; joue(now / 16.7); } requestAnimationFrame(pas); }; requestAnimationFrame(pas);
 }
 // une peinture qui échoue ne doit jamais bloquer un menu : on passe à la scène simple
 function ctPeint(kind, o, W) { try { return ctScene(PEINT[kind] ? kind : 'rencontre', o, W); } catch (e) { console.warn('carte ' + kind + ' : ' + e.stack); return ctScene('simple', o, W); } }
