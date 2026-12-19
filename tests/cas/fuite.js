@@ -7,7 +7,7 @@ exports.essai = async ({ joueur, vrai, infos }) => {
         const D = __aubrumeDebug; D.soigner(); D.etage(fl); save.fleeT = 0; if (!D.combat(genre)) return { rien: 1 };
         const o = D.cible; let n = 0, textes = []; const t0 = performance.now();
         while (performance.now() - t0 < 14000) {
-          const e = await D.passer(1500, l => { const i = l.findIndex(t => /^Fuite/.test(t)); if (i >= 0) { n++; for (const m of save.team) m.hp = Math.max(m.hp, 1); return i; } const c = l.findIndex(t => /^Combattre/.test(t)); return c >= 0 ? c : 0; });
+          const e = await D.passer(1500, l => { const i = l.findIndex(t => /^(Fuite|Run)\b/.test(t)); if (i >= 0) { n++; for (const m of save.team) m.hp = Math.max(m.hp, 1); return i; } const c = l.findIndex(t => /^(Combattre|Fight)/.test(t)); return c >= 0 ? c : 0; });
           textes.push(...e.textes); if (!B && !lock) break;
         }
         const tk = tick; await D.attends(1500); const reprise = !!B || lock > 0;

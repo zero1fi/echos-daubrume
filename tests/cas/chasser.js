@@ -8,13 +8,13 @@ exports.essai = async ({ joueur, vrai, infos }) => {
   const refus = async () => { const p = await joueur({ niveau: 20, best: 89 }); return p.evaluate(async () => {
     const D = __aubrumeDebug, out = {}; window.TXT_SPD = 40;
     for (const [nom, lance] of [['gardien', () => { D.etage(20); D.combat('boss'); }], ['dresseur', () => { D.lieu('route', 11, 12); script(() => fight({ trainer: { name: 'Test', team: [mkMon('pipeau', 5)] } })); }]]) {
-      lance(); let clic = 0, pv = 0; const r = await D.passer(12000, l => { const i = l.findIndex(t => /^Fuite/.test(t)); if (i < 0) return 0; if (clic) return undefined; clic = 1; pv = B.me.hp; window.__t = B.turns; return i; });
-      out[nom] = { texte: r.textes.filter(t => /fuit pas|fuir/i.test(t)).slice(-1)[0] || '', pvPerdus: pv - (B?.me.hp ?? 0), encore: !!B }; D.fermer(); location.hash = ''; break;
+      lance(); let clic = 0, pv = 0; const r = await D.passer(12000, l => { const i = l.findIndex(t => /^(Fuite|Run)\b/.test(t)); if (i < 0) return 0; if (clic) return undefined; clic = 1; pv = B.me.hp; window.__t = B.turns; return i; });
+      out[nom] = { texte: r.textes.filter(t => /fuit pas|fuir|run from/i.test(t)).slice(-1)[0] || '', pvPerdus: pv - (B?.me.hp ?? 0), encore: !!B }; D.fermer(); location.hash = ''; break;
     } return out; }); };
   const rate = async () => { const p = await joueur({ niveau: 70, best: 89 }); return p.evaluate(async () => {
     const D = __aubrumeDebug; window.TXT_SPD = 40; D.etage(12); save.fleeT = 0; D.combat('sauvage'); const h = Math.random; let n = 0, pv = [], tx = []; Object.assign(CFG.flee, { first: 0, min: 0, again: 0, freeGap: -999 });
-    const r = await D.passer(14000, l => { const i = l.findIndex(t => /^Fuite/.test(t)); if (i < 0) return 0; pv.push(B.me.hp); if (++n > 2) return undefined; return i; }); return { pv, textes: r.textes.slice(-6) }; }); };
+    const r = await D.passer(14000, l => { const i = l.findIndex(t => /^(Fuite|Run)\b/.test(t)); if (i < 0) return 0; pv.push(B.me.hp); if (++n > 2) return undefined; return i; }); return { pv, textes: r.textes.slice(-6) }; }); };
   const lim = (n, p) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error(n + ' bloqué')), 45000))]);
   const [c, g, r] = await Promise.all([lim('chasse', chasse()), lim('refus', refus()), lim('rate', rate())]); infos.push('chasser : ' + JSON.stringify(c), 'refus : ' + JSON.stringify(g), 'fuite ratée : ' + JSON.stringify(r));
-  const t = c.ok / (c.ok + c.ko); vrai(c.ok + c.ko > 60 && t > .35 && t < .65, 'chasser hors de 50/50 : ' + t); vrai(!c.err && !c.refait, 'deuxième essai'); vrai(/gardien/.test(g.gardien.texte) && g.gardien.pvPerdus === 0 && g.gardien.encore, 'refus du gardien');
+  const t = c.ok / (c.ok + c.ko); vrai(c.ok + c.ko > 60 && t > .35 && t < .65, 'chasser hors de 50/50 : ' + t); vrai(!c.err && !c.refait, 'deuxième essai'); vrai(/gardien|guardian/.test(g.gardien.texte) && g.gardien.pvPerdus === 0 && g.gardien.encore, 'refus du gardien');
 };

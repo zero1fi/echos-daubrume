@@ -2,7 +2,7 @@
    Papier et encre pour ce qu'on lit, bois et pierre pour les lieux, brume pour le HUD, luciole pour ce qui est actif.
    L'orange (--feu) ne sert qu'aux attaques feu et aux alertes. L'or (--fil) est le fil du père, rien d'autre.
    Cadres et textures : img/ui, fabriqués par tools/ui.py. Tailles de texte en multiples de 8 (police pixel). */
-@font-face { font-family: "Echos Pixel"; src: url(fonts/pkmn-rbygsc-fr.ttf?3) format("truetype"); font-display: block; }
+@font-face { font-family: "Echos Pixel"; src: url(fonts/pkmn-rbygsc-fr.ttf?4) format("truetype"); font-display: block; }
 :root {
   --nuit: #0d1b22; --nuit2: #091318; --ardoise: #1d343d;
   --papier: #efe4c8; --encre: #2a2018; --encre2: #66543a;
@@ -340,6 +340,8 @@ body #arena { background: url(img/ui/t-pierre.png); color: var(--papier); paddin
 #title > .logo { position: absolute; left: clamp(20px, 7vw, 140px); top: 12vh; margin: 0; text-align: left; font-size: clamp(48px, round(8vw, 16px), 128px); line-height: 1; letter-spacing: 0; color: var(--papier); text-shadow: 0 8px 0 #060d10; }
 #title > .logo span { font-size: .5em; letter-spacing: 0; margin: 12px 0 0; color: var(--luciole); text-shadow: 0 4px 0 #060d10; }
 #title > .tbody { position: absolute; left: clamp(20px, 7vw, 140px); bottom: 13vh; width: min(380px, calc(100vw - 40px)); gap: 6px; }
+#tlang { position: absolute; right: 20px; top: 20px; padding: 10px 14px; border: 0; background: #060d10b8; color: var(--papier); font: 16px/1 "Echos Pixel", monospace; cursor: pointer; }
+#tlang:is(:hover, :focus-visible) { color: var(--luciole); outline: 2px solid var(--luciole); }
 .tbody .btn { justify-content: flex-start; text-align: left; font-size: 16px; } .tbody .hint { text-align: left; padding: 8px 0; color: var(--papier); }
 .credit { left: clamp(20px, 7vw, 140px); right: 20px; bottom: 14px; font-size: 8px; line-height: 1.7; color: #9fb3b3; text-shadow: none; text-align: left; }
 body:has(#win:not(.hidden)) #title > :is(.logo, .tbody) { opacity: .25; }

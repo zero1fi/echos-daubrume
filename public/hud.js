@@ -65,11 +65,19 @@ function applySettings() {
 }
 function onSound() { if ($('#win .setw')) openSettings(); }
 
+// ---------- langue : la page est rechargée dans l'autre version, la partie est la même
+const langue = () => /\/en\//.test(location.pathname) ? 'en' : 'fr';
+function changeLangue(l) { if (l === langue()) return; SET.lang = l; const b = SET.binds, q = l === 'en' ? [['z', 'w'], ['q', 'a']] : [['w', 'z'], ['a', 'q']]; if (b.up === q[0][0] && b.left === q[1][0]) { b.up = q[0][1]; b.left = q[1][1]; } localStorage.setItem(SET_KEY, JSON.stringify(SET)); if (mode !== 'title') store(); location.replace((l === 'en' ? 'en/' : '../') + location.search); }
+
+{ const x = Object.assign(document.createElement('button'), { type: 'button', id: 'tlang', lang: langue() === 'en' ? 'fr' : 'en', textContent: langue() === 'en' ? 'Français' : 'English' }); x.onclick = () => changeLangue(x.lang); $('#title').append(x); }
+
 function openSettings() {
   const b = openWin('Réglages', true, true);
   const slider = (id, label, v) => `<label class="srow"><span>${label}</span><input type="range" min="0" max="100" step="5" value="${v}" data-s="${id}"><b>${v}</b></label>`;
   b.innerHTML = `<div class="setw">
-    <section><h3>Son</h3>
+    <section><h3>Langue</h3>
+      <div class="speeds">${[['fr', 'Français'], ['en', 'English']].map(([v, n]) => `<button class="btn ${langue() === v ? 'sel' : ''}" data-lang="${v}" lang="${v}">${n}</button>`).join('')}</div>
+      <h3>Son</h3>
       ${slider('vm', 'Musique', SET.vm)}${slider('vs', 'Effets', SET.vs)}
       <div class="srow"><span>Son</span><button class="btn" data-a="mute">${AUD.on ? 'Activé' : 'Coupé'}</button><b></b></div>
       <h3>Texte</h3>
@@ -89,6 +97,7 @@ function openSettings() {
   b.querySelectorAll('input[type=range]').forEach(i => i.oninput = () => { SET[i.dataset.s] = +i.value; i.nextElementSibling.textContent = i.value; applySettings(); if (i.dataset.s === 'vs') tone(660, .08); });
   b.querySelectorAll('[data-sp]').forEach(x => x.onclick = () => { SET.speed = +x.dataset.sp; applySettings(); openSettings(); });
   b.querySelectorAll('[data-gfx]').forEach(x => x.onclick = () => { SET.gfx = x.dataset.gfx; GFX.down = null; setGfx(SET.gfx); applySettings(); openSettings(); });
+  b.querySelectorAll('[data-lang]').forEach(x => x.onclick = () => changeLangue(x.dataset.lang));
   b.querySelector('[data-a=coop]').onclick = () => { SET.coop = SET.coop === false; applySettings(); openSettings(); };
   b.querySelector('[data-a=mute]').onclick = () => toggleSound();
   b.querySelector('[data-a=credits]').onclick = () => openInfo('credits');

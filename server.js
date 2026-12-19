@@ -245,8 +245,12 @@ http.createServer((req, res) => {
     });
   }
 
-  let file = path.normalize(path.join(PUB, decodeURIComponent(u.pathname === '/' ? '/index.html' : u.pathname)));
+  // version anglaise : mêmes fichiers sous /en/, textes traduits par langue.js
+  let voie = decodeURIComponent(u.pathname); if (voie === '/en') return res.writeHead(302, { Location: '/en/' + u.search }).end();
+  const en = voie.startsWith('/en/'); if (en) voie = voie.slice(3); if (voie === '/') voie = '/index.html';
+  let file = path.normalize(path.join(PUB, voie));
   if (!file.startsWith(PUB)) return res.writeHead(403).end();
+  if (en) { let s = null; try { s = require('./langue.js').sert(PUB, voie.slice(1)); } catch (e) { if (e.code !== 'ENOENT') console.log('Traduction de ' + voie + ' :', e.message); } if (s !== null) return res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] }).end(s); }
   fs.readFile(file, (err, data) => {
     if (err) return res.writeHead(404).end('404');
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' }).end(data);

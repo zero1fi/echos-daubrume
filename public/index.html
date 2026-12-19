@@ -5,6 +5,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Échos d'Aubrume</title>
+<script>
+// langue : choix des Réglages, sinon celle du navigateur. L'anglais est servi sous /en/ (voir langue.js)
+{ const en = /\/en\//.test(location.pathname); let l; try { l = JSON.parse(localStorage.getItem('echos_reglages'))?.lang; } catch {} l ||= en || !/^fr/i.test(navigator.language) ? 'en' : 'fr'; if (location.protocol !== 'file:' && (l === 'en') !== en) location.replace((en ? '../' : 'en/') + location.search); }
+</script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="carnet.css">
 <link rel="stylesheet" href="villes.css">

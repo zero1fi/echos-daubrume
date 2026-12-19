@@ -1,10 +1,11 @@
 // Tests de régression d'Échos d'Aubrume. Lancer : cd tests && npm i && node lancer.js [nom...]
 // Serveur jetable sur une copie (classement et guildes réels intacts), Chrome installé sur le PC, 4 tests à la fois.
+// LANGUE=en-US devant la commande : les mêmes tests dans la version anglaise (certains lisent des textes français et ratent).
 // Chaque test a une limite de temps : un test bloqué est coupé et compté comme raté, il ne tourne jamais en boucle.
 const { chromium } = require('playwright-core'), fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process');
 const RAC = path.join(__dirname, '..'), CAP = path.join(RAC, 'captures'), PORT = 3290 + Math.floor(Math.random() * 8) + (process.pid % 50) * 10, URL = `http://localhost:${PORT}/`;
 (async () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aubrume-')); for (const f of ['server.js', 'coop-serveur.js']) fs.copyFileSync(path.join(RAC, f), path.join(tmp, f));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aubrume-')); for (const f of ['server.js', 'coop-serveur.js', 'langue.js']) fs.copyFileSync(path.join(RAC, f), path.join(tmp, f)); fs.cpSync(path.join(RAC, 'lang'), path.join(tmp, 'lang'), { recursive: true });
   fs.symlinkSync(path.join(RAC, 'public'), path.join(tmp, 'public'), 'junction'); fs.mkdirSync(CAP, { recursive: true });
   const srv = spawn(process.execPath, ['server.js'], { cwd: tmp, env: { ...process.env, PORT }, stdio: ['ignore', 'ignore', 'pipe'] }); let errSrv = ''; srv.stderr.on('data', d => errSrv += d);
   for (let i = 0; i < 50; i++) { try { if ((await fetch(URL)).ok) break; } catch {} await new Promise(r => setTimeout(r, 100)); }
@@ -15,8 +16,8 @@ const RAC = path.join(__dirname, '..'), CAP = path.join(RAC, 'captures'), PORT =
     const outils = {
       URL, attends: ms => new Promise(r => setTimeout(r, ms)), vrai: (ok, quoi) => { if (!ok) throw new Error(quoi); }, infos: [], photo: (p, n) => p.screenshot({ path: path.join(CAP, n + '.png') }),
       // joueur : une page neuve avec sa partie de debug ; partie = null garde l'écran titre
-      async joueur(partie = {}, { debug = true, taille = { width: 1280, height: 720 } } = {}) {
-        const c = await nav.newContext({ viewport: taille }); ctxs.push(c); const p = await c.newPage(); p.setDefaultTimeout(8000);
+      async joueur(partie = {}, { debug = true, taille = { width: 1280, height: 720 }, langue = process.env.LANGUE || 'fr-FR' } = {}) {
+        const c = await nav.newContext({ viewport: taille, locale: langue }); ctxs.push(c); const p = await c.newPage(); p.setDefaultTimeout(8000);
         p.on('pageerror', e => console_.push(e.stack || e.message)); p.on('console', m => m.type() === 'error' && console_.push(m.text() + ' ' + (m.location()?.url || ''))); p.on('response', r => r.status() >= 400 && console_.push(r.status() + ' ' + r.url()));
         await p.goto(URL + (debug ? '?debug' : ''), { timeout: 25000 }); await p.waitForFunction(() => mode === 'title' && save && document.querySelector('#title [data-v]')?.offsetParent, null, { timeout: 25000 }); if (partie) await p.evaluate(o => { return __aubrumeDebug.partie(o); }, partie); return p;
       },

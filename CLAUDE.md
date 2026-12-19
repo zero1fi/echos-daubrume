@@ -56,6 +56,7 @@ Claude a très bien bossé sur ce projet : structure 100 étages, fake ending, i
 - `tools/ui.py` : génération de l'UI
 - `tools/objets.py` : icônes d'objets dessinées en code (page, bottes, cloche)
 - `server.js` : serveur multijoueur
+- `langue.js` (racine) + `lang/en.json` + `public/trad.js` : version anglaise. Les mêmes fichiers français sont servis sous `/en/`, traduits à la volée. Choix dans les Réglages et sur l'écran titre, langue du navigateur au premier lancement. La sauvegarde reste en français sur le disque
 - `records.json` : classement
 - `CREDITS.md` + `public/CREDITS-Tuxemon.md` : licences, toujours à jour
 
@@ -73,6 +74,8 @@ Note : `README.md` est dépassé, il parle encore d'une tour de 20 étages. Le j
 - Aucun asset Pokémon officiel. Inspirations seulement.
 - Packs en ajout seulement, harmonisés au style existant, licences vérifiées et notées dans `CREDITS.md`.
 - Police PKMN RBYGSC : usage personnel seulement, à remplacer avant toute version commerciale/Steam.
+- Tout nouveau texte français a sa ligne anglaise dans `lang/en.json`, partie `t` (texte français exact, trous notés `${0}`, `${1}`). Un mot sans accent ni espace va dans `mots`, un message de serveur dans `srv`, un remplacement de code dans `corr`, une expression régulière qui lit un texte affiché dans `rx`. `node lancer.js langue` dit ce qui manque ; `LANGUE=en-US` lance les autres tests en anglais.
+- Glossaire anglais : Écho = Echo, Tour de Brume = Mist Tower, Halte = the Rest, Veilleur = Warden, PV/PM = HP/MP, étage = floor. Les noms inventés et le titre du jeu ne changent pas.
 
 ## Licences et assets, état connu
 
