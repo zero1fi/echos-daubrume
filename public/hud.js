@@ -124,8 +124,9 @@ function questList() {
 function openQuests() {
   const b = openWin('Quêtes'), q = questList(), cur = q.main.findIndex(x => !x[1]);
   b.innerHTML = `<div class="quests"><div class="qnow"><small>En cours</small><p>${esc(goalText() || 'Rien pour l\'instant.')}</p></div>
-    <h3>L'histoire</h3>${q.main.map(([t, ok], i) => `<div class="qrow ${ok ? 'ok' : i === cur ? 'cur' : 'todo'}"><i class="qi">${ico(ok ? 'ok' : i === cur ? 'lamp' : 'todo')}</i><span>${i > cur && cur >= 0 && i > cur + 1 ? '???' : esc(t)}</span></div>`).join('')}
-    <h3>Les traces de ton père</h3><div class="qrow ${q.found === q.total ? 'ok' : 'cur'}"><i class="qi">${ico('lamp')}</i><span>${q.found} trouvée${q.found > 1 ? 's' : ''} sur ${q.total}, cachées dans les étages</span></div></div>`;
+    ${cur < 0 ? '' : `<h3>L'histoire</h3><div class="qrow cur"><i class="qi">${ico('lamp')}</i><span>${esc(q.main[cur][0])}</span></div>`}
+    ${(save.best || 0) < 1 ? '' : `<h3>Les traces de ton père</h3><div class="qrow ${q.found === q.total ? 'ok' : 'cur'}"><i class="qi">${ico('lamp')}</i><span>${q.found} trouvée${q.found > 1 ? 's' : ''} sur ${q.total}, cachées dans les étages</span></div>`}
+    ${q.main.some(x => x[1]) ? `<details class="qfini"><summary>Déjà fait, ${q.main.filter(x => x[1]).length}</summary>${q.main.filter(x => x[1]).map(([t]) => `<div class="qrow ok"><i class="qi">${ico('ok')}</i><span>${esc(t)}</span></div>`).join('')}</details>` : ''}</div>`;
 }
 
 // ---------- menu latéral

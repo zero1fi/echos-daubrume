@@ -69,7 +69,12 @@ function textSound(t) {
   const h = TXTSND.find(([re]) => re.test(t)); if (h) amb(h[1]);
 }
 const _sayA = say; say = (t, ...r) => { textSound(t); return _sayA(t, ...r); };
-const _capA = caption; caption = (t, ...r) => { textSound(t); return _capA(t, ...r); };
+// dans la tour, rien ne s'écrit en haut de l'écran pendant qu'on marche. Les vrais dangers (marée, sol, alarme) passent dans « À faire ».
+const AVIS = { t: '', fin: 0 };
+const _capA = caption; caption = (t, ...r) => {
+  textSound(t); if (save?.map !== 'donjon' || lock || CS.cam || document.body.classList.contains('cine')) return _capA(t, ...r);
+  if (/marée|sol va devenir|Alarme/.test(t)) Object.assign(AVIS, { t, fin: performance.now() + 6000 }); return Promise.resolve();
+};
 
 // ---------- étage 35 : musique angoissante, cœur, cloche, grésillement, paupières, reflet
 const HOR = { t: 0, dg: null, bpm: 58, next: 0, beat: 0, stat: 0, blink: 0, refl: null, seen: 0, dim: 0 };

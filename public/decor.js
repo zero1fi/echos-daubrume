@@ -110,9 +110,13 @@ function paintGround(m, c, B, first) {
       const X = tx * 16 + i, Y = ty * 16 + j, q = ((by + j) * W + bx + i) * 4, d = BAY[(Y & 3) * 4 + (X & 3)], n = nAt(N32, X, Y) * .62 + nAt(N8, X, Y) * .38;
       let r = src[q], g2 = src[q + 1], b = src[q + 2], way = path;
       if (path) { // bord de chemin irrégulier : l'herbe voisine mord dessus
-        const e = 1 + nAt(N4, X, Y) * 6; let s = 0;
+        const e = 1 + nAt(N8, X, Y) * 9 + nAt(N4, X, Y) * 3; let s = 0;
         if (sf(L) && i < e) s = -16 * 4; else if (sf(R) && 15 - i < e) s = 16 * 4; else if (sf(U) && j < e) s = -16 * W * 4; else if (sf(D) && 15 - j < e) s = 16 * W * 4;
         if (s) { way = false; const at2 = ((by + j) * W + bx + i) * 4 + s; r = src[at2]; g2 = src[at2 + 1]; b = src[at2 + 2]; }
+      }
+      else if (wall) { // la terre du chemin déborde sous les arbres : pas de trait droit au ras des troncs
+        const v = L === '=' || R === '=', a1 = v ? U : L, a2 = v ? D : R, t = v ? j : i, pl = c => isOpen(c) && c !== '=' ? 1 : 0, e = (4 + nAt(N8, X, Y) * 9) * Math.min(1, pl(a1) ? t / 9 : 1, pl(a2) ? (15 - t) / 9 : 1); let s = 0; if (L === '=' && i < e) s = -16 * 4; else if (R === '=' && 15 - i < e) s = 16 * 4; else if (U === '=' && j < e) s = -16 * W * 4; else if (D === '=' && 15 - j < e) s = 16 * W * 4;
+        if (s) { way = true; r = src[q + s]; g2 = src[q + s + 1]; b = src[q + s + 2]; }
       }
       o[3] = o[4] = 0; o[5] = 1; mat(X, Y, n, d, o);
       let k = o[3], s = o[5];
@@ -131,8 +135,13 @@ function paintGround(m, c, B, first) {
         const h = nAt(N32, X + 130, Y + 60) * .7 + nAt(N16, X, Y + 120) * .3, lim = 1 - .28 - B.wet * .62 + .12, e = (U !== undefined && !isOpen(U) && j < 3) || (!isOpen(L) && i < 2) || (!isOpen(R) && i > 13);
         if (h > lim && !e) { r = r * .42 + 14; g2 = g2 * .46 + 22; b = b * .52 + 40; if (wi) wi.data[q + 3] = 225; } else if (h > lim - .035) { r *= .74; g2 *= .76; b *= .82; if (h > lim - .008) { r += 34; g2 += 40; b += 46; } if (wi) wi.data[q + 3] = B.sheen * 255; } else if (wi) wi.data[q + 3] = B.sheen * 255;
       } else if (wi && !wall) wi.data[q + 3] = B.sheen * 255;
-      // coins sombres au pied des murs
-      if (!wall) { let a = 1; if (!isOpen(U)) a *= 1 - .42 * Math.max(0, 1 - j / 10); if (!isOpen(L)) a *= 1 - .26 * Math.max(0, 1 - i / 6); if (!isOpen(R)) a *= 1 - .26 * Math.max(0, 1 - (15 - i) / 6); if (!isOpen(D)) a *= 1 - .16 * Math.max(0, 1 - (15 - j) / 5); r *= a; g2 *= a; b *= a; }
+      // ombre au pied des murs : elle continue sous les arbres et s'éteint en arrondi dans les angles, sans carré ni marche entre les cases
+      { let a; if (!wall) { const F = (v, q) => Math.max(0, 1 - v / q), W4 = [!isOpen(U), !isOpen(L), !isOpen(R), !isOpen(D)], ri = 15 - i, rj = 15 - j; a = 1;
+          if (W4[0]) a *= 1 - .42 * F(j, 10); if (W4[1]) a *= 1 - .26 * F(i, 6); if (W4[2]) a *= 1 - .26 * F(ri, 6); if (W4[3]) a *= 1 - .16 * F(rj, 5);
+          if (!W4[0] && !W4[1] && !isOpen(at(tx - 1, ty - 1))) a *= 1 - .34 * F(Math.hypot(i, j), 8); if (!W4[0] && !W4[2] && !isOpen(at(tx + 1, ty - 1))) a *= 1 - .34 * F(Math.hypot(ri, j), 8);
+          if (!W4[3] && !W4[1] && !isOpen(at(tx - 1, ty + 1))) a *= 1 - .2 * F(Math.hypot(i, rj), 6); if (!W4[3] && !W4[2] && !isOpen(at(tx + 1, ty + 1))) a *= 1 - .2 * F(Math.hypot(ri, rj), 6);
+        } else { a = .46; if (isOpen(D) && D !== undefined) a = Math.max(a, .58 - (15 - j) * .012); if (isOpen(U) && U !== undefined) a = Math.max(a, .84 - j * .028); if (isOpen(L) && L !== undefined) a = Math.max(a, .74 - i * .02); if (isOpen(R) && R !== undefined) a = Math.max(a, .74 - (15 - i) * .02); }
+        r *= a; g2 *= a; b *= a; }
       p[q] = r; p[q + 1] = g2; p[q + 2] = b;
       if (ei && o[4] && !wall) { const z = q; ei.data[z] = o[0]; ei.data[z + 1] = o[1]; ei.data[z + 2] = o[2]; ei.data[z + 3] = 255; }
     }
@@ -179,6 +188,11 @@ function depthMap(m) {
 const isVoid = (m, x, y) => { const D = m.dep; return !D || x < -GM || y < -GM || x >= m.w + GM || y >= m.h + GM || D.d[(y + GM) * D.w + x + GM] > 1; };
 function carveVoid(m, x) {
   for (let y = -GM; y < m.h + GM; y++) for (let X = -GM; X < m.w + GM; X++) if (isVoid(m, X, y)) x.clearRect((X + GM) * 16, (y + GM) * 16, 16, 16);
+  // coin extérieur d'une île : arrondi, il dépassait en carré derrière l'arbre
+  const op = (a, b) => isOpen(m.rows[b]?.[a]), coins = new Set();
+  for (let y = -1; y <= m.h; y++) for (let X = -1; X <= m.w; X++) { if (isVoid(m, X, y) || op(X, y) || op(X - 1, y) || op(X + 1, y) || op(X, y - 1) || op(X, y + 1)) continue;
+    const D = [[-1, -1], [1, -1], [-1, 1], [1, 1]].filter(([a, b]) => op(X + a, y + b)); if (!D.length) continue; coins.add(X + ',' + y);
+    for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) if (D.every(([a, b]) => Math.hypot(a < 0 ? i : 15 - i, b < 0 ? j : 15 - j) > 7 + nAt(N4, X * 16 + i, y * 16 + j) * 4)) x.clearRect((X + GM) * 16 + i, (y + GM) * 16 + j, 1, 1); }
   // falaise sous le bord des îles
-  for (let y = -GM; y < m.h + GM - 1; y++) for (let X = -GM; X < m.w + GM; X++) if (!isVoid(m, X, y) && isVoid(m, X, y + 1)) for (let i = 0; i < 16; i++) { const wx = X * 16 + i, n = nAt(N8, wx, y * 5), l = 12 + n * 17 | 0, px = (X + GM) * 16 + i, py = (y + GM + 1) * 16; for (let j = 0; j < l; j += 2) { const k = (nAt(N4, wx, j * 3 + y * 9) * 24 - j * 1.6 | 0); x.fillStyle = `rgba(${72 + k},${60 + k},${84 + k},${1 - Math.max(0, j - l * .6) / l})`; x.fillRect(px, py + j, 1, 2); } }
+  for (let y = -GM; y < m.h + GM - 1; y++) for (let X = -GM; X < m.w + GM; X++) if (!isVoid(m, X, y) && isVoid(m, X, y + 1) && !coins.has(X + ',' + y)) for (let i = 0; i < 16; i++) { const wx = X * 16 + i, n = nAt(N8, wx, y * 5), l = 12 + n * 17 | 0, px = (X + GM) * 16 + i, py = (y + GM + 1) * 16; for (let j = 0; j < l; j += 2) { const k = (nAt(N4, wx, j * 3 + y * 9) * 24 - j * 1.6 | 0); x.fillStyle = `rgba(${72 + k},${60 + k},${84 + k},${1 - Math.max(0, j - l * .6) / l})`; x.fillRect(px, py + j, 1, 2); } }
 }

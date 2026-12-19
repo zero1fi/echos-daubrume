@@ -158,7 +158,7 @@ MAPS.cafe = (() => {
   const W = 28, H = 17, r = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => x === 0 || x === W - 1 || y <= 1 || y === H - 1 ? 'T' : '.'));
   r[H - 1][13] = r[H - 1][14] = '.';
   const objs = [{ k: 'd_counter_l', x: 3, y: 4 }, ...[4, 5, 6, 7, 8, 9].map(x => ({ k: 'd_counter_c', x, y: 4, act: 'bar' })), { k: 'd_counter_r', x: 10, y: 4 },
-    { k: 'd_wine_rack', x: 4, y: 1 }, { k: 'd_wine_rack', x: 8, y: 1 }, { k: 'd_barrel', x: 1, y: 3 }, { k: 'd_barrel', x: 1, y: 4 }, { k: 'd_mug', x: 6, y: 4, deco: 1 }, { k: 'd_mug', x: 9, y: 4, deco: 1 },
+    { k: 'd_wine_rack', x: 4, y: 1 }, { k: 'd_wine_rack', x: 8, y: 1 }, { k: 'd_barrel', x: 1, y: 3 }, { k: 'd_barrel', x: 1, y: 4 }, { k: 'd_mug', x: 6, y: 4, deco: 2 }, { k: 'd_mug', x: 9, y: 4, deco: 2 },
     { k: 'd_fireplace', x: 21, y: 1 }, { k: 'd_cat_sleeping', x: 22, y: 3, deco: 1 }, { k: 'd_painting', x: 14, y: 1, deco: 1 }, { k: 'd_painting', x: 17, y: 1, deco: 1 }, { k: 'd_banner', x: 12, y: 1, deco: 1 }, { k: 'd_notice_board', x: 25, y: 1 },
     { k: 'd_plant_pot', x: 1, y: 14 }, { k: 'd_plant_pot', x: 26, y: 14 }, { k: 'd_plant_pot', x: 12, y: 14 }, { k: 'd_plant_pot', x: 15, y: 14 }, { k: 'd_candle_stand', x: 1, y: 8 }, { k: 'd_candle_stand', x: 26, y: 8 },
     { k: 'd_rugr_tl', x: 23, y: 5, deco: 1 }, { k: 'd_rugr_tr', x: 25, y: 5, deco: 1 }, { k: 'd_rugr_bl', x: 23, y: 6, deco: 1 }, { k: 'd_rugr_br', x: 25, y: 6, deco: 1 }, { k: 'd_rugr_tc', x: 24, y: 5, deco: 1 }, { k: 'd_rugr_bc', x: 24, y: 6, deco: 1 }];
@@ -321,8 +321,8 @@ function cafeTick() {
 }
 const NPCB = {};
 function drawMug(px, py, k) {
-  const sx = Math.round(px * Z - cam.x), sy = Math.round(py * Z - cam.y), p = DECO.mug;
-  if (DECO_IMG.complete) g.drawImage(DECO_IMG, p[0], p[1], 16, 16, sx + 4 * Z, sy - 16 * Z - (k ? Math.abs(Math.sin(tick / 20)) * 3 * Z : 0), 10 * Z, 10 * Z);
+  const sx = Math.round(px * Z - cam.x), sy = Math.round(py * Z - cam.y);
+  g.drawImage(IMG['tiles/d_mug'], 0, 0, 16, 16, sx, sy - 18 * Z - (k ? Math.round(Math.abs(Math.sin(tick / 20)) * 3) * Z : 0), 16 * Z, 16 * Z);
 }
 function cafeDraw() {
   if (save.map !== 'cafe') return;

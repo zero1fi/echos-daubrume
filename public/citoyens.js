@@ -198,7 +198,7 @@ function citPeupler(m) {
   const [fx, fy] = m.fontaine || m.entree, centre = p.rue.slice().sort((a, b) => Math.hypot(a[0] - fx, a[1] - fy) - Math.hypot(b[0] - fx, b[1] - fy)), autour = []; for (let r = 3; r < 9; r++) for (let a = 0; a < 16; a++) { const x = Math.round(fx + Math.cos(a / 8 * 3.14) * r * 1.2), y = Math.round(fy - 2 + Math.sin(a / 8 * 3.14) * r); if (m.vu[y * m.w + x] && m.rows[y][x] === '=') autour.push([x, y, Math.abs(x - fx) > Math.abs(y - fy + 2) ? (x > fx ? 'left' : 'right') : y > fy - 2 ? 'up' : 'down']); }
   const pr = p.porte.length ? p.porte : p.rue, pk = (p.parc.length ? p.parc : autour); let couple = null;
   for (const s of GENS[C].split('\n')) {
-    const [name, sk, k, dit] = s.split('|'), n = { id: 'c_' + name, name, sk, skin: 'postboy', k, dit, x: -9, y: -9, dir: 'down', f: 1, nolabel: true, cit: 1, dedans: true, v: CIT.v[k] * (.9 + R() * .2), lag: 0 }; let e = [];
+    const [name, sk0, k, dit] = s.split('|'), sk = skNom(name, sk0), n = { id: 'c_' + name, name, sk, skin: 'postboy', k, dit, x: -9, y: -9, dir: 'down', f: 1, nolabel: true, cit: 1, dedans: true, v: CIT.v[k] * (.9 + R() * .2), lag: 0 }; let e = [];
     const maison = () => [...au(pr), 10 + R() * 14, 1], A = (q, d, s) => q && e.push([q[0], q[1], q[2] || 'down', d + R() * d * .6, 0, s]);
     const H = maison(); e.push([H[0], H[1], 'down', H[3], 1]);
     if (k === 'm') { const q = libre(p.travail); if (q) e = [[q[0], q[1], 'down', 9999, 0]]; else A(libre(autour) || au(centre), 60); }

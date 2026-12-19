@@ -63,7 +63,7 @@ async function free(hint, done, { goal, max } = {}) {
 const ffMark = n => { const st = STY(); st.ffStep = n; store(); };
 
 // ---------- dessins : villageois (copies à part, pour pouvoir les effacer et figer leur sourire) et petits décors
-const FFBASE = { ysolde: 'magician', lina: 'fisher', aubin: 'knight', maelle: 'heroine', lou: 'childactor', armand: 'monk' };
+const FFBASE = { ysolde: 'sage', lina: 'fisher', aubin: 'knight', maelle: 'heroine', lou: 'childactor', armand: 'monk' };
 const FFMOUTH = { ysolde: 22, lina: 21, maelle: 21, lou: 25, armand: 23 };
 function ffSheet(id, draw) { // planche 3 x 4 : la même image dans toutes les directions, trois poses
   const c = mkCanvas(48, 128), x = c.getContext('2d');

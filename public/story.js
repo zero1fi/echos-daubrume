@@ -138,7 +138,7 @@ function decorate(f, fl, seed) {
     const s = spot((x, y) => free(x, y) && free(x + 1, y) && far(x, y, 10));
     if (s) {
       const [x, y] = s; occ.add(x + ',' + y); occ.add((x + 1) + ',' + y);
-      f.npcs.push({ id: 'victime', name: pick(['Grimpeuse Anouk', 'Vieux Marius', 'Cartographe Inès', 'Botaniste Paul', 'Petit Tom']), skin: pick(['florist', 'monk', 'fisher', 'postboy', 'childactor']), x, y, dir: 'right', lines: ['...'] });
+      f.npcs.push({ id: 'victime', ...pick([['Grimpeuse Anouk', 'heroine_red'], ['Vieux Marius', 'monk'], ['Cartographe Inès', 'heroine_black'], ['Botaniste Paul', 'postboy'], ['Petit Tom', 'childactor']].map(([name, skin]) => ({ name, skin }))), x, y, dir: 'right', lines: ['...'] });
       f.mobs.push({ id: 'agresseur', sp: wpick(th.pool, R), lvl: base, x: x + 1, y, still: true, tame: true, aggro: false, face: 'left' });
       f.help = { x, y };
     }

@@ -408,7 +408,8 @@ cv.addEventListener('pointerdown', e => {
     if (P.x === rd[0] && P.y === rd[1] && !P.moving) { P.dir = 'up'; return interact(); }
     const p = findPath(rd[0], rd[1], false); if (p) { P.path = p; P.goal = [rd[0], rd[1] - 1]; marker = { x: rd[0], y: rd[1], t: tick }; return; }
   }
-  const target = isTarget(tx, ty);
+  const target = isTarget(tx, ty), vendeur = npcAt(tx, ty), dv = vendeur && ctrDevant(vendeur);
+  if (dv) { if (!dv.p.length && !P.moving) { P.dir = dirTo(Math.sign(dv.c[0] - P.x), Math.sign(dv.c[1] - P.y)) || P.dir; return interact(); } P.path = dv.p; P.goal = dv.c; P.repath = 0; marker = { x: dv.x, y: dv.y, t: tick }; return; }
   // case bloquée (arbre, mur) : on va juste à côté si on peut, sinon petite croix rouge
   const path = target ? findPath(tx, ty, true) : walkable(tx, ty) ? findPath(tx, ty, false) : Math.abs(tx - P.x) + Math.abs(ty - P.y) < 30 ? findPath(tx, ty, true) : null;
   if (path && !target && !walkable(tx, ty)) marker = { x: tx, y: ty, t: tick, bad: 1 };
@@ -902,7 +903,7 @@ const cam = { x: 0, y: 0 };
 // ---------- qualité graphique : auto (selon le navigateur et la machine), petit PC, moyen, gros PC
 const NAV = (() => { const u = navigator.userAgent; return /Firefox\//.test(u) ? 'Firefox' : /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : 'Autre'; })();
 const GPU = (() => { try { const c = document.createElement('canvas').getContext('webgl'), e = c?.getExtension('WEBGL_debug_renderer_info'); return c ? String(c.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : c.RENDERER)) : 'aucun'; } catch { return 'aucun'; } })();
-const GFX_LV = { low: { px: 1.1e6, dpr: 1, fps: 30, fog: 3, part: .4, glow: 0 }, mid: { px: 2.4e6, dpr: 1.5, fps: 60, fog: 5, part: .7, glow: 1 }, high: { px: 4.2e6, dpr: 2, fps: 60, fog: 7, part: 1, glow: 1 } };
+const GFX_LV = { low: { px: 1.35e6, dpr: 1, fps: 30, fog: 3, part: .4, glow: 0 }, mid: { px: 2.4e6, dpr: 1.5, fps: 60, fog: 5, part: .7, glow: 1 }, high: { px: 4.2e6, dpr: 2, fps: 60, fog: 7, part: 1, glow: 1 } };
 const GFX_ORDER = ['low', 'mid', 'high'];
 function autoGfx() {
   const soft = /swiftshader|llvmpipe|software|basic render|aucun/i.test(GPU), cores = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 8;
@@ -920,7 +921,11 @@ function gfxWatch(dt) {
   const avg = GFX.ft.reduce((a, b) => a + b, 0) / GFX.ft.length; GFX.ft = [];
   if (avg > 1000 / GFX.fps * 1.6) { GFX.down = GFX_ORDER[GFX_ORDER.indexOf(GFX.key) - 1]; setGfx('auto'); }
 }
-function resize() { let d = Math.min(devicePixelRatio || 1, GFX.dpr || 2), px = GFX.px || 4.2e6; if (innerWidth * innerHeight * d * d > px) d = Math.sqrt(px / (innerWidth * innerHeight)); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); Z = Math.max(2, Math.round(cv.height / (16 * 14))); }
+// le même cadrage quel que soit le réglage : on baisse la finesse par crans entiers, donc chaque pixel du jeu garde la même taille à l'écran
+function resize() {
+  let d = Math.min(devicePixelRatio || 1, GFX.dpr || 2); const px = GFX.px || 4.2e6, k = Math.max(2, Math.round(innerHeight * d / (16 * 14))); Z = k;
+  while (Z > 2 && innerWidth * innerHeight * (d * Z / k) ** 2 > px) Z--; d *= Z / k; cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d);
+}
 addEventListener('resize', resize); setGfx(GFX.pick);
 function loop(t) {
   const dt = t - last; acc += Math.min(100, dt); last = t;
@@ -980,6 +985,7 @@ function drawWorld() {
   for (const n of npcs()) if (!n.dedans && !(m.city && horsVue(n))) ents.push({ x: n.px ?? n.x * 16, y: n.py ?? n.y * 16, skin: n.skin, dir: n.dir, f: n.f ?? 1, name: n.nolabel ? '' : n.name + (n.role ? ', ' + n.role : ''), n0: n.name, bu: n.bu, npc: true, quete: n.quete && n.quete(), alert: n.alert && tick - n.alert < 70, foe: n.trainer && !save.flags?.[n.id] });
   for (const o of Object.values(net.others)) if (o.map === netMap()) ents.push({ x: o.px, y: o.py, skin: cosSkinOf(o), velo: o.bk, aura: cosAura(o.cs), titre: o.gt, dir: o.dir || 'down', f: o.mov ? [0, 1, 2, 1][Math.floor(o.step * 2) % 4] : 1, name: o.name, b: o.b, dr: o.dr });
   if (save.team.length && !P.hide) ents.push({ x: ppx / Z, y: ppy / Z, skin: cosMoi(), velo: veloOn() && cosDe('b'), aura: cosDe('a'), titre: gTitre(), dir: P.dir, f: P.moving ? [0, 1, 2, 1][Math.floor((P.step * 16 + P.prog) / 8) % 4] : 1, name: save.name, me: true, dr: CAFE.drink && Date.now() < CAFE.drinkEnd ? CAFE.drink : '' });
+  if (typeof compEnts === 'function') compEnts(ents);
   ents.sort((a, b) => a.y - b.y);
   const behind = ents.filter(e => e.skin).map(e => [e.x, e.y]);
   const labels = [];
@@ -993,7 +999,7 @@ function drawWorld() {
     if (e.lamp) { drawLamp(e.lamp); continue; }
     if (e.chest) { drawChest(e.chest, T); continue; }
     if (e.mob) { drawMob(e.mob, labels, T); continue; }
-    if (e.obj) { const o = e.obj, s = OBJ[o.k], hid = o.h > 2 && behind.some(([x, y]) => x > o.x * 16 - 12 && x < (o.x + o.w) * 16 - 4 && y < (o.y + o.h - 1) * 16 && y > o.y * 16 - 20); if (hid) g.globalAlpha = .45; blit(g, s[0], s[1], s[2], s[3], s[4], (o.x * 16 + (o.w * 16 - s[3]) / 2) * Z - cam.x, ((o.y + o.h) * 16 - s[4]) * Z - cam.y, Z); g.globalAlpha = 1; if (o.label) drawSign(o); continue; }
+    if (e.obj) { const o = e.obj, s = OBJ[o.k], hid = o.h > 2 && behind.some(([x, y]) => x > o.x * 16 - 12 && x < (o.x + o.w) * 16 - 4 && y < (o.y + o.h - 1) * 16 && y > o.y * 16 - 20); if (hid) g.globalAlpha = .45; blit(g, s[0], s[1], s[2], s[3], s[4], (o.x * 16 + (o.w * 16 - s[3]) / 2) * Z - cam.x, ((o.y + o.h) * 16 - s[4] - (o.deco === 2 ? 4 : 0) + (FLOT[o.k] ? flotDy(o) : 0)) * Z - cam.y, Z); g.globalAlpha = 1; if (FLOT[o.k]) flotEcume(o); if (o.label) drawSign(o); continue; }
     const x = Math.round(e.x * Z - cam.x), y = Math.round(e.y * Z - cam.y);
     if (e.velo) { veloDraw(e, x, y, T); labels.push([e, x, y - 2 * Z]); continue; }
     if (e.aura) auraDraw(e, x, y, T);
@@ -1017,7 +1023,6 @@ function drawWorld() {
     // deux joueurs côte à côte : la deuxième plaque monte d'un cran au lieu de disparaître
     if (!e.me && !e.npc && !e.foe) { const w = g.measureText(e.name + (e.b ? ' (en combat)' : '')).width + fs, rx = x + T / 2 - w / 2; for (let i = 0; i < 3 && placed.some(r => rx < r[0] + r[2] && rx + w > r[0] && y - T - fs * 1.5 < r[1] + fs * 1.3 && y - T - fs * .2 > r[1]); i++) y -= fs * 1.5; }
     if (e.titre) titreDraw(e.titre, x + T / 2, y - T - fs * 1.5, fs);
-    if (e.quete) queteDraw(x + T / 2, y - T - fs * 1.7);
     const label = e.name + (e.b ? ' (en combat)' : ''), w = g.measureText(label).width + fs, rx = x + T / 2 - w / 2, ry = y - T - fs * 1.5;
     if (!e.me && placed.some(r => rx < r[0] + r[2] && rx + w > r[0] && ry < r[1] + fs * 1.3 && ry + fs * 1.3 > r[1])) continue; // pas de plaques qui se chevauchent
     placed.push([rx, ry, w]);
@@ -1026,6 +1031,7 @@ function drawWorld() {
     const bu = net.bubbles[e.name]; if (bu && !e.npc && Date.now() < bu.until) drawBubble(bu, x + T / 2, y - T - fs * (e.titre ? 2.9 : 1.7), fs);
     if (e.alert) { g.font = `${fs * 2}px ${FONT}`; g.fillStyle = '#e84838'; g.fillText('!', x + T / 2, y - T - fs * 1.7); }
   }
+  qmDessine(T);
 }
 
 // ---------- dessin du combat (canvas 768x324, fond x3)
@@ -1159,7 +1165,7 @@ async function intro() {
 (async () => {
   await new Promise(r => document.readyState === 'loading' ? addEventListener('DOMContentLoaded', r) : r());
   try { await document.fonts.load('16px "Echos Pixel"', 'Aéèàùç0123456789'); } catch {}
-  const all = Object.values(NPCS).flat().map(n => n.skin);
+  const all = Object.values(NPCS).flat().map(n => n.skin).filter(s => !SKBASE[s]); // aieule et sage sont fabriquées en code
   await Promise.all([...new Set(CORE_SP.map(id => SP[id].art))].map(a => loadImg('mon/' + a)).concat(
     [...SKINS, ...all].map(s => loadImg('walk/' + s)), ['adventurer', 'heroine', ...all.filter(s => !s.includes('_'))].map(s => loadImg('face/' + s)), ['grass', 'forest', 'night_forest', 'cavern'].map(b => loadImg('bg/' + b)), ['outdoor', 'nature', 'houses', 'houses2', 'big', 'signs', 'objects', 'interior'].map(t => loadImg('tiles/' + t)), ['snow', 'night_snow', 'sunset', 'night_valley', 'night_plain', 'night_desert', 'cave'].map(b => loadImg('bg/' + b)), Object.values(ITEM_ICON).concat(['good_penny', 'yellow-key']).map(i => loadImg('items/' + i)), ['miner', 'postboy'].map(s => loadImg('walk/' + s).then(() => loadImg('face/' + s))), loadImg('walk/rogue'), loadImg('face/rogue')));
   netStart();

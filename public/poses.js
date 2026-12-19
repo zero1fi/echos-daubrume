@@ -82,9 +82,13 @@ const poPris = (x, y) => !!poSiege(map(), x, y) && Object.values(net.others).som
 // sur le bord d'une fontaine, la touche d'action s'adresse toujours à la fontaine
 const _interactPo = interact; interact = (...a) => { if (!P.moving && poSiege(map(), P.x, P.y)?.[5] === 'rebord' && !npcAt(P.x + DIRS[P.dir][0], P.y + DIRS[P.dir][1])) P.dir = 'up'; return _interactPo(...a); };
 
+const q3 = (h, t) => (h + Math.floor(t / 900)) % 4 === 0;
+// le siège dessiné sous cette place, et si la table d'en face est déjà servie
+function poMeuble(m, s) { if (s.mb !== undefined) return s.mb; const L = m.all || m.objs || [], y = s[1]; s.mis = s.length >= 5 && L.some(o => o.deco === 2 && o.x === s[3] && o.y === s[4]); return s.mb = L.find(o => /chair|stool|banc/.test(o.k) && s[0] >= o.x && s[0] < o.x + (o.w || 1) && y >= o.y && y < o.y + (o.h || 1)) || null; }
 function poGeste(e, s, sid) {
   const h = [...sid].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7) >>> 0, t = tick + h % 997, table = s.length >= 5 && s[5] !== 'rebord', dit = net.bubbles[e.name] || (typeof NPCB !== 'undefined' && NPCB[e.n0]), clin = t % 190 < 7;
   if ((dit && Date.now() < dit.until) || e.bu?.until > Date.now()) return (t >> 4) % 3 ? 'parler' : table ? 'table' : 'repos';
+  if (table && s.mis) return clin ? 'clin' : q3(h, t) ? 'lire' : 'repos'; // la table est déjà servie : pas de deuxième tasse
   if (e.dr) return t % 260 < 55 ? 'boire' : 'table';
   if (!e.npc) return clin ? 'clin' : 'repos';
   const q = (h + Math.floor(t / 900)) % 4; if (table) { if (q === 0) return 'lire'; if (q === 1) return t % 210 < 60 && (t >> 3) % 2 ? 'manger' : 'table'; return t % 260 < 50 ? 'boire' : 'table'; }
@@ -100,8 +104,12 @@ function poDessine(e, x, y, T, m) {
   if (!s || pris || K.k < .3) return K.d > .02 ? y : null;
   const S = poAssis(e.skin); if (!S) return null;
   const f = PCOL.indexOf(poGeste(e, s, sid)), saut = K.k < .9 ? -Math.round(Math.sin(K.k * 3.1) * 2) : 0, h = hsh(e.x, e.y) % 90, souffle = K.k > .9 && Math.sin((tick + h) / 32) > .45 ? 1 : 0, dy = (s[5] === 'rebord' ? -7 : 0) + saut, r = PDIR.indexOf(s[2]) * 32, X = x - 4 * Z, Y = y - T + dy * Z;
+  const mb = poMeuble(m, s), ch = mb && OBJ[mb.k], bout = (sx, sy, w, h, X2, Y2) => blit(g, ch[0], ch[1] + sx, ch[2] + sy, w, h, X2, Y2, Z);
   g.fillStyle = '#0006'; g.beginPath(); g.ellipse(x + T / 2, y + T * .92 + dy * Z, T * .46, T * .13, 0, 0, 7); g.fill();
+  if (ch && /chair_down/.test(mb.k)) bout(0, 0, 16, 16, x, y - 6 * Z); // dossier derrière la tête
   g.drawImage(S, f * 24, r + 25, 24, 7, X, Y + 25 * Z, 24 * Z, 7 * Z); g.drawImage(S, f * 24, r, 24, 25, X, Y + souffle * Math.max(1, Math.round(Z / 2)), 24 * Z, 25 * Z);
+  // le dossier et les pieds passent devant : on voit sur quoi la personne est assise
+  if (ch) { if (/chair_right/.test(mb.k)) bout(0, 0, 7, 16, x - 4 * Z, y - Z); else if (/chair_left/.test(mb.k)) bout(9, 0, 7, 16, x + 13 * Z, y - Z); else if (/stool/.test(mb.k)) bout(0, 4, 16, 12, x, y + 3 * Z); }
   return true;
 }
 // le joueur se tourne vers sa table, ou dos au banc, une fois posé

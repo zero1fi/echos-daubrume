@@ -60,7 +60,7 @@ async function trueEnding() {
   else if (c === 'detruire') await say("Tu lèves ta lanterne. La brume brûle, en silence. Il ne reste rien. Même pas un nom.");
   else await say("Tu t'assieds à la place de Brumâtre. Elle te sourit, et part enfin.");
   await victory(100);
-  const me = actor(save.name || 'Toi', save.skin || 'childactor', 13, 10, 'up'), ys = actor('Ysolde', 'magician', 12, 9, 'down');
+  const me = actor(save.name || 'Toi', save.skin || 'childactor', 13, 10, 'up'), ys = actor('Ysolde', qSkin('sage'), 12, 9, 'down');
   const cast = [me, ys]; let pere = null;
   if (c === 'liberer') { pere = actor('Aldric', pereSkin(), 13, 6, 'down'); cast.push(pere); }
   await scene(souvMap('bourg'), cast, async () => {

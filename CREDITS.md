@@ -46,3 +46,5 @@ Inspirations de mise en page, aucune ressource reprise : Pokémon HeartGold, Pok
 ## Villes, guilde, vélo, cosmétiques
 Bâtiments, fontaines, mobilier, sols, vélo, chapeaux, auras et blasons : dessinés en code (`public/villes.js`, `villes-int.js`, `cosmetiques.js`, `guilde.js`). Aucun fichier de pack ajouté.
 Habitants : planches Tuxemon déjà créditées, recolorées par le moteur.
+
+Voilier, barques, champignons et bocaux à lucioles de Sylvelueur, tasses et assiettes : dessinés en code dans `public/objets.js`, sans fichier de pack. Silhouettes « aieule » et « sage » : recolorées en code (`public/skins.js`) à partir des planches Tuxemon `heroine` et `florist`, mêmes licences.

@@ -42,6 +42,8 @@ Claude a très bien bossé sur ce projet : structure 100 étages, fake ending, i
 - `public/guide.js` : guide du premier jour, points dorés au sol, `save.guide`, seulement pour une nouvelle partie ou depuis les Réglages
 - `public/suite.js` : arrêt de l'histoire à l'étage 89 (`CFG.histoire`, et `C.etageMax` dans `coop-serveur.js`). Étages 90 à 100 : direction artistique réservée à zero
 - `public/poses.js` : poses assises et vélo, fabriqués en code à partir des planches de marche ; places assises (`poSieges`)
+- `public/skins.js` : une tenue par nom (`skNom`), silhouettes `aieule` et `sage` recolorées en code ; tout nouveau PNJ nommé passe par là
+- `public/objets.js` : objets redessinés au pixel (voilier, barque, bolet, bocal, tasse, assiette), comptoirs, points d'exclamation de quête, étiquette « Parler »
 - `public/debug.js` : outils `window.__aubrumeDebug`, en local seulement avec `?debug`, sauvegarde séparée
 - `tests/` : tests de régression. `cd tests && npm install`, puis `node lancer.js` ou `node lancer.js fuite village` (trois ou quatre à la fois)
 - `public/audit.js` : contrôles automatiques des données, villes, fenêtres et dialogues, non chargé par le jeu

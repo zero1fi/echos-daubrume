@@ -276,7 +276,7 @@ async function introScene() {
   };
   document.body.append(btn);
   const map0 = introMap(), kidSkin = 'childactor';
-  const pere = actor('Aldric', pereSkin(), 12, 11, 'left'), ysolde = actor('Ysolde', youngSkin('magician', 'ysolde_j', 'saturate(1.25) brightness(1.12)'), 6, 8, 'down');
+  const pere = actor('Aldric', pereSkin(), 12, 11, 'left'), ysolde = actor('Ysolde', youngSkin(qSkin('sage'), 'ysolde_j', 'saturate(1.25) brightness(1.12)'), 6, 8, 'down');
   NPCS.intro = [pere]; ysolde.hidden = 1;
   save = { name: '', skin: kidSkin, team: [mkMon('braisille', 6), mkMon('ondelin', 6)], box: [], bag: { potion: 2, lanterne: 3 }, flags: { doorTip: 1 }, map: 'intro', x: 7, y: 14, dir: 'left', story: {}, home: {}, dex: {} };
   mode = 'world'; $('#hud').classList.add('hidden'); cine(true); music(null);
@@ -343,6 +343,7 @@ async function introScene() {
     if (!await untilOr(infoOpen, 15000)) openBigMap();
     lock++; ihint(ITOUCH() ? 'Ferme avec la croix quand tu as repéré le coffre.' : `Repère le coffre, puis ferme avec ${iKey('b')} ou la croix.`);
     if (!await untilOr(() => !infoOpen(), 25000)) closeWin();
+    ihint(''); // sinon la consigne de la carte restait sous le dialogue d'Aldric
     next(chest); await isay("Aldric : J'ai rien caché dans le coffre jaune. Alors va pas voir.");
     await quest('Objectif : le coffre jaune. La flèche le montre.', () => near1(P, 16, 13) || near1(P, 17, 13), [16, 13]);
 
@@ -432,7 +433,7 @@ async function introScene() {
     $('#fade').classList.add('on'); await sleep(300);
     save = prev.save; mode = prev.mode; INTRO.on = false; INTRO.silence = false;
     if (INTRO.replay) { Object.assign(P, prev.P); place(save.map, save.x, save.y, save.dir || 'down'); cine(false); $('#hud').classList.remove('hidden'); updateHUD(true); }
-    else { INTRO.gift = true; place('bourg', 6, 9, 'up'); P.hide = true; CS.cam = [6, 7]; CS.tint = ['#24324a', .3]; } // retour au village, couleurs plus froides, Ysolde plus âgée parle
+    else { INTRO.gift = true; place('bourg', 6, 9, 'up'); P.hide = true; CS.cam = [save.x ?? 6, save.y ?? 8]; CS.tint = ['#24324a', .3]; } // retour au village, couleurs plus froides, Ysolde plus âgée parle
     $('#fade').classList.remove('on');
   }
 }

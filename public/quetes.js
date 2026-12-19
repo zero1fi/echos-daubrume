@@ -37,7 +37,7 @@ function qSkin(s) {
 }
 const qNpcs = () => (NPCS[save.map] ||= []);
 const qOff = n => { const l = qNpcs(), i = l.indexOf(n); if (i >= 0) l.splice(i, 1); };
-function qActor(name, skin, x, y, role) { const sk = qSkin(skin), n = actor(name, sk, x, y, 'down'); FACES[name] = sk; delete n.nolabel; n.role = role || ''; n.q = 1; qNpcs().push(n); return n; }
+function qActor(name, skin, x, y, role) { const sk = qSkin(skNom(name, skin)), n = actor(name, sk, x, y, 'down'); FACES[name] = sk; delete n.nolabel; n.role = role || ''; n.q = 1; qNpcs().push(n); return n; }
 
 // ---------- lecture d'une scène
 function qCond(c, id) { // a/b : l'un ou l'autre, & : les deux, ! : l'inverse, arc:choix : un autre arc
@@ -396,16 +396,14 @@ openQuests = function () {
   tabs.innerHTML = [['main', 'Principal', 0], ['gens', 'Personnes', pers.length + old.length], ['sec', 'Secrets', 0], ['fin', 'Terminé', done.length + oldD.length]].map(([k, l, n]) => `<button type="button" role="tab" aria-selected="${k === qTab}" data-q="${k}" class="${k === qTab ? 'on' : ''}">${l}${n ? ` <b>${n}</b>` : ''}</button>`).join('');
   b.prepend(tabs); tabs.querySelectorAll('button').forEach(x => x.onclick = () => { qTab = x.dataset.q; sfx('menu.ogg', .2); openQuests(); });
   if (qTab === 'gens') {
-    const un = WORLDS.filter(w => (save.best || 0) >= w.from && qLeft(w.n) && ARCS.some(a => !a.cat && !qStarted(a) && a.etapes[0].fl <= Math.min(w.to, save.best || 0) && a.etapes[0].fl >= w.from)).map(w => w.name);
     box.innerHTML = (pers.length || old.length ? '' : `<p class="qvide">Personne, pour l'instant. Les lucioles tournent autour de ceux qui ont quelque chose à dire.</p>`)
-      + pers.map(a => { const st = a.etapes[qNext(a)]; return row('lamp', a.nom, (st.ind || 'Son histoire continue plus haut.') + qWhere(st)); }).join('') + old.map(o => row('lamp', o.nom, o.t())).join('')
-      + (un.length ? `<h3>Pas encore croisés</h3>` + un.map(n => row('todo', n, "Quelqu'un t'y attend peut-être encore.", 'todo')).join('') : '');
+      + pers.map(a => { const st = a.etapes[qNext(a)]; return row('lamp', a.nom, (st.ind || 'Son histoire continue plus haut.') + qWhere(st)); }).join('') + old.map(o => row('lamp', o.nom, o.t())).join('');
   } else if (qTab === 'sec') {
     const tr = Object.keys(TRACES), nt = tr.filter(n => save.story?.['t' + n]).length, mm = CFG.memories, nm2 = mm.filter(n => save.story?.['m' + n]).length, op = Object.keys(SECRETS).filter(k => q.o[k]);
-    box.innerHTML = `<h3>Passages</h3>` + (op.length ? op.map(k => { const s = SECRETS[k], v = s.choses.every((c, i) => q.d[`s_${k}_${i}`]); return row(v ? 'ok' : 'lamp', v ? s.nom : s.ind, v ? '' : "Une trappe, quelque part sur l'étage.", v ? 'ok' : 'cur'); }).join('') : row('todo', "Certains étages n'ont pas de numéro.", "On n'y entre que si quelqu'un vous y laisse entrer.", 'todo'))
-      + `<h3>Ce que tu sais de ton père</h3>` + (q.vt.length ? q.vt.filter(k => VERITES[k]).map(k => row('lamp', VERITES[k])).join('') : row('todo', 'Presque rien. Ceux qui l\'ont connu en savent plus.', '', 'todo'))
-      + row(nt === tr.length ? 'ok' : 'todo', `Traces trouvées : ${nt} sur ${tr.length}`, '', nt === tr.length ? 'ok' : 'cur') + row(nm2 === mm.length ? 'ok' : 'todo', `Clairières du souvenir : ${nm2} sur ${mm.length}`, '', nm2 === mm.length ? 'ok' : 'cur')
-      + `<h3>Gardé en souvenir, ${q.p.length} sur ${Object.keys(PIECES).length}</h3>` + q.p.filter(k => PIECES[k]).map(k => row('lamp', PIECES[k][0], PIECES[k][1])).join('');
+    box.innerHTML = `<h3>Passages</h3>` + (op.length ? op.map(k => { const s = SECRETS[k], v = s.choses.every((c, i) => q.d[`s_${k}_${i}`]); return row(v ? 'ok' : 'lamp', v ? s.nom : s.ind, v ? '' : "Une trappe, quelque part sur l'étage.", v ? 'ok' : 'cur'); }).join('') : `<p class="qvide">Aucun pour l'instant.</p>`)
+      + `<h3>Ce que tu sais de ton père</h3>` + (q.vt.length ? q.vt.filter(k => VERITES[k]).map(k => row('lamp', VERITES[k])).join('') : `<p class="qvide">Presque rien. Ceux qui l'ont connu en savent plus.</p>`)
+      + row(nt === tr.length ? 'ok' : 'todo', `Traces trouvées : ${nt} sur ${tr.length}`, '', nt === tr.length ? 'ok' : 'cur') + (!nm2 ? '' : row(nm2 === mm.length ? 'ok' : 'todo', `Clairières du souvenir : ${nm2} sur ${mm.length}`, '', nm2 === mm.length ? 'ok' : 'cur'))
+      + (!q.p.length ? '' : `<h3>Gardé en souvenir, ${q.p.length} sur ${Object.keys(PIECES).length}</h3>` + q.p.filter(k => PIECES[k]).map(k => row('lamp', PIECES[k][0], PIECES[k][1])).join(''));
   } else if (qTab === 'fin') {
     box.innerHTML = (done.length + oldD.length ? '' : `<p class="qvide">Rien de terminé. C'est normal, les gens prennent du temps.</p>`)
       + done.map(a => { const c = (q.c[a.id] || []).map(k => qLabel(a, k)).filter(Boolean); return row('ok', a.nom, a.fin + (c.length ? ` Tes choix : ${c.join(', ')}.` : ''), 'ok'); }).join('') + oldD.map(o => row('ok', o.nom, o.f, 'ok')).join('');

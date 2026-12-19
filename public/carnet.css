@@ -367,3 +367,5 @@ body:has(#win:not(.hidden)) #title > :is(.logo, .tbody) { opacity: .25; }
 }
 @media (max-height: 800px) and (min-width: 761px) { body #arena { gap: 6px; } body #arena .cd > img { width: 96px; height: 96px; } body #arena .chat { height: 60px; } }
 @media (max-height: 700px) and (min-width: 761px) { #side .btn { min-height: 28px; } body.indun #mini .legend { display: none; } #mini canvas { height: 102px; width: 144px; } .bbottom { height: 160px; } #dialog { min-height: 100px; } .bagr { min-height: 240px; } }
+
+.quests .qfini { margin: 8px 0 0; } .quests .qfini summary { cursor: pointer; line-height: 36px; font-size: 16px; color: var(--encre2); } .quests .qfini summary:hover, .quests .qfini summary:focus-visible { color: var(--luciole-encre); }
