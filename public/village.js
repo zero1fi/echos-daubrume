@@ -31,7 +31,7 @@
   obj('fontaineB', 9, 19, { act: 'vb_fontaine' }); obj('vb_lanterne', 11, 30, { act: 'vb_lanterne' }); obj('vb_souche', 1, 27, { act: 'vb_souche' });
   for (const [x, y] of [[10, 6], [13, 6], [9, 12], [14, 12], [7, 17], [16, 17], [7, 25], [16, 25], [9, 29], [14, 29]]) obj('vo_fer', x, y);
   for (const [x, y] of [[8, 20], [15, 20]]) obj('vo_bac', x, y); for (const [x, y] of [[5, 25], [17, 25], [8, 32], [15, 32]]) obj('vo_bac', x, y);
-  for (const [x, y] of [[7, 22], [15, 22], [17, 33], [5, 33]]) obj('vo_banc', x, y);
+  for (const [x, y] of [[7, 21], [15, 21], [17, 33], [5, 33]]) obj('vo_banc', x, y, { deco: 1 });
   obj('vb_marelle', 14, 25, { deco: 1 }); obj('vb_coeur', 7, 23, { deco: 1 }); obj('d_cat_sleeping', 18, 27, { deco: 1 });
   Object.assign(m.signs, { '10,17': "Place de la Fontaine. À gauche, l'épicerie. À droite, La Veillée. Au fond, le jardin de la Première Lanterne." });
   m.rows[17] = m.rows[17].slice(0, 10) + 'S' + m.rows[17].slice(11); m.gc = null; prepMap(m);

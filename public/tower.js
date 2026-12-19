@@ -215,6 +215,7 @@ function floorBuildings(fl, R) {
   return k.slice(0, 2);
 }
 function drawSign(o) {
+  if (poRebord(o)) return; // quelqu'un est assis devant : le panneau s'efface
   const fs = 8 * Math.max(1, Math.round(5.2 * Z / 8)); g.font = `${fs}px ${FONT}`; const cx = (o.x * 16) * Z - cam.x + (g.measureText(o.label).width + fs * 1.4) / 2 - 6 * Z, top = ((o.y + o.h) * 16 + 4) * Z - cam.y - 5 * Z;
   g.font = `${fs}px ${FONT}`; const w = g.measureText(o.label).width + fs * 1.4, h = fs * 1.6;
   // le panneau ne cache jamais la porte : il se met à côté, et une flèche claire montre l'entrée quand on approche

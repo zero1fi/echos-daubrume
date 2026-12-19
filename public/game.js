@@ -355,7 +355,7 @@ const map = () => MAPS[save.map];
 const npcs = () => NPCS[save.map] || [];
 const npcAt = (x, y) => npcs().find(n => n.x === x && n.y === y);
 const tileAt = (x, y) => map().rows[y]?.[x] || 'T';
-const walkable = (x, y) => WALK.includes(tileAt(x, y)) && !map().block.has(x + ',' + y) && !npcs().some(n => n.x === x && n.y === y && !n.pas) && !dunAt(x, y); // n.pas : un citoyen qui marche ne barre jamais la route
+const walkable = (x, y) => WALK.includes(tileAt(x, y)) && !map().block.has(x + ',' + y) && !npcs().some(n => n.x === x && n.y === y && !n.pas) && !dunAt(x, y) && !poPris(x, y); // n.pas : un citoyen qui marche ne barre jamais la route
 
 let scripts = 0; // scripts en cours : une scène qui se termine ne rend jamais un verrou dont le script est déjà fini
 async function script(fn) { lock++; scripts++; P.path = null; P.goal = null; try { await fn(); } finally { lock--; scripts--; store(); updateHUD(true); } }
@@ -969,9 +969,9 @@ function drawWorld() {
   }
   if (save.map === 'nuit') for (const p of LAMPS) ents.push({ y: p[1] * 16, lamp: p });
   m.ents?.(ents, T);
-  for (const n of npcs()) if (!n.dedans && !(m.city && horsVue(n))) ents.push({ x: n.px ?? n.x * 16, y: n.py ?? n.y * 16, skin: n.skin, dir: n.dir, f: n.f ?? 1, name: n.nolabel ? '' : n.name + (n.role ? ', ' + n.role : ''), npc: true, quete: n.quete && n.quete(), alert: n.alert && tick - n.alert < 70, foe: n.trainer && !save.flags?.[n.id] });
-  for (const o of Object.values(net.others)) if (o.map === netMap()) ents.push({ x: o.px, y: o.py, skin: cosSkinOf(o), velo: o.bk, aura: cosAura(o.cs), titre: o.gt, dir: o.dir || 'down', f: o.mov ? [0, 1, 2, 1][Math.floor(o.step * 2) % 4] : 1, name: o.name, b: o.b });
-  if (save.team.length && !P.hide) ents.push({ x: ppx / Z, y: ppy / Z, skin: cosMoi(), velo: veloOn() && cosDe('b'), aura: cosDe('a'), titre: gTitre(), dir: P.dir, f: P.moving ? [0, 1, 2, 1][Math.floor((P.step * 16 + P.prog) / 8) % 4] : 1, name: save.name, me: true });
+  for (const n of npcs()) if (!n.dedans && !(m.city && horsVue(n))) ents.push({ x: n.px ?? n.x * 16, y: n.py ?? n.y * 16, skin: n.skin, dir: n.dir, f: n.f ?? 1, name: n.nolabel ? '' : n.name + (n.role ? ', ' + n.role : ''), n0: n.name, bu: n.bu, npc: true, quete: n.quete && n.quete(), alert: n.alert && tick - n.alert < 70, foe: n.trainer && !save.flags?.[n.id] });
+  for (const o of Object.values(net.others)) if (o.map === netMap()) ents.push({ x: o.px, y: o.py, skin: cosSkinOf(o), velo: o.bk, aura: cosAura(o.cs), titre: o.gt, dir: o.dir || 'down', f: o.mov ? [0, 1, 2, 1][Math.floor(o.step * 2) % 4] : 1, name: o.name, b: o.b, dr: o.dr });
+  if (save.team.length && !P.hide) ents.push({ x: ppx / Z, y: ppy / Z, skin: cosMoi(), velo: veloOn() && cosDe('b'), aura: cosDe('a'), titre: gTitre(), dir: P.dir, f: P.moving ? [0, 1, 2, 1][Math.floor((P.step * 16 + P.prog) / 8) % 4] : 1, name: save.name, me: true, dr: CAFE.drink && Date.now() < CAFE.drinkEnd ? CAFE.drink : '' });
   ents.sort((a, b) => a.y - b.y);
   const behind = ents.filter(e => e.skin).map(e => [e.x, e.y]);
   const labels = [];
@@ -987,17 +987,13 @@ function drawWorld() {
     if (e.mob) { drawMob(e.mob, labels, T); continue; }
     if (e.obj) { const o = e.obj, s = OBJ[o.k], hid = o.h > 2 && behind.some(([x, y]) => x > o.x * 16 - 12 && x < (o.x + o.w) * 16 - 4 && y < (o.y + o.h - 1) * 16 && y > o.y * 16 - 20); if (hid) g.globalAlpha = .45; blit(g, s[0], s[1], s[2], s[3], s[4], (o.x * 16 + (o.w * 16 - s[3]) / 2) * Z - cam.x, ((o.y + o.h) * 16 - s[4]) * Z - cam.y, Z); g.globalAlpha = 1; if (o.label) drawSign(o); continue; }
     const x = Math.round(e.x * Z - cam.x), y = Math.round(e.y * Z - cam.y);
-    // assis au café : on glisse doucement sur la chaise, les jambes passent derrière, petite respiration
-    const seat = !e.velo && m.seats?.some(q => q[0] * 16 === Math.round(e.x) && q[1] * 16 === Math.round(e.y)), sid = e.me ? '@me' : e.name || e.skin;
-    const k = SITK[sid] = (SITK[sid] || 0) + ((seat ? 1 : 0) - (SITK[sid] || 0)) * .22;
     if (e.velo) { veloDraw(e, x, y, T); labels.push([e, x, y - 2 * Z]); continue; }
     if (e.aura) auraDraw(e, x, y, T);
-    if (k < .02) window.ATMO?.shadow(e, x, y, T);
-    g.fillStyle = '#0006'; g.beginPath(); g.ellipse(x + T / 2, y + T * .88, T * .32 * (1 - k * .3), T * .12, 0, 0, 7); g.fill();
-    if (k > .02) {
-      const im = IMG['walk/' + e.skin], cut = Math.round(9 * k), dy = Math.round(2 * k + (k > .9 ? (Math.sin(tick / 45 + hsh(e.x, e.y)) > .6 ? 1 : 0) : 0)) * Z - (k > .55 && k < .85 ? Z : 0);
-      if (im) g.drawImage(im, (k > .5 ? 1 : e.f) * 16, ROW[e.dir] * 32, 16, 32 - cut, x, y - T + dy, T, (32 - cut) * Z);
-    } else (window.ATMO?.char || ((e, x, y, k) => drawChar(g, e.skin, e.dir, e.f, x, y, k)))(e, x, y - T, Z);
+    // assis (poses.js) : vrai quand c'est dessiné, un nombre quand il attend debout devant une place prise
+    const pose = poDessine(e, x, y, T, m); if (pose === true) { labels.push([e, x, y]); continue; } const yp = pose ?? y;
+    window.ATMO?.shadow(e, x, yp, T);
+    g.fillStyle = '#0006'; g.beginPath(); g.ellipse(x + T / 2, yp + T * .88, T * .32, T * .12, 0, 0, 7); g.fill();
+    (window.ATMO?.char || ((e, x, y, k) => drawChar(g, e.skin, e.dir, e.f, x, y, k)))(e, x, yp - T, Z);
     if (m.rows[Math.round(e.y / 16)]?.[Math.round(e.x / 16)] === ',') g.drawImage(TALL, 0, 9, 16, 7, x, y + 9 * Z, T, 7 * Z);
     labels.push([e, x, y]);
   }
@@ -1008,8 +1004,10 @@ function drawWorld() {
   for (const [e, x, y0] of labels.sort((a, b) => (b[0].me ? 1 : 0) - (a[0].me ? 1 : 0))) {
     if (!e.name) continue;
     if (e.npc && !e.alert && Math.abs(e.x / 16 - P.x) + Math.abs(e.y / 16 - P.y) > 6) continue; // noms des PNJ lointains masqués
-    const y = e.foe && !e.npc ? y0 : y0 + Math.round(T * .58);
+    let y = e.foe && !e.npc ? y0 : y0 + Math.round(T * .58);
     g.font = `${fs}px ${FONT}`;
+    // deux joueurs côte à côte : la deuxième plaque monte d'un cran au lieu de disparaître
+    if (!e.me && !e.npc && !e.foe) { const w = g.measureText(e.name + (e.b ? ' (en combat)' : '')).width + fs, rx = x + T / 2 - w / 2; for (let i = 0; i < 3 && placed.some(r => rx < r[0] + r[2] && rx + w > r[0] && y - T - fs * 1.5 < r[1] + fs * 1.3 && y - T - fs * .2 > r[1]); i++) y -= fs * 1.5; }
     if (e.titre) titreDraw(e.titre, x + T / 2, y - T - fs * 1.5, fs);
     if (e.quete) queteDraw(x + T / 2, y - T - fs * 1.7);
     const label = e.name + (e.b ? ' (en combat)' : ''), w = g.measureText(label).width + fs, rx = x + T / 2 - w / 2, ry = y - T - fs * 1.5;
