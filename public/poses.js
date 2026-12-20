@@ -14,19 +14,18 @@ function poMesure(im) {
   return im.poM = o;
 }
 // membres dessinés à plat, puis cernés d'encre comme le reste des sprites
-function poCerne(w, h, dessin, x, cx, cy) {
-  const c = mkCanvas(w, h), k = c.getContext('2d', { willReadFrequently: true }), R = (X, Y, W, H, q) => { k.fillStyle = q; k.fillRect(Math.round(X), Math.round(Y), W, H); }; dessin(R);
-  const d = k.getImageData(0, 0, w, h).data, p = (X, Y) => X >= 0 && Y >= 0 && X < w && Y < h && d[(Y * w + X) * 4 + 3] > 20; x.fillStyle = INK;
-  for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) if (!p(X, Y) && (p(X - 1, Y) || p(X + 1, Y) || p(X, Y - 1) || p(X, Y + 1))) x.fillRect(cx + X, cy + Y, 1, 1);
-  x.drawImage(c, cx, cy);
+function poCerne(w, h, dessin, x, cx, cy) { // sur une grille en mémoire : une toile relue par membre bloquait l'image quand un nouveau personnage s'asseyait
+  const G = new Array(w * h), p = (X, Y) => X >= 0 && Y >= 0 && X < w && Y < h && G[Y * w + X]; dessin((X, Y, W, H, q) => { X = Math.round(X); Y = Math.round(Y); for (let b = Math.max(0, Y); b < Y + H && b < h; b++) for (let a = Math.max(0, X); a < X + W && a < w; a++) G[b * w + a] = q; });
+  for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) { const q = G[Y * w + X] || ((p(X - 1, Y) || p(X + 1, Y) || p(X, Y - 1) || p(X, Y + 1)) && INK); if (q) { x.fillStyle = q; x.fillRect(cx + X, cy + Y, 1, 1); } }
 }
 const poLigne = (R, x0, y0, x1, y1, q, w = 2) => { const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1)); for (let i = 0; i <= n; i++) R(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, w, w, q); };
 
 // ---------- planche assise : cases de 24 x 32, 4 directions x 7 gestes
-function poAssis(skin) {
-  const im = IMG['walk/' + skin], key = 'assis/' + skin; if (!im?.width) return null; if (IMG[key]) return IMG[key];
-  const o = poMesure(im), S = mkCanvas(24 * PCOL.length, 128), sx = S.getContext('2d');
+function poAssis(skin, cr, cf) { // cr, cf : seule la case demandée est peinte, les autres viendront quand elles serviront
+  const im = IMG['walk/' + skin], key = 'assis/' + skin; if (!im?.width) return null; const S = IMG[key] ||= Object.assign(mkCanvas(24 * PCOL.length, 128), { fait: new Set() }); if (S.fait.size === 28 || S.fait.has(cr * 7 + cf)) return S;
+  const o = poMesure(im), sx = S.getContext('2d');
   PDIR.forEach((dir, r) => PCOL.forEach((geste, f) => {
+    if (S.fait.has(r * 7 + f) || (cr !== undefined && (r !== cr || f !== cf))) return; S.fait.add(r * 7 + f);
     const c = mkCanvas(24, 32), x = c.getContext('2d'), { t, b } = o.M[r], HY = 26, n = b - 4 - t, cote = dir === 'left' || dir === 'right';
     const boit = geste === 'boire', lit = geste === 'lire', mange = geste === 'manger', parle = geste === 'parler', table = geste === 'table';
     const buste = () => x.drawImage(im, 16, r * 32 + t, 16, n, 4, HY - n, 16, n), tasse = (R, X, Y) => { R(X, Y, 3, 3, '#f4ecd8'); R(X, Y, 3, 1, '#8a5a38'); }, livre = (R, X, Y) => { R(X, Y, 7, 4, '#8f3a34'); R(X + 1, Y, 5, 3, '#f4ecd8'); R(X + 3, Y, 1, 3, '#b8a888'); };
@@ -58,7 +57,7 @@ function poAssis(skin) {
     }
     sx.drawImage(c, f * 24, r * 32);
   }));
-  return IMG[key] = S;
+  return S;
 }
 
 // ---------- places : bancs, chaises, tabourets, bord des fontaines, banc d'attente des boutiques. [x, y, direction, table x, table y, genre]
@@ -102,8 +101,8 @@ function poDessine(e, x, y, T, m) {
   K.d += ((pris ? 1 : 0) - K.d) * .15; if (K.d > .02) { y += Math.round(13 * K.d) * Z; e.dir = 'up'; }
   K.k += ((s && !pris ? 1 : 0) - K.k) * .2; if (K.k < .02) K.k = 0;
   if (!s || pris || K.k < .3) return K.d > .02 ? y : null;
-  const S = poAssis(e.skin); if (!S) return null;
-  const f = PCOL.indexOf(poGeste(e, s, sid)), saut = K.k < .9 ? -Math.round(Math.sin(K.k * 3.1) * 2) : 0, h = hsh(e.x, e.y) % 90, souffle = K.k > .9 && Math.sin((tick + h) / 32) > .45 ? 1 : 0, dy = (s[5] === 'rebord' ? -7 : 0) + saut, r = PDIR.indexOf(s[2]) * 32, X = x - 4 * Z, Y = y - T + dy * Z;
+  const f = PCOL.indexOf(poGeste(e, s, sid)), S = poAssis(e.skin, PDIR.indexOf(s[2]), f); if (!S) return null;
+  const saut = K.k < .9 ? -Math.round(Math.sin(K.k * 3.1) * 2) : 0, h = hsh(e.x, e.y) % 90, souffle = K.k > .9 && Math.sin((tick + h) / 32) > .45 ? 1 : 0, dy = (s[5] === 'rebord' ? -7 : 0) + saut, r = PDIR.indexOf(s[2]) * 32, X = x - 4 * Z, Y = y - T + dy * Z;
   const mb = poMeuble(m, s), ch = mb && OBJ[mb.k], bout = (sx, sy, w, h, X2, Y2) => blit(g, ch[0], ch[1] + sx, ch[2] + sy, w, h, X2, Y2, Z);
   g.fillStyle = '#0006'; g.beginPath(); g.ellipse(x + T / 2, y + T * .92 + dy * Z, T * .46, T * .13, 0, 0, 7); g.fill();
   if (ch && /chair_down/.test(mb.k)) bout(0, 0, 16, 16, x, y - 6 * Z); // dossier derrière la tête

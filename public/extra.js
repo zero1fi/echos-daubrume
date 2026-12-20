@@ -61,8 +61,8 @@ function halteHouses(fl) { MAPS.halte.objs = [houseObj(fl, 2, 1, { act: 'soin', 
 function sheetFor(name) {
   const th = curTheme(), im = IMG['tiles/' + name];
   if (!th?.filter || !im || !['nature', 'outdoor', 'signs', 'houses', 'objects'].includes(name)) return im;
-  const k = th.id + name;
-  if (!TSHEET[k]) { const c = mkCanvas(im.width, im.height), x = c.getContext('2d'); x.filter = th.filter; x.drawImage(im, 0, 0); TSHEET[k] = c; }
+  const k = th.id + ' ' + name;
+  if (!TSHEET[k]) { for (const v of Object.keys(TSHEET)) if (/ (nature|outdoor|signs|houses|objects)$/.test(v) && !v.startsWith(th.id + ' ')) { TSHEET[v].width = 0; delete TSHEET[v]; } const c = mkCanvas(im.width, im.height), x = c.getContext('2d'); x.filter = th.filter; x.drawImage(im, 0, 0); TSHEET[k] = c; } // les planches de l'étage d'avant sont rendues : 8 Mo chacune
   return TSHEET[k];
 }
 // halos en cache : un dégradé dessiné une fois, puis recopié (bien plus léger que recréer le dégradé à chaque image)
@@ -142,7 +142,7 @@ function genFloor(fl, seed) {
 function buildFloor() {
   const d = save.dun, f = genFloor(d.fl, d.seed);
   const m = { name: `${d.fl}. ${THEMES[d.fl].name}`, bg: THEMES[d.fl].bg, rows: f.rows, objs: f.objs, warp: () => null, signs: {}, gwall: new Set((f.walls || []).map(w => w + '')) };
-  prepMap(m); MAPS.donjon = m; NPCS.donjon = f.npcs; THEMES[d.fl].pool.forEach(id => loadMon(id)); if (THEMES[d.fl].boss) loadMon(THEMES[d.fl].boss);
+  prepMap(m); rendSol(MAPS.donjon); MAPS.donjon = m; NPCS.donjon = f.npcs; THEMES[d.fl].pool.forEach(id => loadMon(id)); if (THEMES[d.fl].boss) loadMon(THEMES[d.fl].boss);
   DG = { fl: d.fl, start: f.start, stairs: f.stairs, chests: f.chests.filter(c => !d.gone.includes(c.id)), mobs: f.mobs.filter(o => !d.gone.includes(o.id)).map(o => ({ ...o, fx: o.x, fy: o.y, t: 1, cd: rand(40, 90), face: 'left' })) };
 }
 function floorTitle(fl) {

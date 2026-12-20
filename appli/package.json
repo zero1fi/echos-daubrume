@@ -1,0 +1,13 @@
+{
+  "name": "echos-aubrume-appli",
+  "private": true,
+  "version": "0.9.0",
+  "description": "Application Windows d'Échos d'Aubrume",
+  "type": "module",
+  "scripts": {
+    "page": "node page.mjs",
+    "build": "node sortie.mjs",
+    "publier": "node sortie.mjs --publier"
+  },
+  "devDependencies": { "@tauri-apps/cli": "2.13.0" }
+}

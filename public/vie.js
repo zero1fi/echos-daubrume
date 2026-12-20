@@ -47,9 +47,10 @@ netSend = function (force) {
 const SKINVAR = [[150, 1, 1], [-95, 1.1, .92], [205, .7, 1.05], [55, 1.25, .95], [-40, .85, .8], [100, .55, 1.12], [255, 1, 1], [30, 1.3, .85], [-150, .9, 1.08], [180, .4, .9], [75, 1, .75], [-60, 1.2, 1.1]];
 function recolor(im, [dh, ks, kl]) {
   const c = mkCanvas(im.width, im.height), x = c.getContext('2d'); x.drawImage(im, 0, 0);
-  const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+  const d = x.getImageData(0, 0, c.width, c.height), p = d.data, vu = new Map(); // chaque couleur n'est calculée qu'une fois
   for (let i = 0; i < p.length; i += 4) {
     if (!p[i + 3]) continue;
+    const cl = p[i] << 16 | p[i + 1] << 8 | p[i + 2], dj = vu.get(cl); if (dj !== undefined) { if (dj) { p[i] = dj[0]; p[i + 1] = dj[1]; p[i + 2] = dj[2]; } continue; } vu.set(cl, null);
     const r = p[i] / 255, gg = p[i + 1] / 255, b = p[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), l = (mx + mn) / 2;
     if (mx === mn || l < .12) continue;
     const dd = mx - mn, s = l > .5 ? dd / (2 - mx - mn) : dd / (mx + mn);
@@ -57,7 +58,7 @@ function recolor(im, [dh, ks, kl]) {
     if (h >= 5 && h <= 46 && s > .15 && (l > .5 && s < .86 || l > .64)) continue; // peau : on ne touche pas
     const H = ((h + dh) % 360 + 360) % 360 / 360, S = Math.min(Math.max(s, .62), s * ks), L = Math.min(1, l * kl);
     const q = L < .5 ? L * (1 + S) : L + S - L * S, pp = 2 * L - q, hue = t => { t = (t + 1) % 1; return t < 1 / 6 ? pp + (q - pp) * 6 * t : t < .5 ? q : t < 2 / 3 ? pp + (q - pp) * (2 / 3 - t) * 6 : pp; };
-    p[i] = hue(H + 1 / 3) * 255; p[i + 1] = hue(H) * 255; p[i + 2] = hue(H - 1 / 3) * 255;
+    p[i] = hue(H + 1 / 3) * 255; p[i + 1] = hue(H) * 255; p[i + 2] = hue(H - 1 / 3) * 255; vu.set(cl, [p[i], p[i + 1], p[i + 2]]);
   }
   x.putImageData(d, 0, 0); return c;
 }

@@ -7,11 +7,11 @@ const SKBASE = {
   aieule: ['heroine', (h, s, l) => (h >= 38 && h < 68) || (h < 36 && s > .5 && l < .42) || (h < 19 && s > .5 && l < .66) ? [250, .05, Math.min(.9, l * .85 + .14)] : h > 175 && h < 215 ? [322, .3, l * .85] : null],
 };
 function skTeinte(im, f) {
-  const c = mkCanvas(im.width, im.height), x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+  const c = mkCanvas(im.width, im.height), x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), p = d.data, vu = new Map(); // chaque couleur n'est calculée qu'une fois : une planche en compte une vingtaine
   for (let i = 0; i < p.length; i += 4) {
-    if (!p[i + 3]) continue; const r = p[i] / 255, v = p[i + 1] / 255, b = p[i + 2] / 255, M = Math.max(r, v, b), m = Math.min(r, v, b), l = (M + m) / 2, e = M - m; if (!e || l < .08) continue;
+    if (!p[i + 3]) continue; const cl = p[i] << 16 | p[i + 1] << 8 | p[i + 2], dj = vu.get(cl); if (dj !== undefined) { if (dj) { p[i] = dj[0]; p[i + 1] = dj[1]; p[i + 2] = dj[2]; } continue; } vu.set(cl, null); const r = p[i] / 255, v = p[i + 1] / 255, b = p[i + 2] / 255, M = Math.max(r, v, b), m = Math.min(r, v, b), l = (M + m) / 2, e = M - m; if (!e || l < .08) continue;
     const s = l > .5 ? e / (2 - M - m) : e / (M + m), h = ((M === r ? (v - b) / e + 6 : M === v ? (b - r) / e + 2 : (r - v) / e + 4) * 60) % 360, n = f(h, s, l); if (!n) continue;
-    const a = n[1] * Math.min(n[2], 1 - n[2]), k = q => { const t = (q + n[0] / 30) % 12; return (n[2] - a * Math.max(-1, Math.min(t - 3, 9 - t, 1))) * 255; }; p[i] = k(0); p[i + 1] = k(8); p[i + 2] = k(4);
+    const a = n[1] * Math.min(n[2], 1 - n[2]), k = q => { const t = (q + n[0] / 30) % 12; return (n[2] - a * Math.max(-1, Math.min(t - 3, 9 - t, 1))) * 255; }; p[i] = k(0); p[i + 1] = k(8); p[i + 2] = k(4); vu.set(cl, [p[i], p[i + 1], p[i + 2]]);
   }
   x.putImageData(d, 0, 0); return c;
 }

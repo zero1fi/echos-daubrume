@@ -1,0 +1,3 @@
+Première version de l'application Windows.
+Le jeu démarre sans attendre le serveur et se joue sans internet.
+La partie est gardée sur le PC et en ligne.

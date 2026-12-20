@@ -7,3 +7,8 @@ captures/
 .env
 arena.json
 guilds.json
+saves/
+appli/target/
+appli/dist/
+appli/gen/
+sortie/

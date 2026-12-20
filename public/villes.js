@@ -214,8 +214,16 @@ function vEnts(m, l, T) {
 
 // ---------- sol : peint par morceaux de 256 pixels
 const VDOUX = new Set([VMI.terre, VMI.sable, VMI.herbe]);
+// peint en plusieurs fois quand il est préparé d'avance : sur un petit PC, un morceau entier coûtait plusieurs images d'un coup
 function vCk(m, cx, cy) {
   const key = cx + ',' + cy, e0 = m.ck.get(key); if (e0) { e0.t = tick; return e0; }
+  const it = V.job?.m === m && V.job.key === key ? V.job.it : vCkPeint(m, cx, cy, key); if (V.job?.it === it) V.job = null; let r; do r = it.next(); while (!r.done); return r.value;
+}
+function vCkAvance(m, l) { // l : morceaux voulus bientôt, le plus utile d'abord
+  if (V.job && V.job.m !== m) V.job = null; if (!V.job) { const n = l.find(([a, b]) => !m.ck.has(a + ',' + b)); if (!n) return; const key = n[0] + ',' + n[1]; V.job = { m, key, it: vCkPeint(m, ...n, key) }; }
+  const t = performance.now(), dur = GFX.fps > 30 ? 2 : 5; do if (V.job.it.next().done) { V.job = null; return; } while (performance.now() - t < dur);
+}
+function* vCkPeint(m, cx, cy, key) {
   const B = PLACES[vId(m.city)], C = m.C, c = mkCanvas(CKP, CKP), x = c.getContext('2d'), id = x.createImageData(CKP, CKP), p = id.data, wet = new Uint8Array(CKP * CKP), o = [0, 0, 0, 0, 0, 1], W = m.w, H = m.h, cols = VM.map(k => C.mat[k] || [120, 120, 130]);
   const mat = (a, b) => a < 0 || b < 0 || a >= W || b >= H ? 0 : m.mt[b * W + a], chr = (a, b) => m.rows[b]?.[a] || 'T', eau = (a, b) => chr(a, b) === '~';
   const px = (z, r, g2, b) => { p[z * 4] = r; p[z * 4 + 1] = g2; p[z * 4 + 2] = b; p[z * 4 + 3] = 255; };
@@ -251,10 +259,12 @@ function vCk(m, cx, cy) {
       }
       px(z, r, g2, b);
     }
+    if (tx % 4 === 3) yield;
   }
   x.putImageData(id, 0, 0);
   const ox = cx * CKP, oy = cy * CKP;
   for (let ty = 0; ty < CK; ty++) for (let tx = 0; tx < CK; tx++) { const gx = cx * CK + tx, gy = cy * CK + ty, q = chr(gx, gy), X = tx * 16, Y = ty * 16, h = hsh(gx, gy); if (q === ',') x.drawImage(TALL, X, Y); else if (q === 'S') blit(x, 'signs', 32, 0, 16, 16, X, Y, 1); else if (q === 'F') { dspr(x, 'fleur', X + 1, Y + 2); dspr(x, 'fleur', X + 8, Y + 9); } else if (q === '.' && h % 11 === 0 && !m.block.has(gx + ',' + gy)) dspr(x, C.neige ? ['caillou', 'cristal'][h & 1] : ['touffe', 'caillou', 'champi', 'touffe', 'fleur'][h % 5], X + h % 7, Y + 4 + (h >> 4) % 5); }
+  yield;
   // ombres portées, découpées dans le morceau
   const sh = mkCanvas(CKP, CKP), sx = sh.getContext('2d'), [kx, kl] = B.sun; sx.imageSmoothingEnabled = false;
   const cast = (s, X, Y) => { const im = IMG['tiles/' + s[0]]; if (!im?.width || X + s[3] * 2 + 40 < 0 || X - s[4] > CKP || Y + 4 < 0 || Y - s[4] > CKP + s[4] * kl) return; sx.save(); sx.setTransform(1, 0, -kx, -kl, X, Y); sx.drawImage(im, s[1], s[2], s[3], s[4], 0, -s[4], s[3], s[4]); sx.restore(); };
@@ -276,7 +286,8 @@ drawGroundFast = (m, x0, y0, x1, y1, T, wf) => {
   for (let b = b0; b <= b1; b++) for (let a = a0; a <= a1; a++) g.drawImage(vCk(m, a, b).c, a * S - cam.x, b * S - cam.y, S, S);
   // un morceau d'avance par image, du côté où on marche : pas d'à-coup
   const [dx, dy] = DIRS[P.dir], av = []; if (dx) for (let y = b0; y <= b1; y++) av.push([dx > 0 ? a1 + 1 : a0 - 1, y]); if (dy) for (let a = a0; a <= a1; a++) av.push([a, dy > 0 ? b1 + 1 : b0 - 1]);
-  const nx = av.find(([a, b]) => !m.ck.has(a + ',' + b)); if (nx) vCk(m, ...nx);
+  for (let y = b0 - 1; y <= b1 + 1; y++) for (let a = a0 - 1; a <= a1 + 1; a++) if (a < a0 || a > a1 || y < b0 || y > b1) av.push([a, y]); // puis tout le tour, pour les demi-tours
+  vCkAvance(m, av);
   if (!B) { ATMO.lit = false; return; }
   lightsNow(m, B, T); groundLife(m, B, T, x0, y0, x1, y1); if (LVQ()) reflections(m, B);
 };

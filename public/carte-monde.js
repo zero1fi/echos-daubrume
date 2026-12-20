@@ -254,7 +254,7 @@ function cmDessine(t) {
 // ---------- la minicarte : le même plan en petit, fondu dans la brume, toi en flèche de luciole
 const CMI = { g: new WeakMap() };
 drawMini = function (force) {
-  if (!save?.team.length || (!force && tick % 2)) return; const c = $('#mini canvas'), x = c.getContext('2d'), m = map(), W = c.width, H = c.height; if (!m?.w) return; const p = cmPlan(m);
+  if (!save?.team.length || (!force && tick % (GFX.fps > 30 ? 2 : 4))) return; const c = $('#mini canvas'), x = c.getContext('2d'), m = map(), W = c.width, H = c.height; if (!m?.w) return; const p = cmPlan(m);
   const k = Math.max(1, Math.min(3, Math.round(Math.min(W / m.w, H / m.h) / 4))), S = MINI.s = 4 * k; let pl = CMI.g.get(p.c);
   if (!pl || pl.s !== S) { const q = mkCanvas(m.w * S, m.h * S), y = q.getContext('2d'); y.imageSmoothingEnabled = S !== p.S; y.imageSmoothingQuality = 'high'; y.filter = S < p.S ? 'contrast(1.12) saturate(1.2) brightness(1.06)' : 'none'; y.drawImage(p.c, 0, 0, q.width, q.height); pl = { c: q, s: S }; CMI.g.set(p.c, pl); }
   const fx = P.x + (P.tx - P.x) * P.prog / 16, fy = P.y + (P.ty - P.y) * P.prog / 16, fit = (n, v, q) => n <= v ? Math.round((v - n) / 2) : Math.round(Math.min(0, Math.max(v - n, v / 2 - q * S - S / 2))), ox = MINI.ox = fit(m.w * S, W, fx), oy = MINI.oy = fit(m.h * S, H, fy), bl = tick % 50 < 25;

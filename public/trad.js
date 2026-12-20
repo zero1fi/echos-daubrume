@@ -33,6 +33,7 @@ function colle(t) {
 {
   const P = Storage.prototype, { getItem, setItem } = P, cle = k => /^echos_save/.test(k);
   const passe = (s, M) => s && s.replace(/"((?:[^"\\]|\\.)+)"/g, (tout, x, i) => { if (!/[ A-ZÀ-Ý]/.test(x) || s.slice(i - 7, i) === '"name":') return tout; const v = s.slice(i - 4, i) === '"t":' ? M.va(JSON.parse(tout)) : M.tout.get(JSON.parse(tout)); return v === undefined ? tout : JSON.stringify(v); });
+  window.BRUT = { lis: k => getItem.call(localStorage, k), mets: (k, v) => setItem.call(localStorage, k, v) }; // la partie telle qu'elle est sur le disque, pour les copies
   P.getItem = function (k) { const v = getItem.call(this, k); return cle(k) ? passe(v, TRAD.en) : v; };
   P.setItem = function (k, v) { return setItem.call(this, k, cle(k) ? passe(String(v), TRAD.fr) : v); };
 }

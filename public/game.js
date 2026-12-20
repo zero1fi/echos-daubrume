@@ -366,24 +366,32 @@ const walkable = (x, y) => WALK.includes(tileAt(x, y)) && !map().block.has(x + '
 
 let scripts = 0; // scripts en cours : une scène qui se termine ne rend jamais un verrou dont le script est déjà fini
 async function script(fn) { lock++; scripts++; P.path = null; P.goal = null; try { await fn(); } finally { lock--; scripts--; store(); updateHUD(true); } }
-async function fade(fn) { $('#fade').classList.add('on'); await sleep(260); await fn(); $('#fade').classList.remove('on'); }
+async function fade(fn) { $('#fade').classList.add('on'); await sleep(260); await fn(); if (mode !== 'title') try { drawMini(true); draw(); } catch {} /* tout se peint pendant le noir */ $('#fade').classList.remove('on'); }
+// le sol peint d'un lieu quitté est gardé pour les trois derniers lieux, puis rendu à la mémoire (il se repeint en y revenant)
+const LIEUX = [];
+function rendSol(m) { if (!m) return; for (const c of [...(m.gc?.c || []), m.wetC, m.emiC, m.deepC]) if (c) c.width = 0; m.gc = m.wetC = m.wetD = m.emiC = m.deepC = null; m.ck?.clear(); }
+function libereLieux(id) { const i = LIEUX.indexOf(id); if (i >= 0) LIEUX.splice(i, 1); LIEUX.push(id); while (LIEUX.length > 4) { const m = MAPS[LIEUX.shift()]; if (m && m !== map()) rendSol(m); } }
 function place(mapId, x, y, dir) {
+  libereLieux(mapId);
   Object.assign(save, { map: mapId, x, y, dir }); Object.assign(P, { x, y, tx: x, ty: y, prog: 0, moving: false, dir, path: null, goal: null });
-  $('#mini .zone').textContent = MAPS[mapId].name; if (mapId === 'bourg') refreshFarm(); if (mode !== 'battle') music(mapMusic()); store(); netSend(true); drawMini(true);
+  $('#mini .zone').textContent = MAPS[mapId].name; if (mapId === 'bourg') refreshFarm(); if (mode !== 'battle') music(mapMusic()); store(); netSend(true); // le plan se peint à l'image suivante, quand le lieu est complet
 }
 
 // ---------- déplacement (clavier + clic)
-function findPath(tx, ty, adj) {
-  const m = map(), key = (x, y) => y * 1000 + x, prev = new Map([[key(P.x, P.y), -1]]), q = [[P.x, P.y]];
-  while (q.length) {
-    const [x, y] = q.shift();
+function findPath(tx, ty, adj) { // une seule liste des cases occupées par recherche, au lieu de relire tous les habitants à chaque case
+  const m = map(), W = m.w + 2, key = (x, y) => (y + 1) * W + x + 1, prev = new Int32Array(W * (m.h + 2)).fill(-2), qx = [P.x], qy = [P.y], dirs = Object.values(DIRS), pris = new Set(), peut = new Set(), scene = INTRO.on || FF.on, autres = Object.values(net.others).some(o => o.map === netMap());
+  if (P.x < -1 || P.y < -1 || P.x > m.w || P.y > m.h) return null; prev[key(P.x, P.y)] = -1;
+  for (const n of npcs()) if (!n.pas) pris.add(key(n.x, n.y)); for (const l of [m.mons, ...(DG && save.map === 'donjon' ? [DG.mobs, DG.chests, DG.loin] : [])]) for (const o of l || []) peut.add(key(o.x, o.y));
+  const libre = (x, y, k) => WALK.includes(m.rows[y]?.[x] || 'T') && !pris.has(k) && !m.block.has(x + ',' + y) && !((scene || peut.has(k)) && dunAt(x, y)) && !(autres && poPris(x, y));
+  for (let i = 0; i < qx.length; i++) {
+    const x = qx[i], y = qy[i];
     if (adj ? Math.abs(x - tx) + Math.abs(y - ty) === 1 : x === tx && y === ty) {
-      const path = []; let k = key(x, y); while (prev.get(k) !== -1) { path.unshift([k % 1000, Math.floor(k / 1000)]); k = prev.get(k); } return path;
+      const path = []; let k = key(x, y); while (prev[k] !== -1) { path.push([k % W - 1, Math.floor(k / W) - 1]); k = prev[k]; } return path.reverse();
     }
-    for (const [dx, dy] of Object.values(DIRS)) {
+    for (const [dx, dy] of dirs) {
       const nx = x + dx, ny = y + dy, k = key(nx, ny);
-      if (nx < 0 || ny < 0 || nx >= m.w || ny >= m.h || prev.has(k) || !walkable(nx, ny)) continue;
-      prev.set(k, key(x, y)); q.push([nx, ny]);
+      if (nx < 0 || ny < 0 || nx >= m.w || ny >= m.h || prev[k] !== -2 || !libre(nx, ny, k)) continue;
+      prev[k] = key(x, y); qx.push(nx); qy.push(ny);
     }
   }
   return null;
@@ -761,7 +769,7 @@ document.querySelectorAll('#hotbar [data-w]').forEach(b => b.onclick = () => { i
 $('#chat form').onsubmit = e => { e.preventDefault(); const i = $('#chat input'); if (i.value.trim()) netChat(i.value); i.value = ''; i.blur(); };
 function renderChat() {
   const log = $('#chat .log'); log.innerHTML = '';
-  if (!net.on) { const d = document.createElement('div'); d.className = 'sys'; d.textContent = 'Hors ligne : lance le serveur pour jouer avec les autres.'; log.append(d); }
+  if (!net.on) { const d = document.createElement('div'); d.className = 'sys'; d.textContent = 'Hors ligne : tu joues en solo. Les autres reviendront avec le serveur.'; log.append(d); }
   for (const m of net.chat.slice(-40)) { const d = document.createElement('div'), b = document.createElement('b'); b.textContent = m.name + ' : '; d.append(b, m.text); log.append(d); }
   log.scrollTop = 1e6;
   $('#mini .online').textContent = net.on ? `${Object.keys(net.others).length + 1} dresseur(s) en ligne` : 'Hors ligne';
@@ -774,9 +782,11 @@ function drawMini() {}
 const net = { bubbles: {}, on: false, id: Math.random().toString(36).slice(2, 10), others: {}, records: [], chat: [], last: '' };
 function netStart() {
   if (location.protocol === 'file:') return;
+  net.t0 = performance.now(); setInterval(() => netSend(), 150); let essai = 0;
+  const ouvre = () => {
   const es = new EventSource('/events?id=' + net.id);
-  es.onopen = () => { net.on = true; renderChat(); if (save?.best) netRecord(); };
-  es.onerror = () => { net.on = false; };
+  es.onopen = () => { net.on = true; essai = 0; renderChat(); if (save?.best) netRecord(); };
+  es.onerror = () => { net.on = false; if (es.readyState === 2) setTimeout(ouvre, Math.min(30000, 2000 * 1.6 ** essai++)); }; // le navigateur abandonne quand Render répond par une erreur : on rouvre nous-mêmes
   es.addEventListener('init', e => { const d = JSON.parse(e.data); net.records = d.records; net.chat = d.chat; if (d.now) net.dt = d.now - Date.now(); renderChat(); window.coRecu?.({ k: 'init' }); });
   es.addEventListener('gu', e => gRecu(JSON.parse(e.data)));
   es.addEventListener('co', e => window.coRecu?.(JSON.parse(e.data)));
@@ -793,7 +803,8 @@ function netStart() {
     for (const id in net.others) if (!seen.has(id)) delete net.others[id];
     if (before !== Object.keys(net.others).length) renderChat();
   });
-  setInterval(() => netSend(), 150);
+  };
+  ouvre();
 }
 // trajet : on envoie les dernières cases marchées, les autres rejouent le même chemin même si un message se perd ou arrive en retard
 function netStep(x, y) { net.k = (net.k || 0) + 1; (net.tr ||= []).push(x, y); if (net.tr.length > 20) net.tr.splice(0, 2); }
@@ -844,9 +855,10 @@ const GFX = { pick: (() => { try { return JSON.parse(localStorage.getItem('echos
 function setGfx(p) { GFX.pick = p; GFX.key = p === 'auto' ? (GFX.down || autoGfx()) : p; Object.assign(GFX, GFX_LV[GFX.key]); GFX.ft = []; if (typeof resize === 'function' && cv) resize(); }
 // en auto : si le jeu rame plusieurs secondes, on descend d'un cran
 function gfxWatch(dt) {
-  if (GFX.pick !== 'auto' || GFX.key === 'low' || document.hidden || dt > 250) return;
+  if (GFX.pick !== 'auto' || document.hidden || dt > 250) return;
   GFX.ft.push(dt); if (GFX.ft.length < 240) return;
   const avg = GFX.ft.reduce((a, b) => a + b, 0) / GFX.ft.length; GFX.ft = [];
+  if (GFX.key === 'low') { if (avg > 45 && GFX.px > 7e5) { GFX.px *= .65; resize(); } return; } // dernier recours : moins de pixels, même cadrage
   if (avg > 1000 / GFX.fps * 1.6) { GFX.down = GFX_ORDER[GFX_ORDER.indexOf(GFX.key) - 1]; setGfx('auto'); }
 }
 // le même cadrage quel que soit le réglage : on baisse la finesse par crans entiers, donc chaque pixel du jeu garde la même taille à l'écran
@@ -883,7 +895,8 @@ function update() {
 // ---------- dessin du monde
 function draw() {
   g.imageSmoothingEnabled = false;
-  if (save && MAPS[save.map]) drawWorld(); else { g.fillStyle = '#0e0c16'; g.fillRect(0, 0, cv.width, cv.height); }
+  if (save && MAPS[save.map] && !(mode === 'title' && !save.team.length && !INTRO.on)) drawWorld(); // l'écran titre cache tout : rien à peindre derrière
+  else { g.fillStyle = '#0e0c16'; g.fillRect(0, 0, cv.width, cv.height); }
   if (battleOpen()) drawBattle();
 }
 function drawWorld() {
@@ -900,7 +913,18 @@ function drawWorld() {
   if (marker?.bad && tick - marker.t < 36) { const cx = marker.x * T - cam.x + T / 2, cy = marker.y * T - cam.y + T / 2, r = T * .25; g.strokeStyle = `rgba(232,72,56,${1 - (tick - marker.t) / 36})`; g.lineWidth = Z * 1.5; g.beginPath(); g.moveTo(cx - r, cy - r); g.lineTo(cx + r, cy + r); g.moveTo(cx + r, cy - r); g.lineTo(cx - r, cy + r); g.stroke(); }
   else if (marker && !marker.bad && (P.path?.length || P.goal || P.moving)) { const k = (tick - marker.t) % 40 / 40; g.strokeStyle = `rgba(127,231,210,${1 - k})`; g.lineWidth = Z; g.beginPath(); g.ellipse(marker.x * T - cam.x + T / 2, marker.y * T - cam.y + T * .75, T * .2 + k * T * .3, T * .1 + k * T * .15, 0, 0, 7); g.stroke(); }
   const ents = [];
-  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if ((tileAt(tx, ty) === 'T' || tileAt(tx, ty) === 'H') && !m.inside) ents.push({ y: ty * 16 - (m.gwall?.has(tx + ',' + ty) ? 17 : 1), tree: (curTheme()?.trees || TREES)[hsh(tx, ty) % (curTheme()?.trees || TREES).length], tx, ty });
+  // arbres : ce qui ne bouge pas (essence, buisson, décalage au bord) est calculé une fois par case et gardé une seconde et demie
+  const R = m.rows, tl = (x, y) => R[y]?.[x] || 'T', arb = curTheme()?.trees || TREES, ab = m.ab?.R === R && m.ab.arb === arb && tick - m.ab.t < 90 ? m.ab : m.ab = { R, arb, t: tick, l: new Map() };
+  if (!m.inside) for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
+    const k = ty * 4096 + tx; let e = ab.l.get(k);
+    if (e === undefined) {
+      const c = tl(tx, ty); e = null;
+      if ((c === 'T' || c === 'H') && !window.ATMO?.hideTree(m, tx, ty)) { // vide autour des îles : pas d'arbre
+        const op = (x, y) => tl(x, y) !== 'T', l = op(tx - 1, ty), r = op(tx + 1, ty), u = op(tx, ty - 1), d = op(tx, ty + 1), mur = m.gwall?.has(tx + ',' + ty), tree = arb[hsh(tx, ty) % arb.length], s = OBJ[tree];
+        e = { y: ty * 16 - (mur ? 17 : 1), tree, tx, ty, mur, s, cache: c === 'H', bu: (l && r) || (u && d), ax: tx * 16 - (l && !r ? 0 : r && !l ? 16 : 8), ay: ty * 16 + (d ? 20 : u ? 48 : 22) - s[4] };
+      } ab.l.set(k, e);
+    } if (e) ents.push(e);
+  }
   for (const o of m.objs) ents.push({ y: o.deco === 2 ? o.y * 16 + .5 : o.deco ? -1e9 : (o.y + o.h - 1) * 16, obj: o });
   const portal = DG && save.map === 'donjon' ? DG.stairs : save.map === 'halte' ? HALTE_PORTAL : null;
   if (portal) {
@@ -919,11 +943,10 @@ function drawWorld() {
   const labels = [];
   for (const e of ents) {
     if (e.fn) { e.fn(T); continue; }
-    if (e.tree && window.ATMO?.hideTree(m, e.tx, e.ty)) continue; // vide autour des îles
-    if (e.tree && m.gwall?.has(e.tx + ',' + e.ty)) { const s = OBJ.stone; blit(g, s[0], s[1], s[2], s[3], s[4], (e.tx * 16 - 8) * Z - cam.x, (e.ty * 16 + 17 - s[4]) * Z - cam.y, Z); continue; }
-    if (e.tree) { const s = OBJ[e.tree], hid = behind.some(([x, y]) => Math.abs(x - e.tx * 16) < 22 && y < e.ty * 16 && y > e.ty * 16 - 44); if (hid) g.globalAlpha = .45; if (tileAt(e.tx, e.ty) === 'H') g.globalAlpha = .5; const op = (x, y) => tileAt(x, y) !== 'T', l = op(e.tx - 1, e.ty), r = op(e.tx + 1, e.ty);
-      if (((l && r) || (op(e.tx, e.ty - 1) && op(e.tx, e.ty + 1))) && typeof bushSheet === 'function' && bushSheet()) { const b = DECO[['bush', 'bush_flowers', 'bush_berries'][hsh(e.tx, e.ty) % 3]]; g.drawImage(bushSheet(), b[0], b[1], 16, 16, e.tx * T - cam.x, e.ty * T - cam.y, T, T); g.globalAlpha = 1; continue; }
-      (window.ATMO?.tree || ((s, x, y) => blit(g, s[0], s[1], s[2], s[3], s[4], x, y, Z)))(s, (e.tx * 16 - (l && !r ? 0 : r && !l ? 16 : 8)) * Z - cam.x, (e.ty * 16 + (op(e.tx, e.ty + 1) ? 20 : op(e.tx, e.ty - 1) ? 48 : 22) - s[4]) * Z - cam.y, e.tx, e.ty); g.globalAlpha = 1; continue; }
+    if (e.mur) { const s = OBJ.stone; blit(g, s[0], s[1], s[2], s[3], s[4], (e.tx * 16 - 8) * Z - cam.x, (e.ty * 16 + 17 - s[4]) * Z - cam.y, Z); continue; }
+    if (e.tree) { if (behind.some(([x, y]) => Math.abs(x - e.tx * 16) < 22 && y < e.ty * 16 && y > e.ty * 16 - 44)) g.globalAlpha = .45; if (e.cache) g.globalAlpha = .5;
+      if (e.bu && typeof bushSheet === 'function' && bushSheet()) { const b = DECO[['bush', 'bush_flowers', 'bush_berries'][hsh(e.tx, e.ty) % 3]]; g.drawImage(bushSheet(), b[0], b[1], 16, 16, e.tx * T - cam.x, e.ty * T - cam.y, T, T); g.globalAlpha = 1; continue; }
+      (window.ATMO?.tree || ((s, x, y) => blit(g, s[0], s[1], s[2], s[3], s[4], x, y, Z)))(e.s, e.ax * Z - cam.x, e.ay * Z - cam.y, e.tx, e.ty); g.globalAlpha = 1; continue; }
     if (e.lamp) { drawLamp(e.lamp); continue; }
     if (e.chest) { drawChest(e.chest, T); continue; }
     if (e.mob) { drawMob(e.mob, labels, T); continue; }

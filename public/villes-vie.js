@@ -27,7 +27,7 @@ function vBarrieres(id) {
     for (const [k, [mp, x, y]] of Object.entries(VSORTIES)) { if (mp !== id) continue; const i = m.objs.findIndex(o => o.act === 'v_gate_' + k); if (vOuv(k) && i >= 0) { m.objs.splice(i, 1); ch = 1; } else if (!vOuv(k) && i < 0) { m.objs.push({ k: 'vo_barv', x, y, act: 'v_gate_' + k }); ch = 1; } }
     if (ch) { const b = new Set(m.block); prepMap(m); if (m.objs.some(o => o.deco)) for (const c of m.block) if (!b.has(c) && !m.doors[c]) m.block.delete(c); m.gc = null; }
   }
-  if (id === 'v_valombre') { const m = MAPS[id], i = m.all.findIndex(o => o.act === 'v_gate_feste'), [x, y] = m.gateS; if (vOuv('feste') && i >= 0) { m.all.splice(i, 1); for (let q = 0; q < 4; q++) { m.block.delete((x + q) + ',' + (y + 1)); delete m.doors[(x + q) + ',' + (y + 1)]; } m.ck.clear(); V.vt = -1; } else if (!vOuv('feste') && i < 0) { m.all.push({ k: 'vo_barh', x, y, w: 4, h: 2, act: 'v_gate_feste' }); for (let q = 0; q < 4; q++) { m.block.add((x + q) + ',' + (y + 1)); m.doors[(x + q) + ',' + (y + 1)] = 'v_gate_feste'; } } }
+  if (id === 'v_valombre') { const m = MAPS[id], i = m.all.findIndex(o => o.act === 'v_gate_feste'), [x, y] = m.gateS; if (vOuv('feste') && i >= 0) { m.all.splice(i, 1); for (let q = 0; q < 4; q++) { m.block.delete((x + q) + ',' + (y + 1)); delete m.doors[(x + q) + ',' + (y + 1)]; } m.ck.clear(); V.job = null; V.vt = -1; } else if (!vOuv('feste') && i < 0) { m.all.push({ k: 'vo_barh', x, y, w: 4, h: 2, act: 'v_gate_feste' }); for (let q = 0; q < 4; q++) { m.block.add((x + q) + ',' + (y + 1)); m.doors[(x + q) + ',' + (y + 1)] = 'v_gate_feste'; } } }
 }
 
 // ---------- quêtes de découverte : une par ville, chacune à sa façon

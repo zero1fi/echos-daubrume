@@ -5,7 +5,7 @@
 const { chromium } = require('playwright-core'), fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process');
 const RAC = path.join(__dirname, '..'), CAP = path.join(RAC, 'captures'), PORT = 3290 + Math.floor(Math.random() * 8) + (process.pid % 50) * 10, URL = `http://localhost:${PORT}/`;
 (async () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aubrume-')); for (const f of ['server.js', 'coop-serveur.js', 'langue.js']) fs.copyFileSync(path.join(RAC, f), path.join(tmp, f)); fs.cpSync(path.join(RAC, 'lang'), path.join(tmp, 'lang'), { recursive: true });
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aubrume-')); for (const f of ['server.js', 'coop-serveur.js', 'sauvegardes-serveur.js', 'langue.js']) fs.copyFileSync(path.join(RAC, f), path.join(tmp, f)); fs.cpSync(path.join(RAC, 'lang'), path.join(tmp, 'lang'), { recursive: true });
   fs.symlinkSync(path.join(RAC, 'public'), path.join(tmp, 'public'), 'junction'); fs.mkdirSync(CAP, { recursive: true });
   const srv = spawn(process.execPath, ['server.js'], { cwd: tmp, env: { ...process.env, PORT }, stdio: ['ignore', 'ignore', 'pipe'] }); let errSrv = ''; srv.stderr.on('data', d => errSrv += d);
   for (let i = 0; i < 50; i++) { try { if ((await fetch(URL)).ok) break; } catch {} await new Promise(r => setTimeout(r, 100)); }
@@ -22,7 +22,7 @@ const RAC = path.join(__dirname, '..'), CAP = path.join(RAC, 'captures'), PORT =
         await p.goto(URL + (debug ? '?debug' : ''), { timeout: 25000 }); if (accueil) return p; await p.waitForFunction(() => mode === 'title' && save && document.querySelector('#title [data-v]')?.offsetParent, null, { timeout: 25000 }); if (partie) await p.evaluate(o => { return __aubrumeDebug.partie(o); }, partie); return p;
       },
     };
-    let fin, ko; try { await Promise.race([T.essai(outils), new Promise((_, r) => fin = setTimeout(() => r(new Error(`coupé après ${T.limite || 40} s`)), (T.limite || 40) * 1000))]); if (console_.length) throw new Error('console : ' + [...new Set(console_)].slice(0, 4).join(' / ')); } catch (e) { ko = e; rates++; }
+    let fin, ko; try { await Promise.race([T.essai(outils), new Promise((_, r) => fin = setTimeout(() => r(new Error(`coupé après ${T.limite || 40} s`)), (T.limite || 40) * 1000))]); if (T.tolere) console_.splice(0, 1e9, ...console_.filter(x => !T.tolere.test(x))); if (console_.length) throw new Error('console : ' + [...new Set(console_)].slice(0, 4).join(' / ')); } catch (e) { ko = e; rates++; }
     clearTimeout(fin); if (ko && ctxs[0]) { const p = ctxs[0].pages()[0]; await Promise.race([p.screenshot({ path: path.join(CAP, 'rate-' + nom + '.png') }).catch(() => {}), new Promise(r => setTimeout(r, 2000))]); }
     console.log(`${ko ? 'RATE' : 'ok  '} ${nom} (${((Date.now() - t0) / 1000).toFixed(1)} s)${ko ? '\n     ' + (ko.message || ko).slice(0, 900) : ''}${outils.infos.length ? '\n     ' + outils.infos.join('\n     ') : ''}`);
     await Promise.race([Promise.all(ctxs.map(c => c.close().catch(() => {}))), new Promise(r => setTimeout(r, 3000))]);

@@ -142,7 +142,7 @@ function menuTitre(html, { def = 0, suite = {}, retour } = {}) {
     pose(def); document.fonts?.ready.then(() => L[i].isConnected && pose(i)); menuTitre.pose = () => L[i].isConnected && pose(i);
   });
 }
-function titreEnLigne() { const n = net.on ? Object.keys(net.others).length : 0, e = $('#tligne'); e.textContent = n ? n > 1 ? `${n} joueurs en ligne` : '1 joueur en ligne' : ''; }
+function titreEnLigne() { const n = net.on ? Object.keys(net.others).length : 0, e = $('#tligne'); e.textContent = n ? n > 1 ? `${n} joueurs en ligne` : '1 joueur en ligne' : lienTexte(); }
 async function title() {
   mode = 'title'; save = { map: 'bourg', team: [], flags: {} }; $('#hud').classList.add('hidden'); titreTaille(); tsPeint(); ENT.pret(); await ENTREE;
   const T = $('#title'), premier = !LOGO.im; T.classList.remove('hidden'); tsPeint(); if (premier) logoPeint(); TS.t0 = LOGO.t0 = performance.now(); T.classList.remove('la'); void T.offsetWidth; T.classList.add('la');
@@ -152,11 +152,11 @@ async function title() {
   while (true) {
     const old = loadSave(), tete = old && headURL(old.skin);
     choix = await menuTitre((old ? `<button type="button" class="btn papier cont" data-v="cont">${tete ? `<img src="${tete}" alt="">` : ''}<span>Continuer<small>${esc(old.name)}, record étage ${old.best || 0}</small></span></button>` : '') + B('new', 'Nouvelle partie') + B('rec', 'Classement') + B('set', 'Réglages') + B('cre', 'Crédits') + (APPLI ? B('quit', 'Quitter') : ''),
-      { def, suite: { rec: () => openInfo('rec'), set: () => openSettings(), cre: () => openInfo('credits'), quit: () => window.close() } });
+      { def, suite: { rec: () => openInfo('rec'), set: () => openSettings(), cre: () => openInfo('credits'), quit: () => NATIF ? NATIF.quitte() : window.close() } });
     if (choix === 'cont') { fin(); await fade(() => { T.classList.add('hidden'); save = old; save.box ||= []; startWorld(); }); return; }
     if (!old) break;
     const ok = await menuTitre(`<div class="garde" role="alertdialog" aria-label="Nouvelle partie">${tete ? `<img src="${tete}" alt="">` : ''}<p><b>${esc(old.name)}</b>, record étage ${old.best || 0}</p><p>Recommencer efface cette partie. On ne peut pas revenir en arrière.</p></div>` + B('0', 'Garder ma partie', 'papier') + B('1', 'Effacer et recommencer', 'c-red'), { retour: '0' });
-    if (ok === '1') { localStorage.removeItem(SAVE_KEY); break; } def = 1;
+    if (ok === '1') { window.svEfface?.(); localStorage.removeItem(SAVE_KEY); break; } def = 1;
   }
   fin(); await fade(() => T.classList.add('hidden')); await intro();
 }

@@ -1,8 +1,18 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<link rel="icon" href="data:,">
 <meta charset="utf-8">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="/icones/icone-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/icones/icone-192.png">
+<link rel="manifest" href="/jeu.webmanifest">
+<meta name="theme-color" content="#071118">
+<meta name="description" content="Ton père est entré dans la Tour de Brume il y a dix ans. Jeu d'aventure en pixel art, à jouer seul ou avec tes amis.">
+<meta property="og:title" content="Échos d'Aubrume">
+<meta property="og:description" content="Ton père est entré dans la Tour de Brume il y a dix ans. Jeu d'aventure en pixel art, à jouer seul ou avec tes amis.">
+<meta property="og:image" content="https://echos-daubrume.onrender.com/icones/partage.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Échos d'Aubrume</title>
 <script>
@@ -19,6 +29,7 @@
 <link rel="stylesheet" href="entree.css">
 </head>
 <body>
+<div id="seuil" style="position:fixed;inset:0;z-index:99;background:#071118;display:grid;place-items:center;transition:opacity .4s;pointer-events:none"><img src="/icones/icone-128.png" width="128" height="128" alt="" style="image-rendering:pixelated"></div>
 <canvas id="cv"></canvas>
 <div id="entree"><canvas></canvas><div class="etxt" aria-live="polite"></div><div class="epts"></div><button type="button" class="epas"></button></div>
 
@@ -95,6 +106,7 @@
 <script src="ecrans.js"></script>
 <script src="entree-scene.js"></script>
 <script src="entree.js"></script>
+<script src="liaison.js"></script>
 <script>if (DEV) document.write('<script src="debug.js"><\/script>');</script>
 </body>
 </html>

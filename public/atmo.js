@@ -334,12 +334,13 @@ function softC(col, lo, hi) {
 function tileSoft(x, c, sc, ox, oy, W, H) { const s = NZ * sc, X0 = -(((ox % s) + s) % s), Y0 = -(((oy % s) + s) % s); for (let X = X0; X < W; X += s) for (let Y = Y0; Y < H; Y += s) x.drawImage(c, X, Y, s + .5, s + .5); }
 let FGB = null, LTB = null;
 const buf = (c, d) => { const w = Math.ceil(cv.width / Z / d), h = Math.ceil(cv.height / Z / d); return c && c.width === w && c.height === h ? c : mkCanvas(w, h); };
-function fogDraw(B) {
-  const d = B.fog[1]; if (d < .04) return; const D = LVQ() > 1 ? 2 : 3; FGB = buf(FGB, D); const x = FGB.getContext('2d'), W = FGB.width, H = FGB.height, c = softC(B.fog[0], .34, .86), u = Z * D;
+function fogDraw(B, bords) { // bords : petit PC, les coins sombres sont peints dans la même passe que la brume
+  const d = B.fog[1]; if (d < .04) { if (bords) edges(B); return; } const D = LVQ() > 1 ? 2 : 3; FGB = buf(FGB, D); const x = FGB.getContext('2d'), W = FGB.width, H = FGB.height, c = softC(B.fog[0], .34, .86), u = Z * D;
   x.globalCompositeOperation = 'source-over'; x.imageSmoothingEnabled = true; x.clearRect(0, 0, W, H); x.globalAlpha = .75; tileSoft(x, c, 2.2 / D, cam.x / u + (tick * .05 + ATMO.off * .1) * 2 / D, cam.y / u * 1.02, W, H);
   if (LVQ()) { x.globalAlpha = .7; tileSoft(x, c, 1.24 / D, cam.x / u * 1.15 - tick * .07, cam.y / u * 1.15 + 60 + Math.sin(tick / 200) * 4, W, H); }
   x.globalCompositeOperation = 'destination-out'; for (const l of ATMO.lights) { const r = l.r / u * (l.k === 'moi' ? .95 : .8); x.globalAlpha = Math.min(1, .75 * l.a); x.drawImage(glowC('0,0,0'), l.X / u - r, l.Y / u - r, r * 2, r * 2); }
-  x.globalAlpha = 1; g.imageSmoothingEnabled = true; g.globalAlpha = Math.min(.9, d); g.drawImage(FGB, 0, 0, W * u, H * u); g.globalAlpha = 1; g.imageSmoothingEnabled = false;
+  x.globalAlpha = 1; if (bords) { x.globalCompositeOperation = 'destination-in'; x.globalAlpha = Math.min(.9, d); x.fillRect(0, 0, W, H); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.drawImage(vigC(B), 0, 0, W, H); }
+  g.imageSmoothingEnabled = true; g.globalAlpha = bords ? 1 : Math.min(.9, d); g.drawImage(FGB, 0, 0, W * u, H * u); g.globalAlpha = 1; g.imageSmoothingEnabled = false;
 }
 
 // ---------- éclairage : une petite image de lumière qui multiplie la scène, puis les halos par-dessus
@@ -403,12 +404,12 @@ function atmoDraw(m, B) {
   if (B.clouds && LVQ()) { g.imageSmoothingEnabled = true; g.globalAlpha = B.clouds; tileSoft(g, softC('14,16,50', .46, .66), Z * 3.2, cam.x + (tick * .35 + ATMO.off) * Z, cam.y + tick * .1 * Z, W, H); g.globalAlpha = 1; g.imageSmoothingEnabled = false; }
   lightDraw(B); if (m.emiC) emissive(m, (.4 + Math.sin(tick / 34) * .2) * (B.moon ? .4 : 1), true);
   if (B.wash) { g.fillStyle = `rgba(${B.wash})`; g.fillRect(0, 0, W, H); }
-  fogDraw(B);
+  fogDraw(B, !LVQ());
   if (B.rays && LVQ()) { g.save(); if (B.orb && B.orb[0] < .5) { g.translate(W, 0); g.scale(-1, 1); } g.imageSmoothingEnabled = true; g.globalCompositeOperation = 'lighter'; const c = rayC(B.rays[0]); for (let i = 0; i < 2; i++) { g.globalAlpha = B.rays[1] * (.6 + Math.sin(tick / 130 + i * 2) * .4); g.drawImage(c, -W * .15 + Math.sin(tick / 400 + i * 3) * W * .05 - Math.sin(cam.x / (200 * Z)) * W * .06 + i * W * .1, -H * .04, W * 1.25, H * 1.1); } g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = false; }
   for (const [k, n] of B.wx) particles(k, n, B.cave ? .35 : 1);
   if (ATMO.rain) rainDraw(ATMO.rain);
   if (ATMO.flash > .02) { g.fillStyle = `rgba(214,226,255,${ATMO.flash * .2})`; g.fillRect(0, 0, W, H); }
-  edges(B);
+  if (LVQ()) edges(B);
 }
 const _moodD = drawMood;
 drawMood = th => { const B = biomeNow(); if (!B) { ATMO.B = null; ATMO.lit = false; return _moodD(th); } atmoDraw(map(), B); };

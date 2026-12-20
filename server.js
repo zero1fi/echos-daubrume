@@ -10,7 +10,7 @@ const chat = [];
 let records = [];
 try { records = JSON.parse(fs.readFileSync(REC_FILE, 'utf8')); } catch {}
 
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ttf': 'font/ttf', '.md': 'text/plain; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
 const str = (v, n) => String(v ?? '').replace(/[\u0000-\u001f]/g, '').slice(0, n);
 const num = (v, a, b) => Math.max(a, Math.min(b, Math.round(Number(v) || 0)));
 
@@ -193,14 +193,33 @@ setInterval(() => { const now = Date.now(); for (const [k, v] of guInv) if (now 
 // ---------- expéditions de guilde à deux
 const coop = require('./coop-serveur.js')({ G, players, clients, send, str, num, guOf, guWho, pub: PUB });
 
-function readBody(req, cb) {
+const copies = require('./sauvegardes-serveur.js')();
+
+function readBody(req, cb, max = 16000) {
   let b = '';
-  req.on('data', d => { b += d; if (b.length > 16000) req.destroy(); });
+  req.on('data', d => { b += d; if (b.length > max) req.destroy(); });
   req.on('end', () => { try { cb(JSON.parse(b)); } catch { cb(null); } });
 }
 
+// ---------- fichiers du jeu : compressés une fois, gardés en mémoire, et redemandés seulement s'ils ont changé
+const zlib = require('zlib'), crypto = require('crypto'), PRETS = new Map();
+function envoie(req, res, ext, corps, cle) {
+  let f = PRETS.get(cle); if (!f || f.src !== corps && !(Buffer.isBuffer(corps) && f.src.equals?.(corps))) PRETS.set(cle, f = { src: corps, tag: '"' + crypto.createHash('sha1').update(corps).digest('base64url').slice(0, 20) + '"' });
+  const texte = /^\.(js|css|html|json)$/.test(ext), tete = { 'Content-Type': MIME[ext] || 'application/octet-stream', ETag: f.tag, 'Cache-Control': texte ? 'no-cache' : 'public, max-age=3600', Vary: 'Accept-Encoding' };
+  if (req.headers['if-none-match'] === f.tag) return res.writeHead(304, tete).end();
+  const acc = String(req.headers['accept-encoding'] || ''), enc = !texte ? '' : /\bbr\b/.test(acc) ? 'br' : /\bgzip\b/.test(acc) ? 'gzip' : '';
+  if (!enc) return res.writeHead(200, tete).end(corps);
+  f[enc] ||= new Promise((ok, ko) => enc === 'br' ? zlib.brotliCompress(corps, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }, (e, b) => e ? ko(e) : ok(b)) : zlib.gzip(corps, (e, b) => e ? ko(e) : ok(b)));
+  f[enc].then(b => res.writeHead(200, { ...tete, 'Content-Encoding': enc }).end(b), () => res.writeHead(200, tete).end(corps));
+}
+
+// l'application Windows charge le jeu depuis le PC et parle à ce serveur : son adresse à elle est la seule autorisée en plus du site
+const APPLI = new Set(['http://aubrume.localhost', 'https://aubrume.localhost']);
+
 http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
+  if (APPLI.has(req.headers.origin)) { res.setHeader('Access-Control-Allow-Origin', req.headers.origin); res.setHeader('Vary', 'Origin'); }
+  if (u.pathname === '/sauve' && req.method === 'POST') return readBody(req, async d => { const r = await copies(d, String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',')[0].trim()); res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(r)); }, 900000);
 
   if (u.pathname === '/events') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', 'X-Accel-Buffering': 'no', Connection: 'keep-alive' });
@@ -251,10 +270,10 @@ http.createServer((req, res) => {
   const en = voie.startsWith('/en/'); if (en) voie = voie.slice(3); if (voie === '/') voie = '/index.html';
   let file = path.normalize(path.join(PUB, voie));
   if (!file.startsWith(PUB)) return res.writeHead(403).end();
-  if (en) { let s = null; try { s = require('./langue.js').sert(PUB, voie.slice(1)); } catch (e) { if (e.code !== 'ENOENT') console.log('Traduction de ' + voie + ' :', e.message); } if (s !== null) return res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] }).end(s); }
+  if (en) { let s = null; try { s = require('./langue.js').sert(PUB, voie.slice(1)); } catch (e) { if (e.code !== 'ENOENT') console.log('Traduction de ' + voie + ' :', e.message); } if (s !== null) return envoie(req, res, path.extname(file), s, 'en' + voie); }
   fs.readFile(file, (err, data) => {
     if (err) return res.writeHead(404).end('404');
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' }).end(data);
+    envoie(req, res, path.extname(file), data, voie);
   });
 }).listen(PORT, () => console.log(`Échos d'Aubrume : http://localhost:${PORT}`));
 

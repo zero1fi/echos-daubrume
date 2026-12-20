@@ -1,0 +1,63 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Échos d’Aubrume",
+  "mainBinaryName": "echos-aubrume",
+  "version": "0.9.0",
+  "identifier": "fr.zero1fi.aubrume",
+  "build": {
+    "beforeBuildCommand": "node page.mjs",
+    "frontendDist": "dist"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "createUpdaterArtifacts": true,
+    "targets": [
+      "nsis"
+    ],
+    "publisher": "zero",
+    "copyright": "zero, 2026",
+    "category": "RolePlayingGame",
+    "shortDescription": "Jeu d'aventure en pixel art",
+    "homepage": "https://echos-daubrume.onrender.com",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "French",
+          "English"
+        ],
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico",
+        "headerImage": "installeur/haut.bmp",
+        "sidebarImage": "installeur/cote.bmp"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEM1QkMyQzVDMTIzNjY4M0EKUldRNmFEWVNYQ3k4eFYvUHM4V3BkelhJUWlNOGNOWlErVDNONkRXaU56TFkrMWx3UzZoS05qLysK",
+      "endpoints": [
+        "https://github.com/zero1fi/echos-daubrume/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}
