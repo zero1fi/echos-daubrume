@@ -973,7 +973,7 @@ setInterval(() => {
     if (d > GAIN.d) out.push([`+${d - GAIN.d} capture${d - GAIN.d > 1 ? 's' : ''} au carnet`, '#7fe7d2']);
   }
   GAIN.c = c; GAIN.b = b; GAIN.d = d;
-  if (!out.length) return;
+  if (!out.length || PCO.on) return; // le PC montre déjà le solde
   updateHUD(true);
   const card = $('#party .hcard'); if (!card) return; const r = card.getBoundingClientRect();
   out.slice(0, 4).forEach(([t, col], i) => {

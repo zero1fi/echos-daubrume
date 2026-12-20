@@ -91,7 +91,7 @@ async function cosBoutique(titre, qui, lieu, mot) {
     const met = on => { if (k === 'k') { if (on) mon.cos = c; else delete mon.cos; } else if (on) v2[k] = c; else delete v2[k]; if (on) essai[k] = c; else delete essai[k]; sfx('ok.ogg', .35); updateHUD(true); netSend(true); };
     if (v.cos.includes(c)) { met(!(k === 'k' ? mon.cos === c : v2[k] === c)); continue; } if (essai[k] !== c) { essai[k] = c; sfx('menu.ogg', .25); continue; }
     if ((save.coins || 0) < COS[c][1]) { await say(`${qui} : Il te manque ${COS[c][1] - (save.coins || 0)} pièces. Je te le mets de côté jusqu'à demain, après, la cousine du maire le veut.`); continue; }
-    save.coins -= COS[c][1]; v.cos.push(c); sfx('coinecho.wav', .4); met(1); store(); await say(`${qui} : ${pick(['Tourne-toi. Ah oui. Oui, oui. Garde-le.', 'Ça te va bien. Je le dis à tout le monde, mais toi, je ne suis pas en train de compter les pièces en même temps.', 'Je te l\'emballe ? Non, garde-le sur toi.'])}`, 1100);
+    save.coins -= COS[c][1]; v.cos.push(c); sfx('coinecho.wav', .4); met(1); store(); if (k === 'b') { veloBouton(); await say(`Tu as un vélo. ${keyName(SET.binds.w_velo)} pour monter dessus, ${keyName(SET.binds.w_sonne)} pour la sonnette.`); } await say(`${qui} : ${pick(['Tourne-toi. Ah oui. Oui, oui. Garde-le.', 'Ça te va bien. Je le dis à tout le monde, mais toi, je ne suis pas en train de compter les pièces en même temps.', 'Je te l\'emballe ? Non, garde-le sur toi.'])}`, 1100);
   }
 }
 // la garde-robe de la maison montre aussi les accessoires
@@ -118,8 +118,10 @@ VI('vi_loge', 'feste', 'Loge des Costumes', 18, 12, 'fete', [['v_portant', 2, 1]
 
 // ---------- vélo
 const VELO = { vit: 1.8, on: 0 };
-const veloOk = () => !!save?.team?.length && save.v?.velo?.e === 2 && mode === 'world' && !FF.on && !INTRO.on && !Q.play && !DG && !map().inside && (cityOf(save.map) || ['bourg', 'route', 'tour', 'nuit'].includes(save.map)), veloOn = () => !!VELO.on && veloOk();
-function veloBascule() { if (save.v?.velo?.e !== 2) return say(save.v?.velo ? 'Le vélo est encore en morceaux, chez Rosalie.' : "Tu n'as pas de vélo. On dit que Rosalie, à Valombre, en monte."); if (!veloOk()) return say('Pas de vélo ici.', 900); VELO.on = VELO.on ? 0 : 1; P.path = null; P.goal = null; tone?.(VELO.on ? 660 : 440, .07, 'triangle', .05); netSend(true); }
+// le vélo de Rosalie, ou n'importe quel vélo acheté chez elle
+const veloA = () => save?.v?.velo?.e === 2 || !!save?.v?.cos?.some(i => i[0] === 'b' && COS[i]);
+const veloOk = () => !!save?.team?.length && veloA() && mode === 'world' && !FF.on && !INTRO.on && !Q.play && !DG && !map().inside && (cityOf(save.map) || ['bourg', 'route', 'tour', 'nuit'].includes(save.map)), veloOn = () => !!VELO.on && veloOk();
+function veloBascule() { if (!veloA()) return say(save.v?.velo ? 'Le vélo est encore en morceaux, chez Rosalie.' : "Tu n'as pas de vélo. On dit que Rosalie, à Valombre, en monte."); if (!veloOk()) return say('Pas de vélo ici.', 900); VELO.on = VELO.on ? 0 : 1; P.path = null; P.goal = null; tone?.(VELO.on ? 660 : 440, .07, 'triangle', .05); netSend(true); }
 function veloSonne() { if (!veloOn() || tick - (VELO.s || -99) < 40) return; VELO.s = tick; for (const [f, d] of [[1480, 0], [1760, 90], [1480, 220], [1760, 310]]) setTimeout(() => tone?.(f, .16, 'sine', .07), d); for (const n of npcs()) if (!n.dedans && Math.abs(n.x - P.x) + Math.abs(n.y - P.y) < 6) emote(n, pick(['!', 'note', 'heart']), 1100); }
 DEFBINDS.w_velo = 'b'; BINDNAMES.w_velo = 'Vélo'; SET.binds.w_velo ||= 'b'; DEFBINDS.w_sonne = 'n'; BINDNAMES.w_sonne = 'Sonnette'; SET.binds.w_sonne ||= 'n'; applySettings();
 const _openInfoVe = openInfo; openInfo = w => w === 'velo' ? script(async () => veloBascule()) : w === 'sonne' ? veloSonne() : _openInfoVe(w);
@@ -153,7 +155,7 @@ async function vRosalie() {
 const _vObjetsB = vObjets; vObjets = function () { const l = _vObjetsB(), q = save.v?.velo; if (save.map === 'v_valombre' && q?.e === 1) { const m = map(); VPIECES.forEach((o, i) => { if (q.p.includes(i)) return; if (!o[3]) { [o[0], o[1]] = vPres(m, o[0], o[1]); o[3] = 1; } l.push({ x: o[0], y: o[1], or: 1, pris: async () => { q.p.push(i); sfx('ding.wav', .4); await say(`${o[2]}. ${q.p.length === 3 ? 'Rosalie va être contente.' : `${q.p.length} sur 3.`}`, 1100); } }); }); } return l; };
 const veloCarnet = row => { const q = save.v?.velo; return q?.e === 1 ? row('lamp', 'Le vélo rouge', q.p.length < 3 ? `Pièces retrouvées à Valombre : ${q.p.length} sur 3` : 'Retourne voir Rosalie.') : ''; };
 ICO.velo = ['............', '..ii....iii.', '...i......i.', '...rrrrrrri.', '...rr...r.i.', '.iiirr.riii.', 'i..ir.rr.i.i', 'i.oi..r.io.i', 'i..i....i..i', '.ii......ii.'];
-function veloBouton() { if (save?.v?.velo?.e === 2 && !SIDE.some(s => s[0] === 'velo')) { SIDE.splice(SIDE.length - 1, 0, ['velo', 'Vélo']); renderSide(); } }
+function veloBouton() { if (veloA() && !SIDE.some(s => s[0] === 'velo')) { SIDE.splice(SIDE.length - 1, 0, ['velo', 'Vélo']); renderSide(); } }
 
 // ---------- l'Écho de tête se promène avec toi, hors de la Tour
 // il suit les pas du joueur, case après case : il garde sa route à pied comme à vélo, et ne disparaît que s'il est sous ses pieds

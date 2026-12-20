@@ -214,7 +214,7 @@ function gainTick() {
   if (INTRO.on || window.FAST) return;
   if (GNOTE.obj !== save || !GNOTE.base) { GNOTE.obj = save; GNOTE.base = { c: save.coins || 0, b: { ...save.bag } }; }
   if (battleOpen() || !$('#chest').classList.contains('hidden')) return;
-  const B0 = GNOTE.base, dc = (save.coins || 0) - B0.c; if (dc > 0) gain(`+${dc} pièce${dc > 1 ? 's' : ''}`, 'pieces'); B0.c = save.coins || 0;
+  const B0 = GNOTE.base, dc = (save.coins || 0) - B0.c; if (dc > 0 && !PCO.on) gain(`+${dc} pièce${dc > 1 ? 's' : ''}`, 'pieces'); B0.c = save.coins || 0;
   for (const k of Object.keys(save.bag)) { const d = (save.bag[k] || 0) - (B0.b[k] || 0); if (d > 0 && ITEMS[k]) k === 'page_aldric' || k === 'carnet_50' ? gainPere(`${k === 'carnet_50' ? 'Carnet' : 'Cadeau'} de ton père : ${ITEMS[k][0]}`, k) : gain(`+${d} ${ITEMS[k][0]}`, 'item', k); B0.b[k] = save.bag[k]; }
   if (!GNOTE.q.length) return;
   GNOTE.el ||= document.body.appendChild(Object.assign(document.createElement('div'), { id: 'gains' })); GNOTE.el.setAttribute('aria-live', 'polite');

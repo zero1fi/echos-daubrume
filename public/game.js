@@ -495,7 +495,7 @@ function interact() {
   if (door === 'boutique') return script(shop);
   if (door === 'projets') return script(projects);
   if (door === 'ferme') return script(farmEvent);
-  if (door === 'pc') return script(async () => { if (!save.home?.pc) return say("Le PC est éteint. Construis-le avec une clé de maison dans ton carnet de projets."); openPC(); });
+  if (door === 'pc') return script(async () => { if (!save.home?.pc) return say("Le PC est éteint. Construis-le avec une clé de maison, dans la bibliothèque juste à côté."); await openPC(); });
   if (door === 'altar') return script(altarEvent);
   if (door) return script(async () => { healAll(); save.heal = { map: save.map, x: P.x, y: P.y }; await say(door === 'ysolde' ? "C'est la maison d'Ysolde. Tu te reposes un moment. Tes Échos sont soignés." : 'Ta maison. Tu fais une sieste rapide. Tes Échos sont soignés.'); });
 }
@@ -759,7 +759,7 @@ function updateHUD(force) {
 function openInfo(w) {
   if (w === 'team') return openTeam();
   if (w === 'bag') return openBag(); // sac, classement et guide : ecrans.js
-  if (w === 'pc') return save.home?.pc && openPC();
+  if (w === 'pc') return save.home?.pc && script(() => openPC());
   if (w === 'credits') {
     const b = openWin('Crédits');
     b.innerHTML = `<p style="line-height:1.5">Jeu, histoire et noms : Échos d'Aubrume.<br><br>Sprites des monstres, des personnages et fonds de combat : projet libre <a href="https://github.com/Tuxemon/Tuxemon" target="_blank" rel="noopener">Tuxemon</a>, sous licences CC BY-SA 4.0 et CC BY. Auteurs : Mike Bramson, Sanglorian, Leo et la communauté Tuxemon.<br><br>Musiques : JRPG Collection 1 et 2 de Yubatake (CC BY 3.0, OpenGameArt). Bruitages : Kelvin Shadewing (CC BY 3.0), wubitog (CC0), broumbroum (CC BY 3.0), Mike Koenig (CC BY 3.0). Meubles et objets : ArMM1998 et la communauté Tuxemon.<br><br>Police : PKMN RBYGSC de David Fens (FontStruct, licence non commerciale), complétée des accents français. Interface, cadres et icônes : dessinés pour le jeu.<br><br>Meubles des scènes de bâtiments : RPG Town &amp; World Tileset d'Arslan Eren (Pixemith, CC0).<br><br><a href="CREDITS-Tuxemon.md" target="_blank">Liste complète des auteurs</a></p>`;

@@ -46,6 +46,8 @@ Claude a très bien bossé sur ce projet : structure 100 étages, fake ending, i
 - `tools/icone.py` : logo de l'application à toutes les tailles (`public/icones`, `favicon.ico`, `appli/icons`) ; `public/icones/partage.png` : image de partage
 - `tests/mesure.js` : images par seconde, mémoire et lancement, `PC=faible|moyen|gros`
 - `public/ecrans.js` + `ecrans.css` : Sac (cuir et toile, onglets, tri, recherche, rareté d'affichage dans `ECRAR`), Classement (Tour miniature, podium, dalles ; le serveur garde 100 records avec tenue, guilde et captures) et Guide des Échos (icônes de type `t_feu`…, couleurs `ECTON`). Tout nouvel objet a sa poche dans `POCKETS` et sa rareté dans `ECRAR`. Test : `node lancer.js ecrans`
+- `public/casino.js` : casino « La Luciole d'Or », 12 jeux. Toutes les chances sont dans `CAR` (règles pures, retour visé 98 %, rouleaux 96 %, roulette 97,3 %), comptes dans `save.cas`, seulement avec les pièces du jeu. Aucun jeu ne doit dépasser 100 % de retour. Test : `node lancer.js casino`
+- `public/pc.js` + `pc.css` : PC de la maison en plein écran (`#pcos`), écran bombé par `feDisplacementMap` (`pcBombe`), bureau, bestiaire, statistiques, casino ; puis la bibliothèque de la maison (`projects`, un livre par projet et par amélioration)
 - `public/simduo.js` : simulation du gardien à deux, non chargée par le jeu
 - `public/village.js` : Cendrebourg agrandi (place, fontaine, jardin, épicerie, La Veillée). Les lignes 0 à 15 de la carte gardent leurs coordonnées
 - `public/guide.js` : guide du premier jour, points dorés au sol, `save.guide`, seulement pour une nouvelle partie ou depuis les Réglages
@@ -81,6 +83,7 @@ Note : `README.md` est dépassé, il parle encore d'une tour de 20 étages. Le j
 - Écho KO : soin chez Ysolde au village, soins/Halte, ou Plume d'aube.
 - Structure : 100 étages d'histoire en 10 mondes, fake ending étage 50, vrai final étage 100. Pas 500 étages d'histoire. Mode infini seulement après le 100 si demandé.
 - Hors donjon à deux de guilde, chacun a son propre gardien : rien de partagé (PV, dégâts, statuts, K.O.). Une fuite ratée grise Fuite jusqu'à la fin du combat (`B.fuiteKo`).
+- Gardien à deux : même difficulté que seul. Dans `R.force` (`duo.js`), les coups restent à 1 et seuls les PV sont réglés pour retrouver le même taux de victoire.
 - Combat dur, long, mais possible. Boss adaptatif au dresseur attaqué, environ 50/50 préparé, jamais one-shot sans annonce.
 - Aucun asset Pokémon officiel. Inspirations seulement.
 - Packs en ajout seulement, harmonisés au style existant, licences vérifiées et notées dans `CREDITS.md`.

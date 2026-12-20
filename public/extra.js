@@ -211,7 +211,7 @@ async function victory(fl = CFG.floors) {
   healAll(); music('victoire');
   await fade(() => place('bourg', 18, 8, 'down'));
   await say(`Tu sors au sommet. Le vent chasse la brume, et tu redescends jusqu'à Cendrebourg. Ascension ${save.cycle} terminée !`);
-  await say("Partie sauvegardée. Tu gagnes une Clé de maison. Sers-t'en dans le carnet de projets, chez toi.");
+  await say("Partie sauvegardée. Tu gagnes une Clé de maison. Sers-t'en dans la bibliothèque, chez toi.");
   await say(`La prochaine ascension sera plus dure : les Échos auront ${15 * save.cycle} niveaux de plus.`);
   music(mapMusic());
 }

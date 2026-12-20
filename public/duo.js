@@ -4,8 +4,8 @@
 const DUO = (() => {
   // ---------- réglages
   const R = {
-    // par étage : [PV du gardien par rapport au même gardien en solo, force de ses coups]. Valeurs trouvées avec simduo.js pour ~50 % de victoires avec deux équipes préparées
-    force: { 10: [3.85, 1.2], 20: [3.7, 1.2], 30: [3.98, 1.2], 40: [3.96, 1.2], 50: [3.7, 1.2], 60: [3.76, 1.2], 70: [3.45, 1.2], 80: [3.65, 1.2], 90: [3.41, 1.2], 100: [3.34, 1.2] },
+    // par étage : [PV du gardien par rapport au même gardien en solo, force de ses coups]. Les coups ont la force du solo ; les PV sont réglés avec simduo.js pour gagner aussi souvent à deux que tout seul (équipe normale : une fois sur deux)
+    force: { 10: [2.82, 1], 20: [2.62, 1], 30: [3.01, 1], 40: [3.11, 1], 50: [2.81, 1], 60: [3.01, 1], 70: [2.67, 1], 80: [2.87, 1], 90: [2.79, 1], 100: [2.62, 1] },
     prend: .14, prendFissure: .19, min: .015, fissure: 1.6, // part des PV « solo » qu'un coup peut enlever, comme en solo
     plafond: { coup: .45, second: [.36, .42, .45, .45], zone: .55, marque: .75 }, // part des PV max d'un Écho, jamais plus
     puissance: { coup: 1, second: [.8, .9, 1, 1], zone: 1.35, marque: 2 },
