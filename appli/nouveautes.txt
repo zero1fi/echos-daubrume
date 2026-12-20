@@ -1,3 +1,4 @@
-Échap ouvre un menu de pause : reprendre, régler, sauvegarder et quitter.
-Les monstres attendent pendant la pause, et la partie reprend au même endroit.
-Curseurs dessinés pour le jeu. Le rond de chargement de Windows n'apparaît plus pendant les attaques.
+Le PC de la maison a un vrai écran bombé, avec un bestiaire, tes statistiques et un casino de 12 jeux à jouer avec tes pièces.
+La bibliothèque de la maison est refaite : un livre par projet et par amélioration.
+Le gardien à deux est maintenant aussi difficile que seul.
+Un vélo acheté chez Rosalie fonctionne avec la touche B.
