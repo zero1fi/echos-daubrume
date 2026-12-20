@@ -1,5 +1,6 @@
 {
 "mots": {
+"pause.js": {"À faire":"To do","Reprendre":"Resume","Record":"Best"},
 "liaison.js": {"Retrouver": "Find it", "Sauvegarde": "Save", "Application": "App"},
 "entree.js": {"Quitter":"Quit"},
 "game.js": {"effet":"effect","PM":"MP","gratuit":"free","maximum":"as high","minimum":"as low","augmente":"rises","baisse":"falls","${0} (toi)":"${0} (you)"},
@@ -4087,6 +4088,15 @@
 "Installer et relancer": "Install and restart",
 "Téléchargement ${0} %": "Downloading ${0}%",
 "Échec, réessayer": "Failed, try again",
-"Hors ligne : tu joues en solo. Les autres reviendront avec le serveur.": "Offline: you're playing solo. The others will be back with the server."
+"Hors ligne : tu joues en solo. Les autres reviendront avec le serveur.": "Offline: you're playing solo. The others will be back with the server.",
+"Retour au menu": "Back to the menu",
+"Sauvegarde, puis écran titre": "Saves, then title screen",
+"Sauvegarder et quitter": "Save and quit",
+"Ferme le jeu": "Closes the game",
+"Retour à l'écran titre": "Back to the title screen",
+"Quitter maintenant arrête le combat. Tes Échos gardent leurs blessures.": "Leaving now stops the fight. Your Echoes keep their wounds.",
+"À deux, la Tour continue pendant ta pause.": "With a partner, the Tower goes on while you pause.",
+"Ta partie reprendra ici.": "Your game will pick up here.",
+"Sauvegarde...": "Saving..."
 }
 }

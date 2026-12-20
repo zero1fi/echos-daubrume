@@ -1,5 +1,5 @@
 /* Entrée du jeu : cartes avant le menu, puis écran titre. --lk = taille d'un pixel du logo, posée par entree.js */
-#entree { position: fixed; inset: 0; z-index: 60; background: #050b0f; cursor: pointer; transition: opacity .5s steps(6), visibility 0s .5s; }
+#entree { position: fixed; inset: 0; z-index: 60; background: #050b0f; cursor: var(--c-main); transition: opacity .5s steps(6), visibility 0s .5s; }
 #entree.fini { opacity: 0; visibility: hidden; pointer-events: none; }
 #entree canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #entree:not(.cartes) :is(.epas, .epts) { display: none; }
@@ -11,7 +11,7 @@
 .etxt .av { position: absolute; left: 0; right: 0; bottom: calc(21 * var(--ek) + 24px); } .etxt .ap { position: absolute; left: 0; right: 0; top: calc(21 * var(--ek) + 30px); }
 #entree { --ek: clamp(2px, round(down, min(100vw / 300, 100vh / 180), 1px), 12px); }
 .etxt.carnet p { font-size: 16px; line-height: 1.7; }
-#entree button { font: 16px/1.4 var(--f); color: var(--papier); background: #0d1f27; border: 2px solid #3f6b72; padding: 8px 16px; cursor: pointer; }
+#entree button { font: 16px/1.4 var(--f); color: var(--papier); background: #0d1f27; border: 2px solid #3f6b72; padding: 8px 16px; cursor: var(--c-main); }
 #entree button:is(:hover, :focus-visible) { color: #0d2723; background: var(--luciole); border-color: #dcfff7; outline: 0; }
 .ecalme { margin-top: 18px; } .ecalme[aria-pressed=true] { border-color: var(--luciole) !important; }
 .epas { position: absolute; right: 28px; bottom: 24px; } .epts { position: absolute; left: 50%; bottom: 40px; translate: -50% 0; display: flex; gap: 12px; } .epts i { width: 4px; height: 4px; background: #2a515a; } .epts i.on { background: var(--luciole); box-shadow: 0 0 0 4px #7fe7d222; }

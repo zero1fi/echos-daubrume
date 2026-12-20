@@ -401,7 +401,7 @@ function screenToTile(e) {
   return [Math.floor(((e.clientX - r.left) * dpr + cam.x) / (16 * Z)), Math.floor(((e.clientY - r.top) * dpr + cam.y) / (16 * Z))];
 }
 const isTarget = (x, y) => !!(npcAt(x, y) || dunAt(x, y) || map().signs?.[x + ',' + y] || map().doors[x + ',' + y]);
-cv.addEventListener('pointermove', e => { if (mode !== 'world' || !save?.team.length) return; hover = screenToTile(e); cv.style.cursor = isTarget(...hover) ? 'help' : 'pointer'; });
+cv.addEventListener('pointermove', e => { if (mode !== 'world' || !save?.team.length) return; hover = screenToTile(e); cv.style.cursor = isTarget(...hover) ? 'var(--c-voir)' : 'var(--c-fleche)'; });
 cv.addEventListener('pointerdown', e => {
   if (msg) return press('a');
   if (mode !== 'world' || lock || curMenu || !save?.team.length) return;

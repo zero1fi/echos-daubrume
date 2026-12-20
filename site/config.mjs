@@ -3,7 +3,7 @@ export default {
   adresse: 'https://zero1fi.github.io/echos-daubrume/', // adresse finale du site, avec le / de la fin (partage, référencement)
   jeu: 'https://echos-daubrume.onrender.com/',
   windows: { // mettre null pour retirer l'application du site
-    version: '0.9.0', mo: 16,
+    version: '0.9.1', mo: 16,
     url: 'https://github.com/zero1fi/echos-daubrume/releases/latest/download/Echos-d-Aubrume-setup.exe',
   },
   steam: null, // adresse de la page Steam le jour où elle existe : le bouton apparaît tout seul

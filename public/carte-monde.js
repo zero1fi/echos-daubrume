@@ -107,7 +107,7 @@ openBigMap = function () {
   c.onwheel = e => { e.preventDefault(); const d = e.deltaMode ? e.deltaY * 40 : e.deltaY; if (d * CM.acc < 0) CM.acc = 0; CM.acc += d; if (Math.abs(CM.acc) < 40) return; cmPas(CM.acc < 0 ? 1 : -1, ...pt(e)); CM.acc = 0; };
   let g = null;
   c.onpointerdown = e => { if (e.button) return; const [x, y] = pt(e); g = { x, y, dx: 0, dy: 0, b: 0 }; c.setPointerCapture(e.pointerId); e.stopPropagation(); };
-  c.onpointermove = e => { const [x, y] = pt(e); if (!g) { CM.sur = [x, y]; return; } if (!g.b) { if (Math.hypot(x - g.x, y - g.y) < 5 * CM.u) return; g.b = 1; CM.but = CM.anc = CM.sur = null; c.style.cursor = 'grabbing'; } CM.cx -= (x - g.x) / CM.z; CM.cy -= (y - g.y) / CM.z; g.x = x; g.y = y; cmBorne(); };
+  c.onpointermove = e => { const [x, y] = pt(e); if (!g) { CM.sur = [x, y]; return; } if (!g.b) { if (Math.hypot(x - g.x, y - g.y) < 5 * CM.u) return; g.b = 1; CM.but = CM.anc = CM.sur = null; c.style.cursor = 'var(--c-tient)'; } CM.cx -= (x - g.x) / CM.z; CM.cy -= (y - g.y) / CM.z; g.x = x; g.y = y; cmBorne(); };
   c.onpointerup = e => { const [x, y] = pt(e), h = g && !g.b && cmSous(x, y); g = null; c.style.cursor = ''; if (h?.gr) cmPas(1, x, y); }; c.onpointercancel = () => g = null; c.onpointerleave = () => CM.sur = null;
   c.ondblclick = e => { const [x, y] = pt(e); if (cmSous(x, y)?.gr) return; if (CM.zt >= CM.niv.at(-1)) cmZoom(CM.niv[0], x, y); else cmPas(1, x, y); };
   const f = t => {
@@ -248,7 +248,7 @@ function cmDessine(t) {
   cmLuciole(x, X, Y, u, t); if (Math.abs(X - X0) > 1 || Math.abs(Y - Y0) > 1) cmFleche(x, X, Y, Math.atan2(Y0 - Y, X0 - X), u, '#7fe7d2'); else { const d = DIRS[P.dir]; cmFleche(x, X, Y, Math.atan2(d[1], d[0]), v1, '#e9fff8'); }
   const pe = z < 14 * CM.u || Math.abs(X - X0) > 1 || Math.abs(Y - Y0) > 1 ? v1 : Math.max(u, Math.min(2 * u, Math.round(z / 16))); drawChar(x, cosMoi(), P.dir, 1, X - 8 * pe, Y - 22 * pe, pe);
   // bulle : le nom de ce qu'on survole, ou la liste d'un groupe
-  if (CM.sur) { const h = cmSous(...CM.sur), l = h && [].concat(h.n || []).filter(Boolean); c.style.cursor = h?.gr ? 'zoom-in' : ''; if (l?.length) { const w = Math.max(...l.map(n => x.measureText(n).width)) + 8 * u, hh = cmPolice() + 5 * u, a = Math.max(f, Math.min(W - w - f, h.X - w / 2)); let b = h.Y - h.r - hh * l.length - 2 * u; if (b < f) b = h.Y + h.r + 2 * u; b = Math.max(f, Math.min(H - f - hh * l.length, b)); l.forEach((n, i) => cmPlaque(x, a, b + i * (hh - v1), w, hh, n, v1, 1)); } }
+  if (CM.sur) { const h = cmSous(...CM.sur), l = h && [].concat(h.n || []).filter(Boolean); c.style.cursor = h?.gr ? 'var(--c-loupe)' : ''; if (l?.length) { const w = Math.max(...l.map(n => x.measureText(n).width)) + 8 * u, hh = cmPolice() + 5 * u, a = Math.max(f, Math.min(W - w - f, h.X - w / 2)); let b = h.Y - h.r - hh * l.length - 2 * u; if (b < f) b = h.Y + h.r + 2 * u; b = Math.max(f, Math.min(H - f - hh * l.length, b)); l.forEach((n, i) => cmPlaque(x, a, b + i * (hh - v1), w, hh, n, v1, 1)); } }
 }
 
 // ---------- la minicarte : le même plan en petit, fondu dans la brume, toi en flèche de luciole

@@ -1,7 +1,7 @@
 // Échos d'Aubrume : entrée du jeu. Cartes avant le menu (casque, avertissement, auteur, crédits), logo, écran titre, musique du titre.
 // Le décor est dans entree-scene.js. Les cartes ne passent qu'une fois, sauf réglage « Au lancement ».
 
-const VERSION = '0.9', VU_KEY = 'echos_accueil_vu2'; // changer la fin quand l'avertissement change : tout le monde le revoit une fois
+const VERSION = '0.9.1', VU_KEY = 'echos_accueil_vu2'; // changer la fin quand l'avertissement change : tout le monde le revoit une fois
 const attendsE = ms => new Promise(r => setTimeout(r, ms));
 const aGeste = () => navigator.userActivation?.hasBeenActive !== false; // avant le premier geste, le navigateur refuse le son
 
@@ -80,7 +80,7 @@ async function cartesEntree(revoir) { // clic ou touche : carte suivante. Échap
 }
 async function revoirEntree() { closeWin(); if (mode === 'title') tmStop(.3); await cartesEntree(true); $('#entree').className = 'fini'; ENT.on = false; if (mode === 'title') tmStart(); }
 // première fois seulement ; pendant ce temps les images se chargent derrière
-const ENTREE = (async () => { try { if (!localStorage.getItem(VU_KEY) || SET.accueil) { try { await document.fonts.load('16px "Echos Pixel"', 'Aé'); } catch {} await cartesEntree(); } } catch (e) { console.error(e); } })();
+const ENTREE = (async () => { try { const retour = sessionStorage.getItem('echos_retour'); sessionStorage.removeItem('echos_retour'); if (!localStorage.getItem(VU_KEY) || SET.accueil && !retour) { try { await document.fonts.load('16px "Echos Pixel"', 'Aé'); } catch {} await cartesEntree(); } } catch (e) { console.error(e); } })();
 
 // ---------- logo : Échos en papier crème, d'Aubrume en luciole, ombre dure. Les lettres se posent une par une
 const LOGO = { t0: 0, im: null, bord: [], px: [] };

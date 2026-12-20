@@ -897,7 +897,7 @@ DEFBINDS.w_map = 'c'; BINDNAMES.w_map = 'Grande carte'; SET.binds.w_map ||= 'c';
 const _openInfoM = openInfo;
 openInfo = function (w) { return w === 'map' ? openBigMap() : _openInfoM(w); };
 function openBigMap() {} // remplacée par carte-monde.js
-$('#mini canvas').style.cursor = 'zoom-in'; $('#mini canvas').title = 'Grande carte (C)';
+$('#mini canvas').style.cursor = 'var(--c-loupe)'; $('#mini canvas').title = 'Grande carte (C)';
 $('#mini canvas').addEventListener('click', () => { if (mode === 'world' && !lock) openBigMap(); });
 // panneau de droite repliable : on garde la minicarte, les boutons se rangent
 const _renderSideV = renderSide;
