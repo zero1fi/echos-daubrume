@@ -233,7 +233,7 @@ details[open] p { animation: monte .45s var(--net); }
 .pied ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0 24px; justify-content: flex-end; }
 .pied li a { display: inline-flex; align-items: center; min-height: 44px; color: var(--creme); text-decoration: none; }
 .pied li a:hover { color: var(--luciole); text-decoration: underline; }
-.pied .geant { font: 400 clamp(120px, 31vw, 560px)/.72 var(--px); color: #7fe7d20d; text-align: center; margin: 32px 0 -.12em; user-select: none; white-space: nowrap; }
+.pied .geant { font: 400 clamp(120px, 31vw, 560px)/.72 var(--px); color: #7fe7d20d; text-align: center; margin: 32px 0 -.12em; user-select: none; pointer-events: none; position: relative; z-index: 0; white-space: nowrap; }
 
 /* ---------- pages légales */
 .legal main { padding: 72px 0; }
