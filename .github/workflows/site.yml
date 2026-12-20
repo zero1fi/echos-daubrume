@@ -1,0 +1,31 @@
+# Met le site officiel (site/dist) sur GitHub Pages quand il change
+name: Site
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/site.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: site
+  cancel-in-progress: true
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node site/construire.mjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+      - id: pages
+        uses: actions/deploy-pages@v4

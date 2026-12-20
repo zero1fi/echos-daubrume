@@ -52,3 +52,12 @@ Voilier, barques, champignons et bocaux à lucioles de Sylvelueur, tasses et ass
 ## Dos d'Échos complétés
 
 Tuxemon n'a pas de vue de dos pour 13 espèces (famille Proto, Xéon, Xéon Prime, Bearloch, Foxko, Rocktot, Chrome Robo, Dark Robo) et leurs 6 variantes. Ces dos sont dérivés des faces d'origine par `tools/dos.py` et gardent leur licence et leurs auteurs, voir `public/CREDITS-Tuxemon.md`.
+
+## Site officiel
+
+`site/` : captures et vidéos du jeu, matières de `tools/ui.py`, Échos et habitants de Tuxemon (mêmes licences). La police du jeu n'est pas utilisée sur le site, elle apparaît seulement dans les captures.
+
+| Police | Auteur | Licence | Lien |
+|---|---|---|---|
+| Jersey 15 | The Soft Type Project Authors | SIL OFL 1.1 | https://github.com/scfried/soft-type-jersey |
+| Aleo | The Aleo Project Authors | SIL OFL 1.1 | https://github.com/AlessioLaiso/aleo |
