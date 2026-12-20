@@ -78,6 +78,7 @@ Note : `README.md` est dépassé, il parle encore d'une tour de 20 étages. Le j
 - Packs en ajout seulement, harmonisés au style existant, licences vérifiées et notées dans `CREDITS.md`.
 - Police PKMN RBYGSC : usage personnel seulement, à remplacer avant toute version commerciale/Steam.
 - Tout nouveau texte français a sa ligne anglaise dans `lang/en.json`, partie `t` (texte français exact, trous notés `${0}`, `${1}`). Un mot sans accent ni espace va dans `mots`, un message de serveur dans `srv`, un remplacement de code dans `corr`, une expression régulière qui lit un texte affiché dans `rx`. `node lancer.js langue` dit ce qui manque ; `LANGUE=en-US` lance les autres tests en anglais.
+- Tout dialogue ou texte narratif suit `DIALOGUES.md` : voix de chaque personnage, phrases interdites, faits à ne pas contredire. À lire avant d'écrire une réplique.
 - Glossaire anglais : Écho = Echo, Tour de Brume = Mist Tower, Halte = the Rest, Veilleur = Warden, PV/PM = HP/MP, étage = floor. Les noms inventés et le titre du jeu ne changent pas.
 
 ## Licences et assets, état connu

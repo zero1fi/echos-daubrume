@@ -4,44 +4,44 @@
 const WORLDS = [
   { n: 1, name: 'Lisière des Lucioles', from: 1, to: 10, cap: 3, dmg: .55, capture: 1, mobs: 5, chasers: 1,
     ai: { detect: 3, chase: 150, step: 10, think: 7, leash: 9, spot: 30 }, mech: [],
-    boss: { fl: 10, hp: 1.1, dmg: 1.3, intro: "Au bout de la lisière, quelque chose de lourd respire. Il frappe lentement, mais fort. Regarde-le prendre son élan.", phase: "Le gardien gronde et plante ses pattes dans le sol. Il ne reculera plus." },
-    reward: [['grande', 5, 'Grandes Lanternes']], frag: ["Sur l'autel du gardien, une page arrachée du carnet de ton père.", "« Dix étages. Braise a failli y rester. J'ai compris que la tour apprend de nous. Elle grandit avec ceux qui montent. »"] },
+    boss: { fl: 10, hp: 1.1, dmg: 1.3, intro: "Le gardien est couché devant le portail, gros comme une grange. Ses coups sont lents mais ils font très mal. Quand il lève les pattes, soigne-toi ou change d'Écho.", phase: "Le gardien gronde et plante ses pattes dans la terre. Il ne reculera plus, et il va frapper plus fort." },
+    reward: [['grande', 5, 'Grandes Lanternes']], frag: ["Une page du carnet de ton père est coincée sous l'autel. Elle est pliée en deux, avec une trace de pouce noire.", "« Dix étages. Braise boite, moi aussi, on fait la paire. J'ai cueilli une fleur pour Ysolde mais je me suis assis dessus. »"] },
   { n: 2, name: "Marais d'Aubrume", from: 11, to: 20, cap: 4, dmg: .36, capture: .9, mobs: 6, chasers: 1,
     ai: { detect: 4, chase: 180, step: 9.5, think: 6, leash: 10, spot: 30 }, mech: ['brouillard', 'poison', 'embuscade'], fog: 8,
-    boss: { fl: 20, hp: 2.33, dmg: 0.76, intro: "Le marais se tait d'un coup. Même les grenouilles ont peur de ce qui dort près du portail.", phase: "L'eau du marais se met à bouillir autour du gardien. Il devient prudent." },
-    reward: [['bottes', 1, 'Bottes de brume (+15 % de fuite, pour toujours)']], frag: ["Un bout de tissu bleu accroché à une racine. L'écharpe de ton père.", "Brodé dedans, d'une main maladroite : ton prénom. C'est toi qui l'avais cousu."] },
+    boss: { fl: 20, hp: 2.33, dmg: 0.76, intro: "Les grenouilles se sont arrêtées toutes en même temps. Une bosse de vase se soulève devant le portail, et elle a des yeux.", phase: "L'eau se met à bouillir autour du gardien. Il se tient plus loin, et il surveille chacun de tes gestes." },
+    reward: [['bottes', 1, 'Bottes de brume (+15 % de fuite, pour toujours)']], frag: ["Un mouchoir bleu est accroché à une racine. C'est celui de ton père, il se mouchait avec un bruit de trompette.", "Dans un coin, tu retrouves un « A » cousu de travers avec du fil vert. Tu avais six ans, et tu avais volé le fil dans la boîte d'Ysolde."] },
   { n: 3, name: 'Grottes de Cristal', from: 21, to: 30, cap: 4, dmg: .5, capture: .8, mobs: 7, chasers: 2,
     ai: { detect: 4, chase: 200, step: 9, think: 5, leash: 10, spot: 30 }, mech: ['obscurite', 'charge', 'protection'], light: 4.2,
-    boss: { fl: 30, hp: 1.95, dmg: 0.92, intro: "La grotte s'ouvre sur une salle immense. Au fond, des yeux plus grands que ta tête.", phase: "Les cristaux de la salle s'allument. Le gardien se couvre de pierre." },
-    reward: [['super', 5, 'Super Potions']], frag: ["Gravé dans un cristal, à hauteur d'homme : « A. est passé. 30. Je n'ai plus peur du noir. »", "Juste en dessous, une marque plus petite. Une patte d'Écho, appuyée dans la pierre encore molle."] },
+    boss: { fl: 30, hp: 1.95, dmg: 0.92, intro: "La grotte débouche sur une salle immense. Le gardien est debout au fond, la tête contre le plafond, et il t'a déjà vu.", phase: "Les cristaux s'allument d'un coup, et le gardien se couvre de pierre. Tes attaques vont moins passer, cherche son point faible." },
+    reward: [['super', 5, 'Super Potions']], frag: ["Quelqu'un a gravé un cristal à hauteur d'homme : « 30. J'ai chanté tout le long dans le noir. Séraphin m'a demandé d'arrêter. A. »", "Juste en dessous, deux autres mains ont signé. Un « B » énorme, et un « S » bien propre."] },
   { n: 4, name: 'Cité Suspendue', from: 31, to: 40, cap: 5, dmg: .34, capture: .7, mobs: 7, chasers: 1,
     ai: { detect: 5, chase: 220, step: 8.5, think: 4, leash: 11, spot: 30 }, mech: ['vent', 'tirs', 'renfort'],
-    boss: { fl: 40, hp: 1.53, dmg: 0.71, intro: "Le vent tombe. Sur le dernier pont, quelque chose t'attend, immobile.", phase: "Le vent revient d'un coup. Le gardien se protège derrière ses ailes." },
-    reward: [['plume', 3, "Plumes d'aube"], ['super', 3, 'Super Potions']], frag: ["Une lanterne pend au bout d'un pont. Celle de ton père, cabossée.", "Dedans, un papier : « Je l'ai vue, en haut. La brume a un cœur. Il bat comme le mien. »"] },
+    boss: { fl: 40, hp: 1.53, dmg: 0.71, intro: "Le gardien est perché au milieu du dernier pont, les ailes repliées. Il n'y a pas d'autre passage.", phase: "Une rafale manque de te faire tomber. Le gardien se protège derrière ses ailes et te laisse venir." },
+    reward: [['plume', 3, "Plumes d'aube"], ['super', 3, 'Super Potions']], frag: ["Une boîte en fer est attachée à la rambarde du pont, avec le nœud que ton père faisait à tes lacets.", "Tu déplies le papier qui est dedans : « Je laisse ici ce qui pèse trop lourd. La lanterne fendue, la poêle, la lettre pour Armand. Je garde le doudou. »"] },
   { n: 5, name: 'Cœur de la Tour', from: 41, to: 50, cap: 5, dmg: .24, capture: .6, mobs: 8, chasers: 1,
     ai: { detect: 5, chase: 240, step: 8.5, think: 4, leash: 11, spot: 30 }, mech: ['brume', 'corrompus', 'feinte', 'charge', 'tirs'],
-    boss: { fl: 50, hp: 0.63, dmg: 0.29, intro: "Tout est silencieux. Une voix que tu connais murmure ton prénom.", phase: "La brume se déchire. Une voix, derrière : « C'est toi ? Tu as grandi... »" },
+    boss: { fl: 50, hp: 0.63, dmg: 0.29, intro: "Quelqu'un t'appelle par ton prénom, derrière la brume. Il l'appelle comme on appelle un enfant pour le dîner.", phase: "La brume s'ouvre, et la même voix dit : « Viens, mon grand, c'est fini. Tu peux poser ton sac. »" },
     reward: [], frag: [] },
   // après la fausse fin : la tour continue
   { n: 6, name: 'Tour Renversée', from: 51, to: 60, cap: 5, dmg: .26, capture: .65, mobs: 7, chasers: 1,
     ai: { detect: 5, chase: 220, step: 8.5, think: 4, leash: 11, spot: 30 }, mech: ['gravite', 'fausses', 'copie', 'miroir'],
-    boss: { fl: 60, hp: 1.42, dmg: 0.55, intro: "Une porte immense, gravée à la main. Tu reconnais les entailles : ton père taillait le bois comme ça.", phase: "Les gravures de la porte s'allument une à une. Le gardien recule, comme s'il avait peur de les abîmer." },
-    reward: [['super', 4, 'Super Potions']], frag: ["Sur le seuil, une entaille fraîche : « 60. Je n'ai pas trouvé la fin. J'ai trouvé un miroir. »", "« Ce qu'on a vaincu en bas, c'était moi. Ce que j'avais peur de devenir. »"] },
+    boss: { fl: 60, hp: 1.42, dmg: 0.55, intro: "La porte est couverte d'entailles au couteau. Tu reconnais la main de ton père, il taillait toujours de gauche à droite. Le gardien est assis devant.", phase: "Le gardien heurte la porte, puis il recule et il la regarde, comme un chien qui a cassé un vase. Il fait plus attention, et il vise mieux." },
+    reward: [['super', 4, 'Super Potions']], frag: ["Il a écrit tout un paragraphe sur le montant de la porte : « 60. J'ai recompté mes étages, j'en trouve soixante et j'ai l'impression d'en avoir monté dix. »", "« Au cinquantième, il y avait une fête. Le petit courait vers moi. Il avait encore six ans, c'est comme ça que j'ai compris. »"] },
   { n: 7, name: 'Mers de Mémoire', from: 61, to: 70, cap: 5, dmg: .26, capture: .6, mobs: 7, chasers: 1,
     ai: { detect: 5, chase: 220, step: 8.5, think: 4, leash: 11, spot: 30 }, mech: ['courant', 'marees', 'bulles', 'embuscade'],
-    boss: { fl: 70, hp: 1.16, dmg: 0.55, intro: "Une sphère d'eau flotte au-dessus du portail. Dedans, des souvenirs tournent comme des poissons.", phase: "La sphère se fend. Pendant une seconde, tu entends rire un enfant. Toi." },
-    reward: [['plume', 3, "Plumes d'aube"]], frag: ["La marée rend une boîte en fer. Dedans, des dessins d'enfant. Les tiens.", "Au dos du dernier, son écriture : « Je les relis quand j'ai froid. »"] },
+    boss: { fl: 70, hp: 1.16, dmg: 0.55, intro: "Une grosse boule d'eau flotte devant le portail, et le gardien nage dedans. Il y a aussi une chaussure d'enfant et une cuillère.", phase: "La boule d'eau se fend et t'éclabousse. Pendant une seconde, tu entends rire un enfant, et tu reconnais ton propre rire." },
+    reward: [['plume', 3, "Plumes d'aube"]], frag: ["Une boîte à biscuits s'est échouée sur la plage. Elle est pleine de dessins d'enfant, et ce sont les tiens.", "Il a pris des notes au dos du dernier dessin : « Demander au petit si c'est un cheval ou la maison. »"] },
   { n: 8, name: 'Terres des Éléments Brisés', from: 71, to: 80, cap: 5, dmg: .25, capture: .55, mobs: 8, chasers: 2,
     ai: { detect: 5, chase: 230, step: 8.5, think: 4, leash: 11, spot: 30 }, mech: ['elements', 'charge', 'tirs'],
-    boss: { fl: 80, hp: 0.63, dmg: 0.6, intro: "Le sol brûle, gèle et crépite en même temps. Au centre, une forme change de couleur à chaque souffle.", phase: "Le Titan se fige, puis change d'élément. Regarde sa couleur avant de choisir ton Écho." },
-    reward: [['super', 4, 'Super Potions']], frag: ["Quatre pierres posées en carré : une chaude, une froide, une humide, une qui picote.", "Au milieu, gravé : « Ysolde avait raison. La brume n'est pas une maladie. C'est un deuil qui ne finit pas. »"] },
+    boss: { fl: 80, hp: 0.63, dmg: 0.6, intro: "Le Titan change de couleur à chaque pas. Rouge, il brûle. Bleu, il gèle. Garde deux Échos de types différents en bonne santé.", phase: "Le Titan s'arrête et change d'élément. Regarde sa couleur avant de choisir ton Écho." },
+    reward: [['super', 4, 'Super Potions']], frag: ["Quelqu'un a installé un petit fourneau avec quatre pierres. La première est encore chaude, il s'en servait pour sa soupe.", "Il a gratté quelques mots au fond de la marmite : « Pas assez de sel. Ysolde avait raison pour le sel. Elle avait raison pour le reste aussi. »"] },
   { n: 9, name: 'Cité des Veilleurs', from: 81, to: 90, cap: 5, dmg: .24, capture: .55, mobs: 8, chasers: 2,
     ai: { detect: 5, chase: 240, step: 8.5, think: 4, leash: 11, spot: 30 }, mech: ['alarme', 'duo', 'charge'],
-    boss: { fl: 90, hp: 0.68, dmg: 3.47, intro: "Des sièges vides en cercle. Ils te regardent tous, même vides. Le Conseil va juger.", phase: "Les sièges se mettent à parler ensemble : « Il est monté pour elle. Et toi, pour qui montes-tu ? »" },
-    reward: [['plume', 3, "Plumes d'aube"], ['super', 3, 'Super Potions']], frag: ["Dans les archives du Conseil, un registre. Dernière ligne : « Aldric, de Cendrebourg. Entré dans la Source. »", "Juste en dessous, une ligne plus ancienne, d'une autre main : « Ysolde, de Cendrebourg. Revenue. »"] },
+    boss: { fl: 90, hp: 0.68, dmg: 3.47, intro: "Treize fauteuils vides sont rangés en cercle, et le gardien est assis sur le plus grand. Il te fait signe d'avancer.", phase: "Une voix polie sort du plus grand fauteuil : « Il est monté chercher la paix pour sa femme. Et vous, qui êtes-vous venu chercher ? »" },
+    reward: [['plume', 3, "Plumes d'aube"], ['super', 3, 'Super Potions']], frag: ["Tu feuillettes le registre du Conseil. Sur la dernière page, quelqu'un a noté : « Aldric, de Cendrebourg. Entré dans la Source. N'a pas repris son manteau. »", "Vingt pages plus tôt, tu tombes sur une autre ligne : « Ysolde, de Cendrebourg. Repartie seule. »"] },
   { n: 10, name: 'Origine de la Brume', from: 91, to: 100, cap: 5, dmg: .22, capture: .7, mobs: 6, chasers: 1,
     ai: { detect: 4, chase: 200, step: 9, think: 5, leash: 10, spot: 30 }, mech: ['charge', 'tirs', 'courant', 'embuscade', 'doux'],
-    boss: { fl: 100, hp: 0.63, dmg: 0.34, intro: "Aubrume. Le sommet véritable. La brume ne t'attaque pas : elle t'attend.", phase: "Brumâtre baisse la tête. Sa colère tombe comme une pluie. Il reste la tristesse." },
+    boss: { fl: 100, hp: 0.63, dmg: 0.34, intro: "Il n'y a plus d'escalier. Brumâtre est assise au milieu du sommet, dans l'herbe, et elle te fait de la place à côté d'elle.", phase: "Brumâtre baisse la tête. Elle frappe encore, mais elle regarde ailleurs, comme quelqu'un qui n'en a plus envie." },
     reward: [], frag: [] },
 ];
 // rythme dans chaque monde : X1-X3 calme, X4-X7 normal, X8-X9 tendu, X0 gardien
@@ -167,18 +167,18 @@ const deuilK = fl => { const D = TOWER.deuil; if (fl < D.from) return 0; return 
   }
   THEMES.length = TOWER.floors + 1;
   // intros des étages (anciennes gardées par nom)
-  Object.assign(THEMES[25], { intro: "Des couloirs de fer, tous pareils. Le portail est quelque part au bout. Les coffres dorment dans les culs-de-sac." });
-  Object.assign(THEMES[51], { intro: "Le ciel est en dessous. Les marches montent et descendent en même temps. Tu n'as plus l'impression de grimper." });
-  Object.assign(THEMES[54], { intro: "Des livres jusqu'au plafond. Sur chaque dos, un nom. Tu cherches le tien sans le vouloir." });
-  Object.assign(THEMES[56], { intro: "Des miroirs. Dans l'un d'eux, tu es resté au village. Dans un autre, tu n'es jamais né." });
-  Object.assign(THEMES[57], { intro: "Des dizaines de portes. Une seule mène plus haut. Les fausses brillent un peu trop." });
-  Object.assign(THEMES[63], { intro: "Des quais vides. Des bateaux sans personne. Les lanternes restent allumées, au cas où." });
-  Object.assign(THEMES[78], { intro: "Neige à gauche, été à droite. La brume coupe les saisons comme un couteau." });
-  Object.assign(THEMES[84], { intro: "Des lits blancs. Des Échos endormis dedans. Ils ne se réveillent pas quand tu passes." });
-  Object.assign(THEMES[87], { intro: "C'est ta maison. Exactement ta maison. Mais il n'y a personne, et la soupe est froide." });
-  Object.assign(THEMES[94], { intro: "Ça sent le pain et les fleurs. Une voix douce fredonne quelque part. Celle d'Ysolde, plus jeune." });
-  Object.assign(THEMES[97], { intro: "Un chemin de sable mène tout droit au village. Tu pourrais rentrer. Juste rentrer." });
-  Object.assign(THEMES[99], { intro: "Un couloir blanc. Pas un bruit. Une seule luciole avance devant toi." });
+  Object.assign(THEMES[25], { intro: "Tous les couloirs de fer se ressemblent. Le portail est à l'autre bout, et les coffres sont dans les culs-de-sac." });
+  Object.assign(THEMES[51], { intro: "Le ciel est sous tes pieds et les marches partent à l'envers. Tu montes, et ton écharpe pend vers le haut." });
+  Object.assign(THEMES[54], { intro: "Il y a des livres jusqu'au plafond, avec un nom sur chacun. Tu te surprends à chercher le tien." });
+  Object.assign(THEMES[56], { intro: "Les murs sont couverts de miroirs. Dans l'un d'eux, tu as une canne à pêche et un gros ventre. Dans un autre, il n'y a personne." });
+  Object.assign(THEMES[57], { intro: "Il y a des dizaines de portes, et une seule mène plus haut. Les fausses brillent un peu trop." });
+  Object.assign(THEMES[63], { intro: "Les bateaux sont attachés au quai et il n'y a personne dedans. On a quand même laissé les lanternes allumées." });
+  Object.assign(THEMES[78], { intro: "Il neige à gauche et c'est l'été à droite. Tu as une joue gelée et l'autre qui transpire." });
+  Object.assign(THEMES[84], { intro: "Des Échos dorment dans des lits blancs, bien bordés. Aucun ne se réveille quand tu passes." });
+  Object.assign(THEMES[87], { intro: "C'est ta maison, avec la marque de brûlure sur la table. Il n'y a personne, et la soupe est froide." });
+  Object.assign(THEMES[94], { intro: "Ça sent le pain et les fleurs. Quelqu'un fredonne derrière les rosiers, et on dirait Ysolde, en plus jeune." });
+  Object.assign(THEMES[97], { intro: "Un chemin de sable descend jusqu'au village. Tu reconnais ta porte, en bas, et il y a de la lumière." });
+  Object.assign(THEMES[99], { intro: "Le couloir est tout blanc. Une luciole vole devant toi et t'attend à chaque porte." });
   // étages spéciaux replacés sur les bons noms
   Object.assign(CFG.special, { maze: 25, paradis: 34, horreur: 35, ville: 30 });
   Object.assign(CFG, { floors: TOWER.floors, checkpoints: [10, 20, 30, 40, 50, 60, 70, 80, 90], haltes: [5, 15, 25, 35, 45, 55, 65, 75, 85, 95], size: TOWER.size, lvl: TOWER.lvl });
@@ -210,11 +210,11 @@ const deuilK = fl => { const D = TOWER.deuil; if (fl < D.from) return 0; return 
   const mv = (a, b) => { if (TRACES[a]) { TRACES[b] = TRACES[a]; delete TRACES[a]; } };
   mv(21, 12); mv(28, 23); mv(47, 18);
   Object.assign(TRACES, {
-    55: [null, ["Coincée entre deux engrenages, une lettre. Le papier n'a pas vieilli.", "« Le temps ne passe pas ici. Je ne sais pas depuis combien de jours je marche. Je compte tes anniversaires sur mes doigts. »"]],
-    65: [null, ["La marée dépose une bouteille. Dedans, une page pliée en bateau.", "« Ta mère m'a appris à plier les bateaux. Je les mets à l'eau un par un. Peut-être qu'un jour l'un d'eux arrivera jusqu'à toi. »"]],
-    75: [null, ["Sur une pierre tiède, écrit au charbon :", "« Je n'ai plus peur. J'ai juste froid, et tu me manques. Ça, ça ne gèle pas. »"]],
-    85: [null, ["Sur un pupitre, un cahier d'écolier. La dernière page est de lui.", "« Ici, ils apprenaient aux enfants à porter les lanternes. Je t'ai appris de travers. Pardon. Tu as appris quand même. »"]],
-    95: [null, ["Une lanterne posée au milieu du chemin, allumée. Dessous, la dernière lettre.", "« Si tu lis ça, tu es plus fort que moi. Ne me sauve pas. Libère-les tous. Je t'aime. Papa. »"]],
+    55: [null, ["Une lettre est coincée entre deux engrenages. Tu tires doucement pour ne pas la déchirer.", "« Les horloges sont toutes arrêtées, alors je compte avec mes repas. Ce soir, c'était des racines. Je crois que tu as dix ans. Ou onze. Pardon, j'ai dû sauter des repas. »"]],
+    65: [null, ["Une bouteille roule au bord de l'eau. Il y a une page dedans, pliée en bateau.", "« Ta mère plie les bateaux mieux que moi, les miens coulent. J'en ai mis quarante à l'eau. Si tu lis celui-ci, dis-lui qu'il y en a un qui a flotté. »"]],
+    75: [null, ["Une grande pierre est couverte de charbon. Il a écrit, effacé avec sa manche, et recommencé.", "« J'ai froid aux mains, alors je fais court. J'ai retrouvé un bonbon au miel au fond de ma poche. Je t'en garde la moitié. »"]],
+    85: [null, ["Un cahier d'écolier est resté ouvert sur un pupitre. La dernière page est de la main de ton père.", "« Les enfants d'ici apprenaient à porter la lanterne le bras tendu. Moi je t'ai montré le bras plié, c'est pour ça qu'elle te tapait dans le genou. Je suis désolé pour ton genou. »"]],
+    95: [null, ["Une lanterne allumée est posée au milieu du chemin. Il y a une feuille pliée dessous.", "« J'ai commencé cette lettre onze fois. Je voulais t'expliquer, et à chaque fois je te raconte ma journée. Il fait beau ici. Tu devrais voir les lucioles, j'en suis à deux cent douze. J'en ai sauté une. Papa. »"]],
   });
 })();
 const phaseOf = fl => { const r = fl % 10; return r === 0 ? 'gardien' : r <= 3 ? 'calme' : r <= 7 ? 'normal' : 'tendu'; };
@@ -483,7 +483,7 @@ victory = async fl => {
     store();
   });
 };
-const YPAL = { 10: "Ysolde : Le gardien de la lisière ? Tu l'as battu ? ...Ton père avait mis trois semaines.", 20: "Ysolde : Tu sens le marais. Assieds-toi, je fais du thé. Et raconte, pour une fois.", 30: "Ysolde : Nocturne... J'y suis allée, jeune. Le barman fait toujours ce chocolat ?", 40: "Ysolde : Quarante. Plus personne au village ne t'appelle « le petit ». Tu as remarqué ?" };
+const YPAL = { 10: "Ysolde : Tu as battu le gardien du dixième ? Ton père y avait passé trois semaines. Il avait un œil au beurre noir et il voulait que j'invite les voisins.", 20: "Ysolde : Enlève ces bottes avant d'entrer, tu sens la vase. Je fais du thé. Tu me raconteras, et tu n'es pas obligé de me raconter que les bons moments.", 30: "Ysolde : Tu es passé à Nocturne ? J'y ai travaillé un hiver, au café. Je cassais deux tasses par jour, et Ozan ne disait rien, il comptait.", 40: "Ysolde : J'ai dû rallonger ta veste de trois doigts. Je l'ai mise sur la chaise. Armand m'a demandé des nouvelles du petit, et je ne savais plus de qui il parlait." };
 const ys = NPCS.bourg.find(n => n.id === 'ysolde'), _ysTalk = ys.talk;
 ys.talk = async () => {
   const p = save.story?.ypal;

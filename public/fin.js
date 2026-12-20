@@ -44,21 +44,21 @@ let fakeEnding = async () => {};
 
 // ---------- VRAI FINAL, ÉTAGE 100
 const ENDINGS = {
-  detruire: ['Détruire la brume', 'Plus de brume. Plus de souvenirs non plus.'],
-  liberer: ['Libérer les souvenirs', 'Rendre à chacun ce que la brume gardait.'],
-  gardien: ['Devenir le gardien', 'Rester ici, et veiller à sa place.'],
+  detruire: ['Détruire la brume', 'La brume disparaît pour de bon. Ceux qui sont dedans aussi.'],
+  liberer: ['Libérer les souvenirs', 'Laisser partir tous ceux que la brume retient, ton père aussi.'],
+  gardien: ['Devenir le gardien', 'Prendre la place de Brumâtre et t\'occuper d\'eux.'],
 };
 async function trueEnding() {
   const st = STY();
   cine(true); sfx('shiney.ogg', .5);
-  await say('Brumâtre ne se bat plus. Elle se pose devant toi, toute petite.');
-  await say("Brumâtre : Je garde ceux qu'on a perdus. Ton père est ici. Ta mère l'a laissé ici, un jour, pour pouvoir rentrer.");
-  await say('Brumâtre : Que veux-tu que je devienne ?');
+  await say('Brumâtre arrête de se battre. Elle vient s\'asseoir devant toi. De près, elle n\'est pas plus grande que Lou.');
+  await say("Brumâtre : Ton père est ici, avec les autres. Il m'a demandé si la porte restait ouverte. Ta mère est venue avant lui, il y a longtemps. Elle cherchait son frère, et elle est repartie sans lui.");
+  await say('Brumâtre : Je ne sais plus très bien comment on s\'arrête. Dis-moi ce que je dois faire.');
   let c = null; while (!c) c = await menu(Object.entries(ENDINGS).map(([k, [l, d]]) => ({ html: `<span>${l}<small>${d}</small></span>`, value: k, cls: 'center' })), { cols: 1, title: 'Le choix' });
   st.ending = c; cine(false);
-  if (c === 'liberer') { await say("La brume s'ouvre comme un rideau. Des milliers de lucioles s'envolent, chacune vers quelqu'un."); }
-  else if (c === 'detruire') await say("Tu lèves ta lanterne. La brume brûle, en silence. Il ne reste rien. Même pas un nom.");
-  else await say("Tu t'assieds à la place de Brumâtre. Elle te sourit, et part enfin.");
+  if (c === 'liberer') { await say("Brumâtre ouvre les mains. Les lucioles sortent par milliers et descendent vers les maisons, en bas. L'une d'elles fait deux fois le tour de ta tête avant de partir."); }
+  else if (c === 'detruire') await say("Tu lèves ta lanterne, et la brume prend feu comme du papier. Quand c'est fini, tu cherches le prénom de ton père, et il te faut un moment pour le retrouver.");
+  else await say("Tu t'assieds à la place de Brumâtre. Elle te montre comment on remplit les lanternes, puis elle enfile un manteau et prend l'escalier.");
   await victory(100);
   const me = actor(save.name || 'Toi', save.skin || 'childactor', 13, 10, 'up'), ys = actor('Ysolde', qSkin('sage'), 12, 9, 'down');
   const cast = [me, ys]; let pere = null;
@@ -67,11 +67,11 @@ async function trueEnding() {
     CS.mons = save.team.slice(0, 3).map((m, i) => ({ sp: m.id, x: 12 + i, y: 11, fx: 12 + i, fy: 11, t: 0, face: 'left', nolabel: true }));
     if (c === 'liberer') {
       FXL.festFlies = 40; await walk(pere, [[13, 8]], .5); emote(pere, 'heart', 3000);
-      await say(`Aldric : Te voilà. Tu as grandi. ...Je l'avais dit, que je redescendrais.`);
-      await say("Aldric : Je ne peux pas rester. Je suis un souvenir. Mais un souvenir heureux, maintenant.");
-      await say('Ysolde : ...Va. On t\'a assez retenu.'); await walk(pere, [[13, 5]], .4); pere.hide = 1;
-    } else if (c === 'detruire') { CS.tint = ['#fff6e0', .1]; await say("Ysolde : Le ciel est clair. C'est beau. ...Pourquoi j'ai l'impression d'avoir oublié quelqu'un ?"); }
-    else { CS.tint = ['#2a1850', .35]; CS.glow = { x: 13, y: 2, t0: performance.now() }; await say("Ysolde : Une lanterne brille en haut de la tour, chaque nuit. Je lui fais signe. Elle répond."); }
+      await say(`Aldric : J'avais dit demain. Je suis en retard, hein ? ...Regarde-toi. Tu es plus grand que moi.`);
+      await say("Aldric : Je ne peux pas rester, mon grand. Mais je te devais quelque chose. Onze, douze. Voilà. Maintenant tu peux dormir.");
+      await say('Ysolde : Vas-y, Aldric. On a mangé sans toi ce soir, et ça s\'est bien passé.'); await walk(pere, [[13, 5]], .4); pere.hide = 1;
+    } else if (c === 'detruire') { CS.tint = ['#fff6e0', .1]; await say("Ysolde : On voit jusqu'à la mer, ce soir. J'ai mis trois assiettes, et je ne sais pas pourquoi. On n'est que deux, non ?"); }
+    else { CS.tint = ['#2a1850', .35]; CS.glow = { x: 13, y: 2, t0: performance.now() }; await say("Ysolde : Il y a une lanterne en haut de la tour, tous les soirs. Je lui fais signe avec la mienne, trois fois. Et elle me répond trois fois."); }
     for (const m of CS.mons) emote(m, c === 'detruire' ? 'dots' : 'heart', 2000);
     const cr = credits([...CREDITS, '', 'Fin : ' + ENDINGS[c][0]]); music('maison'); await sleep(14000); cr.remove();
     await bigTitle('Fin', 2600);
@@ -89,9 +89,9 @@ mobFight = async o => {
     if (c === 'c') {
       o.comforted = 1; emote(o, 'heart', 1800); hop(o);
       for (const m of save.team) if (m.hp > 0) m.hp = Math.min(stat(m, 'hp'), m.hp + Math.ceil(stat(m, 'hp') * TOWER.comfort.heal));
-      await say(`Tu t'assieds à côté de ${SP[o.sp].name}. Il arrête de trembler. Tes Échos se sentent un peu mieux.`);
+      await say(`Tu t'assieds à côté de ${SP[o.sp].name} et tu attends avec lui. Il finit par se moucher dans ta manche. Tes Échos se sentent un peu mieux.`);
       const j = await menu([{ label: "L'inviter à venir", value: 1, cls: 'c-grn center' }, { label: 'Le laisser en paix', value: 0, cls: 'center' }], { cols: 2 });
-      if (!j) { const i = DG.mobs.indexOf(o); if (i >= 0) DG.mobs.splice(i, 1); save.dun.gone.push(o.id); return say(`${SP[o.sp].name} s'éloigne doucement dans la brume. Il se retourne une fois.`); }
+      if (!j) { const i = DG.mobs.indexOf(o); if (i >= 0) DG.mobs.splice(i, 1); save.dun.gone.push(o.id); return say(`${SP[o.sp].name} repart dans la brume. Il se retourne une fois pour voir si tu es toujours là.`); }
     }
   }
   const boss = o.boss, fl = DG?.fl;
@@ -124,7 +124,7 @@ const _catchF = catchChance;
 catchChance = (f, mult) => clamp(_catchF(f, mult) * (B?.catchBoost || 1), CFG.capture.min, CFG.capture.max);
 const _sayF = say;
 say = async (text, auto) => {
-  if (B?.foe?.sad) { if (/s'est échappé tout de suite|Raté/.test(text)) text += " Il se débat, pas par colère : il a peur."; else if (/est capturé/.test(text)) text += ' Il tremble encore, puis se blottit contre toi. Merci.'; }
+  if (B?.foe?.sad) { if (/s'est échappé tout de suite|Raté/.test(text)) text += " Il est trop effrayé pour rester dedans."; else if (/est capturé/.test(text)) text += ' Il tremble encore un peu, puis il se couche contre toi.'; }
   return _sayF(text, auto);
 };
 // Réconforter : un usage par rencontre, dans la tour après la fausse fin
@@ -144,7 +144,7 @@ runTurn = async act => {
   if (act.kind === 'comfort') {
     B.comfortUsed = 1; B.comforted = 1; if (DG) DG.morale = 1;
     const f = B.foe;
-    if (f.sad) { B.calm = Math.max(B.calm || 0, 3); B.catchBoost = TOWER.comfort.catch; await say(`Tu parles doucement à ${nm(f)}. Il arrête de pleurer et te regarde.`); }
+    if (f.sad) { B.calm = Math.max(B.calm || 0, 3); B.catchBoost = TOWER.comfort.catch; await say(`Tu parles à ${nm(f)} tout bas. Il arrête de pleurer et il t'écoute.`); }
     else if (f.grief || B.boss) { B.st.foe.atk = Math.max(-6, B.st.foe.atk - 1); B.catchBoost = 1.5; B.soothe = 1; await say(`Tu tends la main vers ${nm(f)}. Sa colère faiblit un peu.`); }
     else await say(`Tu poses la main sur ${nm(B.me)}. Il se redresse.`);
     B.me.hp = Math.min(stat(B.me, 'hp'), B.me.hp + Math.ceil(stat(B.me, 'hp') * TOWER.comfort.heal)); emote(P, 'heart', 1000);
@@ -153,7 +153,7 @@ runTurn = async act => {
   // tristesse : au premier tour, un Écho peut hésiter. L'adversaire hésite aussi, aucun coup gratuit.
   if (k && act.kind === 'move' && !B.refTried && !B.boss && !B.comforted && !DG?.morale) {
     B.refTried = 1; B.disT = (B.turns || 0) + 1;
-    if (Math.random() < TOWER.deuil.refuse * k) { await say(`${nm(B.me)} baisse la tête et regarde vers la tour. Il n'attaque pas ce tour-ci.`, 1300); await say(`En face, ${nm(B.foe)} hésite aussi. Personne ne frappe.`, 1100); return; }
+    if (Math.random() < TOWER.deuil.refuse * k) { await say(`${nm(B.me)} se tourne vers la tour et n'écoute pas. Il n'attaque pas ce tour-ci.`, 1300); await say(`En face, ${nm(B.foe)} hésite aussi. Personne ne frappe.`, 1100); return; }
   }
   // monde 9 : les Veilleurs se battent en duo, annoncé dès le premier tour
   if (B.floor && B.wild && !B.boss && B.duo === undefined && worldOf(B.floor).mech.includes('duo')) B.duo = Math.random() < .35 ? 1 : 0; // un seul tirage par combat
@@ -173,7 +173,7 @@ runTurn = async act => {
   }
   // final : apaisement si on a réconforté pendant la tristesse et protégé ses Échos
   if (B.boss && B.floor === TOWER.floors && B.phase2 && B.soothe && save.team.every(m => m.hp > 0) && B.foe.hp < stat(B.foe, 'hp') * .35) {
-    STY().apaise = 1; await say('Brumâtre ferme les yeux. Elle ne veut plus se battre.', 1600); B.foe.hp = 0; B.dh.foe = 0; return 'win';
+    STY().apaise = 1; await say('Brumâtre ferme les yeux et laisse tomber ses bras.', 1600); B.foe.hp = 0; B.dh.foe = 0; return 'win';
   }
   return r;
 };
@@ -210,7 +210,7 @@ const _openChestF = openChest;
 openChest = async ch => {
   if (!ch.mirror) return _openChestF(ch);
   DG.chests.splice(DG.chests.indexOf(ch), 1); save.dun.gone.push(ch.id); sfx('crumble.ogg', .4); flash = tick;
-  return say("Ta main traverse le coffre. Ce n'était qu'un reflet dans un miroir. Il se brise sans bruit.");
+  return say("Ta main passe à travers le coffre. C'était un reflet, et le vrai miroir était derrière toi.");
 };
 
 // ---------- mécaniques des mondes 6 à 10 (tick et dessin)
@@ -233,7 +233,7 @@ function finTick() {
   if (th.snd === 'bells' && tick % 700 === 200) { tone(196, 1.4, 'sine', .04); setTimeout(() => tone(147, 1.6, 'sine', .03), 500); }
   if (lock) return;
   // fausses portes
-  for (const p of DG.fakes || []) if (!P.moving && P.x === p[0] && P.y === p[1]) { DG.fakes.splice(DG.fakes.indexOf(p), 1); save.dun.gone.push('fk' + p); sfx('crumble.ogg', .4); flash = tick; script(() => say('Le portail se fend comme du verre. Une fausse porte. La vraie brille sans trembler.')); return; }
+  for (const p of DG.fakes || []) if (!P.moving && P.x === p[0] && P.y === p[1]) { DG.fakes.splice(DG.fakes.indexOf(p), 1); save.dun.gone.push('fk' + p); sfx('crumble.ogg', .4); flash = tick; script(() => say('Ce portail était faux, il se casse comme une vitre. Cherche celui dont la lumière ne tremble pas.')); return; }
   // marées
   if (DG.tidal?.size) {
     if (tick >= DG.nextTide - TOWER.tide.warn && !DG.tideWarn) { DG.tideWarn = 1; caption(DG.tideUp ? 'La marée descend...' : 'La marée monte ! Les passages humides vont se fermer.', 1600); }
@@ -305,21 +305,21 @@ music = n => { _musicF(n); const d = deuilNow(); if (AUD.cur && d > .2) { AUD.cu
 
 // ---------- village : PNJ qui remarquent ton état, et la fin choisie
 const SADL = {
-  vieux: ["Vieil Armand : Tu as la tête de ton père, le soir où il est revenu du trentième. Il ne parlait plus.", "Vieil Armand : La fête ? Je ne m'en souviens pas. On a fait une fête ?"],
-  enfant: ["Lou : Pourquoi tout le monde chuchote ?", "Lou : J'ai rêvé que tu ne revenais pas. Tu reviens, hein ?"],
-  mira: ["Mira : La tour s'est rallumée. Violette. Personne ne veut regarder."],
+  vieux: ["Vieil Armand : Ton père est revenu du trentième avec cette tête-là. Il s'est assis à côté de moi et il a pêché sans appât jusqu'au soir. La place est libre, si tu veux.", "Vieil Armand : Une fête ? Quelle fête ? Je me suis couché à huit heures, moi, j'avais mal aux genoux."],
+  enfant: ["Lou : Ysolde m'a dit de pas te poser de questions. Alors j'en pose pas. Mais si tu veux m'en poser une, t'as le droit.", "Lou : J'ai rêvé que t'étais pas rentré. Du coup je suis venue vérifier. C'est bon, je peux aller jouer."],
+  mira: ["Mira : Le portail s'est rallumé cette nuit, en violet et à l'envers. J'ai mis une colonne de plus dans mon cahier, pour les étages après cinquante."],
 };
 const ENDL = {
-  detruire: { vieux: ['Vieil Armand : Le ciel est si clair. On dirait qu\'il manque quelque chose. Je ne sais plus quoi.'], enfant: ['Lou : Il n\'y a plus d\'Échos dans les herbes. C\'est calme. Trop calme.'], mira: ['Mira : La tour s\'est éteinte. Juste une tour, maintenant.'] },
-  liberer: { vieux: ["Vieil Armand : J'ai revu ma femme, cette nuit. Une luciole. Elle m'a souri. Merci, petit."], enfant: ['Lou : Les lucioles sont revenues ! Il y en a une qui me suit partout !'], mira: ['Mira : La tour est douce, maintenant. On y monte pour se souvenir.'] },
-  gardien: { vieux: ['Vieil Armand : Tu es redescendu ? Pour une journée seulement ? Ta lanterne brille, là-haut.'], enfant: ['Lou : Ysolde dit que tu veilles sur nous. Comme un phare.'], mira: ['Mira : La lanterne en haut de la tour, c\'est toi ? On lui fait signe, le soir.'] },
+  detruire: { vieux: ['Vieil Armand : Je voulais te dire quelque chose sur ton père, et je ne sais plus quoi. Je ne sais plus son nom non plus. Excuse-moi, c\'est l\'âge.'], enfant: ['Lou : J\'ai cherché des Échos dans les herbes toute la matinée, et y en a plus un seul. J\'avais gardé du pain pour eux.'], mira: ['Mira : Plus personne ne monte. J\'ai rangé mon cahier. Hier, des gens pique-niquaient sur les marches.'] },
+  liberer: { vieux: ["Vieil Armand : Une luciole est entrée dans la cuisine hier soir. Elle s'est posée sur la chaise de ma femme, et elle est restée jusqu'à la fin de la soupe. Merci, petit."], enfant: ['Lou : Les lucioles sont revenues ! Y en a une qui me suit partout, même aux toilettes !'], mira: ['Mira : Vingt-deux montées cette semaine et vingt-deux retours. Les gens y vont avec un panier, ils rentrent pour le dîner.'] },
+  gardien: { vieux: ['Vieil Armand : Alors, ils t\'ont donné ta journée ? Je regarde ta lanterne tous les soirs, depuis mon banc. Elle éclaire mieux que celle d\'Aubin.'], enfant: ['Lou : C\'est vrai que t\'habites tout en haut ? T\'as une chambre ? Tu manges quoi ?'], mira: ['Mira : Je te laisse du courrier chaque lundi au pied de l\'escalier. Aubin dit que les lettres disparaissent, alors j\'imagine que tu les as.'] },
 };
 for (const list of [NPCS.bourg, NPCS.tour]) for (const n of list) if (SADL[n.id] && n.lines) { const o = n.lines; n.lines = () => { const e = save.story?.ending; if (e && ENDL[e][n.id]) return ENDL[e][n.id]; if (inDeuil()) return SADL[n.id]; return typeof o === 'function' ? o() : o; }; }
 const ysF = NPCS.bourg.find(n => n.id === 'ysolde'), _ysF = ysF.talk;
 ysF.talk = async () => {
   const st = save.story || {};
-  if (st.ending && !st.ysEnd) { st.ysEnd = 1; healAll(); return say({ detruire: "Ysolde : Tu es rentré. ...Je te fais du thé. J'ai l'impression d'avoir oublié pour qui je mettais une deuxième tasse.", liberer: "Ysolde : Il est venu me dire au revoir, cette nuit. Il avait l'air léger. Merci, mon grand.", gardien: "Ysolde : Une journée par an, c'est ça ? ...Alors on va la rendre belle." }[st.ending]); }
-  if (inDeuil() && !st.deuilTalk) { st.deuilTalk = 1; healAll(); await say(`Ysolde : ${save.name}... Tu ne dis rien depuis la fête. Moi non plus, je n'ai rien dit, il y a longtemps.`); return say("Ysolde : J'étais montée, moi aussi. Je suis redescendue sans lui. Va. Mais reviens. Promets-le."); }
+  if (st.ending && !st.ysEnd) { st.ysEnd = 1; healAll(); return say({ detruire: "Ysolde : Tu es rentré. J'ai sorti deux tasses, et je n'arrive pas à me rappeler pour qui est la deuxième. Assieds-toi, prends-la.", liberer: "Ysolde : Il est passé cette nuit. Il a réparé la charnière de la porte, celle que je lui demandais depuis des années. Après, il a dit au revoir. Merci, mon grand.", gardien: "Ysolde : Tu as la journée, c'est ça ? Alors on commence par manger. J'ai fait du pain, et j'ai gardé le croûton." }[st.ending]); }
+  if (inDeuil() && !st.deuilTalk) { st.deuilTalk = 1; healAll(); await say(`Ysolde : ${save.name}, tu n'as pas touché à ton assiette depuis la fête. Je ne vais pas te demander ce que tu as vu là-haut.`); return say("Ysolde : J'y suis montée, moi aussi, quand j'étais jeune. Je suis rentrée sans la personne que je cherchais, et je n'en ai jamais parlé à personne. Toi, quand tu rentres, tu me racontes. D'accord ?"); }
   return _ysF();
 };
 // titres et quêtes jusqu'à 100
@@ -337,14 +337,14 @@ drawMoon = (kind, W, H) => {
 
 // ---------- victoire contre un gardien : une petite scène propre au monde
 const VICT = {
-  1: ['120,255,160', 'Les lucioles reviennent une à une dans la forêt. Elles se posent sur tes Échos.', 660],
-  2: ['200,230,255', 'La pluie du marais s\'arrête net. Les gouttes restent suspendues, puis tombent comme des perles.', 520],
-  3: ['190,220,255', 'Les cristaux de la grotte se mettent à chanter. Une note claire, qui dure longtemps.', 880],
-  4: ['255,220,140', 'Les nuages s\'écartent. Pour la première fois depuis longtemps, tu vois le ciel.', 740],
-  6: ['110,240,220', "Une silhouette passe derrière la porte, une lanterne à la main. Ton père ? Elle disparaît avant que tu cries.", 440],
-  7: ['120,200,255', "La mer se calme. Des bulles remontent, chacune avec un rire d'enfant dedans.", 590],
-  8: ['255,170,90', 'Le feu, la glace et la foudre se taisent ensemble. Le sol redevient du sol.', 500],
-  9: ['230,210,160', 'Toutes les cloches de la cité sonnent une fois. Puis le silence, doux cette fois.', 392],
+  1: ['120,255,160', 'Les lucioles reviennent dans la forêt. Trois d\'entre elles se posent sur tes Échos, et plus personne n\'ose bouger.', 660],
+  2: ['200,230,255', 'La pluie du marais s\'arrête. Les grenouilles sortent la tête et regardent en l\'air, l\'une après l\'autre.', 520],
+  3: ['190,220,255', 'Les cristaux se mettent à chanter tous ensemble, une seule note. Tes Échos essaient de la faire aussi.', 880],
+  4: ['255,220,140', 'Les nuages s\'écartent. On voit les toits de Cendrebourg tout en bas, et quelqu\'un a étendu du linge.', 740],
+  6: ['110,240,220', "Un homme passe derrière la porte avec une lanterne. Il boite de la jambe gauche. Le temps que tu arrives, le couloir est vide.", 440],
+  7: ['120,200,255', "La mer se calme. Des bulles remontent, et quand elles éclatent on entend rire des enfants.", 590],
+  8: ['255,170,90', 'Le feu s\'éteint, la glace fond, et tu peux enfin poser les deux pieds sur le même sol.', 500],
+  9: ['230,210,160', 'Toutes les cloches de la cité sonnent une fois. Derrière une fenêtre, un Veilleur enlève son casque et se gratte la tête.', 392],
 };
 async function bossVictoryFx(fl) {
   const v = VICT[worldOf(fl).n]; if (!v || !DG) return;

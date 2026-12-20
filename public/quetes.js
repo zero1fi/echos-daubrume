@@ -71,7 +71,7 @@ const QCMD = {
   async coeurs() { const l = CS.mons.length ? CS.mons : [P]; for (const m of l) { if (m !== P) hop(m); emote(m, 'heart', 2000); } amb('coeurs'); await sleep(700); },
   prop(x, k) { CS.props.push({ k, x: x.x, y: x.y, bob: 1 }); },
   piece(x, k) { const q = qs(); if (q.p.includes(k)) return; q.p.push(k); gainPere(`Souvenir : ${PIECES[k][0]}`); },
-  verite(x, k) { const q = qs(); if (q.vt.includes(k)) return; q.vt.push(k); gainPere("Une page de plus sur ton père"); },
+  verite(x, k) { const q = qs(); if (q.vt.includes(k)) return; q.vt.push(k); gainPere("Ça, tu ne le savais pas sur ton père"); },
   ouvre(x, k) { qs().o[k] = 1; gain('Un passage secret est ouvert', 'pere'); Q.sync = 0; if (DG?.fl === SECRETS[k].fl) DG.qDoor = 0; },
   tenue(x, s) { save.skins ||= []; if (save.skins.includes(s)) return QCMD.pieces(x, 250); save.skins.push(s); gain('Nouvelle tenue dans ta garde-robe', 'aide'); },
   son(x, f) { sfx(f, .4); }, async noir() { await fade(() => sleep(500)); },
@@ -145,7 +145,7 @@ function qSpawn() {
   // ceux qu'on a déjà rencontrés ici sont restés là, tant que leur histoire n'est pas allée plus loin
   for (const arc of ARCS) { const k = qs().s[arc.id] || 0, st = arc.etapes[k - 1]; if (st?.ap && st.fl === fl) { const e = qPut({ arc, i: k - 1, st }, used); if (e?.n) { const x = { arc, x: e.x, y: e.y, n: e.n, gens: [] }; e.n.talk = () => qRead(st.ap, x); used.push([e.x, e.y]); } } }
   const s = DG.q.find(e => e.st.sent); Q.sent = s ? { t: tick + 200, s: s.st.sent, fl } : 0;
-  if (qs().o.suit && fl > 71 && fl < 78 && fl !== 77) { const L = { 72: "Séraphin : Ce désert, on y a perdu Basile deux heures. Il était derrière nous. Il se cachait pour rire.", 73: "Séraphin : Aldric ronflait. Il disait que c'était moi. J'ai fini par le croire.", 74: "Séraphin : Il ne faut pas toucher ce lac. Je l'ai touché. Ne le touche pas.", 75: "Séraphin : Cette montagne respire, oui. Ne lui dis pas qu'on le sait.", 76: "Séraphin : Je suis content d'avoir refait le chemin avec quelqu'un." }; script(async () => { for (const m of save.team) if (m.hp > 0) m.hp = Math.min(stat(m, 'hp'), m.hp + Math.round(stat(m, 'hp') * .2)); await say(L[fl], 2600); }); }
+  if (qs().o.suit && fl > 71 && fl < 78 && fl !== 77) { const L = { 72: "Séraphin : Ce désert, on y a perdu Basile deux heures. Il était derrière nous. Il se cachait pour rire.", 73: "Séraphin : Aldric ronflait. Il disait que c'était moi. J'ai fini par le croire.", 74: "Séraphin : Il ne faut pas toucher ce lac. Je l'ai touché. Ne le touche pas.", 75: "Séraphin : Si le sol bouge, c'est normal, la montagne dort. Ne chante pas ici. Enfin, toi tu peux, moi je chante trop faux.", 76: "Séraphin : Il y a un bon rocher pour s'asseoir, après le virage. On y avait mangé tous les trois. Basile avait oublié le pain." }; script(async () => { for (const m of save.team) if (m.hp > 0) m.hp = Math.min(stat(m, 'hp'), m.hp + Math.round(stat(m, 'hp') * .2)); await say(L[fl], 2600); }); }
 }
 folExtra = () => qs().o.suit ? 'monk~2' : null;
 
@@ -155,7 +155,7 @@ for (const [id, s] of Object.entries(SECRETS)) {
   prepMap(MAPS['sec_' + id]); NPCS['sec_' + id] = [];
   s.choses.forEach((c, i) => {
     BUILD_ACT[`q_${id}_${i}`] = async () => {
-      const q = qs(), k = `s_${id}_${i}`; if (q.d[k]) return say(`${c[3]}. Tu as déjà regardé ici. Tu regardes quand même encore un peu.`);
+      const q = qs(), k = `s_${id}_${i}`; if (q.d[k]) return say(`${c[3]}. Tu as déjà fouillé ici, et tu n'as rien raté.`);
       const x = { arc: { id, who: '' }, x: P.x, y: P.y, gens: [] }; Q.flags.clear(); Q.run = 1;
       try { await qRead(c[4], x); } catch (e) { console.error('secret', id, i, e); } finally { Q.run = 0; q.d[k] = 1; CS.cam = null; store(); }
     };
@@ -219,7 +219,7 @@ function qTick() {
     if (Q.free.length && tick % 70 === 0) { const m = pick(Q.free); hop(m); m.face = m.face === 'left' ? 'right' : 'left'; }
     if (P.moving) return;
     if (save.map === 'bourg' && !document.body.classList.contains('cine') && Object.keys(NOUVELLES).some(n => !qs().d['n' + n] && (save.story?.['pal' + n] || (save.best || 0) > +n))) return script(qNews);
-    if (save.map === 'bourg' && qs().d.vieux === 1) { qs().d.vieux = 2; return script(async () => { await say("Vieil Armand : Dis, des gens te cherchent, dans la tour. Pas tout en haut. Aux étages que tu as passés en courant."); await say("À la porte de la tour, tu peux maintenant revenir sur d'anciens étages. Ta place tout en haut est gardée."); }); }
+    if (save.map === 'bourg' && qs().d.vieux === 1) { qs().d.vieux = 2; return script(async () => { await say("Vieil Armand : Bastien dit que des gens te demandent, dans la tour. Pas en haut. Aux étages que tu as traversés en courant."); await say("À la porte de la tour, tu peux maintenant revenir sur d'anciens étages. Ta place tout en haut est gardée."); }); }
     const e = (Q.town || []).find(e => Math.abs(P.x - e.x) + Math.abs(P.y - e.y) <= 1); if (e) { Q.town.splice(Q.town.indexOf(e), 1); return script(() => qScene(e)); }
     return;
   }
@@ -308,20 +308,20 @@ const QF = {
     const coin = (x, y, lines) => ({ x, y, cache: 1, r: 1, run: async () => { const s = qNear(x, y), n = papa(...s); seeMe(n); emote(n, '!', 900); sfx('hop.ogg', .3); await sleep(500); for (const l of lines) await say(l.replace('{k}', kidName())); emote(n, 'heart', 1400); await sleep(700); byePapa(n); } });
     await jouable({ src: 'bourg', at: [12, 9], tint: ['#ffd890', .12], ordre: 1,
       debut: async () => { await caption("Un après-midi d'été. Tu as compté jusqu'à dix, presque sans tricher.", 3000); await say("Aldric, quelque part : Tu ne me trouveras JAMAIS !"); await say("Il pouffe. Il n'a jamais su se cacher sans rire. Marche, et écoute."); },
-      indice: d => d <= 3 ? 'Ça pouffe, tout près.' : d <= 6 ? 'Un petit rire étouffé.' : d <= 10 ? 'Tu entends quelque chose. Par là ?' : 'Rien. Juste les grillons.',
+      indice: d => d <= 3 ? 'Ça pouffe, tout près.' : d <= 6 ? 'Un petit rire étouffé.' : d <= 10 ? 'Tu entends quelque chose. Par là ?' : 'Il n\'y a que les grillons.',
       buts: [coin(8, 14, ["Aldric : Comment tu as fait ?! J'étais un roseau ! J'étais un EXCELLENT roseau !", "{k} : Les roseaux portent pas d'écharpe."]), coin(21, 7, ["Aldric : Bon. Derrière la maison, c'était facile. Je voulais te mettre en confiance."]), coin(2, 4, ["Aldric : Chut ! Baisse-toi ! ...Ah non, c'est toi que je devais fuir.", "{k} : T'es nul, papa.", "Aldric : Je suis très nul. Encore une ?"])],
       fin: async () => { await say("Vous avez joué jusqu'à ce que Maman appelle pour le dîner. Trois fois."); } });
   },
   // le soir où la brume était descendue : allumer les quatre lanternes pour qu'il retrouve le chemin
   async lanternes() {
-    const L = [[7, 8], [14, 8], [10, 13], [13, 3]], T = ["Une. La flamme hésite, puis elle tient.", "Deux. Tu te brûles un peu. Tu ne le diras pas.", "Trois. On voit presque la rivière.", "Quatre. La dernière, au bord du chemin de la tour."]; let k = 0;
+    const L = [[7, 8], [14, 8], [10, 13], [13, 3]], T = ["Et d'une ! La flamme a failli s'éteindre, tu as mis ta main autour.", "Et de deux ! Tu t'es brûlé le pouce. Tu ne le diras pas à Maman.", "Et de trois ! Maintenant, on voit presque la rivière.", "Et de quatre ! C'est la dernière, au bord du chemin de la tour."]; let k = 0;
     await jouable({ src: 'bourg', at: [12, 9], tint: ['#0a1030', .55], stars: false, music: 'donjon2',
-      debut: async () => { await caption('Une nuit. La brume était descendue plus tôt que prévu.', 3000); await say("Ton père n'est pas rentré. Maman est sur le pas de la porte. Elle ne dit rien. Tu prends les allumettes."); },
+      debut: async () => { await caption('Un soir, la brume était descendue avant l\'heure du dîner.', 3000); await say("Ton père n'est pas rentré et Maman reste sur le pas de la porte, sans mettre son châle. Tu prends la boîte d'allumettes."); },
       buts: L.map(([x, y]) => ({ x, y, run: async S => { S.lamps.push([x, y]); sfx('flamey.ogg', .25); await say(T[k++], 1500); } })),
       fin: async () => {
         const n = papa(11, 1), s = [P.x, P.y]; CS.cam = [...s]; await pan(11.5, 3, 60); await walk(n, [[11, 4]], .6); emote(n, '!', 900); await sleep(600);
-        await say("Aldric : Je tournais en rond depuis une heure. Et d'un coup, j'ai vu quatre petites lumières. Toutes de travers."); emote(n, 'heart', 2000);
-        await say("Aldric : C'est toi qui as fait ça ? ...Je retrouverai toujours le chemin, alors. Si tu les laisses allumées.");
+        await say("Aldric : Ça faisait une heure que je tournais en rond ! Je suis passé trois fois devant le même arbre. Et là, j'ai vu quatre petites lumières, toutes de travers."); emote(n, 'heart', 2000);
+        await say("Aldric : C'est toi qui les as allumées ? Montre ton pouce. ...Ça pique, hein ? Moi aussi je me brûle à chaque fois. On ne dit rien à ta mère.");
       } });
   },
   // la veille du départ : faire son sac
@@ -329,18 +329,18 @@ const QF = {
     const ob = (x, y, lines) => ({ x, y, run: async () => { sfx('ok.ogg', .3); for (const l of lines) await say(l); } });
     await jouable({ src: 'maison', at: [5, 7], tint: ['#ffb070', .12],
       debut: async S => { S.n = papa(8, 5, 'left'); await caption('La veille de son départ.', 2400); await say("Aldric : Tu veux m'aider ? Il me faut trois choses. Mes chaussettes, du bois sec, et quelque chose que j'oublie toujours."); },
-      buts: [ob(4, 2, ["L'armoire. Les chaussettes de ton père. Elles ont toutes des trous. Tu prends les moins pires."]), ob(6, 3, ["La cheminée. Trois bûches. Tu choisis les plus jolies. Il dira qu'elles brûlent mieux."]), ob(2, 4, ["Ton lit. Sous l'oreiller, ton doudou. Un Écho en tissu, avec un bouton à la place de l'œil.", "Tu le glisses tout au fond du sac, sous les chaussettes. Tu ne le dis pas."])],
-      fin: async S => { seeMe(S.n); await say("Aldric : Il est lourd, ce sac. Qu'est-ce que tu as mis là-dedans ?"); await say(`${kidName()} : Rien.`); emote(S.n, 'heart', 2200); await say("Il regarde au fond du sac. Il regarde longtemps. Puis il le referme, tout doucement."); await say('Aldric : Parfait. Alors je n\'oublie rien.'); } });
+      buts: [ob(4, 2, ["Les chaussettes de ton père sont dans l'armoire, et elles ont toutes des trous. Tu prends les moins pires."]), ob(6, 3, ["Tu choisis trois bûches près de la cheminée. Tu prends les plus jolies, pour qu'il pense à toi en les brûlant."]), ob(2, 4, ["Sous ton oreiller, il y a ton doudou, un Écho en tissu avec un bouton à la place de l'œil.", "Tu le glisses tout au fond du sac, sous les chaussettes. Tu ne le dis pas."])],
+      fin: async S => { seeMe(S.n); await say("Aldric : Il est lourd, ce sac. Qu'est-ce que tu as mis là-dedans ?"); await say(`${kidName()} : Rien.`); emote(S.n, 'heart', 2200); await say("Il ouvre le sac, il soulève les chaussettes, et il reste penché dessus un bon moment. Puis il remet les chaussettes par-dessus."); await say('Aldric : Rien que des chaussettes. C\'est parfait. ...J\'ai une poussière dans l\'œil, moi. Va voir si la soupe est prête.'); } });
   },
   // une nuit dans le pré : six lucioles qui bougent
   async lucioles() {
     const free = () => { for (let i = 0; i < 60; i++) { const x = rand(3, 20), y = rand(8, 16); if (walkable(x, y)) return [x, y]; } return [12, 10]; }; let k = 0;
-    const T = ['Une ! Elle chatouille.', "Deux. Aldric : Doucement. Comme si tu attrapais un secret.", "Trois. Tu tombes dans les fleurs. Tu t'en fiches.", "Quatre. Aldric : Celle-là, elle a ralenti exprès. Je l'ai vue.", 'Cinq. Le bocal éclaire ton menton.', 'Six.'];
+    const T = ['Et d\'une ! Elle chatouille !', "Aldric : Doucement ! Ferme les mains comme si tu tenais un œuf. Voilà, deux.", "Et de trois ! Tu es tombé dans les fleurs, mais tu ne l'as pas lâchée.", "Aldric : Quatre ! Celle-là a ralenti exprès, je l'ai vue !", 'Et de cinq ! Le bocal t\'éclaire le menton.', 'Six.'];
     const b = [[8, 11], [15, 11], [18, 14], [9, 10], [14, 14], [20, 11]].map(([x, y]) => ({ x, y, col: '255,236,140', at: 0, run: async () => { sfx('shiney.ogg', .3); await say(T[k++].replace(/^(.*?)\. Aldric : /, (m, a) => a + '. '), 1300); } }));
     await jouable({ src: 'bourg', at: [12, 12], tint: ['#0a0a40', .5], stars: true, buts: b,
       tick: (S, cur) => { for (const c of cur) if (performance.now() > c.at) { c.at = performance.now() + 1500 + Math.random() * 900; const d = pick(Object.values(DIRS)), x = c.x + d[0], y = c.y + d[1]; if (walkable(x, y) && x > 1 && x < 22 && y > 7) { c.x = x; c.y = y; } } },
-      debut: async S => { const s = free(); S.n = papa(13, 12, 'left'); await caption("Tu avais cinq ans. C'était la première fois que tu veillais.", 3000); await say("Aldric : Six. Pas une de plus. On les emprunte."); },
-      fin: async S => { const n = S.n; seeMe(n); await say('Aldric : Six. Regarde-les bien. Et maintenant, la partie la plus importante.'); await say('Tu ouvres le bocal.'); spawnFlies(P.x, P.y, 40, '255,236,140'); emote(n, 'heart', 2400); emote(P, 'heart', 2400); await sleep(1800); await say("Aldric : Tu vois ? Elles ne partent pas si loin."); } });
+      debut: async S => { const s = free(); S.n = papa(13, 12, 'left'); await caption("Tu avais cinq ans. C'était la première fois que tu veillais.", 3000); await say("Aldric : On en prend six, pas plus. On les emprunte, hein ? On les rend avant d'aller au lit."); },
+      fin: async S => { const n = S.n; seeMe(n); await say('Aldric : Six ! Regarde-les bien. Maintenant, c\'est toi qui ouvres. Moi, j\'ai les mains pleines de clou.'); await say('Tu ouvres le bocal.'); spawnFlies(P.x, P.y, 40, '255,236,140'); emote(n, 'heart', 2400); emote(P, 'heart', 2400); await sleep(1800); await say("Aldric : Tu vois, elles sont restées au-dessus de nous. Tu veux les compter ? Vas-y, commence, je te dirai si tu en sautes une."); } });
   },
   // le glacier joue, on répond
   async chant() {
@@ -349,7 +349,7 @@ const QF = {
       while (seq.length < len) { const n = rand(0, 3); if (n !== seq[seq.length - 1]) seq.push(n); }
       for (let again = true; again;) {
         again = false; await say(len === 3 ? 'Le glacier joue trois notes. Écoute, et regarde les couleurs.' : 'Il recommence, avec une note de plus.', 1300); for (const i of seq) await play(i);
-        for (const [j, n] of seq.entries()) { const c = await menu(N.map(([a], i) => ({ label: a, value: i, cls: 'center' })), { cols: 2, title: `Note ${j + 1} sur ${len}` }); tone(N[c]?.[1] || 200, .4, 'triangle', .09); if (c === n) continue; if (essais-- > 0) { await say('Fausse note. La glace frissonne, puis rejoue. Elle est patiente.'); again = true; } else ok = false; break; }
+        for (const [j, n] of seq.entries()) { const c = await menu(N.map(([a], i) => ({ label: a, value: i, cls: 'center' })), { cols: 2, title: `Note ${j + 1} sur ${len}` }); tone(N[c]?.[1] || 200, .4, 'triangle', .09); if (c === n) continue; if (essais-- > 0) { await say('Fausse note ! La glace rejoue la mélodie depuis le début.'); again = true; } else ok = false; break; }
         if (!ok) break;
       }
       if (!ok) break;
@@ -358,19 +358,19 @@ const QF = {
   },
   // le puits rend les choix déjà faits
   async puits() {
-    const E = { 'honorine:jouer': "« Je m'en occupe, promis. » Tu avais menti avec une voix douce.", 'honorine:vrai': '« Je suis son enfant. » Tu ne savais pas que ta voix tremblait autant.', 'douze:partir': 'Un bruit de chaîne. Et tes pas, qui accélèrent.', 'douze:payer': 'Cent cinquante pièces qui tombent une à une.', 'douze:battre': 'Une chaîne qui casse. Puis une course, très rapide, de quelqu\'un qui ne savait pas courir.', 'gaspard:rire': 'Ton rire, et celui de Gaspard. Ça fait du bien à entendre.', 'basile:assis': 'Un long silence, à deux, devant des arbres.', 'basile:boire': 'Une toux. « C\'est infect. » Encore une toux.', 'basile:garder': '« Pour son retour. »', 'milo:village': '« Rentre au village. » Et des petits pas qui ne rentrent pas.', 'milo:plume': '« Elle est ÉNORME ! »', 'candide:manger': 'Un bruit de mastication. Et quelqu\'un qui te regarde manger, sans respirer.', 'lettres:lue': 'Un cachet qu\'on décolle. Le puits a l\'air déçu.', 'sacha:blague': 'Une blague nulle. Le puits ne rit pas non plus.' };
-    const l = Object.keys(E).filter(k => qHas(...k.split(':'))).slice(0, 5); if (!l.length) await say('Ton propre souffle. Tu as traversé beaucoup d\'étages sans parler à personne.'); for (const k of l) await say(E[k]);
+    const E = { 'honorine:jouer': "« Je m'en occupe, promis. » C'est ce que tu avais dit à Honorine, en te faisant passer pour lui.", 'honorine:vrai': '« Je suis son enfant. » C\'est ce que tu avais dit à Honorine. Ta voix tremblait plus que tu ne croyais.', 'douze:partir': 'Un bruit de chaîne. Et tes pas, qui accélèrent.', 'douze:payer': 'Cent cinquante pièces qui tombent une à une.', 'douze:battre': 'Une chaîne qui casse. Puis une course, très rapide, de quelqu\'un qui ne savait pas courir.', 'gaspard:rire': 'Tu t\'entends rire avec Gaspard, et son Écho rire plus fort que vous deux.', 'basile:assis': 'Tu entends Basile se moucher.', 'basile:boire': 'Une toux. « C\'est infect. » Encore une toux.', 'basile:garder': '« Pour son retour. »', 'milo:village': '« Rentre au village. » Et des petits pas qui ne rentrent pas.', 'milo:plume': '« Elle est ÉNORME ! »', 'candide:manger': 'Un bruit de mastication. Et quelqu\'un qui te regarde manger, sans respirer.', 'lettres:lue': 'Un cachet qu\'on décolle. Le puits a l\'air déçu.', 'sacha:blague': 'Une blague nulle. Le puits ne rit pas non plus.' };
+    const l = Object.keys(E).filter(k => qHas(...k.split(':'))).slice(0, 5); if (!l.length) await say('Tu entends tes pas, et c\'est tout. Tu as traversé beaucoup d\'étages sans parler à personne.'); for (const k of l) await say(E[k]);
   },
   // les assiettes portent les noms de ceux qu'on a aidés
-  async tablee() { const l = qMet().slice(0, 6); for (const n of l) await say(`Petite Aube : Et celle-là, c'est pour ${n}.`, 1500); if (l.length) await say('Elle connaît tous ceux que tu as aidés. Tu ne lui as rien dit.'); },
-  async source() { const st = save.story || {}; if (st.nell === 'morte') await say("L'une d'elles dessine des lignes dans l'air. Une carte. Fausse à moitié."); if (qs().vt.includes('radeau')) await say('Une autre chante faux.'); await say("Et là, au milieu, un creux. La place de quelqu'un qui est entré exprès, les yeux ouverts, avec une écharpe rouge."); spawnFlies(P.x, P.y, 50); await sleep(1200); },
+  async tablee() { const l = qMet().slice(0, 6); for (const n of l) await say(`Petite Aube : Et celle-là, c'est pour ${n}.`, 1500); if (l.length) await say('Elle continue avec les noms de tous ceux que tu as aidés. Tu ne lui en avais donné aucun.'); },
+  async source() { const st = save.story || {}; if (st.nell === 'morte') await say("L'une d'elles dessine des lignes dans l'air. Une carte. Fausse à moitié."); if (qs().vt.includes('radeau')) await say('Une autre chante faux.'); await say("Au milieu, il y a un creux, de la taille d'un homme. Un bout de laine rouge flotte dedans."); spawnFlies(P.x, P.y, 50); await sleep(1200); },
   async voix() {
     const L = [['basile', "« Basile. Je la raconte encore, ta blague. Je la raconte mal. »"], ['honorine', "« Madame Honorine, je vous dois un toit. Et quarante-deux poires. Je les ai comptées aussi. »"], ['seraphin', "« Séraphin. Je connais toutes les paroles, maintenant. Tu les avais inventées, hein ? »"], ['ulysse', "« Armand. Je me suis tu toute la journée. Tu serais fier. »"]].filter(([a]) => qStarted(ARC[a]));
     for (const [, l] of L) await say(l.replaceAll(' : ', '\u00a0: ')); await say("« Ysolde. J'ai rêvé que tu criais son nom par la fenêtre. Je me suis levé pour rentrer dîner. »");
   },
   async retour() {
-    const L = [['gaspard', 'Gaspard est là. Il est tombé de la chaise. Il te fait signe depuis le sol.'], ['milo', 'Milo a fabriqué une banderole. Il y a une faute à ton nom. Renaud la tient droite.'], ['honorine', "Honorine a apporté des poires. Elle ne sait pas bien qui on attend. Elle t'a gardé la plus grosse."], ['lettres', 'Iris et Côme se tiennent la main. Côme a trouvé une marche. Il l\'a trouvée avec son pied.'], ['douze', 'Des petits Échos sans chaîne courent autour de tout le monde, juste parce qu\'ils peuvent.'], ['ulysse', 'Gertrude occupe à elle seule la moitié du chemin. Ulysse fait comme si c\'était voulu.'], ['tamsin', 'Tamsin regarde sa main, puis toi, puis sa main. Elle hurle ton nom de joie.'], ['basile', 'Basile ne rit pas. Il a mis son beau manteau. Il hoche la tête, une fois.']].filter(([a]) => qDone(ARC[a]) && !(a === 'douze' && !Q.free && qHas('douze', 'partir')));
-    for (const [, l] of L.slice(0, 6)) await say(l); if (!L.length) await say('Lou est là, toute seule. Elle a monté tous les étages en une nuit, dit-elle. Elle ment. Elle est venue quand même.'); else await say("Personne n'est venu te chercher. Ils sont juste venus te voir passer.");
+    const L = [['gaspard', 'Gaspard est là. Il est tombé de la chaise. Il te fait signe depuis le sol.'], ['milo', 'Milo a fabriqué une banderole. Il y a une faute à ton nom. Renaud la tient droite.'], ['honorine', "Honorine a apporté des poires. Elle ne sait pas bien qui on attend. Elle t'a gardé la plus grosse."], ['lettres', 'Iris et Côme se tiennent la main. Côme a trouvé une marche. Il l\'a trouvée avec son pied.'], ['douze', 'Des petits Échos sans chaîne courent autour de tout le monde, juste parce qu\'ils peuvent.'], ['ulysse', 'Gertrude occupe à elle seule la moitié du chemin. Ulysse fait comme si c\'était voulu.'], ['tamsin', 'Tamsin regarde sa main, puis toi, puis sa main. Elle hurle ton nom de joie.'], ['basile', 'Basile a mis son beau manteau et il n\'a pas préparé de blague. Il te serre l\'épaule, trop fort.']].filter(([a]) => qDone(ARC[a]) && !(a === 'douze' && !Q.free && qHas('douze', 'partir')));
+    for (const [, l] of L.slice(0, 6)) await say(l); if (!L.length) await say('Lou est là, toute seule. Elle a monté tous les étages en une nuit, dit-elle. Elle ment. Elle est venue quand même.'); else await say("Elle te tend un sandwich à moitié mangé. « J'avais faim en route. »");
   },
 };
 const qMet = () => [['gaspard', 'Gaspard'], ['milo', 'Milo'], ['honorine', 'Honorine'], ['lettres', 'Iris'], ['tilio2', 'Tilio'], ['basile', 'Basile'], ['sacha', 'Sacha'], ['tamsin', 'Tamsin']].filter(([a]) => (qs().s[a] || 0) >= 2).map(x => x[1]);
@@ -396,16 +396,16 @@ openQuests = function () {
   tabs.innerHTML = [['main', 'Principal', 0], ['gens', 'Personnes', pers.length + old.length], ['sec', 'Secrets', 0], ['fin', 'Terminé', done.length + oldD.length]].map(([k, l, n]) => `<button type="button" role="tab" aria-selected="${k === qTab}" data-q="${k}" class="${k === qTab ? 'on' : ''}">${l}${n ? ` <b>${n}</b>` : ''}</button>`).join('');
   b.prepend(tabs); tabs.querySelectorAll('button').forEach(x => x.onclick = () => { qTab = x.dataset.q; sfx('menu.ogg', .2); openQuests(); });
   if (qTab === 'gens') {
-    box.innerHTML = (pers.length || old.length ? '' : `<p class="qvide">Personne, pour l'instant. Les lucioles tournent autour de ceux qui ont quelque chose à dire.</p>`)
+    box.innerHTML = (pers.length || old.length ? '' : `<p class="qvide">Tu ne suis personne pour l'instant. Dans la tour, parle à ceux qui ont une luciole au-dessus de la tête.</p>`)
       + pers.map(a => { const st = a.etapes[qNext(a)]; return row('lamp', a.nom, (st.ind || 'Son histoire continue plus haut.') + qWhere(st)); }).join('') + old.map(o => row('lamp', o.nom, o.t())).join('');
   } else if (qTab === 'sec') {
     const tr = Object.keys(TRACES), nt = tr.filter(n => save.story?.['t' + n]).length, mm = CFG.memories, nm2 = mm.filter(n => save.story?.['m' + n]).length, op = Object.keys(SECRETS).filter(k => q.o[k]);
     box.innerHTML = `<h3>Passages</h3>` + (op.length ? op.map(k => { const s = SECRETS[k], v = s.choses.every((c, i) => q.d[`s_${k}_${i}`]); return row(v ? 'ok' : 'lamp', v ? s.nom : s.ind, v ? '' : "Une trappe, quelque part sur l'étage.", v ? 'ok' : 'cur'); }).join('') : `<p class="qvide">Aucun pour l'instant.</p>`)
-      + `<h3>Ce que tu sais de ton père</h3>` + (q.vt.length ? q.vt.filter(k => VERITES[k]).map(k => row('lamp', VERITES[k])).join('') : `<p class="qvide">Presque rien. Ceux qui l'ont connu en savent plus.</p>`)
+      + `<h3>Ce que tu sais de ton père</h3>` + (q.vt.length ? q.vt.filter(k => VERITES[k]).map(k => row('lamp', VERITES[k])).join('') : `<p class="qvide">Presque rien pour l'instant. Demande à ceux qui l'ont connu, dans la tour et au village.</p>`)
       + row(nt === tr.length ? 'ok' : 'todo', `Traces trouvées : ${nt} sur ${tr.length}`, '', nt === tr.length ? 'ok' : 'cur') + (!nm2 ? '' : row(nm2 === mm.length ? 'ok' : 'todo', `Clairières du souvenir : ${nm2} sur ${mm.length}`, '', nm2 === mm.length ? 'ok' : 'cur'))
       + (!q.p.length ? '' : `<h3>Gardé en souvenir, ${q.p.length} sur ${Object.keys(PIECES).length}</h3>` + q.p.filter(k => PIECES[k]).map(k => row('lamp', PIECES[k][0], PIECES[k][1])).join(''));
   } else if (qTab === 'fin') {
-    box.innerHTML = (done.length + oldD.length ? '' : `<p class="qvide">Rien de terminé. C'est normal, les gens prennent du temps.</p>`)
+    box.innerHTML = (done.length + oldD.length ? '' : `<p class="qvide">Aucune histoire terminée. Ces gens montent aussi, tu les recroiseras plus haut.</p>`)
       + done.map(a => { const c = (q.c[a.id] || []).map(k => qLabel(a, k)).filter(Boolean); return row('ok', a.nom, a.fin + (c.length ? ` Tes choix : ${c.join(', ')}.` : ''), 'ok'); }).join('') + oldD.map(o => row('ok', o.nom, o.f, 'ok')).join('');
   }
 };

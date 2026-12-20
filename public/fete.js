@@ -163,7 +163,7 @@ function ffReward() {
   save.home ||= {}; save.home.cles = (save.home.cles || 0) + 1; save.ckpt = Math.max(save.ckpt || 0, 50); if ((save.best || 0) < 50) { save.best = 50; netRecord(); }
 }
 const ffPage = () => { const st = STY(); if (!st.carnet50) { st.carnet50 = 1; save.bag.carnet_50 = 1; } };
-Object.assign(ITEMS, { carnet_50: ['Page du carnet', "« 50 n'est pas le sommet. C'est un miroir. Je continue. 51. » L'écriture de ton père."] });
+Object.assign(ITEMS, { carnet_50: ['Page du carnet', "« J'ai passé quatre jours à une fête, au cinquantième. J'ai voulu compter les lucioles, il n'y en avait aucune. Ce n'est pas le haut. Je remets mes bottes. 51. » C'est l'écriture de ton père."] });
 ITEM_ICON.carnet_50 = ITEM_ICON.page_aldric;
 
 // ---------- les scènes
@@ -172,32 +172,32 @@ const FFCRED = ["Échos d'Aubrume", '', 'Une histoire de brume et de lucioles', 
 async function ffTower() {
   const [bx, by] = [DG.stairs[0], DG.stairs[1] + 1]; CS.cam = [P.x, P.y]; cine(true);
   DG.mobs = []; sfx('shiney.ogg', .5); await fpan(bx, by, 70);
-  await fsay('Brumâtre vacille. Sa brume se défait en milliers de lucioles.', 1600);
+  await fsay('Brumâtre vacille et tombe à genoux. Sa brume s\'en va par petits morceaux, et chaque morceau devient une luciole.', 1600);
   for (let k = 0; k < 7; k++) { spawnFlies(bx, by, 36); tone(392 * (1 + k * .125), .6, 'sine', .035); await fsleep(260); }
   flash = tick; introMusic('sacre'); FXL.skyCol = '255,206,120'; await ftw(170, k => { FXL.sky = k; CS.cam = [bx, by - 2.5 * k * k]; });
   await fw(bigTitle("La brume s'est dissipée", 3000));
-  await fsay('Le soleil entre dans la tour. Il fait chaud sur ton visage. En bas, des cloches sonnent.');
+  await fsay('Le soleil entre par les fenêtres de la tour. Il te chauffe le visage, et en bas tu entends les cloches de Cendrebourg.');
   await fsleep(1200);
 }
 
 function ffVillage(empty) {
   const s = MAPS.bourg, said = {}, n50 = (id, name, x, y, dir, ok, rep) => ffNpc(id, name, 'ff_' + id, x, y, dir, async me => {
     if (FF.smile) return ffMalaise(me, ok, rep);
-    if (said[id]) { FF.more = (FF.more || 0) + 1; FF.met = Object.keys(said).length + FF.more; return fsay(`${name} : Va voir les autres, ils t'attendent !`); } // reparler à la même personne fait aussi avancer la fête
+    if (said[id]) { FF.more = (FF.more || 0) + 1; FF.met = Object.keys(said).length + FF.more; return fsay(`${name} : Ne reste pas avec moi, va voir les autres ! Ils ont tous préparé quelque chose !`); } // reparler à la même personne fait aussi avancer la fête
     emote(me, 'heart', 1500); await fsay(`${name} : ${ok}`); said[id] = 1; FF.met = Object.keys(said).length + (FF.more || 0);
   });
   MAPS.fete = { ...s, name: 'Cendrebourg', objs: s.objs.filter(o => o.k !== 'farm' && o.k !== 'stone').map(o => ({ k: o.k, x: o.x, y: o.y })), warp: () => null, signs: {}, wild: null, gc: null };
   prepMap(MAPS.fete); FF.met = 0;
-  if (empty) { NPCS.fete = [ffNpc('feu', '', 'ff_cendre', 13, 11, 'down', () => fsay('Des cendres froides. Elles ont des années.'))]; return; }
+  if (empty) { NPCS.fete = [ffNpc('feu', '', 'ff_cendre', 13, 11, 'down', () => fsay('Il reste un cercle de cendres, tassées par la pluie. Personne n\'a fait de feu ici depuis des années.'))]; return; }
   NPCS.fete = [
-    ffNpc('feu', '', 'ff_feu', 13, 11, 'down', async () => { if (FF.smile) return fsay("Tu approches la main du feu. Tu la mets dedans. Il ne chauffe pas."); sfx('hop.ogg', .3); spawnFlies(13, 11, 26, '255,170,80'); await fsay('Tu pousses une bûche. Les braises montent dans le ciel, tout le monde crie de joie.'); }),
-    ffNpc('table', '', 'ff_table', 18, 11, 'down', async () => fsay(FF.smile ? "Le gâteau est entier. Tu en as pourtant mangé une part." : 'Un gâteau au miel, encore tiède. Tu en prends une part. Lou en a déjà pris trois.')),
-    n50('ysolde', 'Ysolde', 13, 9, 'down', "Tu l'as fait. Regarde ce ciel. Il est bleu. Je l'avais oublié, ce bleu.", null),
-    n50('lina', 'Pêcheuse Lina', 10, 12, 'right', 'Les poissons remontent ! Je te pardonne pour la dernière fois, tiens.', 'Les poissons remontent. Ils remontent tous. Sur le dos.'),
-    n50('aubin', 'Veilleur Aubin', 16, 13, 'left', "J'ai gardé cette tour vingt ans. Ce soir, je dors.", 'Ce soir, je dors. Je dors déjà. Toi aussi, non ?'),
-    n50('maelle', 'Troqueuse Maëlle', 17, 10, 'left', "Ce soir, c'est gratuit. Enfin presque.", 'Enfin presque. Presque. Tu as déjà payé.'),
-    n50('lou', 'Lou', 13, 14, 'up', 'Tu es notre héros ! Notre héros !', 'Tu es notre héros. Pourquoi tu ne souris pas ? Tout le monde sourit.'),
-    n50('armand', 'Vieil Armand', 9, 10, 'right', "J'ai dansé ! À mon âge ! Ton père aurait ri.", "À mon âge. J'ai quel âge ? Tu ne me l'as pas dit."),
+    ffNpc('feu', '', 'ff_feu', 13, 11, 'down', async () => { if (FF.smile) return fsay("Tu approches la main du feu, puis tu la mets dedans. Les flammes passent entre tes doigts et tu ne sens rien."); sfx('hop.ogg', .3); spawnFlies(13, 11, 26, '255,170,80'); await fsay('Tu ajoutes une bûche. Les braises s\'envolent, et tout le monde applaudit comme si c\'était un feu d\'artifice.'); }),
+    ffNpc('table', '', 'ff_table', 18, 11, 'down', async () => fsay(FF.smile ? "Le gâteau est entier. Tu en avais mangé une part tout à l'heure, et il y avait des miettes." : 'Il y a un gâteau au miel encore tiède. Tu en prends une part. Lou en est déjà à sa troisième.')),
+    n50('ysolde', 'Ysolde', 13, 9, 'down', "Regarde le ciel, il est tout bleu ! J'ai mis ma belle robe et j'ai fait un gâteau. Tu restes manger, hein ?", null),
+    n50('lina', 'Pêcheuse Lina', 10, 12, 'right', 'Les poissons sont revenus ! J\'en ai pris douze ce matin ! Je te pardonne pour la truite, va !', 'Ils sont tous remontés. Ils flottent sur le dos. J\'en ai pris douze. J\'en ai pris douze.'),
+    n50('aubin', 'Veilleur Aubin', 16, 13, 'left', "J'ai fermé le registre, on n'en a plus besoin ! Vingt ans que je n'avais pas passé une soirée assis !", 'Je suis assis. Je ne me lève plus. Ton nom n\'est pas dans le registre. Aucun nom n\'est dans le registre.'),
+    n50('maelle', 'Troqueuse Maëlle', 17, 10, 'left', "Ce soir, tout est gratuit ! Prends ce que tu veux sur le comptoir, c'est la maison qui offre !", 'Prends ce que tu veux. Tu as déjà payé. Tu as payé en entrant, tu ne te souviens pas ?'),
+    n50('lou', 'Lou', 13, 14, 'up', 'C\'est toi le plus fort ! Moi je serai toi quand je serai grande ! Viens jouer avec moi !', 'Viens jouer avec moi. Pourquoi tu souris pas ? Nous, on sourit depuis ce matin. Ça fait un peu mal aux joues.'),
+    n50('armand', 'Vieil Armand', 9, 10, 'right', "J'ai dansé trois danses, et mes genoux ne me font même pas mal ! Si ton père me voyait !", "Mes genoux ne me font pas mal. Je ne les sens pas. Je ne sens pas mes pieds non plus."),
   ];
 }
 const ffAt = id => NPCS.fete.find(n => n.id === id);
@@ -207,7 +207,7 @@ async function ffMalaise(me, ok, rep) {
   const n = me.name, k = me.seen = (me.seen || 0) + 1;
   await fsay(`${n} : ${ok}`);
   if (k === 1) { FF.mad++; FF.malTo = Math.min(.75, .25 + FF.mad * .16); await fsay(`${n} : ${ok}`, 1100); an(196, 0, 1.6, .05, 'sine', 183); await fsay(`${n} : ${rep}`); }
-  else { if (k < 4) FF.mad++; await fsay(`${n} : ${rep}`); await fsay(`${n} sourit. Ses lèvres ne bougent plus quand sa voix sort.`); }
+  else { if (k < 4) FF.mad++; await fsay(`${n} : ${rep}`); await fsay(`${n} te sourit et continue de parler, mais sa bouche ne bouge plus.`); }
 }
 
 async function ffEnter(x, y, dir) {
@@ -220,16 +220,16 @@ async function ffFeast() {
     ffVillage(); await ffEnter(18, 8, 'down');
     FXL.skyCol = '255,206,120'; FXL.sky = .55; CS.tint = ['#ffb860', .1]; FXL.lamps = [[8, 8], [16, 8], [8, 14], [18, 14]]; FXL.festFlies = 36; FXL.festOut = 0; FF.conf = Math.round(50 * GFX.part); FF.dance = 1;
     const at = [[11, 13], [15, 12], [12, 15]]; CS.mons = save.team.slice(0, 3).map((m, i) => ({ sp: m.id, x: at[i][0], y: at[i][1], fx: at[i][0], fy: at[i][1], t: 1.25, face: i === 1 ? 'left' : 'right', nolabel: true }));
-    FF.spots = CS.mons.map(m => ({ x: m.x, y: m.y, run: async () => { hop(m); emote(m, 'heart', 1600); sfx('hop.ogg', .3); await fsay(`${SP[m.sp].name} saute partout. Il n'a jamais vu autant de monde.`, 900); } }));
+    FF.spots = CS.mons.map(m => ({ x: m.x, y: m.y, run: async () => { hop(m); emote(m, 'heart', 1600); sfx('hop.ogg', .3); await fsay(`${SP[m.sp].name} saute partout et vole des morceaux de gâteau dans les assiettes.`, 900); } }));
     CS.cam = [14, 6]; introMusic('fete');
   }));
   await fpan(13.5, 11, 150); for (const n of NPCS.fete) if (FFBASE[n.id]) emote(n, 'heart', 1800); SND.rire && amb('rire');
-  await fsay("Lou : Le voilà ! C'est le Sauveur !"); await fback(50);
+  await fsay("Lou : Il arrive ! Il arrive ! Faites de la place, c'est le Sauveur !"); await fback(50);
   for (const m of [1, 2, 3]) await free(`Profite de la fête, parle aux villageois (${m - 1}/3) : ${iMove()}.`, () => FF.met >= m, { goal: [[16, 13], [10, 12], [13, 14]][m - 1], max: 60000 });
   // le discours
   const ys = ffAt('ysolde'); CS.cam = [P.x, P.y]; emote(ys, 'note', 1500); await fpan(13, 10, 60);
-  await fsay(`Ysolde : Écoutez tous ! Cette tour nous a pris des frères, des filles, des pères. Aujourd'hui, ${save.name} l'a fait taire.`);
-  await fsay("Ysolde : À partir de ce soir, on t'appellera Sauveur d'Aubrume.");
+  await fsay(`Ysolde : Écoutez-moi tous ! On a perdu du monde dans cette tour. On a gardé des chaises vides à table pendant des années. Eh bien ${save.name} est monté jusqu'en haut, et c'est terminé !`);
+  await fsay("Ysolde : On s'est mis d'accord entre nous. À partir de ce soir, tu es le Sauveur d'Aubrume.");
   FF.conf *= 2; for (const n of NPCS.fete) if (FFBASE[n.id]) emote(n, 'heart', 2200); for (const m of CS.mons) emote(m, 'heart', 2000); amb('rire'); sfx('niveau.ogg', .4); spawnFlies(13, 10, 50);
   await fsay('Tous : Sau-veur ! Sau-veur ! Sau-veur !', 1500);
   // le faux générique, caméra lente vers le ciel
@@ -245,7 +245,7 @@ async function ffUnease(resume) {
   // faux silence : l'écran reste noir trop longtemps, puis la fête est encore là
   introMusic(null, .3); $('#fade').classList.add('on'); await fsleep(600);
   if (resume) { await Promise.all(save.team.slice(0, 3).map(m => loadMon(m.id))); ffVillage(); await ffEnter(18, 9, 'left'); FXL.skyCol = '255,206,120'; FXL.sky = .4; FXL.lamps = [[8, 8], [16, 8], [8, 14], [18, 14]]; FXL.festFlies = 36; FXL.festOut = 0; CS.mons = save.team.slice(0, 3).map((m, i) => ({ sp: m.id, x: 11 + i * 2, y: 13, fx: 11 + i * 2, fy: 13, t: 1.25, face: 'right', nolabel: true })); }
-  CS.cam = null; set(); FF.spots = CS.mons.map(m => ({ x: m.x, y: m.y, run: async () => { emote(m, 'dots', 2000); amb('pleur', .05); await fsay(`${SP[m.sp].name} ne saute plus. Il fixe la tour et il tremble.`); } }));
+  CS.cam = null; set(); FF.spots = CS.mons.map(m => ({ x: m.x, y: m.y, run: async () => { emote(m, 'dots', 2000); amb('pleur', .05); await fsay(`${SP[m.sp].name} ne joue plus. Il s'est assis, il regarde la tour et il tremble.`); } }));
   await fsleep(2600); $('#fade').classList.remove('on'); await fsleep(2600);
   FXL.festOut = 1; an(1500, 0, .7, .07, 'sine', 420); await fsleep(1800);
   introMusic('fete', .2); FF.flyNext = tick + 80;
@@ -253,24 +253,24 @@ async function ffUnease(resume) {
   aldricMotif(1.5, .12, [0, 0, -1, -1.6]); // la berceuse du père, qui finit faux
   for (const m of [2, 3]) await free('', () => FF.mad >= m, { goal: ffNext(), max: 35000 });
   const ys = ffAt('ysolde'); FF.mad = 3; FF.malTo = .8;
-  await fsay(`Ysolde : ${save.name}. Viens. On t'a gardé une place.`);
+  await fsay(`Ysolde : ${save.name}, viens t'asseoir. On t'a gardé la place à côté de la mienne.`);
   await free('Ysolde t\'attend près du feu.', () => FF.ysCall, { goal: [13, 9], max: 45000 });
   ys.dir = 'down'; CS.cam = [P.x, P.y]; await fpan(13, 10, 70);
-  await fsay("Tu lui parles de ton père. Tu lui dis qu'il faut encore le retrouver.");
-  await fsay('Ysolde : Ton père ? Quel père ?');
+  await fsay("Tu regardes la chaise d'à côté, et tu lui dis qu'il faut encore retrouver ton père.");
+  await fsay('Ysolde : Ton père ? De qui tu parles ?');
   introMusic(null, .15); FF.flyNext = 0; await fsleep(1500);
-  await fsay("Ysolde : On t'a trouvé un matin dans l'herbe. Tu étais déjà tout seul. Tu as toujours été tout seul.");
-  await fmenu(['Rester', 'Partir'], 'Reste avec nous'); await fsay('Ysolde : Bien sûr que tu restes.');
-  await fmenu(['Rester', 'Rester'], 'Reste avec nous'); await fsay('Tous : Tout le monde reste.', 1800);
+  await fsay("Ysolde : Tu es arrivé un matin, tout petit, il n'y avait personne avec toi. Il n'y a jamais eu personne avec toi. C'est pour ça que tu es bien ici.");
+  await fmenu(['Rester', 'Partir'], 'Reste avec nous'); await fsay('Ysolde : Bien sûr que tu restes, le gâteau n\'est pas fini.');
+  await fmenu(['Rester', 'Rester'], 'Reste avec nous'); await fsay('Tous : On reste tous. On est bien.', 1800);
   // la dernière luciole, puis le ciel
   while (FXL.festOut < FXL.festFlies - 1) { FXL.festOut++; an(1400 - FXL.festOut * 25, 0, .25, .035, 'sine', 380); await fsleep(90); }
   await fsleep(1500); FXL.festOut = FXL.festFlies; an(500, 0, 1.6, .07, 'sine', 110); FXL.lamps = []; const feu = ffAt('feu'); if (feu) feu.skin = 'ff_feu_v'; await fsleep(1700);
   SND.cristal && amb('cristal'); amb('tonnerre'); const sky0 = FXL.sky;
   await ftw(200, k => { FF.crack = k; FXL.sky = sky0 * (1 - k); FF.malTo = FF.mal = .8 + k * .2; CS.tint = ['#2a0f4a', .1 + k * .2]; CS.cam = [13, 10 - k * 2]; });
-  await fsay('Le ciel se fend. Derrière, il y a la brume. Elle a toujours été là.');
+  await fsay('Le ciel se fend comme la glace sur l\'étang. Il n\'y a pas de soleil derrière. Il n\'y a que la brume.');
   await fpan(13, 10, 80); FF.alpha = {};
   for (const id of ['lou', 'armand', 'lina', 'maelle', 'aubin', 'ysolde']) { // ils se défont sans cesser de sourire
-    const n = ffAt(id); if (!n) continue; ffPoof(n.x, n.y); nz(900, 0, .8, .08, 1.5, 300); if (id === 'ysolde') await fsay("Ysolde : Tu es si bien, ici.", 1300);
+    const n = ffAt(id); if (!n) continue; ffPoof(n.x, n.y); nz(900, 0, .8, .08, 1.5, 300); if (id === 'ysolde') await fsay("Ysolde : Mange, ça va refroidir.", 1300);
     await ftw(id === 'ysolde' ? 70 : 34, k => { FF.alpha[n.skin] = 1 - k; }); NPCS.fete.splice(NPCS.fete.indexOf(n), 1);
   }
   if (feu) { ffPoof(13, 11, 30); feu.skin = 'ff_cendre'; } const tb = ffAt('table'); if (tb) { ffPoof(18, 11, 30); NPCS.fete.splice(NPCS.fete.indexOf(tb), 1); }
@@ -287,19 +287,19 @@ async function ffBrume(resume) {
   const [bx, by] = [[13, 9], [12, 6], [12, 13], [9, 9]].find(([x, y]) => Math.abs(x - P.x) + Math.abs(y - P.y) >= 3 && !CS.mons.some(m => Math.abs(m.x - x) + Math.abs(m.y - y) < 2)) || [12, 6];
   const b = { sp: 'brumatre', x: bx, y: by, fx: bx, fy: by, t: 1.25, face: 'left', nolabel: true, ghostA: .05 }; CS.mons.push(b); FF.bref = b; introMusic('vide'); FF.malTo = 0;
   await fpan(bx, by + 1, 90); await ftw(110, k => { b.ghostA = .05 + k * .6; });
-  await fsay('Brumâtre : Ne te mets pas en garde. Je ne suis pas venue me battre.');
+  await fsay('Brumâtre : Tu peux baisser les mains. Je ne vais pas me battre. Je suis fatiguée, et toi aussi.');
   FF.spots = [{ x: bx, y: by, run: () => { FF.met = 9; } }]; FF.met = 0; await fback(40);
   await ftw(30, k => { FF.head = 1 - k; });
   await free('Approche-toi de Brumâtre.', () => FF.met === 9, { goal: [bx, by], max: 40000 });
   CS.cam = [P.x, P.y]; await fpan(bx, by + 1, 50);
   const q = await fmenu(["C'était quoi, cette fête ?", 'Je t\'ai vaincue.', 'Ne rien dire'], 'Brumâtre te regarde');
-  await fsay(['', "Brumâtre : Ce que tu voulais voir en arrivant en haut. Je n'ai rien inventé. Tu l'avais déjà, tout prêt, dans la tête.", "Brumâtre : Tu as vaincu un reflet. Le tien. Il avait très envie que ce soit fini.", "Brumâtre : Ton père non plus n'a rien dit. Il s'est assis là où tu es."][q]);
-  await fsay("Brumâtre : La brume n'est pas une maladie. C'est ce qui reste quand on perd quelqu'un et qu'on ne le dit à personne.");
-  await fsay('Brumâtre : Aldric a eu sa fête, lui aussi. Tu y étais. Tu courais vers lui avec ta lanterne.');
+  await fsay(['', "Brumâtre : Quand les gens arrivent ici, ils sont à bout. Je leur montre ce qu'ils avaient envie de trouver. Toi, tu voulais rentrer et que tout le monde soit à table.", "Brumâtre : Tu as battu quelque chose qui me ressemblait. Tu avais tellement envie que ce soit fini que tu n'as pas regardé de près.", "Brumâtre : Ton père n'a rien dit non plus. Il s'est assis par terre, à peu près là où tu es, et il a délacé ses bottes."][q]);
+  await fsay("Brumâtre : Il y a des gens qui perdent quelqu'un et qui n'en parlent plus jamais. Ce qu'ils ne disent pas, il faut bien que ça aille quelque part. Ça monte ici, et c'est moi qui m'en occupe.");
+  await fsay('Brumâtre : Aldric a eu la sienne, de fête. Tu étais dedans. Tu avais six ans, tu courais vers lui avec ta lanterne, et elle ne s\'éteignait pas.');
   emote(P, 'dots', 2600); await fsleep(1800);
-  await fsay("Brumâtre : Il a mis longtemps à partir. Mais il est parti. Il est plus loin que le sommet, et il marche encore.");
+  await fsay("Brumâtre : Il est resté quatre jours dans sa fête avant de remettre ses bottes. Après, il a pris l'escalier du haut. Je peux te dire qu'il marchait encore, la dernière fois que je l'ai vu.");
   aldricMotif(1.6, .16); await fsleep(1500);
-  await fsay("Brumâtre : Rentre d'abord. Il t'a laissé quelque chose sous la lanterne.");
+  await fsay("Brumâtre : Rentre chez toi dormir un peu. Et regarde derrière le verre de sa vieille lanterne. Il y a un papier.");
   await ftw(120, k => { b.ghostA = .65 * (1 - k); if (Math.floor(k * 120) % 12 === 0) ffPoof(bx, by, 5, '200,170,255'); }); CS.mons.splice(CS.mons.indexOf(b), 1); FF.bref = null; FF.spots = [];
   await ftw(120, k => { FF.crack = 1 - k; FF.gris = k; FF.mal = FF.malTo = 0; CS.tint = ['#2a0f4a', .3 * (1 - k)]; });
   FF.crack = 0; CS.tint = null; amb('vent');
@@ -314,12 +314,12 @@ async function ffHome(resume) {
   const free3 = [[10, 12], [16, 12], [13, 15]].map(p => p[0] === P.x && p[1] === P.y ? [p[0] + 1, p[1]] : p);
   CS.mons = team.map((m, i) => ({ sp: m.id, x: free3[i][0], y: free3[i][1], fx: free3[i][0], fy: free3[i][1], t: 1.25, face: i === 1 ? 'left' : 'right', nolabel: true, sad: 1 }));
   FF.spots = CS.mons.map((m, i) => ({ x: m.x, y: m.y, run: async s => {
-    const n = nm(team[i]); if (s.ok) { emote(m, 'heart', 1400); return fsay(`${n} reste contre toi.`, 900); }
+    const n = nm(team[i]); if (s.ok) { emote(m, 'heart', 1400); return fsay(`${n} reste collé à ta jambe.`, 900); }
     const c = await fmenu(['Réconforter', 'Rester à côté'], `${n} pleure`); s.ok = 1; FF.met++; m.sad = 0; emote(m, 'heart', 2400); hop(m); amb('coeurs', .06);
-    await fsay(c === 1 ? pick([`Tu prends ${n} dans tes bras. Il arrête de trembler.`, `Tu murmures à ${n} que ça va aller. Tu n'en sais rien. Il te croit quand même.`]) : `Tu t'assieds dans l'herbe mouillée. ${n} pose sa tête sur ton genou.`);
+    await fsay(c === 1 ? pick([`Tu prends ${n} dans tes bras et tu le gardes contre toi jusqu'à ce qu'il arrête de trembler.`, `Tu dis à ${n} que ça va aller. Il te regarde, et il essuie son nez sur ta manche.`]) : `Tu t'assieds dans l'herbe mouillée. ${n} vient poser sa tête sur ton genou.`);
   } }));
-  FF.spots.push({ x: 6, y: 7, run: () => fsay("Tu frappes chez Ysolde. La lumière est éteinte. Elle dort, elle n'a rien vu de tout ça.") });
-  await fback(40); await fsay('Il pleut. Pas de guirlandes, pas de tables. Il n\'y a jamais eu de fête.');
+  FF.spots.push({ x: 6, y: 7, run: () => fsay("Tu frappes chez Ysolde, mais la lumière est éteinte. Ses chaussures sont devant la porte. Elle dort, elle n'a rien su de tout ça.") });
+  await fback(40); await fsay('Il pleut sur la place. Il n\'y a ni table ni guirlandes, et l\'herbe n\'est même pas écrasée.');
   while (FF.met < team.length) { const s = FF.spots.find(s => !s.ok && s.y !== 7), k = FF.met; await free(`Va Réconforter tes Échos (${k}/${team.length}).`, () => FF.met > k, { goal: [s.x, s.y], max: 70000 }); if (FF.met === k) { s.ok = 1; FF.met++; } }
   save.team.forEach(m => m.hp = stat(m, 'hp'));
   FF.spots.push({ x: 18, y: 7, run: () => { open = 1; } });
@@ -328,23 +328,23 @@ async function ffHome(resume) {
   await fw(fade(async () => {
     const s = MAPS.maison; MAPS.maison50 = { ...s, objs: s.objs.filter(o => ['rug', 'bed', 'wardrobe', 'shelf', 'plant'].includes(o.k)).map(o => ({ k: o.k, x: o.x, y: o.y, deco: o.deco })), warp: () => null, signs: {}, gc: null }; prepMap(MAPS.maison50);
     for (const o of MAPS.maison50.objs) if (o.deco) for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) MAPS.maison50.block.delete((o.x + x) + ',' + (o.y + y));
-    NPCS.maison50 = [ffNpc('lant', '', 'ff_lanterne', 5, 2, 'down', ffLantern), ffNpc('tasses', '', 'ff_tasses', 3, 6, 'down', () => fsay('Deux tasses. La deuxième est propre. Ysolde la lave quand même, tous les soirs.'))];
-    CS.mons = []; FF.spots = [{ x: 1, y: 3, run: () => fsay("Le lit est fait. Tu n'as pas sommeil.") }, { x: 2, y: 3, run: () => fsay("Le lit est fait. Tu n'as pas sommeil.") }]; FF.page = 0; place('maison50', 5, 8, 'up'); CS.cam = [5.5, 5.5]; CS.tint = ['#141030', .42]; introMusic(null);
+    NPCS.maison50 = [ffNpc('lant', '', 'ff_lanterne', 5, 2, 'down', ffLantern), ffNpc('tasses', '', 'ff_tasses', 3, 6, 'down', () => fsay('Il y a deux tasses sur la table. Personne ne se sert de la deuxième, mais Ysolde la lave tous les soirs avec l\'autre.'))];
+    CS.mons = []; FF.spots = [{ x: 1, y: 3, run: () => fsay("Ton lit est fait. Tu t'assieds dessus, puis tu te relèves. Tu ne vas pas dormir maintenant.") }, { x: 2, y: 3, run: () => fsay("Ton lit est fait. Tu t'assieds dessus, puis tu te relèves. Tu ne vas pas dormir maintenant.") }]; FF.page = 0; place('maison50', 5, 8, 'up'); CS.cam = [5.5, 5.5]; CS.tint = ['#141030', .42]; introMusic(null);
   }));
-  amb('pluie'); await fsleep(1200); await fsay('Pas un bruit. La lanterne de ton père est éteinte. Elle ne l\'avait jamais été.');
+  amb('pluie'); await fsleep(1200); await fsay('La lanterne de ton père est éteinte. Tu ne l\'as jamais vue éteinte, même les jours où il n\'y avait plus d\'huile au village.');
   await free('Regarde la lanterne, au fond de la pièce.', () => FF.page, { goal: [5, 2], max: 120000 });
   if (!FF.page) await ffLantern();
   await fsleep(600);
 }
 async function ffLantern() {
-  if (FF.page) return fsay('La lanterne est froide. La page est dans ta poche.');
-  await fsay('Tu essaies de la rallumer. Une fois, deux fois. La mèche ne prend pas.'); introBlip('click'); await fsleep(500); introBlip('click'); await fsleep(700);
-  amb('feuilles'); await fsay("Quelque chose glisse de derrière le verre. Une page, arrachée d'un carnet.");
-  const el = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'page50', innerHTML: '<canvas width="64" height="84"></canvas><p>« Si un jour tu crois avoir gagné, compte les lucioles.</p><p>50 n\'est pas le sommet. C\'est un miroir.</p><p>Je continue. 51. »</p>' }));
+  if (FF.page) return fsay('La lanterne est froide. Tu as la page dans ta poche.');
+  await fsay('Tu craques une allumette, puis une deuxième. La mèche fume un peu, mais elle ne prend pas.'); introBlip('click'); await fsleep(500); introBlip('click'); await fsleep(700);
+  amb('feuilles'); await fsay("En la retournant, tu fais tomber un papier qui était coincé derrière le verre. C'est une page de son carnet.");
+  const el = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'page50', innerHTML: '<canvas width="64" height="84"></canvas><p>« J\'ai passé quatre jours à une fête, au cinquantième. J\'ai voulu compter les lucioles, il n\'y en avait aucune.</p><p>Ce n\'est pas le haut. L\'escalier continue, mais il part à l\'envers.</p><p>Je remets mes bottes. 51. »</p>' }));
   const x = el.querySelector('canvas').getContext('2d'), R = (a, b, w, h, c = '#4a3524') => { x.fillStyle = c; x.fillRect(a, b, w, h); }; // la tour dessinée, et la même à l'envers
   for (const f of [1, -1]) { const y = v => f > 0 ? 40 - v : 43 + v - 1, r = (a, v, w, h, c) => R(a, f > 0 ? y(v) : y(v) - h + 1 + 0, w, h, c); for (let v = 0; v < 34; v++) { const w = 22 - Math.floor(v / 9) * 4; r(32 - w / 2, v, 1, 1); r(32 + w / 2, v, 1, 1); if (v % 9 === 8) r(32 - w / 2, v, w, 1); } for (let v = 0; v < 8; v++) { r(32 - 8 + v, 34 + (v >> 1), 1, 1); r(32 + 8 - v, 34 + (v >> 1), 1, 1); } for (let v = 0; v < 7; v++) R(29, y(v), 6, 1, f > 0 ? '#4a3524' : '#7a4ad0'); }
   R(6, 41, 52, 1); requestAnimationFrame(() => el.classList.add('show')); aldricMotif(1.4, .18);
-  try { await fsleep(2600); await fsay("C'est son écriture. Il a dessiné la tour, et la même tour, la tête en bas."); await fsay('Ton père a compté les étages. Toi aussi, tu viens de recommencer.'); } finally { el.remove(); }
+  try { await fsleep(2600); await fsay("C'est bien son écriture. Il a dessiné la tour au crayon, et la même tour dessous, la tête en bas."); await fsay('Le papier a l\'air neuf. Il n\'a pas pu le mettre là avant de partir. Quelqu\'un l\'a redescendu jusqu\'ici.'); } finally { el.remove(); }
   if (!FF.replay) ffPage(); FF.page = 1;
 }
 
@@ -354,7 +354,7 @@ async function ffGate() {
   }));
   await fsleep(900); amb('cloche', 0, .2); await fpan(11.5, 8, 190); await fsleep(500);
   await fpan(11.5, 12, 110); amb('cristal'); await ftw(130, k => { FF.portal = k; });
-  await fsay('Au pied de la tour, le portail se rallume. Violet. La tête en bas.');
+  await fsay('Au pied de la tour, le portail se rallume, violet, avec l\'arche à l\'envers.');
   amb('cloche', 0, .2); await fw(bigTitle('Étage 51 : Seuil du Rêve', 2800));
 }
 
@@ -392,7 +392,7 @@ fakeEnding = async (late, replay) => {
     FF.replay = false; store(); updateHUD(true); $('#fade').classList.remove('on');
     if (FF.dms.length) (net.inbox ||= []).push(...FF.dms.splice(0));
   }
-  if (!replay) await say("La page dit 51. Le portail inversé t'attend au pied de la tour. Là-haut, les Échos tristes ne demandent pas tous un combat : tu peux les Réconforter.");
+  if (!replay) await say("La page de ton père parle d'un étage 51. Le portail à l'envers est au pied de la tour. Là-haut, tu croiseras des Échos qui pleurent : tu peux les Réconforter au lieu de les combattre.");
 };
 
 // ---------- objectif, anciennes sauvegardes, rejouer la scène

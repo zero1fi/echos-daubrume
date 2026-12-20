@@ -5,175 +5,175 @@
 // Nom | tenue | vie | ce que cette personne dit
 // vies : p promeneur, a acheteur, e enfant, g garde, c causeur (petits groupes), m marchand, o ouvrier, v ancien, d dresseur
 const GENS = {
-  valombre: `Cordonnier Alphonse|monk~1|o|Des semelles de Tour, je les reconnais. Usées devant, jamais derrière.
-Blanchisseuse Perrine|florist~2|a|Je lave le linge de la moitié de la ville. Je sais tout. Je ne dirai rien.
-Allumeur Côme|postboy~1|g|Cent vingt lanternes, deux allumettes. Le secret, c'est d'aller vite.
-Garde Hortense|knight~1|g|Circule. Enfin, si tu veux. C'est une ville, pas un cachot.
-Garde Barnabas|knight~4|g|Interdit de courir autour de la fontaine. Je le dis, personne n'écoute.
+  valombre: `Cordonnier Alphonse|monk~1|o|Montre tes semelles. Je le savais, des semelles de grimpeur, elles sont mangées au bout. Passe à l'atelier, je te mets un fer.
+Blanchisseuse Toinette|florist~2|a|Je lave le linge de la moitié de la ville. Le notaire a des caleçons à fleurs. Je ne t'ai rien dit.
+Allumeur Séverin|postboy~1|g|J'ai cent vingt lanternes à allumer avant la nuit, et on m'a donné deux allumettes. Alors je cours.
+Garde Hortense|knight~1|g|Bonjour. Tu as le droit de rester là, hein. On m'a dit de surveiller les gens, mais personne ne m'a dit lesquels.
+Garde Barnabas|knight~4|g|On ne court pas autour de la fontaine ! ...Ils courent toujours, derrière moi, c'est ça ?
 Petite Lison|childactor~1|e|T'es pas d'ici ! Moi si ! Au revoir !
-Petit Oscar|childactor~5|e|Je suis un Pipeau. Les Pipeaux ne parlent pas. Oups.
-Petite Salomé|childactor~8|e|J'ai touché la fontaine trois fois. C'est pour la chance.
+Petit Oscar|childactor~5|e|Je suis un Pipeau. Les Pipeaux, ça parle pas. Oups.
+Petite Salomé|childactor~8|e|J'ai touché la fontaine trois fois, ça porte chance. Après, j'ai glissé.
 Petit Balthazar|childactor~10|e|Ma mère dit de ne pas parler aux grimpeurs. Tu grimpes ?
-Petite Jeanne|childactor~6|e|Regarde, je cours plus vite que mon ombre.
-Grand-père Firmin|monk~8|v|Je m'assois ici depuis la mort de Louise. Elle aimait les pigeons. Moi, pas du tout.
-Mamie Augustine|heroine_black~5|v|J'ai vu cette ville sans lanternes. On se cognait beaucoup.
-Vieux Théophile|fisher~7|v|Dans mon temps, la Tour avait trente étages. Je dis ça, je dis rien.
-Tante Zélie|heroine_brown~5|v|Assieds-toi. Non, pas là, c'est la place de personne.
-Ancien Ulysse|magician~8|v|Aldric et moi, on jouait aux dames ici. Il me laissait gagner. Mal.
-Boucher Godefroy|miner~1|a|Je vais chercher du pain. Ne le dis pas au boulanger, on est fâchés.
-Couturière Ernestine|heroine~1|a|Ta manche est décousue. Ça me démange de ne rien dire.
-Notaire Aristide|magician~9|a|Les gens qui montent font leur testament. Les gens qui redescendent le déchirent. Je vis des deux.
-Modiste Capucine|heroine_red~5|a|Un chapeau, ça change la façon d'entrer dans une pièce.
-Épicier Fulbert|miner~6|a|Vingt-deux sortes de sel. Personne ne m'a jamais demandé pourquoi.
-Servante Agathe|florist~8|a|Trois courses, deux mains, une tête. Devine ce que j'ai oublié.
-Cuisinier Pacôme|monk~9|a|La soupe de ce soir est ratée. Viens quand même.
-Amoureux Rémi|rogue~1|p|J'attends quelqu'un. Depuis midi. Elle a dit « vers midi ».
-Amoureuse Solène|heroine_red~8|p|J'ai rendez-vous à la fontaine. Je fais le tour une dernière fois et j'y vais.
-Poète Anatole|magician~10|p|« La brume est une phrase qui... » Non. « La brume... » Non plus.
-Promeneuse Iris-Anne|heroine_brown~8|p|Je marche. Le médecin a dit de marcher. Il n'a pas dit quand m'arrêter.
-Flâneur Désiré|adventurer~2|p|Je n'ai rien à faire aujourd'hui. Demain non plus. C'est un métier.
-Danseuse Olympe|heroine~5|p|Un, deux, trois. Un, deux, trois. Pardon, je répète.
-Photographe Léandre|rogue~6|p|Ne bouge pas. Ah, tu as bougé. Tout le monde bouge, dans cette ville.
-Étudiante Blanche|heroine_black~8|p|J'apprends les types par cœur. L'ombre craint le vent. Ou l'inverse. Zut.
-Infirmière Clarisse|florist~9|p|Ma pause dure neuf minutes. J'en ai passé quatre à te répondre.
-Voyageur Siméon|adventurer_yellow~3|p|Je cherche la sortie depuis hier. Finalement, c'est joli.
-Grimpeur Tancrède|adventurer_red~1|d|Étage dix-neuf. J'ai fait demi-tour. Pas par peur. Un peu par peur.
-Grimpeuse Ysaline|heroine_brown~7|d|On ne gagne pas contre la Tour. On négocie.
-Dresseur Ambroisin|adventurer_green~3|d|Mon Musaraille a mangé ma carte. On se débrouille à l'odeur.
-Dresseuse Mélusine|heroine~7|d|Je n'utilise pas d'attaque avant d'avoir regardé l'autre dans les yeux.
-Recrue Gontran|knight~7|d|Demain, je monte. Je dis ça tous les jours. Demain, je monte.
-Charpentier Eudes|miner~7|o|La guilde sort de terre. Doucement. Comme les navets.
-Maçonne Gisèle|heroine_red~7|o|Une pierre droite, c'est une pierre qui a bien dormi.
-Peintre Lubin|postboy~5|o|Jaune moutarde ou rouge brique ? Ils veulent les deux. Les deux !
-Ramoneur Colas|rogue~7|o|Vue d'en haut, la ville a l'air de fumer la pipe.
-Balayeur Honoré|monk~10|o|Je balaie la place, le vent la resalit. On est collègues.
-Jardinière Violette|florist~10|o|Les roses, il faut leur parler. Pas trop. Elles prennent confiance.
-Livreur Firmin-Jean|postboy~8|o|Colis pour la rue de la Guilde. Il n'y a pas encore de rue. Il y a un trou.
-Commère Huguette|heroine_brown~9|c|Il paraît que la nièce du notaire a vu une lumière au cinquantième.
-Commère Paulette|heroine_black~9|c|Une lumière ? Au cinquantième ? Mais il n'y a personne, au cinquantième.
-Joueur Marceau|fisher~2|c|J'avais trois as. Il avait trois as. Le jeu a quatre as.
-Joueur Lucien-Paul|adventurer~5|c|C'est une coïncidence. Distribue.
-Philosophe Maxime|monk~11|c|Si la Tour n'a pas de sommet, est-ce qu'on monte, ou est-ce qu'on s'éloigne ?
-Sceptique Roland|knight~9|c|On transpire, surtout.
-Mère Antoinette|florist~11|c|Mon fils ne m'écrit plus. Il dit que les étages n'ont pas de boîte aux lettres.
-Voisine Célestine|heroine_red~9|c|Le mien non plus. On se lit nos vieilles lettres, le dimanche.
-Marchande Pélagie|heroine~8|m|Goûte. Allez. Une baie. Deux baies. Bon, tu payes les trois.
-Apothicaire Nestor|magician~11|m|Secoue avant d'ouvrir. Surtout pas après.
-Lanternier Evrard|miner~8|m|Une lanterne, ça n'enferme pas un Écho. Ça lui donne une adresse.
-Brocanteur Philibert|rogue~8|m|Tout a déjà servi. Moi aussi.
-Fleuriste Amandine|florist~4|m|Les blanches pour les absents. Les jaunes pour les autres.
-Ferrailleur Gustave|miner~9|m|De la pierre de lune, du vrai bois de brume. Le faux, c'est l'étal d'à côté.
-Colporteuse Rosemonde|heroine_black~10|p|J'ai fait les cinq villes à pied. La plus belle ? Celle où on arrive.
-Vieil ami Baudouin|fisher~8|v|Tu as ses yeux. Aldric. On s'est serré la main ici, sous cette lanterne. Il avait les mains gelées, il riait.`,
-  ondee: `Docker Ronan|miner~1|o|Une caisse, c'est vingt pas. Mille caisses, c'est une vie.
-Docker Ewen|miner~4|o|Le pire, c'est les caisses vides. On se méfie pas.
-Ramendeuse Soizic|heroine_brown~1|v|Un filet, c'est des trous bien rangés.
-Vieille Marguerite|heroine_black~3|v|Il pleuvait déjà le jour de mon mariage. Et le lendemain. Et hier.
-Vieux Fanch|fisher~2|v|Je parle aux vagues. Elles me coupent la parole.
-Pêcheur Yvon|fisher~5|a|Rien ce matin. Rien hier. Demain, c'est sûr.
-Pêcheuse Nolwenn|heroine_red~2|a|Le poisson, il faut le respecter. Puis le manger.
-Marin Loïc|adventurer~1|p|J'ai le mal de terre. Ça tangue pas assez.
-Marin Gaël|postboy~2|p|Trois mois en mer, deux jours ici. J'ai déjà perdu mon parapluie.
-Capitaine Morgane|heroine~4|p|Mon bateau part demain. Il part demain depuis avril.
-Veuve Katell|florist~3|p|Je regarde le phare. Il a promis de rentrer du bon côté.
-Cireur Paol|rogue~3|o|Cirer des bottes sous la pluie, il faut aimer recommencer.
-Garde-côte Budoc|knight~2|g|J'ai sauvé onze personnes et un piano.
-Garde-côte Enora|knight~5|g|Recule du bord. La mer ne rend pas les chaussures.
-Petit Elouan|childactor~2|e|Je saute dans toutes les flaques. Il m'en reste quarante.
-Petite Maïwenn|childactor~7|e|Mon ciré est jaune. Comme ça maman me retrouve.
-Petit Titouan|childactor~3|e|On fait la course jusqu'au phare ? J'ai déjà gagné.
-Naturaliste Hervé|magician~1|p|Les Flaquettes d'ici ont un accent. Écoute bien.
-Poissonnière Yuna|florist~1|m|Il est frais. Il est tellement frais qu'il te juge.
-Apothicaire Tudi|monk~2|m|Contre le rhume, j'ai tout. Contre la pluie, rien.
-Chineuse Gaïd|heroine_brown~6|m|Ça vient d'une épave. Laquelle ? La mienne.
-Grimpeur Alan|adventurer_red~4|d|Je viens me reposer de la Tour. Le bruit de l'eau, ça efface les étages.
-Grimpeuse Rozenn-Lou|heroine_red~6|d|Le onzième m'a mouillée plus que ce port. C'est dire.
-Commis Jakez|postboy~5|c|Le patron dit que la marée commande. Moi je croyais que c'était lui.
-Commise Aziliz|heroine~6|c|La marée, elle, au moins, elle prévient.
-Peintre Perig|rogue~5|c|Je ne peins que le gris. J'en ai déjà trouvé soixante.
-Sardinière Bleuenn|florist~7|c|Soixante gris ! Moi j'en vois deux : mouillé et très mouillé.
-Vieil ami Goulven|fisher~9|v|L'écharpe rouge ? Il l'a essorée ici, sur ce banc. On a ri comme des gosses.`,
-  sylve: `Cueilleur Églantin|rogue~1|o|On prend deux champignons, on en laisse trois. C'est la règle du trois.
-Tisseuse Ancolie|heroine_red~3|a|La mousse, ça se tricote humide.
-Éclaireur Frêne|adventurer_green~2|g|Je garde la forêt. Surtout la nuit. Surtout des gens.
-Éclaireuse Ronce|heroine_brown~3|g|Reste sur les planches. L'eau est plus profonde qu'elle n'en a l'air.
-Petite Myrtille|childactor~3|e|J'ai une luciole dans ma poche. Elle dort.
+Petite Jeanne|childactor~6|e|Regarde comme je cours vite ! T'as vu ? T'as pas regardé ! Je recommence !
+Grand-père Eusèbe|monk~8|v|Louise donnait du pain aux pigeons, sur ce banc, tous les matins. Moi je n'aime pas les pigeons. Mais ils attendent, alors je viens.
+Mamie Augustine|heroine_black~5|v|Quand j'étais jeune, il n'y avait pas de lanternes dans les rues. C'est comme ça que j'ai rencontré mon mari, je lui suis rentrée dedans.
+Vieux Théophile|fisher~7|v|De mon temps, on disait que la Tour avait trente étages. Maintenant, on m'en annonce cent. Tout augmente.
+Tante Zélie|heroine_brown~5|v|Assieds-toi donc. Pas là, c'est la chaise de ma sœur. Elle est partie chercher du fil en avril.
+Ancien Hippolyte|magician~8|v|Aldric et moi, on jouait aux dames sur ce banc. Il me laissait gagner, et il le faisait si mal que je m'en rendais compte.
+Boucher Godefroy|miner~1|a|Je vais acheter du pain à l'autre bout de la ville. Je suis fâché avec le boulanger. Je ne sais plus pourquoi, mais c'est lui qui a commencé.
+Couturière Ernestine|heroine~1|a|Ta manche est décousue. Non, ne bouge pas, j'ai une aiguille sur moi. ...Voilà. Ça me rendait malade.
+Notaire Aristide|magician~9|a|Les gens font leur testament avant de monter dans la Tour. Quand ils rentrent, ils viennent le déchirer, et souvent ils m'embrassent.
+Modiste Capucine|heroine_red~5|a|Tu devrais porter un chapeau. Pas pour la pluie. Pour l'enlever quand tu entres quelque part, les gens adorent ça.
+Épicier Fulbert|miner~6|a|J'ai vingt-deux sortes de sel. Ma femme dit que c'est vingt et une de trop.
+Servante Agathe|florist~8|a|Des œufs, de la ficelle, et une troisième chose. Elle était importante, la troisième chose.
+Cuisinier Pacôme|monk~9|a|J'ai raté la soupe de ce soir. Viens quand même, j'ai mis plus de pain.
+Amoureux Lucas|rogue~1|p|J'attends quelqu'un depuis midi. Elle a dit « vers midi ». Il est tôt, encore, non ?
+Amoureuse Solène|heroine_red~8|p|J'ai rendez-vous à la fontaine, et ça fait quatre fois que je fais le tour du pâté de maisons. J'ai les mains moites.
+Poète Anatole|magician~10|p|Qu'est-ce qui rime avec « brouillard » ? J'ai « canard ». Je ne veux pas mettre « canard ».
+Promeneuse Iris-Anne|heroine_brown~8|p|Le médecin m'a dit de marcher. Il n'a pas dit combien de temps, alors je suis partie de chez moi mardi.
+Flâneur Désiré|adventurer~2|p|Je n'ai rien à faire aujourd'hui. Demain non plus. Jeudi, j'ai un truc, et ça me gâche la semaine.
+Danseuse Olympe|heroine~5|p|Un, deux, trois, un, deux... Pardon, je t'ai marché sur le pied. Un, deux, trois.
+Photographe Léandre|rogue~6|p|Ne bouge pas ! ...Tu as cligné des yeux. Sur toutes mes photos, les gens dorment.
+Étudiante Blanche|heroine_black~8|p|J'apprends les types par cœur. L'eau éteint le feu, le feu brûle la plante, et après j'ai un trou.
+Infirmière Clarisse|florist~9|p|Ma pause dure neuf minutes. J'en suis à six, et je n'ai pas encore réussi à ouvrir mon sandwich.
+Voyageur Siméon|adventurer_yellow~3|p|Je cherche la sortie de la ville depuis hier. Trois personnes m'ont indiqué trois directions, et on m'a offert à dîner.
+Grimpeur Tancrède|adventurer_red~1|d|Je suis allé jusqu'au dix-neuf et j'ai fait demi-tour. J'ai dit aux autres que j'avais mal au genou.
+Grimpeuse Ysaline|heroine_brown~7|d|Avant chaque gardien, je mange et je dors une heure. Les autres se moquent, mais moi je suis à l'étage vingt-six.
+Dresseur Ambroisin|adventurer_green~3|d|Mon Musaraille a mangé ma carte. Depuis on se guide à l'odeur, et on est très souvent dans des cuisines.
+Dresseuse Mélusine|heroine~7|d|Regarde bien l'Écho d'en face avant d'attaquer. S'il recule d'un pas, il prépare quelque chose de gros.
+Recrue Gontran|knight~7|d|Je monte demain. J'ai déjà dit ça hier, mais hier il pleuvait.
+Charpentier Eudes|miner~7|o|La guilde aura un toit avant l'hiver. Je n'ai pas dit quel hiver.
+Maçonne Gisèle|heroine_red~7|o|Passe la main sur ce mur. Tu sens ? Pas une bosse. Le mur d'en face, c'est mon cousin. Ne touche pas le mur d'en face.
+Peintre Lubin|postboy~5|o|Le haut du mur en jaune paille ou en rouge brique ? La moitié du conseil veut l'un, l'autre moitié veut l'autre. Moi je voulais du vert.
+Ramoneur Colas|rogue~7|o|De là-haut, on voit dans toutes les cours. Il y a quelqu'un rue du Canal qui élève une chèvre au troisième étage.
+Balayeur Honoré|monk~10|o|J'ai fini la place à neuf heures. À neuf heures cinq, le vent a ramené les feuilles. Je crois que ce sont les mêmes.
+Jardinière Violette|florist~10|o|Je parle à mes roses tous les matins. Celles de gauche poussent mieux, alors je fais attention à ce que je dis à celles de droite.
+Livreur Firmin-Jean|postboy~8|o|J'ai un colis pour le 4, rue de la Guilde. Il y a le 3, il y a le 5, et au milieu il y a un trou.
+Commère Huguette|heroine_brown~9|c|Il paraît que la nièce du notaire a vu de la lumière au cinquantième. Avec des guirlandes.
+Commère Paulette|heroine_black~9|c|Des guirlandes ? Au cinquantième ? Mais qui irait mettre des guirlandes là-haut ?
+Joueur Marceau|fisher~2|c|J'ai trois as ! ...Attends, toi aussi, tu as trois as ?
+Joueur Lucien-Paul|adventurer~5|c|C'est un jeu de ma grand-mère. Il y a beaucoup d'as. Distribue.
+Philosophe Maxime|monk~11|c|Suppose que la Tour n'ait pas de sommet. Est-ce qu'on monte quand même ? Réfléchis bien, j'ai tout mon après-midi.
+Sceptique Roland|knight~9|c|Moi j'ai monté douze étages, Maxime, et je peux te dire que ça monte.
+Mère Antoinette|florist~11|c|Mon fils ne m'écrit plus. Il dit qu'il n'y a pas de boîte aux lettres, là-haut. J'ai demandé à un facteur, il y en a une au trentième.
+Voisine Célestine|heroine_red~9|c|Le mien non plus. Viens dimanche, on relira les vieilles. J'ai retrouvé celle où il demande des chaussettes.
+Marchande Pélagie|heroine~8|m|Goûte cette baie. Et celle-là. Et la rouge, là, derrière. Bon, ça fera trois baies, s'il te plaît.
+Apothicaire Nestor|magician~11|m|Secoue le flacon avant de l'ouvrir. Après, c'est trop tard, et j'ai dû repeindre le plafond.
+Lanternier Evrard|miner~8|m|Laisse ta lanterne entrouverte la nuit, pour ton Écho. Le mien sort boire et il revient se coucher.
+Brocanteur Philibert|rogue~8|m|Cette chaise a appartenu à un comte. Ou à un compte-goutte, l'étiquette est déchirée.
+Fleuriste Amandine|florist~4|m|Tu as quelqu'un à fleurir ? Les blanches tiennent trois semaines sur une tombe. Les jaunes, c'est plutôt pour les cuisines.
+Ferrailleur Gustave|miner~9|m|J'ai de la vraie pierre de lune et du vrai bois de brume. Va voir l'étal d'à côté, tape dessus, et reviens : chez lui, ça sonne creux.
+Colporteuse Rosemonde|heroine_black~10|p|J'ai fait les cinq villes à pied. Mets deux paires de chaussettes pour Pic-Azur, et n'achète pas de parapluie à Port-Ondée, ils savent qu'on en a besoin.
+Vieil ami Baudouin|fisher~8|v|Tu es le petit d'Aldric, toi, tu as ses yeux. Je l'ai vu ici, sous cette lanterne, il avait les mains gelées. Je lui ai prêté mes gants. Dis-lui que je ne suis pas pressé.`,
+  ondee: `Docker Ronan|miner~1|o|Plie les genoux quand tu soulèves une caisse. Moi je ne l'ai pas fait pendant vingt ans, et regarde comment je marche.
+Docker Ewen|miner~4|o|Méfie-toi des caisses vides. Tu tires comme un bœuf, et tu te retrouves assis dans l'eau.
+Ramendeuse Soizic|heroine_brown~1|v|J'ai réparé ce filet quarante fois. Il ne reste plus un seul fil de mon père dedans, mais c'est toujours son filet.
+Vieille Marguerite|heroine_black~3|v|Il pleuvait le jour de mon mariage. Le gâteau a fondu, et on l'a bu. C'était très bon.
+Vieux Fanch|fisher~2|v|Je parle à la mer tous les matins. Aujourd'hui elle m'a coupé la parole, et j'ai de l'eau plein les bottes.
+Pêcheur Yvon|fisher~5|a|Je n'ai rien pris ce matin, et rien hier. Mais il y en a un gros, là-dessous. Il me mange mes vers, et il prend son temps.
+Pêcheuse Nolwenn|heroine_red~2|a|Yvon pêche toujours à la même place. Le poisson est de l'autre côté de la jetée. Ne lui dis pas, j'attends qu'il trouve.
+Marin Loïc|adventurer~1|p|J'ai le mal de terre. Le quai ne bouge pas, et ça me donne envie de vomir.
+Marin Gaël|postboy~2|p|Trois mois en mer sans perdre un bouton. Deux jours ici, et je n'ai plus ni parapluie, ni chapeau, ni chaussure gauche.
+Capitaine Morgane|heroine~4|p|Mon bateau part demain. Il doit partir demain depuis avril, mais le moteur n'est pas au courant.
+Veuve Katell|florist~3|p|Je viens à l'heure où son bateau rentrait. Je sais bien, hein. Mais à cette heure-là, dans la cuisine, je tourne en rond.
+Cireur Paol|rogue~3|o|Je cire des bottes dans une ville où il pleut tous les jours. J'ai des clients fidèles.
+Garde-côte Budoc|knight~2|g|J'ai sorti de l'eau onze personnes et un piano. C'est le piano qui m'a le moins remercié.
+Garde-côte Enora|knight~5|g|Recule un peu du bord, la pierre est couverte d'algues. J'ai déjà repêché deux touristes ce matin.
+Petit Elouan|childactor~2|e|Je saute dans toutes les flaques du port. J'en suis à soixante-deux, et j'ai de l'eau dans le slip.
+Petite Maïwenn|childactor~7|e|Maman m'a mis un ciré jaune pour me retrouver. Alors j'ai échangé avec Elouan.
+Petit Titouan|childactor~3|e|On fait la course jusqu'au phare ? Attention, prêt... J'ai gagné !
+Naturaliste Hervé|magician~1|p|Les Flaquettes d'ici roulent les « r ». Je te jure. J'ai rempli deux carnets.
+Poissonnière Yuna|florist~1|m|Il est frais, mon poisson ! Regarde-le, il a encore l'air surpris !
+Apothicaire Tudi|monk~2|m|J'ai du sirop, des pastilles et des cataplasmes. Contre la pluie je n'ai rien, et on me le demande dix fois par jour.
+Chineuse Gaïd|heroine_brown~6|m|Tout vient d'une épave. C'était mon bateau. Autant que ça serve.
+Grimpeur Alan|adventurer_red~4|d|Je suis redescendu me reposer. La nuit, dans la Tour, je n'entendais que mon cœur. Ici il y a les mouettes, et elles sont insupportables. Ça fait du bien.
+Grimpeuse Rozenn-Lou|heroine_red~6|d|Au onzième, tu marches dans l'eau jusqu'aux genoux. Emporte des chaussettes de rechange, dans un sac fermé. Pas comme moi.
+Commis Jakez|postboy~5|c|Le patron dit qu'on part avec la marée. Moi je dis qu'on part quand il a fini son café.
+Commise Aziliz|heroine~6|c|La marée, au moins, elle est affichée. Lui, il faut deviner.
+Peintre Perig|rogue~5|c|Je peins le port. J'ai déjà utilisé tout mon gris, et je n'en suis qu'au ciel.
+Sardinière Bleuenn|florist~7|c|Tu pourrais peindre mes sardines. Elles sont grises aussi, mais elles, elles brillent.
+Vieil ami Goulven|fisher~9|v|L'écharpe rouge, je m'en souviens ! Il l'a tordue ici, sur ce banc, et elle a teint toute l'eau. Il avait le cou rose pendant deux jours.`,
+  sylve: `Cueilleur Églantin|rogue~1|o|Tu prends deux champignons et tu en laisses trois. Sinon, l'année d'après, il n'y en a plus, et c'est moi qu'on engueule.
+Tisseuse Ancolie|heroine_red~3|a|La mousse se tricote mouillée. Ça fait un pull très chaud, et il faut l'arroser le dimanche.
+Éclaireur Frêne|adventurer_green~2|g|Je garde la forêt la nuit. Les Échos ne posent pas de problème. Ce sont les gens qui laissent leurs papiers gras.
+Éclaireuse Ronce|heroine_brown~3|g|Reste sur les planches. À gauche, l'eau t'arrive aux chevilles. À droite, on n'a jamais touché le fond.
+Petite Myrtille|childactor~3|e|J'ai une luciole dans ma poche. Elle dort. Chut ! ...Tu l'as réveillée.
 Petit Gland|childactor~9|e|Je suis caché. Tu me vois pas.
-Petite Campanule|childactor~5|e|Les champignons, ils écoutent tout. Chut.
-Ancien Chêne|monk~4|v|J'ai planté cet arbre. Maintenant il me fait de l'ombre. On est quittes.
-Ancienne Bruyère|heroine_black~7|v|Je compte les lucioles. Aldric m'a appris. On n'arrive jamais au bout, c'est le but.
-Vieux Houx|fisher~6|v|J'ai mis trente ans à apprendre le silence. Voilà, tu l'as cassé.
-Musicienne Clématite|magician~3|p|Le vent joue faux aujourd'hui. Je l'accompagne.
-Promeneur Tilleul|adventurer~4|p|Je me perds exprès. On fait de belles rencontres.
-Promeneuse Mélisse|florist~5|p|Chaque clairière a une odeur. Celle-ci, c'est le dimanche.
-Herboriste Genêt|monk~5|p|Ça soigne tout, sauf la curiosité.
-Dresseur Aulne|adventurer_yellow~2|d|Mes Échos dorment dehors. Moi aussi, du coup.
-Dresseuse Pervenche|heroine~6|d|J'ai capturé un Brumelin au troisième essai. Il m'avait capturée au premier.
-Porteur Charme|miner~3|o|Je porte l'eau des clairières hautes. Elle est plus légère le matin.
-Sculptrice Aubier|heroine_brown~4|o|Je ne coupe que le bois tombé. Il a déjà fini sa phrase.
-Marchande Airelle|florist~6|m|Les rouges sont sucrées. Les bleues sont honnêtes.
-Fleuriste Jacinthe|heroine_red~4|m|Celles-là s'ouvrent quand on chuchote.
-Souffleur Lierre|rogue~6|m|Un bocal, une lueur. On ouvre le couvercle avant l'aube, toujours.
-Causeuse Sauge|heroine_black~1|c|Il paraît que la Tour a des racines. Elles passent sous le lac.
-Causeur Bouleau|postboy~7|c|Des racines ? Alors elle pousse encore.
-Rêveur Saule|magician~6|c|J'ai rêvé que la brume nous demandait pardon.
-Rêveuse Linaire|florist~9|c|Et tu lui as répondu quoi ?`,
-  azur: `Mineur Halvard|miner~2|o|La montagne donne un cristal et garde un gant. C'est honnête.
-Mineuse Sigrid|heroine_red~1|o|On creuse vers le haut, ici. Va comprendre.
-Guide Aslak|adventurer_green~4|g|Encordé, on est deux fois plus courageux.
-Guide Maren|heroine_brown~2|g|La neige fraîche, ça se lit. Là, quelqu'un a hésité.
-Petit Nils|childactor~4|e|J'ai fait un bonhomme. Il a fondu. J'en ai fait un autre. Il s'appelle pareil.
+Petite Campanule|childactor~5|e|Je raconte mes secrets au gros champignon. Il les répète pas. Frêne, lui, il les répète.
+Ancien Chêne|monk~4|v|J'ai planté cet arbre le jour de mes dix ans. Il était plus petit que moi. Je suis un peu vexé.
+Ancienne Bruyère|heroine_black~7|v|Aldric m'a appris à compter les lucioles. Quand je me trompe, je recommence à un. Hier, je me suis trompée onze fois, et j'ai très bien dormi.
+Vieux Houx|fisher~6|v|Chut, j'écoute le pic-vert. ...Voilà, il est parti. Trois heures que je l'attendais.
+Musicienne Clématite|magician~3|p|J'essaie de jouer avec le vent. Il ne respecte pas du tout la mesure.
+Promeneur Tilleul|adventurer~4|p|Je me perds une fois par semaine. La dernière fois, des gens m'ont gardé à dormir, et j'ai repeint leur volet.
+Promeneuse Mélisse|florist~5|p|Ferme les yeux et renifle. Ici, ça sent le gâteau de ma grand-mère. Il n'y a pas de maison à une heure à la ronde.
+Herboriste Genêt|monk~5|p|Deux feuilles dans l'eau chaude pour la toux. Pas trois. Avec trois, tu parles aux chaises.
+Dresseur Aulne|adventurer_yellow~2|d|Mes Échos ne veulent plus dormir dans une maison. Alors je dors dehors aussi, et j'ai mal au dos.
+Dresseuse Pervenche|heroine~6|d|Il m'a fallu trois lanternes pour attraper mon Brumelin. À la deuxième, c'est moi qui étais coincée dans le buisson.
+Porteur Charme|miner~3|o|Je descends l'eau des clairières du haut. Il y en a deux seaux au départ, et un et demi à l'arrivée.
+Sculptrice Aubier|heroine_brown~4|o|Je ne travaille que le bois déjà tombé. Après une tempête, je me lève à cinq heures, avant les gens qui font du feu.
+Marchande Airelle|florist~6|m|Prends des rouges, elles sont sucrées. Les bleues sont pour la tarte, crues elles te tordent la bouche.
+Fleuriste Jacinthe|heroine_red~4|m|Parle tout bas devant celles-là, et elles s'ouvrent. Mon mari a éternué ce matin, et j'ai perdu tout le plateau.
+Souffleur Lierre|rogue~6|m|Je vends le bocal, pas la luciole. Le soir, tu enlèves le couvercle, et si elle revient le lendemain, tant mieux pour toi.
+Causeuse Sauge|heroine_black~1|c|Mon puits a bougé de deux mètres cet hiver. Il y a une racine de la Tour dessous, large comme un chemin.
+Causeur Bouleau|postboy~7|c|Dessous ? Alors c'est ça qui soulève mon carrelage !
+Rêveur Saule|magician~6|c|J'ai rêvé que la brume frappait à ma porte. Elle demandait si elle pouvait rentrer se chauffer.
+Rêveuse Linaire|florist~9|c|Et tu l'as laissée rentrer ? Avec ses pieds mouillés ?`,
+  azur: `Mineur Halvard|miner~2|o|J'ai sorti un cristal gros comme ça, ce matin. Et j'ai perdu un gant. Le septième. Il y a toute une famille de gants, au fond.
+Mineuse Sigrid|heroine_red~1|o|Ici on creuse vers le haut. C'est pratique pour la lumière, mais on reçoit tout sur la tête.
+Guide Aslak|adventurer_green~4|g|Attache-toi toujours à quelqu'un. Si tu es tout seul, attache-toi à un rocher, et chante, qu'on te trouve.
+Guide Maren|heroine_brown~2|g|Tu vois cette trace ? Quelqu'un s'est arrêté là, il a fait demi-tour, puis il est reparti en avant. Il a dû oublier ses gants.
+Petit Nils|childactor~4|e|Mon bonhomme de neige a fondu hier. J'en ai fait un autre. Il s'appelle Gérard aussi.
 Petite Astrid|childactor~8|e|Goûte la neige ! Pas celle-là.
-Petit Joar|childactor~1|e|Je glisse mieux que toi. C'est mes chaussures. Elles sont trouées.
-Vieux Sven|monk~3|v|Deux cents marches. Je les monte chaque matin pour prouver que je peux. À qui ? Je ne sais plus.
-Vieille Greta|heroine_black~6|v|Le froid conserve. Regarde-moi.
-Ancien Olaf|fisher~4|v|Le lac chante quand il va craquer. Là, il fredonne.
-Patineuse Freya|heroine~2|p|Le secret, c'est de tomber avec élégance.
-Patineur Emil|rogue~4|p|Je ne sais pas m'arrêter. Pousse-toi. Pousse-toi !
-Astronome Ingrid|magician~4|p|Les étoiles ne bougent pas. C'est nous qui avons le vertige.
-Voyageuse Runa|heroine_brown~5|p|Je suis montée pour la vue. Il y avait du brouillard. Je reste jusqu'à ce qu'il s'en aille.
-Porteur Knut|postboy~4|o|Le courrier monte, les rhumes descendent.
-Tailleur Bjorn|miner~5|a|Le bleu, c'est de la glace qui a réfléchi.
-Cuisinière Helga|florist~4|a|Soupe, soupe, et le dimanche, soupe.
-Trappeuse Liv|heroine_red~9|a|Je suis les traces. Je n'attrape rien. J'aime bien savoir où ils vont.
-Dresseur Torvald|adventurer_red~5|d|Mon Caillouche aime la neige. Il coule dedans avec joie.
-Dresseuse Elke|heroine_black~2|d|Au vingtième, il fait plus froid qu'ici. Et personne ne te tend de soupe.
-Marchand Ulf|miner~7|m|Cristal, pierre, bois. Le reste, c'est de la décoration.
-Apothicaire Signe|magician~5|m|Une fiole par poche. Les gourdes gèlent.
-Lanternière Tove|florist~8|m|Ces lanternes brûlent bleu. C'est l'altitude. Ou le prix.
+Petit Joar|childactor~1|e|Je glisse mieux que tout le monde. C'est parce que j'ai plus de semelles. Dis rien à Maman.
+Vieux Sven|monk~3|v|Je monte les deux cents marches tous les matins. Le docteur me l'a interdit, et il habite en haut, alors je passe lui dire bonjour.
+Vieille Greta|heroine_black~6|v|Quatre-vingt-onze ans et toutes mes dents. C'est le froid. Et la soupe d'Helga, mais elle, il faut la mâcher.
+Ancien Olaf|fisher~4|v|Quand le lac siffle, il tient. Quand il claque, tu cours, et tu cours à plat ventre si tu peux.
+Patineuse Freya|heroine~2|p|Si tu sens que tu tombes, assieds-toi. Ça fait moins mal, et tout le monde croit que c'était voulu.
+Patineur Emil|rogue~4|p|Je ne sais pas m'arrêter ! Pousse-toi ! Non, l'autre côté !
+Astronome Ingrid|magician~4|p|J'ai observé la même étoile toute la nuit. Au matin, quelqu'un a éteint, et c'était une fenêtre.
+Voyageuse Runa|heroine_brown~5|p|Je suis montée pour la vue, et il y a du brouillard depuis neuf jours. Je commence à bien connaître l'auberge.
+Porteur Knut|postboy~4|o|Je monte le courrier et je redescends les réclamations.
+Tailleur Bjorn|miner~5|a|Regarde dans ce cristal. Il y a une bulle d'air, au milieu. Ma grand-mère disait que c'était de l'air d'avant les hommes. Moi je dis que c'est une bulle.
+Cuisinière Helga|florist~4|a|C'est de la soupe le lundi, le mardi, le mercredi, et le dimanche je fais de la soupe.
+Trappeuse Liv|heroine_red~9|a|Je suis des traces depuis ce matin, sans piège. Le petit Écho qui les a faites a un rhume, il s'arrête tous les dix pas pour éternuer.
+Dresseur Torvald|adventurer_red~5|d|Mon Caillouche adore la neige. Il saute dedans et il disparaît. J'en suis à ma troisième pelle.
+Dresseuse Elke|heroine_black~2|d|Au vingtième, il fait plus froid qu'ici. Mets ton Écho de feu en tête, et mange avant d'entrer, parce qu'après tu ne sens plus ta bouche.
+Marchand Ulf|miner~7|m|Du cristal, de la pierre, du bois ! La petite cuillère n'est pas à vendre, c'est mon déjeuner !
+Apothicaire Signe|magician~5|m|Garde tes potions contre ton ventre, sous le manteau. Dans le sac, elles gèlent, et tu te retrouves à sucer une potion.
+Lanternière Tove|florist~8|m|Elles brûlent bleu à cause de l'altitude. En bas elles redeviennent jaunes, et les gens viennent se plaindre.
 Cordée Anders|adventurer~6|c|Si je tombe, tu me tiens ?
-Cordée Birgit|heroine~9|c|Si tu tombes, je ris. Ensuite je te tiens.
-Vieil ami Matthis|monk~7|v|Aldric a gravé ses initiales sur la quatrième terrasse. Et les tiennes, juste à côté. Tu n'étais pas né.`,
-  feste: `Clown Tartine|adventurer_yellow~1|o|Je suis triste. C'est une blague. Ou pas. C'est ça, le métier.
-Échassier Gaston|adventurer~7|o|D'ici je vois la fin de la fête. Il n'y en a pas.
+Cordée Birgit|heroine~9|c|Si tu tombes, je rigole d'abord, et ensuite je te remonte.
+Vieil ami Matthis|monk~7|v|Va voir la quatrième terrasse. Aldric y a gravé ses initiales, et les tiennes à côté. Tu n'étais pas né. Il avait laissé une place, au cas où il se tromperait de prénom.`,
+  feste: `Clown Tartine|adventurer_yellow~1|o|Tu veux voir un clown triste ? Attends, je cherche. Non, là j'ai mangé une crêpe, je n'y arrive pas.
+Échassier Gaston|adventurer~7|o|D'ici, je vois jusqu'au bout de la ville. Par contre, je n'ai pas vu la flaque.
 Cracheuse Flambelle|heroine_red~5|o|Recule d'un pas. Encore un. Voilà, tu gardes tes sourcils.
-Petite Pompon|childactor~2|e|J'ai mangé trois barbes à papa. Je vois des couleurs.
+Petite Pompon|childactor~2|e|J'ai mangé trois barbes à papa. J'entends des couleurs.
 Petit Grelot|childactor~6|e|Encore un tour ! Encore un tour ! Encore un tour !
 Petite Paillette|childactor~10|e|J'ai un masque, donc je suis une princesse. C'est logique.
-Petit Ballon|childactor~4|e|Il s'est envolé. Il va voir la Tour.
-Danseuse Arabesque|heroine~7|p|La musique s'arrête parfois. Moi, non.
-Masqué Arlequin|magician~2|p|Devine qui je suis. Non. Non plus. Moi-même j'hésite.
-Masquée Colombine|heroine_brown~8|p|Ici, personne ne demande ton nom. C'est reposant.
-Rêveuse Séraphine|heroine_black~4|p|Je viens chaque soir. Chez moi, c'est trop silencieux.
-Fêtard Gontrand|rogue~2|p|Il est quelle heure ? Non, ne me dis pas.
-Fêtarde Ninon-Lou|heroine_red~8|p|On danse ? On danse. Je danse.
-Garde Confettine|knight~3|g|Aucun vol ce soir. Juste un chapeau. Le mien.
-Garde Serpentin|knight~8|g|Je surveille la fête. Quelqu'un doit rester sérieux. Pouet.
-Vieux Pierrot|monk~6|v|J'ai planté le premier chapiteau. On disait : une nuit, pour leur faire oublier la brume.
-Vieille Gigolette|heroine_black~10|v|Mon cavalier est monté en cinquante-deux. Je garde sa danse.
-Gourmand Baba|miner~6|a|Un de chaque. Non, deux.
-Gourmande Praline|florist~2|a|Je goûte pour une amie. Elle est difficile, il faut tout essayer.
-Collectionneur Édouard|magician~7|a|Trois cents lampions. Ma femme dit que c'est elle ou eux. Ils éclairent mieux.
+Petit Ballon|childactor~4|e|Mon ballon s'est envolé. Il est allé voir la Tour. Il va revenir, il a pas pris ses affaires.
+Danseuse Arabesque|heroine~7|p|Les musiciens font une pause à minuit. Moi je compte dans ma tête et je continue, sinon mes pieds se rendent compte qu'ils ont mal.
+Masqué Arlequin|magician~2|p|Devine qui je suis ! ...Le boulanger ? Comment tu as fait ?
+Masquée Colombine|heroine_brown~8|p|Ici, personne ne te demande ton nom. Chez moi, je suis « la fille du juge ». Ce soir, je mange avec les doigts.
+Rêveuse Séraphine|heroine_black~4|p|Je viens tous les soirs depuis que mon mari est monté. Chez moi j'entends l'horloge. Ici, même si je pleure, on croit que c'est le poivre des saucisses.
+Fêtard Gontrand|rogue~2|p|Il est quelle heure ? Déjà ? De quel jour ?
+Fêtarde Ninon-Lou|heroine_red~8|p|On danse ? J'ai perdu mon cavalier aux autos tamponneuses.
+Garde Confettine|knight~3|g|Aucun vol ce soir, à part mon chapeau. Si tu vois quelqu'un avec un chapeau de garde, dis-lui que je le cherche.
+Garde Serpentin|knight~8|g|Je surveille la fête, moi, monsieur. C'est très sérieux. Pouet. Pardon, c'est le nez.
+Vieux Pierrot|monk~6|v|J'ai monté le premier chapiteau le soir où la brume est descendue. Les enfants avaient peur. On s'était dit : juste une nuit.
+Vieille Gigolette|heroine_black~10|v|Mon cavalier m'a dit « garde-moi la prochaine », et il est monté. Ça fait quarante ans. Je refuse tout le monde à la valse.
+Gourmand Baba|miner~6|a|Un de chaque, s'il vous plaît. Non, deux. C'est pour offrir. Non, c'est pour moi.
+Gourmande Praline|florist~2|a|Je goûte pour une amie, elle hésite entre les douze parfums. Non, elle n'est pas là. Elle me fait confiance.
+Collectionneur Édouard|magician~7|a|J'ai trois cents lampions à la maison. Ma femme a dit « c'est eux ou moi ». Je lui ai demandé un délai.
 Foraine Nacre|heroine_brown~4|m|Pêche, pêche ! Tout le monde gagne, surtout moi !
-Forain Ludo|rogue~8|m|Trois gobelets, une luciole. Suis-la des yeux. Pas ceux-là.
-Confiseur Nougat|monk~2|m|C'est cent pour cent sucre. Le reste, c'est de l'amour. Et du sucre.
-Marchand Lampion|miner~9|m|Accroche-le à ta fenêtre. Quelqu'un finira par le voir.
-Fleuriste Dahlia|florist~10|m|En papier. Elles ne fanent pas, elles déteignent.
-Souvenir Marcel|postboy~6|m|Un souvenir d'ici ? Tu l'auras oublié demain, c'est pour ça que j'en vends deux.
+Forain Ludo|rogue~8|m|Trois gobelets, une luciole ! Regarde bien mes mains ! Non, pas celle-là, l'autre !
+Confiseur Nougat|monk~2|m|Ma recette ? Du sucre. Et quand c'est prêt, je rajoute du sucre.
+Marchand Lampion|miner~9|m|Accroche-le à ta fenêtre. La dame du 9 en met un tous les soirs pour son fils, et il dit qu'il le voyait depuis le vingtième.
+Fleuriste Dahlia|florist~10|m|Elles sont en papier, elles ne fanent pas. Par contre, ne les mets pas dans l'eau. On me les rapporte tout le temps.
+Souvenir Marcel|postboy~6|m|Prends-en deux ! Le premier, tu vas l'oublier dans un manège. C'est comme ça que je vis.
 Couple Léonie|heroine~3|c|On s'est rencontrés dans la file de la grande roue.
-Couple Augustin|adventurer_green~6|c|On y est encore.
-Critique Archibald|magician~9|c|Le troisième numéro manquait de sincérité.
-Dresseur Esteban|adventurer_red~6|c|Le troisième numéro, c'était un chien perdu.`,
+Couple Augustin|adventurer_green~6|c|Il y a six ans. On n'est toujours pas montés dessus, elle a le vertige.
+Critique Archibald|magician~9|c|Le troisième numéro manquait de rythme. L'artiste est parti au milieu, en reniflant le public.
+Dresseur Esteban|adventurer_red~6|c|Le troisième numéro, c'était mon chien. Je le cherche depuis une heure.`,
 };
 const CBULLE = {
   p: ['Quelle belle soirée.', 'Pardon, pardon.', 'Il a encore plu ?', 'Hmm.', 'La la la...', 'Où j\'ai mis mes clés ?', 'Ça sent bon.'], a: ['Trop cher.', 'J\'en prends deux.', 'La liste, la liste...', 'Encore des navets.', 'Merci bien !'],
@@ -181,11 +181,14 @@ const CBULLE = {
   m: ['Approchez !', 'Deux pour un !', 'Frais du jour !', 'On touche avec les yeux !', 'Dernières pièces !'], o: ['Un, deux, hop.', 'Attention derrière !', 'Presque fini.', 'Passe-moi ça.', 'Pause ?'], v: ['Ah, ces jeunes.', 'Mon dos...', 'Il fait doux.', 'Zzz.'], d: ['On remonte demain.', 'Bon travail, toi.', 'Encore un étage.', 'Repos, l\'équipe.'],
 };
 const CDEUIL = ['Le cinquantième...', 'Pauvre gosse.', 'On baisse la musique.', 'Je n\'arrive pas à y croire.', 'Allume une lanterne.', 'Aldric, quand même...', 'Chut, le voilà.'];
+// pioche sans remise : deux voisins ne disent pas la même chose
+let cSac = [];
+function cDeuil() { if (!cSac.length) cSac = [...CREP.deuil].sort(() => Math.random() - .5); return cSac.pop(); }
 const CREP = { // ce que disent les gens selon ce que tu as vécu
-  deuil: ["On a entendu. Pour ton père. Je ne sais pas quoi dire, alors je dis bonjour.", "La ville a laissé ses lanternes allumées toute la nuit. C'était pour toi.", "Tu n'as pas à sourire ici.", "Au cinquantième, il n'y avait rien ? Moi j'ai du mal à croire aux choses qui finissent pile."],
-  fin: ["C'est toi. C'est vraiment toi. Merci. Voilà, je voulais le dire une fois.", "La brume est partie ce matin. J'ai vu ma propre rue jusqu'au bout."],
-  haut: ["On parle de toi au marché. En bien, surtout.", "Tu as le pas des gens qui ont vu beaucoup d'escaliers."], moyen: ["Tu montes souvent ? Ça se voit aux épaules.", "Fais attention là-haut. Et mange."],
-  guilde: ["Une guilde, enfin. Le quartier était mort depuis le chantier.", "J'ai entendu le marteau s'arrêter. Puis des rires. Bon signe."], aide: ["Tu rends service, on me l'a dit. Ici, ça se sait en dix minutes."],
+  deuil: ["On m'a dit, pour ton père. Je ne sais pas quoi te dire. Tu as mangé, au moins ?", "On a laissé les lanternes allumées cette nuit, dans ma rue. C'est une idée du petit du 12, il pensait que tu rentrerais tard.", "Tu n'es pas obligé de me faire la conversation, hein. Assieds-toi, je finis ce que je fais.", "Alors il n'y avait rien, au cinquantième ? Mon cousin y est allé. Il dit que l'escalier continuait, mais il n'a pas osé.", "Ma femme a fait trop de tarte. Elle en fait toujours trop quand elle ne sait pas quoi dire. Tiens, prends-en.", "Je t'ai vu passer ce matin, et hier matin aussi. Tu fais le tour de la ville ? Le meilleur banc, c'est celui du canal, il a le soleil jusqu'à cinq heures.", "Quand mon frère n'est pas rentré, tout le monde m'a apporté de la soupe. J'en ai eu pour onze jours. Alors je ne t'apporte pas de soupe.", "J'ai ressemelé des bottes rouges pour un grand type en écharpe, autrefois. Il m'a payé d'avance, en disant qu'on ne sait jamais. Je les ai encore."],
+  fin: ["C'est toi, hein ? Je voulais juste te dire merci. Voilà. Je ne savais pas quoi faire de mes mains, alors je t'ai apporté une pomme, mais je l'ai mangée.", "Ce matin, il n'y avait plus de brume. J'ai vu ma rue jusqu'au bout. Il y a une boulangerie, au bout de ma rue !"],
+  haut: ["On parle de toi au marché. En bien, surtout.", "Tu montes les marches deux par deux, même sur le plat. Tu viens de la Tour, toi."], moyen: ["Tu montes souvent ? Mon frère aussi. Il revenait avec la même tête, et il s'endormait dans son assiette.", "Prends quelque chose de chaud avant de repartir. La boulangerie ouvre tôt."],
+  guilde: ["Depuis que la guilde a ouvert, il y a du bruit jusqu'à minuit sous ma fenêtre. Avant, il n'y avait personne. Je préfère le bruit.", "J'ai entendu Eudes poser son marteau, et après ça chantait. Ils ont fini le toit, alors ?"], aide: ["C'est toi qui as aidé ma voisine, l'autre jour ? Elle l'a raconté à tout l'immeuble. Deux fois."],
 };
 const CIT = { v: { p: 2.3, a: 2.5, e: 4.1, g: 2, c: 2, o: 2.4, v: 1.5, d: 2.7, m: 2 }, now: () => (Date.now() + (net.dt || 0)) / 1000, bul: 0 };
 
@@ -251,5 +254,5 @@ addEventListener('pointerdown', e => {
 async function citTalk(n) {
   n.tient = CIT.now() + 2; const b = save.best || 0, v = vs(), k = n.name; n.dir = OPP[P.dir]; const extra = inDeuil() ? CREP.deuil : save.story?.ending ? CREP.fin : v.g?.o && Math.random() < .3 ? CREP.guilde : Object.values(v.m).filter(x => x === 2).length > 2 && Math.random() < .3 ? CREP.aide : b >= 30 ? CREP.haut : b >= 10 ? CREP.moyen : null;
   if (k === 'Forain Ludo') { await say(`${k} : ${n.dit}`); return BUILD_ACT.v_jeu(); }
-  await say(`${k} : ${n.parle && extra ? pick(extra) : inDeuil() && !n.parle ? pick(CREP.deuil) : n.dit}`); n.parle = !n.parle;
+  await say(`${k} : ${n.parle && extra ? (extra === CREP.deuil ? cDeuil() : pick(extra)) : inDeuil() && !n.parle ? cDeuil() : n.dit}`); n.parle = !n.parle;
 }

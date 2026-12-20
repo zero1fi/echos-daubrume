@@ -61,7 +61,7 @@ function sp(id, name, art, types, st, learn, o = {}) {
 }
 sp('braisille', 'Braisille', 'agnite', 'feu', [39, 52, 43, 65], 'charge1 flammeche1 cri4 morsure11 brasier15 fournaise30', { evo: ['brasilard', 16], rate: .4, xp: 65, desc: "Une braise tombée de la tour qui a refusé de s'éteindre." });
 sp('brasilard', 'Brasilard', 'agnidon', 'feu/roche', [68, 84, 70, 80], 'charge1 flammeche1 morsure11 brasier15 eboulis22 fournaise30', { rate: .2, xp: 140 });
-sp('ondelin', 'Ondelin', 'kroki', 'eau', [44, 48, 65, 43], 'charge1 bulle1 durcir4 morsure11 vague15 deluge30', { evo: ['ondoral', 16], rate: .4, xp: 65, desc: "Né d'une flaque où la lune s'est reflétée trop longtemps." });
+sp('ondelin', 'Ondelin', 'kroki', 'eau', [44, 48, 65, 43], 'charge1 bulle1 durcir4 morsure11 vague15 deluge30', { evo: ['ondoral', 16], rate: .4, xp: 65, desc: "Petit, il dort dans les flaques. Au matin, il est toujours surpris qu'elles aient séché." });
 sp('ondoral', 'Ondoral', 'krokivip', 'eau', [79, 70, 90, 60], 'charge1 bulle1 morsure11 vague15 deluge30', { rate: .2, xp: 140 });
 sp('pousson', 'Pousson', 'anoleaf', 'plante', [45, 49, 49, 45], 'charge1 feuille1 cri4 durcir10 liane14 ronces30', { evo: ['ronceroi', 16], rate: .4, xp: 65, desc: 'Un lézard-feuille qui a poussé en une seule nuit, au pied de la tour.' });
 sp('ronceroi', 'Ronceroi', 'gectile', 'plante/ombre', [80, 82, 83, 55], 'charge1 feuille1 liane14 griffombre22 ronces30', { rate: .2, xp: 140 });
@@ -176,7 +176,7 @@ const MAPS = {
     'T.FF..S....==.....FF...T', 'T..........==..........T', 'T.~~~~~....==..........T', 'T.~~~~~....==...FF.....T', 'T.~~~~~....==..........T', 'TT.........==.........TT', 'TTTTTTTTTTTTTTTTTTTTTTTT'],
     objs: [{ k: 'cabin2', x: 3, y: 2, door: [3, 5], act: 'ysolde', label: "Chez Ysolde" }, { k: 'cabin1', x: 15, y: 2, door: [3, 5], act: 'home', label: 'Ma maison' }],
     warp: (x, y) => y === 0 ? ['route', x - 2, 19, 'up'] : null,
-    signs: { '6,11': "Cendrebourg. Ici, la brume s'arrête au portail." } },
+    signs: { '6,11': "Cendrebourg. Cent douze habitants, une fontaine, pas de brume après le portail." } },
   route: { name: 'Route 1', bg: 'forest', rows: [
     'TTTTTTTTT==TTTTTTTTT', 'T,,,,....==....,,,,T', 'T,,,,....==....,,,,T', 'T........==........T', 'TTTTT....==....TTTTT',
     'T,,,,,,,,==,,,,,,,,T', 'T,,,,,,,,==,,,,,,,,T', 'T,,,,,,,,==,,,,,,,,T', 'T........==........T', 'T..S.....==........T',
@@ -192,7 +192,7 @@ const MAPS = {
     'T..........==..........T', 'T.FF.......==......FF..T', 'T......S...==..........T', 'T..........==..........T', 'T..........==..........T', 'TT.........==.........TT', 'TTTTTTTTTTT==TTTTTTTTTTT'],
     objs: [{ k: 'tower', x: 7, y: 1, door: [4, 12], act: 'tower' }],
     warp: (x, y) => y === 20 ? ['route', x - 2, 1, 'down'] : null,
-    signs: { '7,16': "Tour de Brume. Personne ne sait combien elle a d'étages." } },
+    signs: { '7,16': "Tour de Brume. Inscrivez-vous auprès du Veilleur Aubin avant d'entrer." } },
 };
 function prepMap(m) {
   m.w = Math.max(...m.rows.map(r => r.length)); m.rows = m.rows.map(r => r.padEnd(m.w, 'T')); m.h = m.rows.length;
@@ -210,23 +210,23 @@ const NPCS = {
   bourg: [
     { id: 'ysolde', name: 'Ysolde', skin: 'magician', x: 8, y: 8, dir: 'down', talk: async () => {
       save.bag.lanterne = Math.max(save.bag.lanterne, 5); save.bag.potion = Math.max(save.bag.potion, 5); healAll();
-      await say(`Ysolde : Te revoilà, ${save.name}. Je soigne tes Échos et je remplis ton sac.`);
+      await say(`Ysolde : Te revoilà, ${save.name}. Pose ton sac, je m'occupe de tes Échos. Et il te manquait des Potions, j'en ai remis.`);
       const w = save.story?.wipes || 0;
-      if (w && !save.story.consol) { save.story.consol = 1; await say("Ysolde : Elle t'a recraché, hein. Moi aussi, la première fois. J'ai pleuré trois jours."); await say("Ysolde : Ton père est tombé plus souvent que tu ne crois. Il remontait quand même. Mange, dors, et tu y retournes."); }
-      else if (save.flags.lina && !save.best && !save.story?.ylina) { (save.story ||= {}).ylina = 1; await say("Ysolde : Lina est venue se plaindre que tu lui as fait peur à ses poissons. Bien joué."); }
-      else await say(save.best ? `Ysolde : Étage ${save.best} de la tour... Plus haut que moi à ton âge.` : "Ysolde : La tour, c'est au nord, après la Route 1. Reste sur le chemin, dans les herbes ça mord.");
+      if (w && !save.story.consol) { save.story.consol = 1; await say("Ysolde : Tu es couvert de poussière. Donne-moi ça, je vais laver ta veste. La première fois que je suis sortie de là, j'ai dormi deux jours."); await say("Ysolde : Ton père rentrait souvent dans cet état. Il disait qu'il avait glissé sur une feuille. Mange d'abord, tu repartiras après."); }
+      else if (save.flags.lina && !save.best && !save.story?.ylina) { (save.story ||= {}).ylina = 1; await say("Ysolde : Lina est passée. Elle dit que tu as fait fuir ses poissons et que tu l'as battue. Elle m'a quand même laissé deux truites pour toi."); }
+      else await say(save.best ? `Ysolde : Aubin m'a dit que tu étais monté à l'étage ${save.best}. Tourne-toi. Cette manche ne tiendra pas une journée de plus, laisse-la-moi ce soir.` : "Ysolde : La tour est au nord, au bout de la Route 1. Reste sur le chemin si tes Échos sont fatigués, parce que dans les hautes herbes on te sautera dessus.");
     } },
-    { id: 'vieux', name: 'Vieil Armand', skin: 'monk', x: 20, y: 12, dir: 'left', lines: ["Vieil Armand : Quand j'étais petit, la brume s'arrêtait à la rivière.", "Vieil Armand : Ton père est monté, et il n'est jamais redescendu. N'y va pas en croyant que c'est un jeu."] },
-    { id: 'enfant', name: 'Lou', skin: 'childactor', x: 14, y: 15, dir: 'up', lines: ["Lou : Ma sœur dit que le feu craint l'eau, que l'eau craint la plante et que la plante craint le feu.", "Lou : Et l'ombre ? Elle craint le vent, je crois."] },
+    { id: 'vieux', name: 'Vieil Armand', skin: 'monk', x: 20, y: 12, dir: 'left', lines: ["Vieil Armand : Quand j'étais gosse, la brume s'arrêtait à la rivière. Maintenant, certains matins, je ne vois plus le bout de ma canne à pêche.", "Vieil Armand : Ton père m'a dit « à demain » et il m'a emprunté mon couteau. Si tu montes, prends une Plume d'aube, pas seulement des Potions. Un Écho à terre ne se relève pas avec une Potion."] },
+    { id: 'enfant', name: 'Lou', skin: 'childactor', x: 14, y: 15, dir: 'up', lines: ["Lou : Je connais tout par cœur ! Le feu perd contre l'eau, l'eau perd contre la plante, et la plante perd contre le feu. C'est ma sœur qui me l'a appris.", "Lou : Et l'ombre, elle perd contre le vent. Ça je l'ai trouvé toute seule. Enfin, c'était écrit dans le Guide."] },
   ],
   route: [
     { id: 'lina', name: 'Pêcheuse Lina', skin: 'fisher', x: 12, y: 12, dir: 'left', trainer: true, team: () => save.starter === 'braisille' ? [['musaraille', 4], ['pipeau', 4]] : [['flaquette', 4], ['pipeau', 4]],
-      pre: 'Tu as fait fuir tout le poisson ! Tu vas me le payer.', post: "D'accord, d'accord... Va pêcher ailleurs.",
-      lines: () => [save.story?.wipes ? "Pêcheuse Lina : La tour t'a mis une raclée ? Ça arrive. Mon frère n'a jamais passé le deuxième." : save.best ? `Pêcheuse Lina : Étage ${save.best} ? Moi j'ose même pas mettre un pied dedans.` : "Pêcheuse Lina : Ton père ? Il est parti par là. On l'a jamais revu descendre."] },
+      pre: 'Oh non, mais regarde où tu marches ! Deux heures que j\'attendais cette truite ! Viens là, on règle ça tout de suite.', post: "Bon, ça va, t'es plus fort que t'en as l'air. Passe par l'autre rive, la prochaine fois.",
+      lines: () => [save.story?.wipes ? "Pêcheuse Lina : T'as une sale tête. C'est la tour ? Mon frère s'est arrêté au deuxième, et il a raconté à tout le monde qu'il s'était fait mal au genou." : save.best ? `Pêcheuse Lina : T'es monté à l'étage ${save.best} ? Moi, j'ose même pas livrer le poisson à Aubin. Je le pose sur la barrière et je file.` : "Pêcheuse Lina : Ton père ? Je l'ai vu passer ici, le soir où il est parti. Il m'a acheté une truite pour le lendemain. Je l'ai gardée trois jours au frais."] },
   ],
   tour: [
-    { id: 'veilleur', name: 'Veilleur Aubin', skin: 'knight', x: 14, y: 15, dir: 'down', talk: async () => { healAll(); await say('Veilleur Aubin : Repose-toi. Tes Échos sont soignés. La tour ne dort jamais, elle.'); await say(pick(["Veilleur Aubin : Ça fait vingt ans que je garde cette porte. J'ai vu ton père passer. Il m'a dit « à demain ».", "Veilleur Aubin : Si t'as peur dedans, c'est normal. Ceux qui ont pas peur, je les revois pas.", "Veilleur Aubin : Le portail violet, au bout de chaque étage. Cherche-le avant de faire le malin.", "Veilleur Aubin : Les coffres, c'est comme les gens. La plupart sont honnêtes. Pas tous."])); } },
-    { id: 'mira', name: 'Mira', skin: 'florist', x: 5, y: 17, dir: 'right', lines: ["Mira : On dit qu'il y a au moins cinquante étages. Personne n'est jamais revenu du cinquantième. On ne sauvegarde que tous les dix.", 'Mira : Ouvre les coffres. Certains rendent fou de joie, d\'autres mordent.', 'Mira : Les autres dresseurs que tu croises ici grimpent aussi. Regarde le classement.'] },
+    { id: 'veilleur', name: 'Veilleur Aubin', skin: 'knight', x: 14, y: 15, dir: 'down', talk: async () => { healAll(); await say('Veilleur Aubin : Pose-toi deux minutes, je regarde tes Échos. Voilà, ils sont soignés, tu peux y retourner.'); await say(pick(["Veilleur Aubin : Je note tout le monde dans le registre, à l'entrée et à la sortie. Ton père, j'ai l'entrée. Il a écrit « retour demain » dans la marge, et je n'ai jamais tourné la page.", "Veilleur Aubin : Les trois premiers étages sont calmes. À partir du quatrième, les Échos te courent après s'ils te voient. Recule d'une salle, et ils laissent tomber.", "Veilleur Aubin : Commence par trouver le portail violet, et ouvre les coffres ensuite. Si ça tourne mal, tu sauras au moins de quel côté courir.", "Veilleur Aubin : Méfie-toi des coffres qui bougent un peu quand tu approches. Il y a des Échos qui se cachent dedans. Garde un Écho en forme avant d'ouvrir."])); } },
+    { id: 'mira', name: 'Mira', skin: 'florist', x: 5, y: 17, dir: 'right', lines: ["Mira : Dix-sept montées ce mois-ci, et quinze retours. Aubin dit que les deux autres ont dû s'arrêter à Nocturne. La tour ne garde ta place que tous les dix étages, alors rentre avant d'être à bout.", 'Mira : Ouvre les coffres, même si certains sont des Échos déguisés. Sans ce qu\'il y a dedans, tu ne passeras pas le dixième.', 'Mira : Les autres dresseurs qui traînent ici montent aussi. J\'ai affiché leurs records dans le Classement, ça les fait râler.'] },
   ],
 };
 const FACES = { 'Noé': 'rogue', 'Dame Brindille': 'florist', 'Marchand Gus': 'miner', 'Coach Théo': 'postboy', 'Veilleuse Ida': 'monk' };
@@ -1037,11 +1037,11 @@ async function intro() {
   mode = 'intro';
   await introScene();
   document.getElementById('caption')?.classList.remove('show'); document.body.classList.remove('cine');
-  await say("Ysolde : Tu es réveillé ? Tu as encore rêvé de lui, je le vois à ta tête.");
-  await say("Ysolde : Ton père, Aldric, était le meilleur dresseur de Cendrebourg. Il y a dix ans, il est entré dans la Tour de Brume. Il n'est jamais ressorti.");
-  await say("Ysolde : Personne ne sait s'il est encore en vie. Personne ne sait non plus combien d'étages compte cette tour.");
-  await say("Ysolde : Chaque nuit elle souffle une brume qui prend vie : les Échos. On les garde dans des lanternes et on se bat à leurs côtés.");
-  await say("Ysolde : Tout le monde te dira que c'est dangereux. Ils ont raison. Mais je sais que tu iras quand même. Rappelle-moi ton nom ?");
+  await say("Ysolde : Tu es réveillé ? J'ai fait du pain. Tu parlais en dormant, tu étais encore en train de compter.");
+  await say("Ysolde : Assieds-toi. J'ai rangé la remise hier soir, et tes bottes n'y étaient plus. Ni la lanterne d'Aldric. Elles sont dans ton sac, n'est-ce pas ?");
+  await say("Ysolde : Ça fait dix ans qu'il est entré dans cette tour. Tout le village est allé le chercher. On n'a jamais retrouvé que son bonnet, au premier étage.");
+  await say("Ysolde : Je ne vais pas cacher tes bottes. Mais tu n'iras pas là-haut tout seul. Les Échos de la tour sont nés dans la brume, et il te faut quelqu'un comme eux pour leur répondre.");
+  await say("Ysolde : Aubin note tous ceux qui passent la porte. Écris ton nom là, bien lisible, je lui porterai le papier.");
   const nu = { name: '', skin: SKINS[0], team: [], box: [], bag: { potion: 5, super: 0, plume: 0, lanterne: 5, grande: 0, eclat: 0 }, map: 'bourg', x: 6, y: 8, dir: 'up', flags: {}, best: 0 };
   await new Promise(res => {
     const b = openWin('Ton dresseur', false);
@@ -1052,8 +1052,8 @@ async function intro() {
     b.querySelector('.gold').onclick = ok; inp.onkeydown = e => { if (e.key === 'Enter') ok(); };
   });
   save = nu;
-  await say(`Ysolde : ${save.name}... comme ton père l'avait choisi. Mon apprenti Noé est parti vers la tour il y a trois jours. Il cherche la gloire, toi tu cherches ton père. Vous vous croiserez.`);
-  await say('Ysolde : Il te faut un Écho. Trois sont nés cette nuit dans mon jardin. Choisis.');
+  await say(`Ysolde : ${save.name}. Tu fais tes lettres comme lui, on dirait qu'elles vont tomber. Et si tu croises Noé, mon apprenti, dis-lui de rentrer manger. Il est parti là-haut il y a trois jours pour devenir célèbre.`);
+  await say('Ysolde : Viens voir dans le jardin. Il y en a trois qui sont arrivés cette nuit, ils ont mangé toutes mes salades. Choisis celui qui t\'accompagne.');
   let pickId;
   while (!pickId) {
     const id = await menu(STARTERS.map(id => ({ html: `<img src="${icon(id)}" alt=""><span><b>${SP[id].name}</b><br>${tags(SP[id].types)}<small style="margin-top:6px">${SP[id].desc}</small></span>`, value: id, cls: 'big' })), { cols: 3, title: 'Ton premier Écho', wide: true });
@@ -1064,9 +1064,9 @@ async function intro() {
   await fade(startWorld);
   await script(async () => {
     await say(`${save.name} reçoit ${SP[pickId].name} !`);
-    await say('Ysolde : Prends aussi 5 Lanternes et 5 Potions. La Route 1 part au nord du village, la tour est au bout.');
-    await say("Ysolde : Dans les hautes herbes, des Échos sauvages t'attendent. Le premier que tu croiseras se laissera attraper, lance-lui une Lanterne. Un Écho plante, ce serait parfait contre la pêcheuse de la route.");
-    await say('Ysolde : Avant de partir, fais le tour du village. Suis les points dorés, ils mènent chez toi.');
+    await say('Ysolde : Je t\'ai mis 5 Lanternes et 5 Potions dans le sac. Tu prends la Route 1, au nord du village, et la tour est au bout.');
+    await say("Ysolde : Il y a des Échos sauvages dans les hautes herbes. Lance une Lanterne au premier que tu croises, il se laissera prendre. Si c'est un Écho plante, garde-le pour Lina : elle pêche sur la route et elle est de mauvaise humeur.");
+    await say('Ysolde : Passe dire au revoir à tout le monde avant. J\'ai semé des points dorés jusqu\'à ta maison, tu n\'as qu\'à les suivre.');
     guideStart();
   });
 }

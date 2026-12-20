@@ -30,7 +30,7 @@ const THEMES = [null,
   { name: 'Bois Murmurant', trees: ['pine', 'pineD', 'pine'], filter: 'saturate(.85) brightness(.9)', tint: ['#06301c', .2], fx: 'leaves', bg: 'forest', music: 'donjon', pool: ['grignon', 'siffloune', 'pipeau', 'musaraille'] },
   { name: 'Marais Brumeux', trees: ['pineD', 'tree'], filter: 'saturate(.55) hue-rotate(-18deg) brightness(.92)', tint: ['#1e4a50', .28], fx: 'fog', bg: 'night_plain', music: 'donjon2', ponds: .8, pool: ['flaquette', 'grignon', 'brumelin', 'ondelin'] },
   { name: "Clairière d'Automne", trees: ['treeY', 'treeY', 'tree'], filter: 'hue-rotate(-38deg) saturate(1.25)', tint: ['#b0501a', .12], fx: 'autumn', bg: 'sunset', music: 'donjon', pool: ['lampyre', 'musaraille', 'caillouche', 'pipeau'] },
-  { name: 'Étage de la Lune Rouge', trees: ['pineD', 'pine'], filter: 'saturate(.6) brightness(.75)', tint: ['#5a0818', .42], fx: 'redmoon', bg: 'night_valley', music: 'donjon2', pool: ['brumelin', 'caillouche', 'zinzelle'], boss: 'nocturne', intro: "Sous la lune rouge, un gardien veille sur l'escalier." },
+  { name: 'Étage de la Lune Rouge', trees: ['pineD', 'pine'], filter: 'saturate(.6) brightness(.75)', tint: ['#5a0818', .42], fx: 'redmoon', bg: 'night_valley', music: 'donjon2', pool: ['brumelin', 'caillouche', 'zinzelle'], boss: 'nocturne', intro: "La lune est rouge, et le gardien est assis en bas de l'escalier." },
   { name: 'Champs de Cendre', trees: ['pineD', 'pineD', 'treeY'], filter: 'grayscale(.9) brightness(.8)', tint: ['#2a2424', .25], fx: 'ash', bg: 'night_desert', music: 'donjon2', pool: ['caillouche', 'zinzelle', 'lampyre', 'braisille'] },
   { name: 'Forêt de Givre', trees: ['pine', 'pineD'], filter: 'hue-rotate(95deg) saturate(.3) brightness(1.35)', tint: ['#b8d8ff', .14], fx: 'snow', bg: 'snow', music: 'donjon', pool: ['flaquette', 'siffloune', 'zinzelle', 'ondelin'] },
   { name: 'Jardin des Spectres', trees: ['tree', 'pineD'], filter: 'hue-rotate(205deg) saturate(.8) brightness(.78)', tint: ['#2a0c48', .38], fx: 'wisps', bg: 'night_snow', music: 'donjon2', pool: ['brumelin', 'lampyre', 'pousson', 'siffloune'], rival: true },
@@ -40,12 +40,12 @@ const THEMES = [null,
   { name: "Désert d'Ambre", trees: ['treeY'], filter: 'sepia(.6) saturate(1.6) hue-rotate(-20deg) brightness(1.05)', tint: ['#d08a30', .18], fx: 'ash', bg: 'sunset', music: 'donjon', pool: ['caillouche', 'rocalpin', 'lampyre', 'musarou'] },
   { name: 'Forêt Foudroyée', trees: ['pineD', 'pine'], filter: 'saturate(.4) brightness(.6) hue-rotate(40deg)', tint: ['#101840', .38], fx: 'storm', bg: 'night_forest', music: 'donjon2', pool: ['zinzelle', 'siffloune', 'rafaleau', 'galetor'] },
   { name: 'Vallée des Lanternes', trees: ['tree', 'treeY'], filter: 'hue-rotate(260deg) saturate(1.2) brightness(.85)', tint: ['#402060', .25], fx: 'fireflies', bg: 'night_valley', music: 'donjon', pool: ['lampyre', 'brumelin', 'nocturne', 'siffloune'] },
-  { name: "Étage de l'Éclipse", trees: ['pineD'], filter: 'grayscale(.7) brightness(.55)', tint: ['#000000', .4], fx: 'eclipse', bg: 'night_plain', music: 'boss', pool: ['nocturne', 'rocalpin', 'zinzelle'], boss: 'galetor', intro: "Le soleil s'est éteint. Quelque chose de très lourd attend près de l'escalier." },
+  { name: "Étage de l'Éclipse", trees: ['pineD'], filter: 'grayscale(.7) brightness(.55)', tint: ['#000000', .4], fx: 'eclipse', bg: 'night_plain', music: 'boss', pool: ['nocturne', 'rocalpin', 'zinzelle'], boss: 'galetor', intro: "Il fait nuit en plein jour. Le gardien est couché près de l'escalier, et tu ne vois que ses yeux." },
   { name: 'Toundra Hurlante', trees: ['pine', 'pine'], filter: 'hue-rotate(110deg) saturate(.2) brightness(1.45)', tint: ['#d8ecff', .22], fx: 'snow', bg: 'snow', music: 'donjon2', pool: ['ondoral', 'rocalpin', 'rafaleau', 'siffloune'] },
   { name: 'Serres Pourpres', trees: ['tree', 'tree'], filter: 'hue-rotate(200deg) saturate(1.3)', tint: ['#600c48', .22], fx: 'leaves', bg: 'forest', music: 'donjon', pool: ['ronceroi', 'pousson', 'lampyre', 'musarou'], rival: true },
   { name: 'Cimetière des Échos', trees: ['pineD', 'pineD'], filter: 'grayscale(.8) hue-rotate(180deg) brightness(.6)', tint: ['#10202a', .42], fx: 'wisps', bg: 'night_snow', music: 'donjon2', pool: ['nocturne', 'musarou', 'brumelin', 'ronceroi'] },
   { name: 'Étage du Brasier', trees: ['treeY', 'pineD'], filter: 'hue-rotate(-40deg) saturate(2) brightness(.75)', tint: ['#802000', .35], fx: 'embers', bg: 'night_desert', music: 'boss', pool: ['brasilard', 'lampyre', 'braisille', 'rocalpin'] },
-  { name: 'Trône de Brume', trees: ['pineD'], filter: 'grayscale(.4) hue-rotate(250deg) brightness(.5)', tint: ['#1a0838', .55], fx: 'mist', bg: 'cave', music: 'boss', pool: ['nocturne', 'ondoral', 'brasilard', 'ronceroi', 'rafaleau', 'galetor'], boss: 'brumatre', intro: "Brumâtre est réveillée. Elle t'attendait. Si tu as un allié, c'est le moment de l'appeler." },
+  { name: 'Trône de Brume', trees: ['pineD'], filter: 'grayscale(.4) hue-rotate(250deg) brightness(.5)', tint: ['#1a0838', .55], fx: 'mist', bg: 'cave', music: 'boss', pool: ['nocturne', 'ondoral', 'brasilard', 'ronceroi', 'rafaleau', 'galetor'], boss: 'brumatre', intro: "Brumâtre est au milieu de la salle et elle t'a vu. Si tu as un allié, appelle-le maintenant, le combat sera long." },
 ];
 THEMES.forEach((t, i) => t && (t.id = i));
 const curTheme = () => save?.map === 'donjon' && DG ? THEMES[DG.fl] : null;
@@ -134,7 +134,7 @@ function genFloor(fl, seed) {
   for (let i = ri(2, 3) + Math.floor(rooms.length / 4) + (R() < .15 ? 2 : 0); i--;) { const s = spot(rp(others)); if (s) chests.push({ id: 'c' + i, x: s[0], y: s[1], sz: chestSize(fl, R) }); }
   for (let i = CFG.mobs(fl); i--;) { const s = spot(rp(others)); if (s) { const lvl = clamp(ri(base - 1, base + 1), 2, 100); mobs.push({ id: 'm' + i, sp: rp(th.pool), lvl, x: s[0], y: s[1], aggro: fl > CFG.ai.calmFloors || R() < CFG.ai.calmAggro }); } }
   if (th.rival && !save.flags['noe' + (save.cycle || 0) + '_' + fl]) npcs.push({ id: 'noe' + (save.cycle || 0) + '_' + fl, name: 'Noé', skin: 'rogue', x: end.cx, y: end.cy + 1, dir: 'down', trainer: true, team: () => [['pipeau', base], [RIVAL[save.starter], base + 2], ['brumelin', base + 1]].map(([id, l]) => [evoId(id, l), l]),
-    pre: "Te voilà enfin. Cet étage, je le garde. Montre-moi ce que la tour t'a appris.", post: "...D'accord. Monte. Je te rattraperai plus haut." });
+    pre: "Tu es devant le portail de cet étage, et c'est moi qui le garde. Pose ton sac, tu vas avoir besoin de tes deux mains.", post: "...D'accord. Monte. Je te rattraperai plus haut." });
   if (th.boss) mobs.push({ id: 'boss', sp: th.boss, lvl: clamp(base + (fl === CFG.floors ? 6 : 4), 2, 100), x: end.cx, y: end.cy + 1, boss: true, aggro: true });
   return { rows: g2.map(r => r.join('')), objs, start: [start.cx, start.cy], stairs: [end.cx, end.cy], chests, mobs, npcs };
 }
@@ -158,13 +158,13 @@ async function goFloor(fl) {
   await fade(() => { buildFloor(); place('donjon', DG.start[0], DG.start[1], 'down'); });
   floorTitle(fl); await sleep(1600);
   const th = THEMES[fl];
-  if (th.rival && !save.flags['noe' + (save.cycle || 0) + '_' + fl]) await say("Quelqu'un t'attend près de l'escalier. Tu reconnais sa silhouette.");
+  if (th.rival && !save.flags['noe' + (save.cycle || 0) + '_' + fl]) await say("Quelqu'un se tient près de l'escalier, et tu reconnais sa façon de se tenir.");
   else if (th.intro) await say(th.intro, 1800);
 }
 async function towerDoor() {
   if (!save.team.some(m => m.hp > 0)) return say("Tes Échos sont trop faibles. Va voir le Veilleur d'abord.");
   const cy = (save.cycle || 0) + 1;
-  await say(`La porte de la tour respire doucement. Personne ne sait combien d'étages elle compte. On ne sauvegarde que tous les 10 étages : si tu tombes avant, tu perds tout ce que tu as gagné depuis.`);
+  await say(`La porte de la tour est entrouverte, et il en sort de l'air froid. On ne sauvegarde que tous les 10 étages : si tu tombes avant, tu perds tout ce que tu as gagné depuis.`);
   const c = await menu([{ html: `<span>Entrer dans la tour<small>Tes Échos sont soignés en entrant. Ascension ${cy}, Échos sauvages dès le niveau ${lvlAt(1) - 1}</small></span>`, value: 1, cls: 'gold center' }, ...(save.ckpt ? [{ html: `<span>Reprendre à l'étage ${save.ckpt + 1}<small>${esc(THEMES[save.ckpt + 1].name)}, Échos niveau ${lvlAt(save.ckpt + 1)}</small></span>`, value: save.ckpt + 1, cls: 'c-red center' }] : []), { label: 'Pas maintenant', value: 0, cls: 'center' }, ...(save.flags.ville ? [{ html: `<span>Aller à Nocturne<small>La ville de l'étage 30, sans combat</small></span>`, value: 'ville', cls: 'center' }] : [])], { cols: 1, title: 'Tour de Brume' });
   if (!c) return;
   if (c === 'ville') return goCity();
@@ -351,8 +351,8 @@ async function openChest(ch) {
 
 // ---------- hutte, autel
 async function hutEvent() {
-  if (save.dun.gone.includes('hut')) return say("Dame Brindille : Repasse à un autre étage, petit. Je n'ai plus rien pour toi ici.");
-  await say("Dame Brindille : Entre, entre. Je ne reçois pas souvent de grimpeurs. Choisis, je ne peux t'aider qu'une fois.");
+  if (save.dun.gone.includes('hut')) return say("Dame Brindille : Je t'ai déjà aidé, petit, et mon chaudron est vide. Va, et ferme la porte, ça refroidit.");
+  await say("Dame Brindille : Entre vite, tu fais rentrer la brume ! J'ai des herbes pour une seule potion. Dis-moi ce qu'il te faut.");
   const all = [
     ['Soin complet', 'Toute ton équipe, PV au max', async () => { healAll(); await say('Tes Échos sont en pleine forme.', 900); }],
     ['Entraînement', '+3 dans chaque stat pour un Écho', async () => { const i = await pickMon("Qui s'entraîne ?", false, () => true), m = save.team[i]; allStats(3, m); await say(`${nm(m)} sort de là plus fort.`, 900); }],
@@ -364,8 +364,8 @@ async function hutEvent() {
   save.dun.gone.push('hut'); await all[i][2]();
 }
 async function altarEvent() {
-  if (save.dun.gone.includes('altar')) return say("L'autel est froid. Il a déjà parlé.");
-  await say("Un autel couvert de brume. Il réclame une offrande : la moitié des PV de ton équipe. Ce qu'il rend, personne ne le sait.");
+  if (save.dun.gone.includes('altar')) return say("L'autel est froid. Il ne donne qu'une fois.");
+  await say("Un autel est couvert de brume. Il demande la moitié des PV de ton équipe, et tu ne sauras qu'après ce qu'il donne en échange. Ça peut être une attaque.");
   const c = await menu([{ label: "Toucher l'autel", value: 1, cls: 'c-red center' }, { label: 'Partir', value: 0, cls: 'center' }], { cols: 1, title: 'Autel de brume' });
   if (!c) return;
   save.dun.gone.push('altar'); for (const m of save.team) if (m.hp > 0) m.hp = Math.max(1, Math.floor(m.hp / 2));
@@ -389,14 +389,14 @@ prepMap(MAPS.halte);
 NPCS.halte = [
   { id: 'gus', name: 'Marchand Gus', skin: 'miner', x: 15, y: 8, dir: 'down', talk: () => shop() },
   { id: 'theo', name: 'Coach Théo', skin: 'postboy', x: 4, y: 8, dir: 'down', talk: () => coach() },
-  { id: 'veil', name: 'Veilleuse Ida', skin: 'monk', x: 7, y: 7, dir: 'down', talk: async () => { healAll(); sfx('niveau.ogg', .4); await say('Veilleuse Ida : Repose-toi. La moitié du chemin est faite, la plus dure reste.'); } },
+  { id: 'veil', name: 'Veilleuse Ida', skin: 'monk', x: 7, y: 7, dir: 'down', talk: async () => { healAll(); sfx('niveau.ogg', .4); await say('Veilleuse Ida : Assieds-toi, j\'ai mis de l\'eau à chauffer. Enlève tes bottes, au moins cinq minutes. Ceux qui ne les enlèvent pas, je les vois redescendre sur le dos des autres.'); } },
 ];
 FACES['Marchand Gus'] = 'miner'; FACES['Coach Théo'] = 'postboy'; FACES['Veilleuse Ida'] = 'monk';
 const HALTE_PORTAL = [9, 2];
 const SHOP_ALL = [['potion', 25, 0], ['super', 70, 0], ['ether', 45, 0], ['lanterne', 35, 0], ['grande', 110, 0], ['plume', 140, 0], ['eclat', 220, 0], ['mega', 170, 15], ['grand_ether', 190, 15], ['lant_argent', 280, 15], ['the_brume', 240, 25], ['imperial', 400, 25], ['lant_aube', 600, 35], ['eclat_grand', 850, 35], ['elixir', 1000, 45]];
 let SHOP = SHOP_ALL;
 async function shop() {
-  await say('Marchand Gus : Des pièces ? Montre voir. Plus tu montes, plus j\'ai de belles choses. Et je rachète tes matériaux.', 900);
+  await say('Marchand Gus : Fais voir tes pièces. J\'ai monté tout ça sur mon dos, alors les prix montent avec les étages. Et je rachète les matériaux, les pierres surtout, pour caler ma charrette.', 900);
   { // l'étal change à chaque passage : une potion toujours là, le reste tiré au sort parmi ce que l'étage permet
     const fl = save.dun?.fl || 0, all = SHOP_ALL.filter(x => x[2] <= fl && x[0] !== 'potion'), key = fl + '_' + (save.story?.wipes || 0) + '_' + (save.cycle || 0);
     if (!save.dun || save.dun.shopKey !== key) { const pick5 = all.slice().sort(() => Math.random() - .5).slice(0, 6).map(x => x[0]); if (save.dun) { save.dun.shopKey = key; save.dun.shopList = pick5; } SHOP = [SHOP_ALL[0], ...all.filter(x => pick5.includes(x[0]))]; }
@@ -415,7 +415,7 @@ async function shop() {
 }
 async function coach() {
   save.coachN ||= 0;
-  await say("Coach Théo : Je fais transpirer les Échos. Plus tu reviens, plus c'est cher.", 900);
+  await say("Coach Théo : On fait dix minutes, et demain il ne pourra plus monter les escaliers. Après-demain, il les montera deux par deux. Plus tu reviens, plus c'est cher.", 900);
   while (true) {
     const p = 60 + save.coachN * 30;
     const k = await menu(['hp', 'atk', 'def', 'spd'].map(k => ({ html: `<span>+${k === 'hp' ? 5 : 3} ${STATN[k]} <b class="price">${p}</b><small>Pour un Écho, pour toujours</small></span>`, value: k, disabled: (save.coins || 0) < p })), { cancel: true, title: `Entraînement, tu as ${save.coins || 0} pièces` });

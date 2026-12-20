@@ -119,11 +119,11 @@ const BIOME = {
 [ // nom, biome(s), texte d'arrivée éventuel
   ['Lagon des Murmures', 'eau/glace'], ['Bosquet Fossile', 'roche/plante'], ['Halles de Fer', 'metal/foudre'], ['Marais Toxique', 'poison/eau'], ['Pic des Aigles', 'vent/normal'],
   ['Jardin Céleste', 'astral/plante'], ['Forge Endormie', 'feu/metal'], ['Glacier Chantant', 'glace/eau'], ['Sous-bois Sanglant', 'ombre/poison'],
-  ['Sanctuaire du Colosse', 'roche/metal', "Le sol tremble à chaque pas. Le Colosse de la tour garde cet étage depuis toujours."],
+  ['Sanctuaire du Colosse', 'roche/metal', "Le sol tremble, s'arrête, puis tremble encore. Le Colosse fait les cent pas devant le portail."],
   ['Prairie des Lucioles Mortes', 'normal/ombre'], ['Récif de Brume', 'eau/astral'], ['Canyon Rouge', 'roche/feu'], ['Orage Éternel', 'foudre/vent'], ['Bois des Silences', 'ombre/normal'],
   ['Mines d\'Opale', 'metal/astral'], ['Serres Vénéneuses', 'poison/plante'], ['Banquise Noire', 'glace/ombre'], ['Ciel Renversé', 'vent/astral'], ['Cendres d\'Étoiles', 'astral/feu'],
   ['Forêt de Cristal', 'glace/astral'], ['Abysses Verticales', 'eau/ombre'], ['Volcan Muet', 'feu/roche'], ['Cité Engloutie', 'metal/eau'],
-  ['Arène du Titan', 'normal/metal', "Des gradins vides, une arène immense. Quelque chose t'attend au centre."],
+  ['Arène du Titan', 'normal/metal', "Les gradins sont vides et le sable a été ratissé. Le gardien est debout au milieu de l'arène."],
   ['Plaine des Échos Perdus', 'normal/vent'], ['Marée Violette', 'poison/eau'], ['Nuit Sans Fin', 'ombre/astral'], ['Seuil du Rêve', 'astral/vent'],
   ['Sommet Inconnu', 'astral/ombre', "Le dernier étage connu. Brumâtre est réveillée, et derrière elle, l'escalier continue..."],
 ].forEach(([name, bio, intro], i) => {
@@ -133,9 +133,9 @@ const BIOME = {
 });
 THEMES[13].types = ['foudre', 'vent'];
 THEMES.forEach((t, i) => { if (!t) return; t.id = i; if (!t.types) t.types = [...new Set(t.pool.flatMap(id => SP[id].types))]; delete t.boss; });
-THEMES[15].intro = "Le soleil s'est éteint. Quelque chose de très lourd attend près de l'escalier.";
-THEMES[5].intro = "Sous la lune rouge, les Échos ne dorment pas. Reste sur tes gardes.";
-THEMES[10].intro = "Une forme immense rêve quelque part au-dessus. Tu sens son souffle jusqu'ici.";
+THEMES[15].intro = "Il fait nuit en plein jour. Le gardien est couché près de l'escalier, et tu ne vois que ses yeux.";
+THEMES[5].intro = "La lune est rouge et les Échos sont énervés. Ils te verront de plus loin, garde une Cloche de fuite à portée de main.";
+THEMES[10].intro = "Le plafond se soulève et retombe lentement. Il y a un Écho énorme qui dort à l'étage du dessus.";
 THEMES[20].intro = "Le Trône de Brume est vide. Celle qui l'occupait est montée plus haut.";
 
 // gardiens : 15, 30, 45 et 50, puis répartition des 500 Échos (une dizaine d'espèces propres à chaque étage)
@@ -199,13 +199,13 @@ function drawChest(c, T) {
 // ======================================================================
 const BUILD = { repos: ['cabin1', 'Salle de repos'], help: ['cabin3', 'Hutte de Brindille'], marchand: ['cabin2', 'Marchand'], puits: ['cabin1', 'Puits aux vœux'], biblio: ['cabin3', 'Archives de la tour'] };
 const JOURNAL = {
-  7: "Carnet d'Aldric, page 1 : « Septième étage. Les Échos d'ici me regardent comme s'ils m'attendaient. Je pense à toi chaque soir, mon petit. »",
-  14: "Carnet d'Aldric, page 2 : « J'ai perdu ma lanterne au quatorzième. Un vieil Écho m'a guidé jusqu'à l'escalier. La tour n'est pas méchante. Elle est seule. »",
-  22: "Carnet d'Aldric, page 3 : « Personne ne m'avait dit que les étages changeaient de ciel. Ici il pleut vers le haut. »",
-  29: "Carnet d'Aldric, page 4 : « Le Colosse dort juste au-dessus. Si je ne reviens pas, qu'on dise à mon enfant que ce n'était pas sa faute. »",
-  36: "Carnet d'Aldric, page 5 : « Je suis passé. Mes jambes tremblent encore. J'ai compté trente-six étages, et je ne vois toujours pas le sommet. »",
-  43: "Carnet d'Aldric, page 6 : « La brume parle. Elle répète ton nom, avec ma voix. Je crois qu'elle veut que tu viennes. »",
-  49: "Carnet d'Aldric, page 7 : « Demain je passe la porte du cinquantième. On dit que personne n'est jamais redescendu. Moi, je redescendrai. Promis. »",
+  7: "Carnet d'Aldric, page 1 : « Septième étage. J'ai mis trois jours au lieu d'un. J'avais dit demain au petit. Il va me faire la tête, et il aura raison. »",
+  14: "Carnet d'Aldric, page 2 : « J'ai glissé au quatorzième et j'ai fendu ma lanterne. Un vieil Écho a marché devant moi jusqu'à l'escalier. Il s'arrêtait pour voir si je suivais. Je lui ai donné mon fromage. »",
+  22: "Carnet d'Aldric, page 3 : « Ici il pleut de bas en haut. J'ai les chaussettes trempées et les cheveux secs. Il faudra que je raconte ça au petit, il ne me croira pas. »",
+  29: "Carnet d'Aldric, page 4 : « Il y a un Colosse au-dessus, on l'entend marcher. Je n'arrive pas à dormir, alors j'écris n'importe quoi. Ysolde, si tu lis ça, la clé de la remise est dans le pot bleu. »",
+  36: "Carnet d'Aldric, page 5 : « Trente-six. J'ai encore les jambes qui tremblent. Des gens redescendaient ce matin, j'aurais pu partir avec eux. J'ai refait mon lacet très lentement, et quand j'ai levé la tête, ils étaient loin. »",
+  43: "Carnet d'Aldric, page 6 : « Cette nuit, quelqu'un a appelé mon fils avec ma voix. Je me suis levé, il n'y avait personne. J'ai mis du coton dans mes oreilles et j'ai compté jusqu'au matin. »",
+  49: "Carnet d'Aldric, page 7 : « Je passe la porte du cinquantième demain. J'écris demain, et je pense à la tête qu'il faisait devant la maison. Il doit avoir toutes ses grandes dents, maintenant. »",
 };
 function floorBuildings(fl, R) {
   const k = [];
@@ -233,8 +233,8 @@ function drawSign(o) {
 }
 const used = k => { save.dun.used ||= {}; if (save.dun.used[k]) return true; save.dun.used[k] = 1; return false; };
 async function restRoom() {
-  if (save.dun.used?.repos) return say('Les Échos dorment encore. Laisse-les en paix, tu as déjà profité de cet endroit.');
-  await say('Une salle tiède. Des dizaines d\'Échos sauvages dorment en boule, sans se soucier de toi. Tes Échos bâillent.');
+  if (save.dun.used?.repos) return say('Les Échos dorment encore. Tu t\'es déjà reposé ici, tu ressors sur la pointe des pieds.');
+  await say('Il fait bon ici, et des dizaines d\'Échos sauvages dorment en tas. Les tiens bâillent et regardent s\'il reste une place.');
   const ok = await menu([{ html: `<span>Dormir ici<small>Environ ${CFG.rest.seconds} secondes, puis PV et PM au maximum</small></span>`, value: 1, cls: 'c-grn center' }, { label: 'Repartir', value: 0, cls: 'center' }], { cols: 1, title: 'Salle de repos' });
   if (!ok) return;
   const wild = [...THEMES[DG.fl].pool].sort(() => Math.random() - .5).slice(0, 4);
@@ -248,14 +248,14 @@ async function restRoom() {
     b.querySelector('.skip').onclick = () => { clearInterval(iv); res(true); };
   });
   closeWin();
-  if (!done) return say('Tu réveilles tout le monde. Personne n\'a eu le temps de récupérer.');
+  if (!done) return say('Tu te lèves trop tôt et tu marches sur une queue. Tout le monde se réveille, personne n\'a récupéré.');
   save.dun.used ||= {}; save.dun.used.repos = 1; healAll(); sfx('niveau.ogg', .4);
   await say('Tes Échos se réveillent en pleine forme. PV et PM au maximum !');
 }
 async function wanderShop() {
   const pool = [['mega', 180], ['grand_ether', 200], ['lant_argent', 320], ['lant_aube', 650], ['eclat_grand', 900], ['imperial', 420], ['vigueur', 380], ['force', 380], ['armure', 380], ['vif', 380], ['perle', 1500], ['the_brume', 260], ['elixir', 1100]];
   const R = rng(save.dun.seed + 7), wares = pool.filter(() => R() < .45).slice(0, 5);
-  await say("Marchand ambulant : Je ne reste jamais longtemps au même étage. Profites-en, et je rachète tes matériaux.", 900);
+  await say("Marchand ambulant : Dépêche-toi de choisir, je change d'étage ce soir. Et si tu as des matériaux qui t'encombrent, je te les rachète.", 900);
   while (true) {
     const i = await menu([...wares.map(([k, p], i) => ({ html: `<img src="img/items/${ITEM_ICON[k]}.png" alt="" class="ico"><span>${ITEMS[k][0]} <b class="price">${p}</b><small>${ITEMS[k][1]}</small></span>`, value: i + 1, disabled: (save.coins || 0) < p })), { label: 'Vendre des matériaux', value: 'sell', cls: 'center' }], { cancel: true, title: `Marchand ambulant, tu as ${save.coins || 0} pièces` });
     if (!i) return;
@@ -274,7 +274,7 @@ async function sellMats() {
 }
 async function wishWell() {
   const p = 30 + DG.fl * 8;
-  await say(`Un puits si profond qu'on n'entend pas la pièce tomber. Une plaque dit : « ${p} pièces pour un vœu ».`);
+  await say(`Tu lâches un caillou dans le puits et tu n'entends rien tomber. Une plaque indique : « ${p} pièces pour un vœu ».`);
   const ok = await menu([{ html: `<span>Faire un vœu<small>${p} pièces, un coffre surgit du fond</small></span>`, value: 1, cls: 'gold center', disabled: (save.coins || 0) < p }, { label: 'Partir', value: 0, cls: 'center' }], { cols: 1, title: 'Puits aux vœux' });
   if (!ok) return;
   save.coins -= p; sfx('coinecho.wav', .4);
@@ -283,9 +283,9 @@ async function wishWell() {
 }
 async function archives() {
   const page = JOURNAL[DG.fl];
-  await say("Des étagères couvertes de poussière. Sur la table, un carnet ouvert, à une écriture que tu connais.");
+  await say("Les étagères sont pleines de poussière. Quelqu'un a laissé un carnet ouvert sur la table, et tu reconnais l'écriture de ton père.");
   if (page) { await say(page); save.flags['page' + DG.fl] = 1; }
-  if (!used('biblio')) { give('eclat'); await say('Glissé entre deux pages : un Éclat de brume. Ton père l\'a laissé pour toi.', 1200); }
+  if (!used('biblio')) { give('eclat'); await say('Un Éclat de brume sert de marque-page. Tu le prends, et tu cornes la page à la place.', 1200); }
 }
 const BUILD_ACT = { repos: restRoom, marchand: wanderShop, puits: wishWell, biblio: archives };
 

@@ -105,14 +105,14 @@ async function reflet() {
   HOR.seen = 1; pereSkin(); P.dir = 'down';
   HOR.refl = { skin: save.skin, t0: performance.now(), dir: 'down' };
   try {
-    await sleep(700); await say('Une flaque noire, juste à tes pieds. Ton reflet te regarde.');
+    await sleep(700); await say('Il y a une flaque noire à tes pieds. Tu te penches dessus.');
     await cligne(() => { HOR.refl.skin = pereSkin(); HOR.refl.t0 = performance.now(); }); amb('berceuse', .07, .97);
     await sleep(1500); await say(`${save.name} : Papa ??`);
     P.dir = 'left'; await sleep(900); P.dir = 'right'; await sleep(900); P.dir = 'down';
-    await say("Tu bouges. Lui, non. L'écharpe rouge... C'est Aldric. Il ouvre la bouche, et aucun son ne sort.");
+    await say("Ce n'est pas toi, dans l'eau. Il a l'écharpe rouge et une barbe de plusieurs jours. Aldric remue les lèvres, il te dit quelque chose, et tu n'entends rien.");
     HOR.refl.dir = 'up'; await sleep(1300); gresil(600); await cligne(() => { HOR.refl = null; }, 1300);
   } finally { HOR.refl = null; }
-  await say("Il n'y a pas d'eau ici. Il n'y en a jamais eu.");
+  await say("Tu mets la main dedans pour l'attraper. Le sol est sec.");
 }
 function horTick() {
   if (!inHor()) { if (HOR.dg) Object.assign(HOR, { dg: null, refl: null, stat: 0, blink: 0, t: 0 }); return; }

@@ -40,9 +40,9 @@ Object.assign(ITEMS, { cloche: ['Cloche de fuite', 'Fuite garantie, même face �
 ITEM_ICON.cloche = 'cloche'; POCKETS[1][1].push('cloche'); POCKETS.push(['Souvenirs', ['page_aldric', 'carnet_50', 'bottes']]);
 
 // ---------- étages spéciaux
-Object.assign(THEMES[CFG.special.maze], { name: 'Dédale de Fer', intro: "Des couloirs de fer, tous pareils. Le portail est quelque part au bout. Les coffres dorment dans les culs-de-sac." });
-Object.assign(THEMES[CFG.special.paradis], { intro: "Ici, rien ne t'attaque. L'air sent la pluie tiède. Prends ton temps.", music: 'maison', fx: 'fireflies', tint: ['#ffe0a0', .08] });
-Object.assign(THEMES[CFG.special.horreur], { name: 'Bois des Silences', intro: "Il fait trop calme. Tu entends ton propre cœur.", tint: ['#08000c', .55], fx: 'fog', music: 'donjon2' });
+Object.assign(THEMES[CFG.special.maze], { name: 'Dédale de Fer', intro: "Tous les couloirs de fer se ressemblent. Le portail est à l'autre bout, et les coffres sont dans les culs-de-sac." });
+Object.assign(THEMES[CFG.special.paradis], { intro: "Les Échos d'ici ne t'attaqueront pas. C'est un bon endroit pour manger quelque chose et regarder ton équipe.", music: 'maison', fx: 'fireflies', tint: ['#ffe0a0', .08] });
+Object.assign(THEMES[CFG.special.horreur], { name: 'Bois des Silences', intro: "Tu n'entends plus tes propres pas. Tes Échos se sont rapprochés de toi, et aucun ne veut passer devant.", tint: ['#08000c', .55], fx: 'fog', music: 'donjon2' });
 
 function genMaze(fl, seed) {
   const R = rng(seed), cw = 13, chh = 9, W = cw * 3 + 1, H = chh * 3 + 1, rows = Array.from({ length: H }, () => Array(W).fill('T'));
@@ -130,7 +130,7 @@ function decorate(f, fl, seed) {
       occ.add(vp + '');
       f.npcs.push({ id: 'vasco', name: 'Braconnier Vasco', skin: 'knight', x: vp[0], y: vp[1], dir: 'down', trainer: true, after: rescueScene,
         team: () => [[wpick(th.pool), base + 1], [wpick(th.pool), base + 2], [wpick(th.pool), base + 3]],
-        pre: "Ces Échos valent une fortune en bas. Tu veux les libérer ? Passe d'abord sur les miens.", post: 'Bon, bon. Ils sont à toi, tes bestioles.' });
+        pre: "Pas touche aux cages ! Chaque Écho là-dedans est déjà vendu. Si tu veux les ouvrir, il faudra d'abord battre les miens.", post: 'C\'est bon, arrête. La clé est là, prends-la. Je vais devoir rembourser tout le monde, moi.' });
       near.filter(p => !occ.has(p + '')).sort(() => R() - .5).slice(0, 3).forEach(([x, y], i) => { occ.add(x + ',' + y); f.mobs.push({ id: 'cage' + i, sp: wpick(th.pool, R), lvl: base, x, y, still: true, tame: true, caged: true, nolabel: true, aggro: false, talk: () => say("Il est enfermé dans une cage. Le braconnier a la clé.") }); });
     }
   }
@@ -166,12 +166,12 @@ runTurn = async act => {
   if (ghostNext) {
     ghostNext = false;
     await say(`${nm(B.me)} se jette sur ${nm(B.foe)}...`, 900); B.hideFoe = true; flash = tick; sfx('Growl1.wav', .2); await sleep(700);
-    await say("...Il n'y a rien. Ton Écho fixe le vide, les poils hérissés.", 1500); return 'run';
+    await say("Il n'y avait rien. Ton Écho renifle par terre, vexé, et revient s'asseoir.", 1500); return 'run';
   }
   if (act.kind !== 'run' || B.tr || B.noRun) return _runTurn(act);
   const n = fuiteSouffle(), p = fuiteChance();
   if (Math.random() >= p) {
-    if (save.bag.cloche > 0) { save.bag.cloche--; await say("Tu agites la Cloche de fuite. La brume t'ouvre un passage !", 1200); return 'run'; }
+    if (save.bag.cloche > 0) { save.bag.cloche--; await say("Tu agites la Cloche de fuite, et l'Écho se bouche les oreilles. Tu as le temps de filer !", 1200); return 'run'; }
     B.fuiteRate = (B.fuiteRate || 0) + 1;
     await say(`Tu n'arrives pas à fuir (${Math.round(p * 100)} % de chances). ${nm(B.foe)} en profite ! Le prochain essai sera plus facile.`, 1700);
     const r = await doMove('foe', aiPick()); return r === 'next' ? undefined : r;
@@ -181,7 +181,7 @@ runTurn = async act => {
   await say(n ? `Tu prends la fuite ! Tu es essoufflé : plus que ${Math.round(fuiteChance() * 100)} % de chances la prochaine fois. Ton souffle revient peu à peu, en une minute par fuite.` : `Tu prends la fuite ! La prochaine : ${Math.round(fuiteChance() * 100)} % de chances, le temps de reprendre ton souffle.`, 1600);
   return 'run';
 };
-const HALLU = ["Il n'y avait personne. Tu es sûr de l'avoir vu ?", "La brume se referme là où il était. Ton cœur cogne.", "Rien. Juste le vent. Mais le vent n'a pas d'yeux.", "Tu as peur de la tour. Elle le sait, et elle joue avec toi."];
+const HALLU = ["Il n'y avait personne. Ton Écho te regarde d'un drôle d'air.", "Tu cours jusqu'à l'endroit où il était. Il n'y a même pas de traces par terre.", "C'était une branche. Enfin, tu crois que c'était une branche.", "Tu vois des Échos partout parce que tu es fatigué. Trouve une salle de repos, ou redescends dormir."];
 async function ghostFight(o) {
   o.alert = tick; sfx(pick(['cry1.ogg', 'cry2.ogg']), .35); await sleep(300); ghostNext = true;
   await battle({ wild: towerMon(o.sp, o.lvl), floor: DG.fl, bg: THEMES[DG.fl].bg });
@@ -283,9 +283,9 @@ async function introScene() {
     await caption('Cendrebourg, il y a dix ans.', 2400);
     await Promise.all([walk(pere, [[11, 15]], .8), (async () => { await sleep(500); await walk(kid, [[12, 16]], .8); })()]);
     pere.dir = 'down'; kid.dir = 'up'; await sleep(400);
-    await say("Aldric : C'est ici que je te laisse. Le Veilleur te ramènera au village.");
+    await say("Aldric : Je te laisse ici, mon grand. Le Veilleur va te ramener au village.");
     await say('Enfant : Tu reviens quand ?');
-    await say('Aldric : Avant les premières neiges. Promis.');
+    await say('Aldric : Demain. Garde-moi de la soupe.');
     emote(pere, 'heart', 1800); await sleep(1500);
     pere.dir = 'up'; await walk(pere, [[11, 14]], .6);
     CS.glow = { x: 11, y: 13, t0: performance.now() }; sfx('temple_bell.mp3', .35);
@@ -303,54 +303,54 @@ const MEMS = {
   4: ['bourg', { tint: ['#ffd890', .12] }, async (pere, kid) => {
     Object.assign(pere, { x: 7, y: 13, px: 112, py: 208, dir: 'left' }); Object.assign(kid, { x: 7, y: 14, px: 112, py: 224, dir: 'left' }); CS.cam = [6, 13.5];
     await caption("Un été, au bord de l'étang.");
-    await say("Aldric : Chut. Si tu parles, les poissons t'entendent.");
+    await say("Aldric : Chut. Si tu parles, les poissons vont t'entendre.");
     await say(`${kidName()} : Les poissons ont des oreilles ?`);
-    await say("Aldric : Non. Mais ils ont des mamans qui leur racontent des histoires sur les enfants bavards.");
+    await say("Aldric : Non, mais ils ont des mères. Et elles leur ont dit de se méfier des petits garçons qui parlent tout le temps.");
     const m = { sp: 'flaquette', x: 5, y: 14, fx: 5, fy: 14, t: 0, face: 'right', nolabel: true }; await loadMon('flaquette'); CS.mons.push(m); sfx('bubble.ogg', .4);
     emote(kid, '!', 1000); emote(pere, '!', 1000); for (let i = 0; i < 3; i++) { hop(m); await sleep(380); }
-    await say("Aldric : Oh, une Flaquette. Regarde, elle n'a pas peur de toi.");
+    await say("Aldric : Regarde, une Flaquette. Ne bouge plus, elle vient voir ton seau.");
     emote(kid, 'heart', 1800); emote(m, 'heart', 1800); hop(m); await sleep(1500); CS.mons = [];
-    await say(`${kidName()} : Elle reviendra ?`);
-    await say("Aldric : Ils reviennent toujours vers ceux qui les attendent.");
+    await say(`${kidName()} : Elle est partie ! Elle va revenir ?`);
+    await say("Aldric : Si on laisse un peu de pain au bord, oui. Moi aussi je reviens pour le pain.");
   }],
   12: ['bourg', { tint: ['#fff0c0', .08] }, async (pere, kid) => {
     Object.assign(pere, { x: 14, y: 12, px: 224, py: 192, dir: 'right' }); Object.assign(kid, { x: 15, y: 13, px: 240, py: 208, dir: 'right' }); CS.cam = [16, 12.5];
     const m = { sp: 'pipeau', x: 18, y: 13, fx: 18, fy: 13, t: 1.25, face: 'left', nolabel: true }; await loadMon('pipeau'); CS.mons.push(m);
     await caption('Ta première lanterne.');
-    await say("Aldric : Tiens. Tu la lances doucement, comme on tend la main.");
+    await say("Aldric : Tu la lances doucement, par en dessous. Ce n'est pas une pierre, il y a quelqu'un qui va dormir dedans.");
     const lp = { k: 'tuxeball', x: 15, y: 12.4 }; CS.props.push(lp);
     for (let i = 0; i <= 30; i++) { lp.x = 15 + 3 * i / 30; lp.y = 12.4 - Math.sin(Math.PI * i / 30) * 1.4 + .6 * i / 30; await frame(); }
     sfx('throw.ogg', .4); for (let i = 0; i < 6; i++) { m.hide = i % 2 === 0; await sleep(160); } m.hide = true; await sleep(900);
     m.hide = false; CS.props = []; hop(m); emote(m, 'heart', 1800); emote(kid, 'heart', 1800); sfx('recrue.ogg', .4); await sleep(1200);
-    await say("Aldric : Tu vois ? Il ne s'agit pas de l'attraper. Il s'agit qu'il ait envie de rester.");
+    await say("Aldric : Il est resté ! Le mien, le premier, il est ressorti quatre fois. J'ai fini par m'asseoir à côté et lui donner mon goûter.");
   }],
   19: ['bourg', { tint: ['#0a0a40', .55], stars: true }, async (pere, kid) => {
     Object.assign(pere, { x: 12, y: 4, px: 192, py: 64, dir: 'up' }); Object.assign(kid, { x: 13, y: 4, px: 208, py: 64, dir: 'up' }); CS.cam = [12.5, 3];
     await caption('Une nuit de juillet, sur la colline.');
     await say(`${kidName()} : C'est quoi, tout en haut de la tour ?`);
-    await say("Aldric : Personne ne sait. Peut-être un jardin. Peut-être juste une porte.");
+    await say("Aldric : Je ne sais pas. Basile dit qu'il y a un jardin. Mais Basile dit aussi qu'il sait nager.");
     await say(`${kidName()} : Tu iras voir, un jour ?`);
     kid.dir = 'left'; await sleep(600); pere.dir = 'right'; await sleep(400);
-    await say("Aldric : ...Un jour. En attendant, apprends-moi à compter les étoiles. Tu es plus doué que moi.");
+    await say("Aldric : Peut-être. Pas ce soir. Tu en étais à combien d'étoiles ? Je me suis perdu à vingt.");
     emote(kid, 'note', 2000); await sleep(1800);
   }],
   27: ['maison', { tint: ['#10103a', .45] }, async (pere, kid) => {
     Object.assign(kid, { x: 2, y: 4, px: 32, py: 64, dir: 'up' }); Object.assign(pere, { x: 5, y: 8, px: 80, py: 128, dir: 'up' }); CS.cam = [4, 4.5];
     await caption("L'hiver de ta grosse fièvre.");
     await walk(pere, [[3, 8], [3, 4]], .7); pere.dir = 'left'; kid.dir = 'right';
-    await say("Aldric : Encore chaud... Tiens, mon écharpe. Elle a chassé toutes mes fièvres depuis que j'ai ton âge.");
+    await say("Aldric : Tu es encore brûlant. Tiens, prends mon écharpe. Elle gratte, mais elle tient chaud.");
     emote(kid, 'heart', 1800); await sleep(1200);
     await say(`${kidName()} : Tu restes là ?`);
-    await say("Aldric : Toute la nuit. Je compte tes respirations, comme toi tu comptes les étoiles.");
+    await say("Aldric : Je ne bouge pas. J'ai posé ma chaise là, j'ai mon livre, et je n'ai même pas sommeil. Dors, toi.");
   }],
   38: ['bourg', { tint: ['#ffb070', .14] }, async (pere, kid) => {
     Object.assign(kid, { x: 18, y: 8, px: 288, py: 128, dir: 'down' }); Object.assign(pere, { x: 18, y: 10, px: 288, py: 160, dir: 'up' }); CS.cam = [18, 8];
-    await caption("Le matin où il est parti.");
-    await say("Aldric : Je pars tôt, pour éviter la brume. Ne fais pas cette tête.");
+    await caption("Une semaine avant son départ.");
+    await say("Aldric : La semaine prochaine, je monte plus haut que d'habitude. Ne fais pas cette tête, on en reparlera.");
     await say(`${kidName()} : Pourquoi c'est toi qui y vas ?`);
-    await say("Aldric : Parce que la brume descend un peu plus chaque année. Quelqu'un doit aller voir pourquoi.");
+    await say("Aldric : Parce que cette année, la brume est arrivée jusqu'au puits. L'année dernière, elle s'arrêtait au pont. Il faut bien que quelqu'un aille voir.");
     const lp = { k: 'tuxeball_ancient', x: 18, y: 9.4 }; CS.props.push(lp);
-    await say("Aldric : Garde ma vieille lanterne. Si elle brille la nuit, c'est que je pense à toi.");
+    await say("Aldric : Prends ma vieille lanterne. L'anse est tordue, mais elle éclaire bien. Comme ça, tu auras de la lumière à la fenêtre.");
     for (let i = 0; i <= 20; i++) { lp.y = 9.4 - i * .03; await frame(); } CS.props = []; emote(kid, 'heart', 1600); await sleep(1000);
     await walk(pere, [[18, 9], [12, 9], [12, 1]], 1.1);
   }],
@@ -358,35 +358,35 @@ const MEMS = {
     Object.assign(pere, { x: 8, y: 9, px: 128, py: 144, dir: 'right' }); Object.assign(kid, { x: 14, y: 9, px: 224, py: 144, dir: 'left' }); CS.cam = [11, 9];
     await caption('La veille de son départ.');
     await walk(kid, [[9, 9]], 1.6); emote(kid, 'heart', 2400); emote(pere, 'heart', 2400); await sleep(1600);
-    await say("Aldric : Si un jour je tarde, ne viens pas me chercher. Promets-le-moi.");
+    await say("Aldric : Si un jour je suis en retard, tu restes ici et tu ne viens pas me chercher. D'accord ? Promets-le-moi.");
     await say(`${kidName()} : ...Non.`);
     emote(pere, 'note', 1600); await sleep(900);
-    await say("Aldric : Tête de mule. Exactement comme ta mère.");
+    await say("Aldric : Tu es aussi têtu que ta mère. Bon. On en reparlera demain.");
     await caption("Tu n'as jamais promis.", 2600);
   }],
 };
 async function memoryScene(fl) {
   const [src, o, fn] = MEMS[fl], pere = actor('Aldric', pereSkin(), 0, 0), kid = actor(kidName(), save.skin || 'childactor', 0, 0);
-  await say("Une petite clairière cachée. L'air sent le pain chaud et l'herbe coupée. Tu fermes les yeux...");
+  await say("Tu arrives dans une petite clairière, à l'écart du chemin. Quelqu'un a fait cuire du pain par ici. Tu t'assieds une minute et tu fermes les yeux.");
   if (src === 'bourg') refreshFarm();
   await scene(souvMap(src), [pere, kid], () => fn(pere, kid), { ...o, souvenir: true, music: 'maison' });
-  await say('Tu rouvres les yeux. La clairière est vide, mais tu souris.');
+  await say('Tu rouvres les yeux. Il n\'y a personne dans la clairière. Tu te frottes le visage et tu reprends ton sac.');
 }
 
 // traces du père : une fois par joueur, sur des étages qui ont un sens
 const TRACES = {
-  3: [null, ["Des traces de bottes dans la boue. Grandes, et un pied qui traîne un peu.", "Ton père boitait de la jambe gauche. Ces traces boitent de la jambe gauche.", 'La boue a séché depuis longtemps. Mais c\'est un début.']],
-  5: [null, ["Coincé sous une pierre, un papier plié en quatre. L'écriture de ton père.", "« Si quelqu'un trouve ça : je vais bien. La tour est plus grande dedans que dehors. Je monte. »", "En bas, plus petit : « Dis à mon fils de ne pas venir. » Trop tard, papa."]],
-  6: ['ox_stick', ["Un vieux feu de camp, froid depuis des années. Sur une pierre, quelqu'un a gravé un « A ».", 'À côté, une petite figurine en bois. Ton père en taillait le soir, pour toi.']],
-  7: [null, ["Une deuxième lettre, glissée dans une fente du mur.", "« Braise a peur depuis le cinquième. Moi aussi. On avance quand même, un étage par jour. »", "« J'ai rêvé de toi cette nuit. Tu avais grandi. Je ne t'ai pas reconnu tout de suite. »"]],
-  9: [null, ['Sur un tronc, des encoches. Une par jour. Tu en comptes quarante-trois.', "Il est resté longtemps ici. Il attendait quelque chose. Ou quelqu'un."]],
-  16: ['tuxeball', ['Une petite tombe en pierres plates. Dessus, une lanterne éteinte.', "Un nom est gravé : « Braise ». C'était l'Écho de ton père. Il dormait au pied de ton lit.", 'Tu poses la main sur la pierre. Elle est tiède.']],
-  21: [null, ["L'eau répète des voix. Parmi elles, une voix grave qui dit ton nom.", "Tu te penches. Il n'y a que ton reflet. Il a les yeux de ton père."]],
-  24: ['purple-potion', ["Une fiole d'antidote vide, posée bien droite sur une souche.", "Sur l'étiquette, son écriture : « Pour le petit, au cas où. »", 'Il savait que tu viendrais.']],
-  28: [null, ["Dans la glace, une sculpture maladroite : un enfant qui tient une lanterne.", "Il l'a taillée au couteau de poche. C'est toi, à six ans."]],
-  33: [null, ['Sur la paroi, écrit au charbon : « Jour 212. Toujours debout. »', 'Sept mois qu\'il grimpait. Et il continuait.']],
-  40: ['tuxeball_ancient', ['Une lanterne fendue, à moitié enterrée sous la cendre. La sienne, avec ses initiales.', 'Tu la ranges dans ton sac. Elle ne s\'allume plus, mais tu la gardes.']],
-  47: [null, ['La marée dépose une écharpe rouge sur la rive. Usée, reprisée cent fois.', "C'est celle qu'il t'avait mise l'hiver de ta fièvre. Il l'avait reprise en riant : « Pour me porter chance. »"]],
+  3: [null, ["Il y a des traces de bottes dans la boue. Elles sont grandes, et le pied gauche traîne un peu.", "Ton père boitait de la jambe gauche depuis qu'il était tombé du toit d'Honorine. Tu poses ton pied dans une des traces. Il est presque aussi grand.", 'La boue est sèche depuis des années, mais elles vont toutes dans le même sens, vers le portail.']],
+  5: [null, ["Un papier plié en quatre est coincé sous une pierre. C'est l'écriture de ton père.", "« Si quelqu'un redescend, pouvez-vous passer à Cendrebourg, la maison à droite de la place ? Dites-leur que j'ai un jour de retard, et que j'ai mangé. »", "En bas, il a ajouté une ligne plus petite : « Et que le petit ne s'inquiète pas. » Le papier n'a jamais bougé d'ici."]],
+  6: ['ox_stick', ["Quelqu'un a campé ici. Les cendres sont tassées par la pluie, et il y a un « A » gravé sur la plus grosse pierre.", 'Dans les copeaux, tu trouves un petit canard en bois. Il lui manque une aile. Il a dû être interrompu.']],
+  7: [null, ["Une deuxième lettre est glissée dans une fente du mur.", "« Braise dort sur mes pieds depuis le cinquième, elle ne veut plus descendre. Moi je dis que c'est elle qui a peur. Elle dit sûrement pareil de moi. »", "« Cette nuit j'ai rêvé que tu avais perdu une dent et que je n'étais pas là. Ça m'a réveillé. Je suis resté assis un moment, et puis »"]],
+  9: [null, ['Quelqu\'un a fait des encoches sur un tronc, une par jour. Tu en comptes quarante-trois.', "Par terre, il y a une attelle faite avec deux branches et un lacet. Il est resté ici le temps que sa jambe guérisse."]],
+  16: ['tuxeball', ['Quelqu\'un a construit une petite tombe avec des pierres plates. Une lanterne vide est posée dessus.', "Tu lis le nom gravé au couteau : « Braise ». C'était l'Écho de ton père. Quand tu étais petit, elle dormait au pied de ton lit et tu lui donnais tes croûtes.", 'Entre les pierres, il a laissé un morceau de pain. Il est dur comme du bois. Tu n\'y touches pas.']],
+  21: [null, ["L'eau renvoie les voix, ici. Tu dis ton prénom pour essayer, et c'est une voix d'homme qui te le répète.", "Tu te penches au-dessus de l'eau, mais tu es tout seul. Tu le redis encore une fois. Cette fois, rien ne répond."]],
+  24: ['purple-potion', ["Une fiole d'antidote est posée bien droite sur une souche. Elle est encore pleine.", "Il a écrit sur l'étiquette : « À celui qui passe après moi. Les champignons bleus, il ne faut pas. J'ai essayé. »", 'Tu regardes autour de toi. Il y a des champignons bleus partout.']],
+  28: [null, ["Quelqu'un a sculpté un enfant dans la glace, avec une lanterne à la main. Une oreille est beaucoup plus grande que l'autre.", "Il a fait ton bonnet, avec le pompon décousu. Tu avais ce bonnet à six ans."]],
+  33: [null, ['Il a écrit sur la paroi, au charbon : « Jour 212. Recousu ma botte. Plus de sel. Aujourd\'hui c\'est ton anniversaire, je crois. »', 'Juste à côté, il a dessiné un gâteau avec sept bougies.']],
+  40: ['tuxeball_ancient', ['Une lanterne dépasse de la cendre. Le verre est fendu, et il y a les initiales de ton père sous le socle.', 'Tu essaies de l\'allumer, mais l\'huile est finie depuis longtemps. Tu la ranges dans ton sac quand même.']],
+  47: [null, ['Une écharpe rouge est accrochée dans les roseaux, au bord de l\'eau. Elle a été reprisée plusieurs fois.', "C'est celle qu'il t'avait prêtée quand tu avais la fièvre. Il y a encore la tache de sirop que tu avais faite dessus."]],
 };
 async function traceScene(fl) {
   const [ic, lines] = TRACES[fl], d = DIRS[P.dir], tx = P.x + d[0], ty = P.y + d[1];
@@ -398,15 +398,15 @@ async function traceScene(fl) {
 async function finalTrace() {
   save.story.fin = 1;
   emote(P, '!', 1400); await sleep(900);
-  await say("Sur la première marche de l'escalier qui continue, des pas dans la poussière. Frais. Quelqu'un est passé ici il y a peu.");
-  await say('Gravé dans la pierre, de son écriture : « Je redescendrai. Promis. A. »');
-  await say("Il est vivant. Et il est plus haut.");
+  await say("Il y a des traces de bottes dans la poussière, sur la première marche. Le pied gauche traîne. Elles sont toutes fraîches.");
+  await say('Il a gravé quelque chose sur le mur avec la pointe d\'un couteau : « Demain, je redescends. A. » Le mot « demain » est barré, puis réécrit.');
+  await say("La poussière de la pierre est encore dans les lettres. Il était là il y a quelques jours.");
 }
 async function storyArrive(fl) {
   save.story ||= {};
   if (fl === 1 && !save.story.tuto) { save.story.tuto = 1; await say("Regarde la carte en haut à droite. L'ovale violet, c'est le portail qui mène plus haut. Les coffres et les Échos y sont dessinés aussi."); await say("Sur les trois premiers étages, les Échos sont calmes. Profites-en pour ouvrir des coffres et gagner des niveaux."); }
-  if (fl === CFG.ai.calmFloors + 1 && !save.story.chasse) { save.story.chasse = 1; await say("Quelque chose a changé dans l'air. À partir d'ici, les Échos te chassent. Un « ! » au-dessus d'eux : ils t'ont vu. Éloigne-toi, ils lâchent vite leur salle."); }
-  if (fl === CFG.special.rescue && !save.flags.vasco) await say("Des cris d'Échos, quelque part vers le portail. Des cris de peur.");
+  if (fl === CFG.ai.calmFloors + 1 && !save.story.chasse) { save.story.chasse = 1; await say("À partir d'ici, les Échos te courent après. Si tu vois un « ! » au-dessus d'un Écho, il t'a repéré. Change de salle et il laissera tomber."); }
+  if (fl === CFG.special.rescue && !save.flags.vasco) await say("Tu entends des Échos crier du côté du portail, et quelqu'un qui leur dit de se taire.");
   if (TRACES[fl] && !save.story['t' + fl]) { save.story['t' + fl] = 1; await traceScene(fl); }
 }
 const _goFloor = goFloor;
@@ -421,13 +421,13 @@ async function rescueScene(n) {
   for (const o of cages) { o.caged = false; emote(o, '!', 900); hop(o); await sleep(250); }
   for (let s = 0; s < 6; s++) { for (const o of cages) { const d = Math.abs(o.x - P.x) + Math.abs(o.y - P.y) > 1 && bfsStep(o); if (d && mobFree(o.x + d[0], o.y + d[1])) { o.fx = o.x; o.fy = o.y; o.x += d[0]; o.y += d[1]; o.t = 0; } } await sleep(230); }
   for (let i = 0; i < 5; i++) { for (const o of cages) { hop(o); if (i % 2 === 0) emote(o, 'heart', 900); } if (i === 1) emote(P, 'heart', 2000); await sleep(380); }
-  await say("Les Échos se frottent contre tes jambes en ronronnant. L'un d'eux ne veut plus te lâcher.");
+  await say("Les Échos sortent et se frottent contre tes jambes. Il y en a un qui s'est assis sur ton pied et qui ne bouge plus.");
   const band = Math.floor((DG.fl - 1) / 10), ids = Object.keys(SP).filter(id => SP[id].rar >= 2 && SP[id].rar <= 3 && Math.floor(((SP[id].fl || 1) - 1) / 10) === band);
   const id = pick(ids.length ? ids : THEMES[DG.fl].pool); await loadMon(id);
   for (const o of cages) DG.mobs.splice(DG.mobs.indexOf(o), 1);
   CS.mons.push({ sp: id, x: P.x + 1, y: P.y, fx: P.x + 1, fy: P.y, t: 0, face: 'left', nolabel: true }); emote(CS.mons[0], 'heart', 2000); await sleep(1400); CS.mons = [];
   await joinTeam(mkMon(id, lvlAt(DG.fl)));
-  await say(`Les autres repartent dans la brume, libres. ${SP[id].name} est un Écho ${RN(id).toLowerCase()}, et il t'obéira toujours.`);
+  await say(`Les autres partent en courant sans se retourner. ${SP[id].name} reste avec toi. C'est un Écho ${RN(id).toLowerCase()}, et il t'obéira toujours.`);
 }
 
 // une personne attaquée
@@ -436,17 +436,17 @@ async function helpScene() {
   if (!vic || !mob) return;
   await pan(h.x + .5, h.y, 40); vic.alert = tick; sfx(pick(['cry1.ogg', 'cry2.ogg']), .4);
   for (let i = 0; i < 4; i++) { hop(mob); await sleep(260); }
-  await say(`${vic.name} : À l'aide ! Il ne me lâche pas !`);
+  await say(`${vic.name} : Par ici ! Il m'a mordu la jambe, je ne peux plus courir !`);
   const c = await menu([{ label: 'Aider', value: 1, cls: 'c-red center' }, { label: 'Passer ton chemin', value: 0, cls: 'center' }], { cols: 2, title: `${vic.name} est attaqué` });
   CS.cam = null;
   const bye = () => { NPCS.donjon.splice(NPCS.donjon.indexOf(vic), 1); const i = DG.mobs.indexOf(mob); if (i >= 0) DG.mobs.splice(i, 1); save.dun.gone.push('victime', 'agresseur'); };
-  if (!c) { bye(); return say("Tu détournes les yeux. Quand tu regardes à nouveau, il n'y a plus personne. Juste la brume."); }
+  if (!c) { bye(); return say("Tu détournes les yeux et tu continues. On t'appelle encore deux fois, puis on ne t'appelle plus."); }
   const r = await battle({ wild: elite(towerMon(mob.sp, Math.round(lvlAt(DG.fl) * CFG.help.lvl)), DG.fl), noRun: true, floor: DG.fl, bg: THEMES[DG.fl].bg });
   await evolutions(); closeBattle();
   if (r === 'lose') return dunLose();
   const i = DG.mobs.indexOf(mob); if (i >= 0) DG.mobs.splice(i, 1);
   emote(vic, 'heart', 1800); gain(`Tu as aidé ${vic.name}`, 'aide');
-  await say(`${vic.name} : Merci... Sans toi, j'y passais. Prends ça, ça m'a sauvé plus d'une fois.`);
+  await say(`${vic.name} : Merci. J'avais fini mes Potions hier, je croyais que j'y restais. Prends ça, tu en auras plus besoin que moi. Moi, je rentre.`);
   await say(`Tu reçois : ${give('cloche')} et ${give(pick(['mega', 'grand_ether', 'lant_argent', 'eclat']))}.`);
   bye();
 }
@@ -542,20 +542,20 @@ async function outfits() {
 
 // ---------- la troqueuse de Cendrebourg
 async function traderEvent() {
-  await say("Troqueuse Maëlle : J'échange un Écho contre un autre de même rareté, au même niveau. Les rares coûtent cher, évidemment.");
+  await say("Troqueuse Maëlle : Je troque un Écho contre un autre, de même rareté et de même niveau. Plus il est rare, plus je prends cher, parce que j'ai des frais.");
   const list = allMons().filter(m => save.team.length > 1 || !save.team.includes(m));
-  if (!list.length) return say("Troqueuse Maëlle : Un seul Écho ? Je te le prends pas. Reviens quand t'en auras un de trop.");
-  if (!(save.coins > 0)) await say('Troqueuse Maëlle : Et prévois des pièces. Les coffres de la tour en donnent.');
+  if (!list.length) return say("Troqueuse Maëlle : Tu n'as que celui-là ? Alors je ne te le prends pas. Reviens quand tu en auras deux.");
+  if (!(save.coins > 0)) await say('Troqueuse Maëlle : Et prends des pièces. Tu en trouveras dans les coffres de la tour, je ne fais pas crédit.');
   const i = await menu(list.map((m, i) => ({ html: `<img src="${icon(m.id)}" alt=""><span>${esc(nm(m))} N.${m.lvl}<small>${RN(m.id)}</small></span>`, value: i + 1 })).concat({ label: 'Partir', value: 0, cls: 'center' }), { title: 'Quel Écho échanger ?' });
   if (!i) return;
   const mine = list[i - 1], r = SP[mine.id].rar || 0, price = CFG.rarity.trade[r] + mine.lvl * CFG.rarity.tradeLvl, reach = Math.max(10, (save.best || 0) + 5);
   const offers = Object.keys(SP).filter(id => SP[id].rar === r && id !== mine.id && !STARTERS.includes(id) && !isBoss(id) && (SP[id].fl || 1) <= reach).sort(() => Math.random() - .5).slice(0, 3);
-  if (!offers.length) return say("Troqueuse Maëlle : Je n'ai rien de cette rareté en ce moment. Repasse plus tard.");
+  if (!offers.length) return say("Troqueuse Maëlle : J'ai vendu le dernier de cette rareté hier. Repasse plus tard, on doit me livrer.");
   await Promise.all(offers.map(loadMon));
   const id = await menu(offers.map(id => ({ html: `<img src="${icon(id)}" alt=""><span>${SP[id].name} ${rarTag(id)}<br>${tags(SP[id].types)}<small>${price} pièces</small></span>`, value: id, cls: 'big', disabled: (save.coins || 0) < price })).concat({ label: 'Non merci', value: 0, cls: 'center' }), { cols: 3, wide: true, title: `Contre ${nm(mine)}, pour ${price} pièces (tu as ${save.coins || 0})` });
   if (!id) return;
   save.coins -= price; dropMon(mine); const m = mkMon(id, mine.lvl); m.foreign = 1; addMon(m); seen(id, 3); sfx('recrue.ogg', .45); store();
-  await say(`Troqueuse Maëlle : Marché conclu. Prends soin de ${SP[id].name}, il a bon caractère.`);
+  await say(`Troqueuse Maëlle : Ça marche. ${SP[id].name} ronfle un peu, je préfère te le dire avant.`);
 }
 NPCS.bourg.push({ id: 'troc', name: 'Troqueuse Maëlle', skin: 'heroine', x: 16, y: 11, dir: 'down', talk: traderEvent });
 FACES['Troqueuse Maëlle'] = 'heroine';
@@ -576,15 +576,15 @@ MAPS.nuit = (() => {
   return { name: 'Nocturne, étage 30', bg: 'night_forest', rows: r.map(x => x.join('')),
     objs: [{ k: 'cabin2', x: 3, y: 1, door: [3, 5], act: 'cafe', label: 'Café de la Lune' }, { k: 'cabin1', x: 13, y: 1, door: [3, 5], act: 'tailleur', label: 'Tailleur' }, { k: 'cabin3', x: 23, y: 1, door: [3, 5], act: 'arene', label: 'Arène' }],
     warp: (x, y) => y === 17 ? ['tour', 11, 15, 'down'] : null,
-    signs: { '13,8': "Nocturne, la ville du trentième étage. Ici, la brume ne mord pas.", '26,12': "Le portail violet mène à l'étage 31. Au sud, la route redescend au pied de la tour." } };
+    signs: { '13,8': "Nocturne, ville du trentième étage. Pas d'Échos sauvages dans les rues, pas de tapage après minuit.", '26,12': "Le portail violet mène à l'étage 31. Au sud, la route redescend au pied de la tour." } };
 })();
 prepMap(MAPS.nuit);
 const NUITLINES = {
-  'Poète Lune': ["Poète Lune : J'écris un vers par étage. J'en suis à trente. Ils sont tous tristes, sauf celui-ci.", "Poète Lune : Ici la nuit ne finit jamais. C'est reposant, de ne pas attendre le matin."],
-  'Danseuse Elsa': ["Danseuse Elsa : Tu entends la musique du café ? Moi je danse dessus depuis trois ans.", "Danseuse Elsa : Les grimpeurs arrivent toujours avec la même tête. Fatiguée et fière."],
-  'Grimpeur Joss': ["Grimpeur Joss : Je suis monté jusqu'au trente-huit. J'ai vu des choses qui n'étaient pas là.", "Grimpeur Joss : Un conseil : au Bois des Silences, ne crois pas tout ce que tu vois."],
-  'Vieille Odette': ["Vieille Odette : Un homme avec une écharpe rouge est passé ici, il y a des années. Il parlait de son enfant à tout le monde.", "Vieille Odette : Il a pris un café, il a dit qu'il redescendrait. Il est monté."],
-  'Petite Mika': ["Petite Mika : Je suis née ici ! Je n'ai jamais vu le soleil. C'est comment ?", "Petite Mika : Mon Écho dort dans ma capuche. Chut."],
+  'Poète Lune': ["Poète Lune : J'écris un poème par étage, et j'en suis à trente. Pour le trente et unième, j'attends que quelqu'un me raconte. Moi, je n'y retourne pas.", "Poète Lune : Il fait toujours nuit, à Nocturne. Au début je dormais tout le temps. Maintenant je me règle sur le pain du café : quand il sort, c'est le matin."],
+  'Danseuse Elsa': ["Danseuse Elsa : On entend la musique du café jusqu'ici. Ça fait trois ans que je répète sur la même chanson, et Anselme se trompe toujours au même endroit.", "Danseuse Elsa : Tu viens d'arriver, toi, tu regardes encore le sol. Tu peux te détendre, rien ne va sortir des pavés."],
+  'Grimpeur Joss': ["Grimpeur Joss : Je suis allé jusqu'au trente-huit. Au trente-cinq, j'ai vu ma cuisine au milieu du couloir. Avec la lumière allumée. J'ai fait demi-tour.", "Grimpeur Joss : Au Bois des Silences, des Échos imitent des voix. Si quelqu'un de ta famille t'appelle, demande-lui d'abord de venir, lui."],
+  'Vieille Odette': ["Vieille Odette : Un homme est passé, il y a des années. Il a sorti un dessin de sa poche et il l'a montré à tout le café. On n'a jamais su si c'était un cheval ou une maison.", "Vieille Odette : Il a bu son café debout, il avait l'air pressé. Il a dit « à demain » à Ozan. Les gens disent ça, quand ils partent."],
+  'Petite Mika': ["Petite Mika : Moi je suis née ici. Il paraît que chez vous, il y a une grosse lampe dans le ciel et que personne ne l'allume. C'est vrai ?", "Petite Mika : Parle pas fort, mon Écho dort dans ma capuche. Il m'a fait pipi dessus hier, mais je le garde."],
 };
 NPCS.nuit = [
   { id: 'ozan', name: 'Barman Ozan', skin: 'monk', x: 7, y: 8, dir: 'down', talk: () => cafe() },
@@ -599,27 +599,27 @@ for (const p of LAMPS) MAPS.nuit.block.add(p + ''); // le pied du lampadaire blo
 function drawLamp([x, y]) { const X = Math.round((x * 16 + 7) * Z - cam.x), Y = Math.round((y * 16 - 5) * Z - cam.y); g.fillStyle = '#1a1620'; g.fillRect(X, Y + 4 * Z, 2 * Z, 14 * Z); g.fillRect(X - Z, Y + 17 * Z, 4 * Z, Z); }
 
 async function cafe() {
-  await say("Barman Ozan : Bienvenue au Café de la Lune. Ici on ne parle pas de la tour. Enfin, on essaie.");
+  await say("Barman Ozan : Bonsoir. Pose ton sac derrière le comptoir, personne n'y touchera. Qu'est-ce que je te sers ?");
   while (true) {
     const c = await menu([{ html: '<span>Café noir<small>15 pièces, tes Échos sont soignés</small></span>', value: 'cafe', disabled: (save.coins || 0) < 15 },
       { html: '<span>Chocolat chaud<small>30 pièces, un trèfle de brume pour ta prochaine ascension</small></span>', value: 'choco', disabled: (save.coins || 0) < 30 },
       { html: "<span>S'asseoir un moment<small>Écouter la musique, ne penser à rien</small></span>", value: 'chill' }, { label: 'Partir', value: 0, cls: 'center' }], { title: 'Café de la Lune' });
     if (!c) return;
-    if (c === 'cafe') { save.coins -= 15; healAll(); sfx('niveau.ogg', .3); await say('Barman Ozan : Noir, sans sucre. Comme la nuit dehors.'); }
-    if (c === 'choco') { save.coins -= 30; save.nextPerk = 'luck'; await say("Barman Ozan : Avec de la cannelle. Ça porte chance, c'est prouvé. Par moi."); }
-    if (c === 'chill') { document.body.classList.add('chill'); music('maison'); for (const l of pick([[...NUITLINES['Vieille Odette']], ["Barman Ozan : Tu sais pourquoi la ville s'appelle Nocturne ? Parce que personne n'a eu d'autre idée.", 'Barman Ozan : Reste autant que tu veux. Le café, lui, refroidit.'], ["Barman Ozan : Le meilleur moment, c'est quand le café est trop chaud pour le boire. On est obligé d'attendre.", "Tu restes là, les mains autour de la tasse. Pour une fois, personne ne t'attaque."]])) await say(l); document.body.classList.remove('chill'); }
+    if (c === 'cafe') { save.coins -= 15; healAll(); sfx('niveau.ogg', .3); await say('Barman Ozan : Un noir, sans sucre. Fais attention, l\'anse est recollée.'); }
+    if (c === 'choco') { save.coins -= 30; save.nextPerk = 'luck'; await say("Barman Ozan : Je mets de la cannelle dedans. Les grimpeurs disent que ça leur porte chance, et moi j'en vends plus."); }
+    if (c === 'chill') { document.body.classList.add('chill'); music('maison'); for (const l of pick([[...NUITLINES['Vieille Odette']], ["Barman Ozan : La ville devait s'appeler Trentième-Étage. Quelqu'un a peint « Nocturne » sur le panneau une nuit, et on a trouvé ça mieux.", 'Barman Ozan : Reste autant que tu veux, je ferme quand le dernier s\'endort. D\'habitude c\'est Théodore, et il s\'endort sur ses cartes.'], ["Barman Ozan : Attends un peu avant de boire, il est brûlant. Raconte-moi plutôt où tu dors, ce soir.", "Tu gardes les mains autour de la tasse. Ton Écho s'est endormi sous la table, et quelqu'un lui a mis une serviette dessus."]])) await say(l); document.body.classList.remove('chill'); }
   }
 }
 async function tailleur() {
-  await say('Tailleuse Prune : Des tenues pour grimper avec style. Tout est cousu main, à la lumière des lanternes.');
+  await say('Tailleuse Prune : Entre, regarde. J\'ai doublé toutes les vestes aux coudes, c\'est là que ça s\'use quand on grimpe.');
   save.skins ||= [];
   const s = await menu(SHOPSKINS.map(([s, p, n]) => { const own = save.skins.includes(s); return { html: `<img src="${skinURL(s)}" alt="" class="skin"><span>${n}<small>${own ? 'Déjà à toi' : p + ' pièces'}</small></span>`, value: s, disabled: !own && (save.coins || 0) < p }; }).concat({ label: 'Partir', value: 0, cls: 'center' }), { cols: 3, wide: true, title: `Tailleur, tu as ${save.coins || 0} pièces` });
   if (!s) return;
   if (!save.skins.includes(s)) { save.coins -= SHOPSKINS.find(x => x[0] === s)[1]; save.skins.push(s); sfx('coinecho.wav', .35); }
-  save.skin = s; netSend(true); store(); await say('Tailleuse Prune : Ça te va bien. Tu peux changer de tenue dans ta garde-robe, chez toi.');
+  save.skin = s; netSend(true); store(); await say('Tailleuse Prune : Les manches tombent bien. Je mets l\'ancienne dans ton sac, et tu retrouveras tout dans ta garde-robe, chez toi.');
 }
 async function arene() {
-  await say("Maître Kael : L'arène de Nocturne. Ici on se bat pour le plaisir, ou pour ce qu'on a dans les poches.");
+  await say("Maître Kael : Ici, on se bat contre le champion ou entre dresseurs. Tu peux miser si tu veux. Si tu perds, tu paies, et personne ne discute.");
   const c = await menu([{ html: "<span>Combat d'entraînement<small>Contre le champion de l'arène, avec ou sans mise</small></span>", value: 'ia', cls: 'c-red' },
     { html: '<span>Défier un joueur<small>Clique sur un dresseur présent en ville</small></span>', value: 'pvp' }, { label: 'Partir', value: 0, cls: 'center' }], { cols: 1, title: 'Arène' });
   if (c === 'pvp') return say('Maître Kael : Clique sur un autre dresseur de la ville et choisis « Défier à l\'arène ». Vous misez des pièces, un objet ou un Écho. Le perdant paie.');
@@ -627,11 +627,11 @@ async function arene() {
   const bet = await menu([0, 50, 200, 500].filter(n => n <= (save.coins || 0)).map(n => ({ label: n ? `Miser ${n} pièces` : 'Combat amical', value: n + 1 })).concat({ label: 'Annuler', value: 0, cls: 'center' }), { title: 'Ta mise' });
   if (!bet) return;
   const n = bet - 1, lv = Math.round(save.team.reduce((a, m) => a + m.lvl, 0) / save.team.length) + 1, pool = THEMES.slice(25, 31).flatMap(t => t.pool);
-  healAll(); await say(`Maître Kael : ${n ? `Mise acceptée : ${n} pièces.` : 'Pour le plaisir, alors.'} En place !`);
+  healAll(); await say(`Maître Kael : ${n ? `Mise acceptée : ${n} pièces.` : 'Sans mise, d\'accord.'} En place !`);
   const r = await battle({ trainer: { name: 'Champion Kael', team: [0, 1, 2].map(() => mkMon(wpick(pool), lv)) }, bg: 'night_forest' });
   await evolutions(); closeBattle(); healAll();
-  if (r === 'win') { if (n) save.coins += n; await say(`Maître Kael : Joli combat. ${n ? `Tu gagnes ${n} pièces.` : 'Reviens quand tu veux.'}`); }
-  else { if (n) save.coins -= n; await say(`Maître Kael : Pas cette fois. ${n ? `Ta mise de ${n} pièces reste à l'arène.` : ''}`); }
+  if (r === 'win') { if (n) save.coins += n; await say(`Maître Kael : Bien joué. Tu as changé d'Écho au bon moment. ${n ? `Tu gagnes ${n} pièces.` : 'Reviens quand tu veux.'}`); }
+  else { if (n) save.coins -= n; await say(`Maître Kael : Tu as gardé le premier trop longtemps. ${n ? `Ta mise de ${n} pièces reste à l'arène.` : ''}`); }
 }
 function startRun() {
   save.run = {}; healAll();
@@ -640,17 +640,17 @@ function startRun() {
   save.snap = JSON.stringify({ team: save.team, box: save.box, bag: save.bag, coins: save.coins || 0 });
 }
 async function nuitPortal() {
-  if (!save.team.some(m => m.hp > 0)) return say("Tes Échos sont trop faibles. Passe au café d'abord.");
+  if (!save.team.some(m => m.hp > 0)) return say("Tes Échos tiennent à peine debout. Fais-les soigner au café avant de monter.");
   const c = await menu([{ html: `<span>Monter à l'étage ${CFG.special.ville + 1}<small>${esc(THEMES[CFG.special.ville + 1].name)}, Échos niveau ${lvlAt(CFG.special.ville + 1)}</small></span>`, value: 1, cls: 'c-red center' }, { label: 'Rester en ville', value: 0, cls: 'center' }], { cols: 1, title: 'Portail de Nocturne' });
   if (!c) return;
   startRun(); music(null); await goFloor(CFG.special.ville + 1);
 }
-async function goCity() { save.run = {}; await fade(() => place('nuit', 15, 15, 'up')); await say('Nocturne. Les lanternes sont allumées, comme toujours.', 1400); }
+async function goCity() { save.run = {}; await fade(() => place('nuit', 15, 15, 'up')); await say('Nocturne. Ça sent le pain, Ozan doit ouvrir.', 1400); }
 async function cityIntro() {
   const back = CS.cam; CS.cam = [P.x, P.y]; cine(true);
   await pan(15.5, 6, 90); await caption('Nocturne, la ville du trentième étage.', 2400);
-  await pan(5, 9, 70); await say("Des lanternes, une odeur de café, quelqu'un qui joue de la musique. Une ville entière, au milieu de la tour.");
-  await pan(26, 6, 80); await say("Ici, les grimpeurs se reposent. Personne ne se bat, sauf à l'arène.");
+  await pan(5, 9, 70); await say("Tu pousses la porte, et il y a une ville derrière. Des lanternes, du linge aux fenêtres, et quelqu'un qui s'entraîne au luth.");
+  await pan(26, 6, 80); await say("Les grimpeurs s'arrêtent ici pour dormir dans un vrai lit. On ne se bat qu'à l'arène.");
   await pan(P.x, P.y, 60); CS.cam = back; cine(false);
 }
 const _victory = victory;
@@ -685,8 +685,8 @@ async function pickStake(k, need) {
     return it ? { k, it } : null;
   }
   const list = allMons().filter(m => save.team.length > 1 || !save.team.includes(m));
-  if (!list.length) return say("Troqueuse Maëlle : Un seul Écho ? Je te le prends pas. Reviens quand t'en auras un de trop.");
-  if (!(save.coins > 0)) await say('Troqueuse Maëlle : Et prévois des pièces. Les coffres de la tour en donnent.');
+  if (!list.length) return say("Troqueuse Maëlle : Tu n'as que celui-là ? Alors je ne te le prends pas. Reviens quand tu en auras deux.");
+  if (!(save.coins > 0)) await say('Troqueuse Maëlle : Et prends des pièces. Tu en trouveras dans les coffres de la tour, je ne fais pas crédit.');
   const i = await menu(list.map((m, i) => monOpt(m, i + 1)).concat({ label: 'Annuler', value: 0, cls: 'center' }), { title: 'Quel Écho tu mises ?' });
   return i ? { k, mon: list[i - 1] } : null;
 }
@@ -746,7 +746,7 @@ function storyTick() {
     if (n.wander) { n.hx ??= n.x; n.hy ??= n.y; n.px ??= n.x * 16; n.py ??= n.y * 16; const dx = n.x * 16 - n.px, dy = n.y * 16 - n.py; n.px += clamp(dx, -.7, .7); n.py += clamp(dy, -.7, .7); n.f = dx || dy ? [0, 1, 2, 1][Math.floor((n.px + n.py) / 8) % 4] : 1; }
   }
   if (DG && save?.map === 'donjon' && DG.fl === CFG.special.horreur && mode === 'world' && !lock) {
-    if (tick % 1100 === 500 && Math.random() < .7) caption(pick(['Tu as entendu ton nom ?', 'Quelque chose marche derrière toi.', 'Ne te retourne pas.', 'Il fait froid, tout à coup.']), 2200);
+    if (tick % 1100 === 500 && Math.random() < .7) caption(pick(['Quelqu\'un a murmuré ton nom, sur ta gauche.', 'Ça marche derrière toi, et ça boite.', 'Tes Échos regardent tous derrière toi.', 'Tu vois de la buée quand tu respires.']), 2200);
     if (!CS.phantom && tick % 900 === 300) {
       const t = [[6, 0], [-6, 0], [0, 5], [0, -5], [5, 4], [-5, -4]].map(([a, b]) => [P.x + a, P.y + b]).find(([x, y]) => walkable(x, y));
       if (t) CS.phantom = { x: t[0], y: t[1], until: tick + 260 };

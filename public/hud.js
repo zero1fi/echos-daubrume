@@ -215,12 +215,12 @@ const SCENES = [
   [/^Marchand/, { kind: 'stall', who: 'Marchand ambulant', skin: 'rogue', line: "Je repars dans une minute. Ou dans un étage." }],
   [/^Entraînement/, { kind: 'gym', who: 'Coach Théo', skin: 'postboy', line: 'On tape dans le mannequin, pas dans le coach.' }],
   [/^Salle de repos/, { kind: 'rest', line: 'Un lit de camp, une lanterne. Assez pour souffler.' }],
-  [/[ÉE]chang|^Contre |^Quel Écho proposer|^Combien \?|^Quel objet/, { kind: 'trade', who: 'Troqueuse Maëlle', skin: 'heroine', line: "Un Écho contre un Écho. C'est honnête, non ?" }],
+  [/[ÉE]chang|^Contre |^Quel Écho proposer|^Combien \?|^Quel objet/, { kind: 'trade', who: 'Troqueuse Maëlle', skin: 'heroine', line: "Un Écho contre un Écho. Tu ne pourras pas le reprendre." }],
   [/^Tour de Brume/, { kind: 'tower', who: 'Veilleur Aubin', skin: 'knight', line: 'La porte est ouverte. Elle ne referme que derrière toi.' }],
   [/hutte de Dame Brindille/, { kind: 'hut', who: 'Dame Brindille', skin: 'florist', line: 'Assieds-toi, petit. Les herbes font le reste.' }],
-  [/^Tailleur|Garde-robe/, { kind: 'tailor', who: 'Tailleur', skin: 'childactor', line: 'Une tenue neuve, et la brume te regarde autrement.' }],
+  [/^Tailleur|Garde-robe/, { kind: 'tailor', who: 'Tailleur', skin: 'childactor', line: 'Les cintres sont rangés par couleur. Il y a un miroir au fond.' }],
   [/Carnet de la maison|Carnet de projets|Nourrir un Écho/, { kind: 'home', line: 'Chez toi. La lanterne de ton père est toujours au mur.' }],
-  [/Autel de brume|Puits aux vœux|Pierre des runes|^Portail/, { kind: 'shrine', line: 'La pierre est tiède. Quelque chose écoute.' }],
+  [/Autel de brume|Puits aux vœux|Pierre des runes|^Portail/, { kind: 'shrine', line: 'La pierre est tiède sous ta main. Il y a des traces de griffes sur le bord.' }],
 ];
 const IMGC = {};
 const imgOf = src => IMGC[src] ||= Object.assign(new Image(), { src });
