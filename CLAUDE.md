@@ -57,6 +57,7 @@ Claude a très bien bossé sur ce projet : structure 100 étages, fake ending, i
 - `public/fonts`, `public/img`, `public/snd` : assets
 - `public/img/ui` : cadres, boutons, textures papier/parchemin/bois/pierre/brume générés par `tools/ui.py`
 - `tools/ui.py` : génération de l'UI
+- `tools/dos.py` : dos des 19 Échos que Tuxemon n'a jamais dessinés (c'était un « ? »), fabriqués à partir de la face
 - `tools/objets.py` : icônes d'objets dessinées en code (page, bottes, cloche)
 - `server.js` : serveur multijoueur
 - `langue.js` (racine) + `lang/en.json` + `public/trad.js` : version anglaise. Les mêmes fichiers français sont servis sous `/en/`, traduits à la volée. Choix dans les Réglages et sur l'écran titre, langue du navigateur au premier lancement. La sauvegarde reste en français sur le disque
@@ -73,6 +74,7 @@ Note : `README.md` est dépassé, il parle encore d'une tour de 20 étages. Le j
 - Minimap : jaune coffre, rouge écho, violet portail, « ! » quête. Grande carte touche C ou clic minimap.
 - Écho KO : soin chez Ysolde au village, soins/Halte, ou Plume d'aube.
 - Structure : 100 étages d'histoire en 10 mondes, fake ending étage 50, vrai final étage 100. Pas 500 étages d'histoire. Mode infini seulement après le 100 si demandé.
+- Hors donjon à deux de guilde, chacun a son propre gardien : rien de partagé (PV, dégâts, statuts, K.O.). Une fuite ratée grise Fuite jusqu'à la fin du combat (`B.fuiteKo`).
 - Combat dur, long, mais possible. Boss adaptatif au dresseur attaqué, environ 50/50 préparé, jamais one-shot sans annonce.
 - Aucun asset Pokémon officiel. Inspirations seulement.
 - Packs en ajout seulement, harmonisés au style existant, licences vérifiées et notées dans `CREDITS.md`.

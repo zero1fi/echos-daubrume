@@ -2,13 +2,14 @@
 // (chargé après game.js, partage ses variables globales)
 
 // ---------- sons (musiques JRPG Collection de Yubatake, bruitages Tuxemon / Kelvin Shadewing / wubitog)
-const AUD = { on: localStorage.getItem('echos_son') !== '0', cur: null, name: '', ac: null, vm: 1, vs: 1 };
+const AUD = { on: localStorage.getItem('echos_son') !== '0', cur: null, name: '', ac: null, vm: 1, vs: 1, bas: 1 }; // bas : musique baissée pendant un souvenir
+const musiqueBas = k => { AUD.bas = k; if (AUD.cur) AUD.cur.volume = .32 * AUD.vm * k; };
 function music(n) {
   if (AUD.name === n && AUD.cur && !AUD.cur.paused) return;
   const old = AUD.cur; AUD.name = n; AUD.cur = null;
   if (old) { let v = old.volume; const i = setInterval(() => { v -= .04; if (v <= 0) { clearInterval(i); old.pause(); } else old.volume = v; }, 30); }
   if (!n || !AUD.on) return;
-  const a = new Audio('snd/' + n + '.ogg'); a.loop = !['defaite', 'victoire', 'tresor'].includes(n); a.volume = .32 * AUD.vm; AUD.cur = a; a.play().catch(() => {});
+  const a = new Audio('snd/' + n + '.ogg'); a.loop = !['defaite', 'victoire', 'tresor'].includes(n); a.volume = .32 * AUD.vm * (AUD.bas ?? 1); AUD.cur = a; a.play().catch(() => {});
 }
 function sfx(n, v = .55) { if (!AUD.on || !n || !AUD.vs) return; const a = new Audio('snd/' + n); a.volume = Math.min(1, v * AUD.vs); a.play().catch(() => {}); }
 function tone(f, d = .12, type = 'square', v = .06, f2) {
@@ -269,7 +270,7 @@ function drawMob(o, labels, T) {
 async function mobFight(o) {
   o.alert = tick; sfx(pick(['cry1.ogg', 'cry2.ogg', 'oddGrowl.ogg']), .4); await sleep(350);
   const wild = o.keep || elite(towerMon(o.sp, o.lvl), DG.fl, o.boss);
-  const r = await battle({ wild, ally: o.boss && allyHere(), noRun: o.boss, boss: o.boss, floor: DG.fl, bg: THEMES[DG.fl].bg });
+  const r = await battle({ wild, noRun: o.boss, boss: o.boss, floor: DG.fl, bg: THEMES[DG.fl].bg });
   await evolutions(); closeBattle();
   if (r === 'lose') return dunLose();
   // fuite devant un Écho sauvage : il s'en va pour de bon, sans rien laisser. Restent en place ceux qui gardent quelque chose (coffre, passage, cage, agresseur)
@@ -535,7 +536,7 @@ function openTeam() {
   b.querySelectorAll('[data-bx]').forEach(x => x.onclick = () => { if (mode !== 'world' || lock) return; const i = +x.dataset.bx, a = save.box[i]; save.box[i] = t[teamSel]; t[teamSel] = a; store(); updateHUD(true); openTeam(); });
 }
 
-// ---------- multijoueur : bulles, dons, échanges, renfort contre un gardien
+// ---------- multijoueur : bulles, dons, échanges. Se battre à deux se fait seulement en guilde (coop.js)
 function bubble(m) { if (m.text) net.bubbles[m.name] = { text: m.text, until: Date.now() + clamp(2500 + m.text.length * 90, 3000, 10000) }; }
 function drawBubble(bu, cx, by, fs) {
   const f = fs, max = 70 * Z, lines = [], pad = f * .55, left = bu.until - Date.now();
@@ -565,26 +566,16 @@ function cleanMon(m) {
   r.bon.pm = clamp(m.bon?.pm | 0, 0, PM_CAP);
   r.xp = xpFor(r.lvl); if (!r.moves.length) r.moves = mkMon(r.id, r.lvl).moves; r.hp = stat(r, 'hp'); return r;
 }
-const allyHere = () => { const o = Object.values(net.others).find(o => o.map === netMap() && SP[o.l]); return o && { name: o.name, id: o.l, lv: o.lv || 5 }; };
-async function allyHit() {
-  const a = B.ally, d = Math.max(5, Math.round(a.lv * 2 + rand(0, a.lv)));
-  await say(`${a.name} envoie ${SP[a.id].name} en renfort !`, 700);
-  B.anim.hit = { side: 'foe', t: tick, type: SP[a.id].types[0] }; sfx(TYPE_SFX[SP[a.id].types[0]], .5); B.foe.hp = Math.max(0, B.foe.hp - d);
-  await until(() => B.dh.foe === B.foe.hp);
-  if (B.foe.hp <= 0) return faint('foe');
-}
 async function playerMenu(o) {
-  const bossFl = save.map === 'donjon' && DG && THEMES[DG.fl].boss && DG.mobs.some(m => m.boss);
   const c = await menu([
     { html: '<span>Donner des pièces<small>Tu en as ' + (save.coins || 0) + '</small></span>', value: 'coins' },
     { html: '<span>Donner un objet<small>Depuis ton sac</small></span>', value: 'item' },
     { html: '<span>Proposer un échange<small>Un de tes Échos contre un des siens</small></span>', value: 'trade' },
     ...(save.map === 'nuit' ? [{ html: '<span>Défier à l\'arène<small>Mise : pièces, objet ou Écho</small></span>', value: 'duel', cls: 'c-red' }] : []),
-    ...(bossFl ? [{ html: '<span>Appeler en renfort<small>Pour battre le gardien à deux</small></span>', value: 'invite', cls: 'c-red' }] : []),
     { label: 'Fermer', value: 0, cls: 'center' }], { title: o.name });
   if (!c) return;
   if (c === 'duel') return duelAsk(o);
-  if (c !== 'invite' && inRun()) return say("Pas de don ni d'échange pendant une ascension. Fais-le en ville.");
+  if (inRun()) return say("Pas de don ni d'échange pendant une ascension. Fais-le en ville.");
   if (c === 'coins') {
     const n = await menu([10, 50, 100, 500].filter(n => n <= (save.coins || 0)).map(n => ({ label: n + ' pièces', value: n })).concat({ label: 'Annuler', value: 0, cls: 'center' }), { title: 'Combien ?' });
     if (!n) return; save.coins -= n; dm(o, 'coins', { n }); store(); return say(`Tu donnes ${n} pièces à ${o.name}.`, 1200);
@@ -599,7 +590,6 @@ async function playerMenu(o) {
     if (!i) return; const tid = Math.random().toString(36).slice(2, 9); (net.trades ||= {})[tid] = list[i - 1];
     dm(o, 'trade', { tid, mon: list[i - 1] }); return say(`Proposition envoyée à ${o.name}. Il doit choisir ce qu'il te donne.`, 1500);
   }
-  if (c === 'invite') { dm(o, 'invite', { fl: DG.fl, seed: save.dun.seed }); return say(`Tu appelles ${o.name} en renfort. S'il accepte, il arrive sur ton étage.`, 1500); }
 }
 function onDM(d) {
   if (d.t === 'coins') { const n = clamp(d.d.n | 0, 0, 500); save.coins = (save.coins || 0) + n; store(); sfx('coinecho.wav', .4); return sysChat(`${d.name} t'a donné ${n} pièces.`); }
@@ -622,18 +612,6 @@ async function askDM(d) {
     if (!i) return dm(o, 'tradeno', {});
     const mine = list[i - 1]; dropMon(mine); addMon(got); seen(got.id, 3); store(); dm(o, 'tradeok', { tid: d.d.tid, mon: mine }); sfx('recrue.ogg', .4);
     return say(`Échange fait ! ${nm(got)} rejoint ton équipe.`, 1400);
-  }
-  if (d.t === 'invite') {
-    const fl = clamp(d.d.fl | 0, 1, CFG.floors);
-    if (!THEMES[fl]?.boss) return;
-    if ((save.best || 0) < fl) return say(`${d.name} t'appelle à l'étage ${fl}, mais tu n'y es encore jamais monté.`);
-    if (!save.team.some(m => m.hp > 0)) return say(`${d.name} t'appelle en renfort, mais tes Échos sont K.O.`);
-    const ok = await menu([{ html: `<span>Y aller<small>Étage ${fl}, ${esc(THEMES[fl].name)}</small></span>`, value: 1, cls: 'c-red center' }, { label: 'Refuser', value: 0, cls: 'center' }], { cols: 1, title: `${d.name} t'appelle en renfort` });
-    if (!ok) return;
-    if (!inRun()) { save.run = {}; healAll(); save.snap = JSON.stringify({ team: save.team, box: save.box, bag: save.bag, coins: save.coins || 0 }); }
-    save.dun = { fl, seed: d.d.seed | 0, gone: [] };
-    await fade(() => { buildFloor(); place('donjon', DG.start[0], DG.start[1], 'down'); }); floorTitle(fl);
-    return say(`Tu rejoins ${d.name}. Tant que vous êtes sur le même étage, vos Échos s'aident contre le gardien.`);
   }
 }
 setInterval(() => { if (net.inbox?.length && mode === 'world' && !lock && !curMenu && !msg) { const d = net.inbox.shift(); script(() => askDM(d)); } }, 500);

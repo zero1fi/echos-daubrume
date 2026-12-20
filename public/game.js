@@ -517,7 +517,7 @@ function openBattle() { $('#battle').classList.remove('hidden'); }
 function closeBattle() { if (save) delete save.inFight; if (DG && B?.t0) { const d = tick - B.t0; for (const k of ['nextGust', 'nextTide', 'nextElem']) if (DG[k]) DG[k] += d; if (DG.gust) DG.gust.at += d; } $('#battle').classList.add('hidden'); $('#bmsg').innerHTML = ''; $('#bact').innerHTML = ''; B = null; E = null; mode = 'world'; netSend(true); music(mapMusic()); }
 async function battle(o) {
   const team = save.team;
-  B = { wild: !o.trainer, tr: o.trainer, foeTeam: o.trainer ? o.trainer.team : [o.wild], fi: 0, ally: o.ally, mi: team.findIndex(m => m.hp > 0), st: { me: { atk: 0, def: 0 }, foe: { atk: 0, def: 0 } },
+  B = { wild: !o.trainer, tr: o.trainer, foeTeam: o.trainer ? o.trainer.team : [o.wild], fi: 0, mi: team.findIndex(m => m.hp > 0), st: { me: { atk: 0, def: 0 }, foe: { atk: 0, def: 0 } },
     dh: {}, anim: {}, noRun: o.noRun, boss: o.boss, floor: o.floor, hideMe: true, hideFoe: false, bg: o.bg || (o.floor ? (o.boss ? 'cavern' : 'night_forest') : map().bg) };
   await Promise.race([Promise.all([...B.foeTeam, ...team].map(m => loadMon(m.id))), sleep(4000)]);
   for (const m of B.foeTeam) m.mp ??= maxMp(m);
@@ -542,7 +542,7 @@ async function sendOut(i) {
 }
 async function chooseAction() {
   $('#bmsg').innerHTML = `<div class="t">Que doit faire ${esc(nm(B.me))} ?</div>`;
-  const c = await menu([{ label: 'Attaque', value: 'fight', cls: 'c-red center' }, { label: 'Sac', value: 'bag', cls: 'c-yel center' }, { label: 'Échos', value: 'mons', cls: 'c-grn center' }, { label: fuiteTexte(), value: 'run', cls: 'c-blu center' }]);
+  const c = await menu([{ label: 'Attaque', value: 'fight', cls: 'c-red center' }, { label: 'Sac', value: 'bag', cls: 'c-yel center' }, { label: 'Échos', value: 'mons', cls: 'c-grn center' }, { ...(B.fuiteKo ? { html: iconFor('Fuite') + '<span>Fuite<small>Déjà ratée dans ce combat</small></span>', disabled: true } : { label: fuiteTexte() }), value: 'run', cls: 'c-blu center' }]);
   if (c === 'fight') {
     const mp = curMp(B.me), list = B.me.moves.map(k => { const [n, t, p] = MOVES[k], c = mpCost(k), ef = p ? eff(t, SP[B.foe.id].types) : 1, et = ef > 1 ? '<em class="ef up">Super efficace</em>' : ef < 1 ? '<em class="ef down">Peu efficace</em>' : ''; const est = p ? Math.max(1, Math.round(hitDmg(rawHit(B.me, B.foe, k, B.st.me.atk, B.st.foe.def) * .925, 'me', t) / stat(B.foe, 'hp') * 100)) : 0;
       return { html: `<span class="mv"><i class="ty" style="background:${TYPES[t][1]}"></i>${esc(n)}${p && t === B.weak ? '<em class="ef up">Fissure</em>' : et}<small>${TYPES[t][0]}, ${p ? 'puiss. ' + p : 'effet'}, ${c ? c + ' PM' : 'gratuit'}${est ? `, ~${Math.min(100, est)} % de ses PV` : ''}</small></span>`, value: k, disabled: c > mp, cls: 'move' }; });
@@ -607,7 +607,6 @@ async function runTurn0(act) {
   } else {
     const meFirst = speed('me') > speed('foe') || (speed('me') === speed('foe') && Math.random() < .5);
     for (const s of meFirst ? ['me', 'foe'] : ['foe', 'me']) { const r = await doMove(s, s === 'me' ? act.move : fm); if (r === 'next') return; if (r) return r; }
-    if (B.ally && B.foe.hp > 0) return allyHit();
     return;
   }
   const r = await doMove('foe', fm); if (r === 'next') return; return r;

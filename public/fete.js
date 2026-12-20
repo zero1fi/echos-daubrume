@@ -293,8 +293,8 @@ async function ffBrume(resume) {
   await free('Approche-toi de Brumâtre.', () => FF.met === 9, { goal: [bx, by], max: 40000 });
   CS.cam = [P.x, P.y]; await fpan(bx, by + 1, 50);
   const q = await fmenu(["C'était quoi, cette fête ?", 'Je t\'ai vaincue.', 'Ne rien dire'], 'Brumâtre te regarde');
-  await fsay(['', "Brumâtre : Quand les gens arrivent ici, ils sont à bout. Je leur montre ce qu'ils avaient envie de trouver. Toi, tu voulais rentrer et que tout le monde soit à table.", "Brumâtre : Tu as battu quelque chose qui me ressemblait. Tu avais tellement envie que ce soit fini que tu n'as pas regardé de près.", "Brumâtre : Ton père n'a rien dit non plus. Il s'est assis par terre, à peu près là où tu es, et il a délacé ses bottes."][q]);
-  await fsay("Brumâtre : Il y a des gens qui perdent quelqu'un et qui n'en parlent plus jamais. Ce qu'ils ne disent pas, il faut bien que ça aille quelque part. Ça monte ici, et c'est moi qui m'en occupe.");
+  await fsay(['', "Brumâtre : Tu es arrivé ici, et tu ne tenais plus debout. Alors j'ai mis une table, j'ai allumé des lampions, et j'ai assis tout le monde autour. J'ai oublié l'odeur du gâteau. Je l'oublie à chaque fois.", "Brumâtre : Tu as battu quelque chose qui me ressemblait. Tu avais tellement envie que ce soit fini que tu n'as pas regardé de près.", "Brumâtre : Ton père n'a rien dit non plus. Il s'est assis par terre, à peu près là où tu es, et il a délacé ses bottes."][q]);
+  await fsay("Brumâtre : Chez toi, il y a une femme qui lave deux tasses tous les soirs et qui n'en parle à personne. Quand elle range la deuxième, il arrive un peu plus de brume ici. Je la ramasse. Il y a beaucoup de tasses, dans ton village.");
   await fsay('Brumâtre : Aldric a eu la sienne, de fête. Tu étais dedans. Tu avais six ans, tu courais vers lui avec ta lanterne, et elle ne s\'éteignait pas.');
   emote(P, 'dots', 2600); await fsleep(1800);
   await fsay("Brumâtre : Il est resté quatre jours dans sa fête avant de remettre ses bottes. Après, il a pris l'escalier du haut. Je peux te dire qu'il marchait encore, la dernière fois que je l'ai vu.");

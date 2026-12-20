@@ -48,3 +48,7 @@ Bâtiments, fontaines, mobilier, sols, vélo, chapeaux, auras et blasons : dessi
 Habitants : planches Tuxemon déjà créditées, recolorées par le moteur.
 
 Voilier, barques, champignons et bocaux à lucioles de Sylvelueur, tasses et assiettes : dessinés en code dans `public/objets.js`, sans fichier de pack. Silhouettes « aieule » et « sage » : recolorées en code (`public/skins.js`) à partir des planches Tuxemon `heroine` et `florist`, mêmes licences.
+
+## Dos d'Échos complétés
+
+Tuxemon n'a pas de vue de dos pour 13 espèces (famille Proto, Xéon, Xéon Prime, Bearloch, Foxko, Rocktot, Chrome Robo, Dark Robo) et leurs 6 variantes. Ces dos sont dérivés des faces d'origine par `tools/dos.py` et gardent leur licence et leurs auteurs, voir `public/CREDITS-Tuxemon.md`.

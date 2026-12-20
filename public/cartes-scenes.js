@@ -248,7 +248,6 @@ const CARTES = [
   [/^Inviter qui/, 'pierre', 'arene', { ligne: "Ceux-là sont en ville. Ils t'ont vu regarder." }],
   [/^Ta mise|^Mise contre|tu mises \?$/, 'bois', 'mise', { ligne: 'Ce qui est posé sur la table ne revient pas tout seul.' }],
   [/^Combien \?|^Quel objet \?/, 'bois', 'objets', { ligne: 'Ce que tu donnes part tout de suite.' }],
-  [/t'appelle en renfort/, 'pierre', 'renfort', { ligne: t => `Étage ${t.fl}. Il ne tiendra pas longtemps tout seul.` }],
   [/[ÉE]chang|^Contre |^Quel Écho proposer|te propose/, 'bois', 'troc', { ligne: "Un Écho contre un Écho. Regarde-le bien avant de dire oui." }],
   [/^Un Écho blessé/, 'papier', 'blesse', { ligne: "Il respire vite. Il ne s'enfuit pas." }],
   [/^Un Écho perdu/, 'papier', 'perdu', { ligne: 'Il tourne en rond depuis un moment. Il sent quelque chose sur toi.' }],

@@ -26,7 +26,7 @@ const WORLDS = [
   { n: 6, name: 'Tour Renversée', from: 51, to: 60, cap: 5, dmg: .26, capture: .65, mobs: 7, chasers: 1,
     ai: { detect: 5, chase: 220, step: 8.5, think: 4, leash: 11, spot: 30 }, mech: ['gravite', 'fausses', 'copie', 'miroir'],
     boss: { fl: 60, hp: 1.42, dmg: 0.55, intro: "La porte est couverte d'entailles au couteau. Tu reconnais la main de ton père, il taillait toujours de gauche à droite. Le gardien est assis devant.", phase: "Le gardien heurte la porte, puis il recule et il la regarde, comme un chien qui a cassé un vase. Il fait plus attention, et il vise mieux." },
-    reward: [['super', 4, 'Super Potions']], frag: ["Il a écrit tout un paragraphe sur le montant de la porte : « 60. J'ai recompté mes étages, j'en trouve soixante et j'ai l'impression d'en avoir monté dix. »", "« Au cinquantième, il y avait une fête. Le petit courait vers moi. Il avait encore six ans, c'est comme ça que j'ai compris. »"] },
+    reward: [['super', 4, 'Super Potions']], frag: ["Il a écrit tout un paragraphe sur le montant de la porte : « 60. J'ai recompté mes étages, j'en trouve soixante et j'ai l'impression d'en avoir monté dix. »", "« Au cinquantième, le petit a couru vers moi. Il lui manquait la dent de devant, la même qu'à mon départ. Je lui ai remonté ses chaussettes, et j'ai remis mes bottes. »"] },
   { n: 7, name: 'Mers de Mémoire', from: 61, to: 70, cap: 5, dmg: .26, capture: .6, mobs: 7, chasers: 1,
     ai: { detect: 5, chase: 220, step: 8.5, think: 4, leash: 11, spot: 30 }, mech: ['courant', 'marees', 'bulles', 'embuscade'],
     boss: { fl: 70, hp: 1.16, dmg: 0.55, intro: "Une grosse boule d'eau flotte devant le portail, et le gardien nage dedans. Il y a aussi une chaussure d'enfant et une cuillère.", phase: "La boule d'eau se fend et t'éclabousse. Pendant une seconde, tu entends rire un enfant, et tu reconnais ton propre rire." },
@@ -37,7 +37,7 @@ const WORLDS = [
     reward: [['super', 4, 'Super Potions']], frag: ["Quelqu'un a installé un petit fourneau avec quatre pierres. La première est encore chaude, il s'en servait pour sa soupe.", "Il a gratté quelques mots au fond de la marmite : « Pas assez de sel. Ysolde avait raison pour le sel. Elle avait raison pour le reste aussi. »"] },
   { n: 9, name: 'Cité des Veilleurs', from: 81, to: 90, cap: 5, dmg: .24, capture: .55, mobs: 8, chasers: 2,
     ai: { detect: 5, chase: 240, step: 8.5, think: 4, leash: 11, spot: 30 }, mech: ['alarme', 'duo', 'charge'],
-    boss: { fl: 90, hp: 0.68, dmg: 3.47, intro: "Treize fauteuils vides sont rangés en cercle, et le gardien est assis sur le plus grand. Il te fait signe d'avancer.", phase: "Une voix polie sort du plus grand fauteuil : « Il est monté chercher la paix pour sa femme. Et vous, qui êtes-vous venu chercher ? »" },
+    boss: { fl: 90, hp: 0.68, dmg: 3.47, intro: "Treize fauteuils vides sont rangés en cercle, et le gardien est assis sur le plus grand. Il te fait signe d'avancer.", phase: "Une voix polie sort du plus grand fauteuil : « Il a parlé d'une femme qui met une assiette pour son frère. Il s'est excusé pour ses bottes sales. Et vous, qui êtes-vous venu chercher ? »" },
     reward: [['plume', 3, "Plumes d'aube"], ['super', 3, 'Super Potions']], frag: ["Tu feuillettes le registre du Conseil. Sur la dernière page, quelqu'un a noté : « Aldric, de Cendrebourg. Entré dans la Source. N'a pas repris son manteau. »", "Vingt pages plus tôt, tu tombes sur une autre ligne : « Ysolde, de Cendrebourg. Repartie seule. »"] },
   { n: 10, name: 'Origine de la Brume', from: 91, to: 100, cap: 5, dmg: .22, capture: .7, mobs: 6, chasers: 1,
     ai: { detect: 4, chase: 200, step: 9, think: 5, leash: 10, spot: 30 }, mech: ['charge', 'tirs', 'courant', 'embuscade', 'doux'],
@@ -60,7 +60,7 @@ const TOWER = {
   bossLvl: 2,                            // gardien = niveau de l'étage + 2
   elite: .006,                           // +0,6 % de stats par étage (pas d'éponge)
   shiny: .18,                            // chance par étage d'un Écho brillant (une fois par monde et par ascension)
-  multiHp: .15,                          // +15 % de PV par joueur en plus sur le même étage
+  multiHp: .15,                          // +15 % de PV aux Échos sauvages quand l'allié de guilde est sur l'étage (jamais pour un inconnu, jamais pour un gardien)
   wind: { every: 1500, warn: 120 },      // rafale toutes les 25 s, annoncée 2 s avant
   charge: { range: 5, wind: 40, cd: 240, feint: .5 },
   shot: { range: 6, wind: 45, cd: 260, speed: .2, dmg: .12 },
@@ -429,7 +429,7 @@ mobFight = async o => { CURMOB = o; try { return await _mobFightW(o); } finally 
 const _battleW = battle;
 battle = async o => {
   if (o.floor && o.wild) {
-    const n = Object.values(net.others).filter(x => x.map === netMap()).length;
+    const n = !o.boss && CO.s && coVoit() ? 1 : 0;
     const again = o.wild.boosted; o.wild.boosted = 1; // déjà renforcé avant une fuite
     if (n && !again) boost(o.wild, 'hp', Math.round(stat(o.wild, 'hp') * TOWER.multiHp * n));
     if (CURMOB?.shiny && !again) { o.wild.shiny = 1; save.story ||= {}; save.story['br' + worldOf(o.floor).n + '_' + (save.cycle || 0)] = 1; boost(o.wild, 'atk', Math.round(stat(o.wild, 'atk') * .1)); boost(o.wild, 'def', Math.round(stat(o.wild, 'def') * .1)); }

@@ -52,6 +52,7 @@ function qTxt(l) {
   l = l.replaceAll('{nom}', save.name || 'Toi'); const m = l.match(/^([^«»!?]{2,24}?) : /);
   return m && (FACES[m[1]] || qParts.has(m[1])) ? l : l.replaceAll(' : ', '\u00a0: ');
 }
+const QN4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const QCMD = {
   async duel(x, n, k, ...nom) {
     const N = nom.join(' ') || x.arc.who; for (const f of ['gagne', 'perdu']) Q.flags.delete(f);
@@ -66,7 +67,7 @@ const QCMD = {
   blesse(x, n) { for (const m of save.team) if (m.hp > 0) m.hp = Math.max(1, Math.round(m.hp - stat(m, 'hp') * n / 100)); },
   soin() { for (const m of save.team) { m.hp = stat(m, 'hp'); m.mp = maxMp(m); } sfx('niveau.ogg', .3); gain('Tes Échos sont soignés', 'aide'); },
   async part(x) { if (!x.n) return; for (const n of [x.n, ...x.gens]) { n.hide = 1; qOff(n); } x.n = null; x.gens = []; x.left = 1; await sleep(300); },
-  async ech(x, sp, dx, dy) { if (sp === 'off') { CS.mons = []; return; } if (sp === '*') sp = pick(THEMES[DG?.fl || 1].pool); await loadMon(sp); const s = qNear(x.x + +dx, x.y + +dy); CS.mons.push({ sp, x: s[0], y: s[1], fx: s[0], fy: s[1], t: 1, face: 'left', nolabel: true }); },
+  async ech(x, sp, dx, dy) { if (sp === 'off') { CS.mons = []; Q.chaine = null; return; } if (sp === '*') sp = pick(THEMES[DG?.fl || 1].pool); await loadMon(sp); const s = qNear(x.x + +dx, x.y + +dy); CS.mons.push({ sp, x: s[0], y: s[1], fx: s[0], fy: s[1], t: 1, face: 'left', nolabel: true }); },
   async sauts() { for (let i = 0; i < 4; i++) { for (const m of CS.mons) hop(m); sfx('hop.ogg', .15); await sleep(240); } },
   async coeurs() { const l = CS.mons.length ? CS.mons : [P]; for (const m of l) { if (m !== P) hop(m); emote(m, 'heart', 2000); } amb('coeurs'); await sleep(700); },
   prop(x, k) { CS.props.push({ k, x: x.x, y: x.y, bob: 1 }); },
@@ -81,7 +82,35 @@ const QCMD = {
   async echo(x, sp, k) { if (sp === '*') sp = pick(THEMES[DG?.fl || 1].pool); const m = mkMon(evoId(sp, lvlHere(+k)), lvlHere(+k)), full = save.team.length >= 6; await loadMon(m.id); await joinTeam(m); qSnap(s => { const c = JSON.parse(JSON.stringify(m)); if (s.team.length < 6 && !full) s.team.push(c); else (s.box ||= []).push(c); }); },
   montre(x) { if (!x.n) { const s = qNear(x.x, x.y); x.n = qActor(x.arc.who, x.arc.skin, s[0], s[1], x.arc.role); } },
   f(x, k) { return QF[k](x); },
+  // quelqu'un traîne un Écho au bout d'une chaîne : traine (il arrive), casse (elle tombe), file (l'Écho s'enfuit), emmene (ils repartent)
+  async chaine(x, quoi, sp) {
+    const n = x.n, C = Q.chaine, son = () => { for (let i = 0; i < 3; i++) setTimeout(() => tone(1500 + Math.random() * 900, .05, 'triangle', .035, 700), i * 60); };
+    if (quoi === 'traine') {
+      await loadMon(sp); if (!n || window.FAST) return QCMD.ech(x, sp, 1, 0);
+      const libre = ([a, b]) => { let k = 1; while (k < 6 && walkable(x.x + a * k, x.y + b * k) && !(P.x === x.x + a * k && P.y === x.y + b * k)) k++; return k - 1; }, d = [...QN4].sort((a, b) => libre(b) - libre(a) || (b[0] ? 1 : 0) - (a[0] ? 1 : 0))[0], L = Math.max(0, libre(d) - 2);
+      n.x = x.x + d[0] * L; n.y = x.y + d[1] * L; n.px = n.x * 16; n.py = n.y * 16; const m = { sp, t: 1, face: d[0] > 0 ? 'left' : 'right', nolabel: true }, met = k => { m.x = m.fx = x.x + d[0] * k; m.y = m.fy = x.y + d[1] * k; }; met(L + 2); CS.mons.push(m); Q.chaine = { a: n, b: m, d, t: .3, pous: [], met, l: libre(d) - 2 };
+      for (let i = L; i > 0; i--) { // un pas tiré, un temps où il freine
+        for (let j = 0; j < 26; j++) { Q.chaine.t = Math.min(1, Q.chaine.t + .05); met(i + 2 + Math.sin(tick * 1.1) * .035); if (j % 8 === 0) qPous(m, d); if (j === 10) emote(m, '!', 500); await frame(); } son(); sfx('hop.ogg', .14);
+        await Promise.all([walk(n, [[x.x + d[0] * (i - 1), x.y + d[1] * (i - 1)]], .65), (async () => { for (let j = 1; j <= 24; j++) { met(i + 2 - j / 24); qPous(m, d); await frame(); } })()]); Q.chaine.t = .6;
+      }
+      met(2); qFace(n); Q.chaine.t = .35; return;
+    }
+    if (!C || window.FAST) return void (Q.chaine = null);
+    const m = C.b; if (quoi === 'casse') { C.sol = { x: m.x, y: m.y, t: tick }; son(); return sleep(500); }
+    const va = async (k, v) => { for (let p = 0; p < k; p += v) { m.fx = m.x = m.x + C.d[0] * v; m.fy = m.y = m.y + C.d[1] * v; qPous(m, C.d); await frame(); } };
+    if (quoi === 'file') { m.face = C.d[0] > 0 ? 'right' : 'left'; hop(m); sfx('hop.ogg', .25); const l = Math.max(0, C.l); await va(Math.min(2, l / 2), .09); await sleep(500); m.face = m.face === 'left' ? 'right' : 'left'; emote(m, 'heart', 900); await sleep(900); m.face = m.face === 'left' ? 'right' : 'left'; m.ghostA = 1; const fin = (async () => { while (m.ghostA > .05) { m.ghostA -= .03; await frame(); } })(); await va(Math.min(3, l / 2), .11); await fin; CS.mons = CS.mons.filter(o => o !== m); return; }
+    if (quoi === 'emmene') { C.t = 1; son(); for (let j = 0; j < 22; j++) { m.fx = m.x + Math.sin(tick) * .03; qPous(m, C.d); await frame(); } await fade(() => { CS.mons = CS.mons.filter(o => o !== m); Q.chaine = null; if (n) n.hide = 1; qOff(n); }); }
+  },
 };
+const qPous = (m, d) => { const l = Q.chaine?.pous; if (l && l.length < 60) l.push({ x: m.x * 16 + 8 - d[0] * 5 + (Math.random() - .5) * 8, y: m.y * 16 + 14 + (Math.random() - .5) * 3, vx: d[0] * .25 + (Math.random() - .5) * .3, vy: -.12 - Math.random() * .2, v: 1, s: 1 + (Math.random() * 2 | 0) }); };
+// maillons entre la main et le cou : droits quand ça tire, en ventre quand c'est mou, par terre une fois tombés
+function qChaine() {
+  const C = Q.chaine; if (!C) return; const X = v => Math.round(v * Z - cam.x), Y = v => Math.round(v * Z - cam.y);
+  const ax = C.a.px + 8, ay = C.a.py + 1, s = C.sol, bx = (s ? s.x : C.b.x) * 16 + 8, by = (s ? s.y : C.b.y) * 16 + 6, k = s ? Math.min(1, (tick - s.t) / 16) : 0, N = Math.max(4, Math.round(Math.hypot(bx - ax, by - ay) / 3));
+  for (let i = 0; i <= N; i++) { const p = i / N, x = ax + (bx - ax) * p, y = ay + (by - ay) * p + Math.sin(p * Math.PI) * (1 - C.t) * 9, ys = Math.max(ay, by) + 8 + Math.sin(i * 1.7) * 1.5, yy = y + (ys - y) * k * k; g.fillStyle = '#1b1a20'; g.fillRect(X(x) - 2 * Z, Y(yy) - Z, 3 * Z, 3 * Z); g.fillStyle = i % 2 ? '#8e98a2' : '#c6ced4'; g.fillRect(X(x) - Z, Y(yy), i % 2 ? Z : 2 * Z, Z); }
+  if (!s) { g.fillStyle = '#1b1a20'; g.fillRect(X(bx) - 4 * Z, Y(by) - Z, 8 * Z, 4 * Z); g.fillStyle = '#8e98a2'; g.fillRect(X(bx) - 3 * Z, Y(by), 6 * Z, 2 * Z); g.fillStyle = '#c6ced4'; g.fillRect(X(bx) - 3 * Z, Y(by), 2 * Z, Z); }
+  C.pous = C.pous.filter(q => (q.v -= .025) > 0); for (const q of C.pous) { q.x += q.vx; q.y += q.vy; g.globalAlpha = q.v * .7; g.fillStyle = '#d8c8a8'; g.fillRect(X(q.x), Y(q.y), q.s * Z, q.s * Z); } g.globalAlpha = 1;
+}
 // ce que donne une histoire n'est jamais perdu si l'ascension échoue : c'est aussi écrit dans la copie de départ
 function qSnap(fn) { if (!save.snap) return; try { const s = JSON.parse(save.snap); fn(s); save.snap = JSON.stringify(s); } catch (e) { console.error(e); } }
 function qKeep(fn) { fn(save); qSnap(fn); }
@@ -113,7 +142,7 @@ async function qScene(ev) {
       await qRead(st.t, x);
     });
   } catch (e) { console.error('histoire', arc.id, i, e); } finally {
-    Q.run = 0; cv.style.filter = ''; const q = qs(); q.s[arc.id] = i + 1;
+    Q.run = 0; Q.chaine = null; cv.style.filter = ''; const q = qs(); q.s[arc.id] = i + 1;
     if (!x.left) { if (st.ap && x.n) x.n.talk = () => qRead(st.ap, x); else for (const n of [x.n, ...x.gens]) if (n) qOff(n); }
     if (qDone(arc) && !arc.cat) gain(`Histoire terminée : ${arc.nom}`, 'aide'); Q.sync = 0; store();
   }
@@ -247,9 +276,9 @@ function qDraw() {
     const m = map(), x0 = Math.round(-cam.x), y0 = Math.round(-cam.y), x1 = x0 + m.w * T, y1 = y0 + m.h * T, W = cv.width, H = cv.height;
     for (const [k, a] of [[0, 1], [.5, .55], [1, .3]]) { const d = Math.round(k * T); g.fillStyle = `rgba(9,14,20,${a})`; const l = x0 + d, t = y0 + d, rr = x1 - d, b = y1 - d; g.fillRect(0, 0, W, t); g.fillRect(0, b, W, H - b); g.fillRect(0, t, l, b - t); g.fillRect(rr, t, W - rr, b - t); }
   }
-  if (Q.play) { for (const b of Q.play.buts) if (!b.fait && (!b.cache || b.aide)) qFly(b.x, b.y - .2, b.col || '255,214,120', 2); for (const [x, y] of Q.play.lamps || []) qLamp(x, y); return; }
+  if (Q.play) { for (const b of Q.play.buts) if (!b.fait && (!b.cache || b.aide)) qFly(b.x, b.y - .2, b.col || '255,214,120', 2); for (const [x, y] of Q.play.lamps || []) qLamp(x, y); Q.play.dessin?.(Q.play); return; }
   if (save.map === 'bourg') { for (const [x, y] of Q.lamps) qLamp(x, y); for (const m of Q.free) { m.t = Math.min(1.25, m.t + .05); drawMob(m, [], T); } if (qs().s.graine >= 2) qPlant(9, 11, qDone(ARC.graine) ? 3 : (save.best || 0) >= 70 ? 2 : 1); }
-  if (CS.cam) return;
+  qChaine(); if (CS.cam) return;
   if (save.map === 'bourg' || save.map === 'nuit') for (const e of Q.town || []) qFly(e.x, e.y - (e.n ? 1.4 : .3));
   if (save.map !== 'donjon' || !DG) return;
   for (const e of DG.q || []) qFly(e.x, e.y - (e.n ? 1.4 : .3));
@@ -278,39 +307,106 @@ async function jouable(o) {
   const src = MAPS[o.src], id = 'souv_j_' + o.src, base = { map: save.map, x: save.x, y: save.y, dir: save.dir, skin: save.skin }, pp = { ...P }, lk = lock, cs = { cam: CS.cam };
   MAPS[id] = { ...src, name: 'Souvenir', objs: src.objs.filter(b => b.k !== 'farm' && b.act !== 'nell').map(b => ({ ...b, act: undefined, label: undefined })), warp: () => null, signs: {}, wild: null };
   prepMap(MAPS[id]); for (const b of MAPS[id].objs) if (b.deco) for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) MAPS[id].block.delete((b.x + x) + ',' + (b.y + y));
-  const S = Q.play = { buts: o.buts, lamps: [], fin: 0 }; NPCS[id] = [];
+  const S = Q.play = { buts: o.buts, lamps: [], fin: 0, dessin: o.dessin }, ents0 = MAPS[id].ents; NPCS[id] = []; if (o.ents) MAPS[id].ents = (l, T) => { ents0?.(l, T); o.ents(S, l); };
   const busy = async fn => { lock = 1; P.path = null; P.goal = null; try { await fn(); } finally { lock = 0; } };
   try {
-    await fade(() => { save.map = id; save.skin = 'childactor'; Object.assign(P, { x: o.at[0], y: o.at[1], tx: o.at[0], ty: o.at[1], prog: 0, moving: false, dir: 'down', path: null, goal: null }); Object.assign(CS, { cam: null, tint: o.tint || null, stars: !!o.stars, mons: [], props: [], emotes: [], glow: null }); document.body.classList.add('souvenir'); music(o.music || 'maison'); drawMini(true); });
+    await fade(() => { save.map = id; save.skin = 'childactor'; Object.assign(P, { x: o.at[0], y: o.at[1], tx: o.at[0], ty: o.at[1], prog: 0, moving: false, dir: 'down', path: null, goal: null }); Object.assign(CS, { cam: null, tint: o.tint || null, stars: !!o.stars, mons: [], props: [], emotes: [], glow: null }); document.body.classList.add('souvenir'); music(o.music || 'maison'); musiqueBas(o.musique || .5); drawMini(true); });
     lock = 1; if (o.debut) await o.debut(S); lock = 0;
     let t0 = performance.now(), hint = 0;
     while (o.buts.some(b => !b.fait)) {
       await (window.FAST ? Promise.resolve() : new Promise(r => setTimeout(r, 60)));
       const left = o.buts.filter(b => !b.fait), cur = o.ordre ? left.slice(0, 1) : left, dt = performance.now() - t0;
-      if (o.tick) o.tick(S, cur);
-      if (dt > 22000) for (const b of cur) b.aide = 1;
+      const force = o.tick?.(S, cur);
+      if (dt > 22000 && !o.patient) for (const b of cur) b.aide = 1;
       if (o.indice && dt > 2500 && performance.now() - hint > 3200 && !P.moving) { hint = performance.now(); const b = cur[0]; caption(o.indice(Math.abs(P.x - b.x) + Math.abs(P.y - b.y)), 1500); }
-      const b = window.FAST || dt > 150000 ? cur[0] : !P.moving && cur.find(b => Math.abs(P.x - b.x) + Math.abs(P.y - b.y) <= (b.r ?? 1)); if (!b) continue;
-      await busy(async () => { b.fait = 1; await b.run(S); }); t0 = performance.now();
+      const b = window.FAST || (dt > 150000 && !o.patient) ? cur[0] : force ? force : !P.moving && cur.find(b => Math.abs(P.x - b.x) + Math.abs(P.y - b.y) <= (b.r ?? 1)); if (!b) continue;
+      await busy(async () => { b.fait = 1; await b.run(S); }); t0 = performance.now(); if (S.depuis) S.depuis = t0;
     }
     lock = 1; if (o.fin) await o.fin(S);
   } finally {
-    await fade(() => { Object.assign(save, base); Object.assign(P, pp, { moving: false, prog: 0, path: null, goal: null, tx: pp.x, ty: pp.y }); delete MAPS[id]; delete NPCS[id]; Q.play = null; lock = lk; Object.assign(CS, { cam: cs.cam, tint: null, stars: false, mons: [], props: [], emotes: [], glow: null }); document.body.classList.remove('souvenir'); if (MAPS[save.map]) { drawMini(true); music(mapMusic()); } });
+    await fade(() => { Object.assign(save, base); Object.assign(P, pp, { moving: false, prog: 0, path: null, goal: null, tx: pp.x, ty: pp.y }); delete MAPS[id]; delete NPCS[id]; Q.play = null; lock = lk; Object.assign(CS, { cam: cs.cam, tint: null, stars: false, mons: [], props: [], emotes: [], glow: null }); document.body.classList.remove('souvenir'); musiqueBas(1); if (MAPS[save.map]) { drawMini(true); music(mapMusic()); } });
   }
 }
 const papa = (x, y, dir = 'down') => { const n = actor('Aldric', pereSkin(), x, y, dir); NPCS[save.map].push(n); return n; };
 const byePapa = n => { const l = NPCS[save.map], i = l.indexOf(n); if (i >= 0) l.splice(i, 1); };
 const seeMe = n => { qFace(n); P.dir = OPP[n.dir]; };
 
+// ---------- cache-cache : cachettes, rire, aide
+// temps passé à chercher (ms) : la direction est dite, puis des lucioles montrent le chemin, puis la cachette est nommée, puis il sort tout seul
+const CCAIDE = { cote: 40000, lucioles: 80000, clair: 130000, sort: 180000 };
+// cachettes posées sur des cases où l'on peut vraiment aller : la case voulue, sinon la plus proche
+function ccPlace(buts) {
+  const m = map(), vu = new Set([P.x + ',' + P.y]), q = [[P.x, P.y]]; for (const [x, y] of q) for (const [a, b] of QN4) { const k = (x + a) + ',' + (y + b); if (!vu.has(k) && walkable(x + a, y + b)) { vu.add(k); q.push([x + a, y + b]); } }
+  const pris = []; for (const b of buts) {
+    const [wx, wy] = [b.x, b.y], s = q.filter(([x, y]) => Math.abs(x - P.x) + Math.abs(y - P.y) > 4 && pris.every(([a, c]) => Math.abs(a - x) + Math.abs(c - y) > 4) && QN4.filter(([a, c]) => vu.has((x + a) + ',' + (y + c))).length >= 2).sort((a, c) => Math.abs(a[0] - wx) + Math.abs(a[1] - wy) - Math.abs(c[0] - wx) - Math.abs(c[1] - wy))[0] || [wx, wy];
+    [b.x, b.y] = s; pris.push(s);
+  }
+  for (const [x, y] of pris) m.block.add(x + ',' + y);
+}
+// son rire : cinq à sept « ha » étouffés, à gauche ou à droite, forts de près et sourds de loin
+function ccRire(b) {
+  const dx = b.x - P.x, d = Math.abs(dx) + Math.abs(b.y - P.y), pres = clamp(1 - d / 24, .22, 1); b.rit = tick; b.rires = (b.rires || 0) + 1;
+  if (!AUD.on || !AUD.vs || window.FAST) return;
+  try {
+    const A = AUD.ac ||= new AudioContext(), f = A.createBiquadFilter(), v = A.createGain(), p = A.createStereoPanner(); A.resume?.(); f.type = 'lowpass'; f.frequency.value = 500 + 3200 * pres ** 2; v.gain.value = 1.5 * pres * AUD.vs; p.pan.value = clamp(dx / 7, -.95, .95); f.connect(v).connect(p).connect(A.destination);
+    let t = A.currentTime + .03; const n = 5 + b.rires % 3, h = 165 + b.rires % 3 * 12;
+    for (let i = 0; i < n; i++) { const o = A.createOscillator(), g1 = A.createGain(), L = .085 + (i === n - 1 ? .07 : 0), F = h * (1.22 - i * .05); o.type = 'sawtooth'; o.frequency.setValueAtTime(F * 1.12, t); o.frequency.exponentialRampToValueAtTime(F * .86, t + L);
+      g1.gain.setValueAtTime(0, t); g1.gain.linearRampToValueAtTime(.26 * (1 - i * .07), t + .016); g1.gain.exponentialRampToValueAtTime(.001, t + L);
+      for (const [fr, q, k] of [[760, 7, 1], [1250, 9, .6], [2600, 9, .18]]) { const bp = A.createBiquadFilter(), gk = A.createGain(); bp.type = 'bandpass'; bp.frequency.value = fr; bp.Q.value = q; gk.gain.value = k * 1.8; o.connect(bp).connect(gk).connect(g1); } g1.connect(f); o.start(t); o.stop(t + L + .02); t += .125 + (i % 2) * .018; }
+  } catch {}
+}
+function ccTick(S, cur) {
+  const b = cur[0], dt = performance.now() - S.depuis, d = Math.abs(b.x - P.x) + Math.abs(b.y - P.y); b.niveau = dt > CCAIDE.clair ? 3 : dt > CCAIDE.lucioles ? 2 : dt > CCAIDE.cote ? 1 : 0; if (b.niveau > 2) b.aide = 1;
+  if (dt > CCAIDE.sort && !P.moving) { b.sort = 1; return b; } // il n'en peut plus : jamais bloqué
+  if (tick - (S.rire ?? -999) < (b.niveau ? 170 : 210)) return; S.rire = tick; ccRire(b);
+  if (b.rires % 2 === 0) return; const dx = b.x - P.x, dy = b.y - P.y;
+  caption(b.niveau === 3 && b.rires % 4 === 1 ? b.clair : d <= 3 ? 'Ça pouffe, tout près.' : b.niveau ? Math.abs(dx) > Math.abs(dy) ? dx < 0 ? 'Le rire vient de la gauche.' : 'Le rire vient de la droite.' : dy < 0 ? 'Le rire vient d\'en haut.' : 'Le rire vient d\'en bas.' : d <= 7 ? 'Un petit rire étouffé.' : 'Tu entends rire, un peu plus loin.', b.niveau === 3 ? 2600 : 1700);
+}
+// la cachette et sa tête, dessinées à leur profondeur
+function ccEnts(S, ents) {
+  for (const b of S.buts) ents.push({ y: b.y * 16, fn: T => {
+    const X = Math.round(b.x * T - cam.x), Y = Math.round((b.y + 1) * T - cam.y), R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(X + x * Z, Y + y * Z, w * Z, h * Z); }, t = tick - (b.rit ?? -999), rit = t < 70, ici = !b.fait && S.buts.find(o => !o.fait) === b;
+    g.fillStyle = '#0004'; g.beginPath(); g.ellipse(X + T / 2, Y - Z, T * .85, T * .2, 0, 0, 7); g.fill();
+    if (ici) { const k = rit ? Math.min(1, t / 8, (70 - t) / 10) : 0, dy = Math.round(15 - 15 * k + (rit ? Math.sin(tick / 2.2) : 0)); g.save(); g.beginPath(); g.rect(X - T, Y - 46 * Z, T * 3, 40 * Z); g.clip(); drawChar(g, pereSkin(), P.x < b.x - 1 ? 'left' : P.x > b.x + 1 ? 'right' : 'down', 1, X, Y - (41 - dy) * Z, Z); g.restore(); }
+    const v = ici && rit ? Math.round(Math.sin(tick / 3)) : 0;
+    if (b.k === 'roseaux') for (let i = 0; i < 13; i++) { const x = -5 + i * 2, h = 13 + hsh(i, 3) % 6, w = i % 3 === 0 ? v : i % 3 === 1 ? -v : 0; R(x, -h, 2, h, i % 2 ? '#3f7a4a' : '#5c9a56'); R(x + w, -h - 2, 1, 3, '#8fc070'); if (i % 3 === 1) { R(x + w, -h - 5, 2, 5, '#6a4428'); R(x + w, -h - 5, 1, 5, '#96643a'); } }
+    else if (b.k === 'tonneaux') for (const [x, y, d] of [[-7, 0, 0], [9, 0, 0], [1, 2, v]]) { R(x + d, y - 16, 13, 16, '#2c1c14'); R(x + 1 + d, y - 15, 11, 14, '#7a5234'); R(x + 2 + d, y - 15, 4, 14, '#96643a'); R(x + 9 + d, y - 15, 2, 14, '#5c3c26'); R(x + 1 + d, y - 12, 11, 2, '#84949a'); R(x + 1 + d, y - 5, 11, 2, '#84949a'); R(x + 1 + d, y - 16, 11, 2, '#b98a58'); }
+    else for (const [x, y, w, h, c] of [[-7, -11, 30, 12, '#22402c'], [-5, -15, 26, 15, '#2f5c38'], [-2, -17, 18, 6, '#3f7a4a'], [-4, -13, 8, 4, '#4f8f56'], [7, -15, 8, 3, '#5c9a56'], [13, -9, 6, 3, '#4f8f56'], [-1, -7, 6, 2, '#4f8f56']]) R(x + (y < -12 ? v : 0), y, w, h, c);
+    if (ici) { const w = Math.round(Math.sin(tick / 16)); R(17, -9, 4, 3, '#c43f46'); R(20 + w, -7, 3, 5, '#a8323c'); R(20 + w, -3, 1, 2, '#c43f46'); R(22 + w, -3, 1, 2, '#c43f46'); } // le bout de l'écharpe
+    if (ici && t < 80) { const fs = 8 * Math.max(1, Math.round(4 * Z / 8)), s = t % 26 < 13 ? 'hi hi' : 'hi hi hi'; g.font = `${fs}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.globalAlpha = Math.min(1, (80 - t) / 20); g.fillStyle = '#2a1c14'; for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) g.fillText(s, X + T / 2 + a * Z, Y - 33 * Z + c * Z); g.fillStyle = '#fff2c8'; g.fillText(s, X + T / 2, Y - 33 * Z); g.globalAlpha = 1; }
+  } });
+  for (const o of S.ombres || []) ents.push({ y: o.py, fn: () => { g.globalAlpha = Math.max(0, o.a); drawChar(g, o.skin, o.dir, 1, Math.round(o.px * Z - cam.x), Math.round((o.py - 16) * Z - cam.y), Z); g.globalAlpha = 1; } });
+}
+// l'aide douce : trois lucioles partent de toi et filent vers lui
+function ccDessin(S) {
+  const b = S.buts.find(b => !b.fait); if (!b || !(b.niveau >= 2) || lock || CS.cam) return; const dx = b.x - P.x, dy = b.y - P.y, d = Math.hypot(dx, dy) || 1, L = Math.min(d, 4.5);
+  for (let i = 0; i < 4; i++) { const k = (tick / 120 + i / 4) % 1, x = P.x + dx / d * (.8 + k * L), y = P.y - .4 + dy / d * (.8 + k * L), T = 16 * Z, X = Math.round(x * T - cam.x + T / 2 + Math.sin(tick / 14 + i * 2) * 2 * Z), Y = Math.round(y * T - cam.y + T / 2 + Math.cos(tick / 11 + i) * 2 * Z), r = 7 * Z; g.globalAlpha = Math.sin(k * Math.PI) * .75; g.drawImage(halo('255,226,120', .6), X - r, Y - r, r * 2, r * 2); g.fillStyle = '#fff2c0'; g.fillRect(X - Z, Y - Z, 2 * Z, 2 * Z); g.globalAlpha = 1; }
+}
+async function ccEfface(S, n, ms = 700) { // il s'efface dans les lucioles, il ne disparaît pas d'un coup
+  byePapa(n); const o = { px: n.px, py: n.py, dir: n.dir, skin: n.skin, a: 1 }; (S.ombres ||= []).push(o); spawnFlies(n.x, n.y, ms > 1000 ? 26 : 10, '255,226,120'); const t0 = performance.now(); while (!window.FAST && o.a > 0) { o.a = 1 - (performance.now() - t0) / ms; await frame(); } S.ombres.splice(S.ombres.indexOf(o), 1);
+}
+async function ccTrouve(S, b, lines) {
+  const der = S.buts.every(o => o.fait), n = papa(b.x, b.y), place = QN4.map(([a, c]) => [b.x + a, b.y + c]).filter(([x, y]) => walkable(x, y) && !(x === P.x && y === P.y)), s = place.sort((a, c) => Math.abs(a[0] - P.x) + Math.abs(a[1] - P.y) - Math.abs(c[0] - P.x) - Math.abs(c[1] - P.y))[0];
+  seeMe(n); emote(n, '!', 900); sfx('hop.ogg', .3); if (b.sort) { CS.cam = [P.x, P.y]; await pan(b.x, b.y, 40); await say("Aldric : Bon, j'ai des fourmis dans les jambes. Je suis là, regarde ! Je te la compte quand même."); }
+  if (s) await walk(n, [s], 1.4);
+  if (b.sort) { const t = (findPath(n.x, n.y, true) || []).slice(0, 7).reverse(); await pan(P.x, P.y, 30); CS.cam = null; if (t.length) { n.x = t[0][0]; n.y = t[0][1]; n.px = n.x * 16; n.py = n.y * 16; await walk(n, t.slice(1), 1.8); } } // il vient jusqu'à toi
+  seeMe(n); await sleep(250); for (const l of lines) await say(l.replace('{k}', kidName())); emote(n, 'heart', 1400); await sleep(700);
+  if (der) { S.pere = n; return; } // le dernier : il reste avec toi jusqu'à la fin du souvenir
+  await say(S.buts.filter(o => o.fait).length < 2 ? "Aldric : On recommence ! Ferme les yeux, et on ne triche pas !" : "Aldric : Encore une. Compte lentement, cette fois."); await caption('Tu fermes les yeux. Un, deux, trois...', 1100); await fade(() => byePapa(n)); S.rire = tick - 120; S.depuis = performance.now();
+}
+
 const QF = {
-  // l'été, au village : trouver Aldric trois fois, en écoutant s'il pouffe de près ou de loin
+  // l'été, au village : trouver Aldric trois fois. Il est vraiment caché là, sa tête dépasse quand il rit, et son rire vient de son côté
   async cachecache() {
-    const coin = (x, y, lines) => ({ x, y, cache: 1, r: 1, run: async () => { const s = qNear(x, y), n = papa(...s); seeMe(n); emote(n, '!', 900); sfx('hop.ogg', .3); await sleep(500); for (const l of lines) await say(l.replace('{k}', kidName())); emote(n, 'heart', 1400); await sleep(700); byePapa(n); } });
-    await jouable({ src: 'bourg', at: [12, 9], tint: ['#ffd890', .12], ordre: 1,
-      debut: async () => { await caption("Un après-midi d'été. Tu as compté jusqu'à dix, presque sans tricher.", 3000); await say("Aldric, quelque part : Tu ne me trouveras JAMAIS !"); await say("Il pouffe. Il n'a jamais su se cacher sans rire. Marche, et écoute."); },
-      indice: d => d <= 3 ? 'Ça pouffe, tout près.' : d <= 6 ? 'Un petit rire étouffé.' : d <= 10 ? 'Tu entends quelque chose. Par là ?' : 'Il n\'y a que les grillons.',
-      buts: [coin(8, 14, ["Aldric : Comment tu as fait ?! J'étais un roseau ! J'étais un EXCELLENT roseau !", "{k} : Les roseaux portent pas d'écharpe."]), coin(21, 7, ["Aldric : Bon. Derrière la maison, c'était facile. Je voulais te mettre en confiance."]), coin(2, 4, ["Aldric : Chut ! Baisse-toi ! ...Ah non, c'est toi que je devais fuir.", "{k} : T'es nul, papa.", "Aldric : Je suis très nul. Encore une ?"])],
-      fin: async () => { await say("Vous avez joué jusqu'à ce que Maman appelle pour le dîner. Trois fois."); } });
+    const coin = (k, x, y, clair, lines) => ({ k, x, y, clair, cache: 1, r: 1, run: S => ccTrouve(S, b3.find(b => b.k === k), lines) });
+    const b3 = [
+      coin('roseaux', 7, 14, "Les roseaux bougent au bord de l'étang, alors qu'il n'y a pas de vent.", ["Aldric : Comment tu as fait ?! J'étais un roseau ! J'étais un EXCELLENT roseau !", "{k} : Les roseaux portent pas d'écharpe."]),
+      coin('tonneaux', 21, 6, "Il y a un tonneau qui rigole, derrière la maison de droite.", ["Aldric : Bon. Derrière la maison, c'était facile. Je voulais te mettre en confiance."]),
+      coin('buisson', 2, 12, "Le gros buisson, tout à gauche du village, a une écharpe rouge.", ["Aldric : Chut ! Baisse-toi ! ...Ah non, c'est toi que je devais fuir.", "{k} : T'es nul, papa.", "Aldric : Je suis très nul. Encore une ?"])];
+    await jouable({ src: 'bourg', at: [12, 9], tint: ['#ffd890', .12], ordre: 1, patient: 1, musique: .22, buts: b3, dessin: ccDessin, ents: ccEnts,
+      debut: async S => { ccPlace(b3); S.depuis = performance.now(); await caption("Un après-midi d'été. Tu as compté jusqu'à dix, presque sans tricher.", 3000); await say("Aldric, quelque part : Tu ne me trouveras JAMAIS !"); await say("Il pouffe. Il n'a jamais su se cacher sans rire. Son rire vient de là où il est, et plus tu es près, plus il est fort."); S.depuis = performance.now(); },
+      tick: ccTick,
+      fin: async S => { await say("Vous avez joué jusqu'à ce que Maman appelle pour le dîner. Trois fois."); if (S.pere) { emote(S.pere, 'heart', 1800); await sleep(700); await ccEfface(S, S.pere, 1600); } } });
   },
   // le soir où la brume était descendue : allumer les quatre lanternes pour qu'il retrouve le chemin
   async lanternes() {
@@ -359,7 +455,7 @@ const QF = {
   // le puits rend les choix déjà faits
   async puits() {
     const E = { 'honorine:jouer': "« Je m'en occupe, promis. » C'est ce que tu avais dit à Honorine, en te faisant passer pour lui.", 'honorine:vrai': '« Je suis son enfant. » C\'est ce que tu avais dit à Honorine. Ta voix tremblait plus que tu ne croyais.', 'douze:partir': 'Un bruit de chaîne. Et tes pas, qui accélèrent.', 'douze:payer': 'Cent cinquante pièces qui tombent une à une.', 'douze:battre': 'Une chaîne qui casse. Puis une course, très rapide, de quelqu\'un qui ne savait pas courir.', 'gaspard:rire': 'Tu t\'entends rire avec Gaspard, et son Écho rire plus fort que vous deux.', 'basile:assis': 'Tu entends Basile se moucher.', 'basile:boire': 'Une toux. « C\'est infect. » Encore une toux.', 'basile:garder': '« Pour son retour. »', 'milo:village': '« Rentre au village. » Et des petits pas qui ne rentrent pas.', 'milo:plume': '« Elle est ÉNORME ! »', 'candide:manger': 'Un bruit de mastication. Et quelqu\'un qui te regarde manger, sans respirer.', 'lettres:lue': 'Un cachet qu\'on décolle. Le puits a l\'air déçu.', 'sacha:blague': 'Une blague nulle. Le puits ne rit pas non plus.' };
-    const l = Object.keys(E).filter(k => qHas(...k.split(':'))).slice(0, 5); if (!l.length) await say('Tu entends tes pas, et c\'est tout. Tu as traversé beaucoup d\'étages sans parler à personne.'); for (const k of l) await say(E[k]);
+    const l = Object.keys(E).filter(k => qHas(...k.split(':'))).slice(0, 5); if (!l.length) await say('Tu dis bonjour, pour essayer. Ta voix est tout enrouée. Ça fait plusieurs étages que tu n\'as parlé à personne.'); for (const k of l) await say(E[k]);
   },
   // les assiettes portent les noms de ceux qu'on a aidés
   async tablee() { const l = qMet().slice(0, 6); for (const n of l) await say(`Petite Aube : Et celle-là, c'est pour ${n}.`, 1500); if (l.length) await say('Elle continue avec les noms de tous ceux que tu as aidés. Tu ne lui en avais donné aucun.'); },

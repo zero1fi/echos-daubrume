@@ -1,12 +1,12 @@
 # Dialogues réécrits, par zone
 
-Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles sont dans `DIALOGUES.md`.
+Relecture du 20 décembre 2026, reprise des répliques tristes comprise. Avant en premier, après en dessous. Les règles sont dans `DIALOGUES.md`.
 
 - Intro et père : 38
 - Village, histoire et souvenirs : 173
 - Tour : étages, gardiens, lettres : 92
 - Café et rencontres : 137
-- Histoires des gens de la Tour : 341
+- Histoires des gens de la Tour : 354
 - Fausse fin et fin : 110
 - Villes et services : 172
 - Habitants : 171
@@ -491,7 +491,7 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
   **Vieille Odette : Un homme est passé, il y a des années. Il a sorti un dessin de sa poche et il l'a montré à tout le café. On n'a jamais su si c'était un cheval ou une maison.**
 
 - Vieille Odette : Il a pris un café, il a dit qu'il redescendrait. Il est monté.
-  **Vieille Odette : Il a bu son café debout, il avait l'air pressé. Il a dit « à demain » à Ozan. Les gens disent ça, quand ils partent.**
+  **Vieille Odette : Il a bu son café debout et il s'est brûlé la langue. Il a dit « à demain » à Ozan, et il a payé deux cafés. Ozan lui doit toujours le deuxième.**
 
 - Petite Mika : Je suis née ici ! Je n'ai jamais vu le soleil. C'est comment ?
   **Petite Mika : Moi je suis née ici. Il paraît que chez vous, il y a une grosse lampe dans le ciel et que personne ne l'allume. C'est vrai ?**
@@ -811,7 +811,7 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
   **Il a écrit tout un paragraphe sur le montant de la porte : « 60. J'ai recompté mes étages, j'en trouve soixante et j'ai l'impression d'en avoir monté dix. »**
 
 - « Ce qu'on a vaincu en bas, c'était moi. Ce que j'avais peur de devenir. »
-  **« Au cinquantième, il y avait une fête. Le petit courait vers moi. Il avait encore six ans, c'est comme ça que j'ai compris. »**
+  **« Au cinquantième, le petit a couru vers moi. Il lui manquait la dent de devant, la même qu'à mon départ. Je lui ai remonté ses chaussettes, et j'ai remis mes bottes. »**
 
 - Une sphère d'eau flotte au-dessus du portail. Dedans, des souvenirs tournent comme des poissons.
   **Une grosse boule d'eau flotte devant le portail, et le gardien nage dedans. Il y a aussi une chaussure d'enfant et une cuillère.**
@@ -841,7 +841,7 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
   **Treize fauteuils vides sont rangés en cercle, et le gardien est assis sur le plus grand. Il te fait signe d'avancer.**
 
 - Les sièges se mettent à parler ensemble : « Il est monté pour elle. Et toi, pour qui montes-tu ? »
-  **Une voix polie sort du plus grand fauteuil : « Il est monté chercher la paix pour sa femme. Et vous, qui êtes-vous venu chercher ? »**
+  **Une voix polie sort du plus grand fauteuil : « Il a parlé d'une femme qui met une assiette pour son frère. Il s'est excusé pour ses bottes sales. Et vous, qui êtes-vous venu chercher ? »**
 
 - Dans les archives du Conseil, un registre. Dernière ligne : « Aldric, de Cendrebourg. Entré dans la Source. »
   **Tu feuillettes le registre du Conseil. Sur la dernière page, quelqu'un a noté : « Aldric, de Cendrebourg. Entré dans la Source. N'a pas repris son manteau. »**
@@ -969,7 +969,7 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
   **Chanteuse Rosa : Assieds-toi vite, on reprend au deuxième couplet. Et dis à ton Écho que ce n'est pas lui qui chante.**
 
 - Grimpeuse Yva : J'ai atteint le cinquantième, il y a longtemps. Il y avait des lucioles partout. Et puis plus rien.
-  **Grimpeuse Yva : Je suis allée au cinquantième. On m'a donné du gâteau, et j'en ai mis dans mes poches pour ma sœur. Quand je les ai retournées, en bas, c'était de la poussière. Depuis, je ne remonte plus.**
+  **Grimpeuse Yva : Je suis allée au cinquantième, et ma sœur m'a servi du gâteau. J'en ai gardé un morceau dans ma poche. En bas, j'ai retourné la poche et c'était de la poussière. Commande quelque chose, va, Ozan nous regarde.**
 
 - Grimpeuse Yva : Je ne remonte plus. Je regarde les jeunes partir, et je compte ceux qui reviennent.
   **Grimpeuse Yva : Je reste près de la fenêtre pour voir la porte. Ce mois-ci, il en manque deux. Je les attends jusqu'à dimanche, après j'irai voir Mira.**
@@ -1287,7 +1287,7 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
   **Nell : Ma mère fait du pain le jeudi. On est quel jour ? Je crois qu'on est jeudi.**
 
 - Nell : Merci de me laisser venir. Toute seule, j'aurais fait demi-tour au trente.
-  **Nell : Au trentième, j'avais déjà fait mon sac pour redescendre. Et puis j'ai continué encore un peu, et je t'ai croisé. Comme quoi.**
+  **Nell : Au trentième, j'avais fait mon sac pour redescendre, avec les crayons rangés par taille. Et puis tu es arrivé, tu tenais ta carte à l'envers. Alors j'ai ressorti un crayon.**
 
 - Nell crie un truc très méchant. Ça marche.
   **Nell insulte l'Écho, et l'Écho a l'air vexé.**
@@ -1366,6 +1366,9 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
 - L'Écho charge. Gaspard tombe. Il se relève. Il retombe. Il se relève. À la sixième fois, l'Écho le regarde, perplexe, et s'en va.
   **L'Écho charge et Gaspard tombe. Il se relève, il retombe, il se relève encore. Au bout de la sixième fois, l'Écho le regarde sans comprendre et s'en va.**
 
+- Depuis les enfants, on parle d'un dresseur qui ne tombe jamais pour de bon.
+  **Les enfants que Gaspard a défendus racontent l'histoire à tout le monde. Dans leur version, il tombe douze fois et il a une cape.**
+
 - Il ne bouge plus. Son Écho non plus. Ils se regardent.
   **Gaspard et son Écho se regardent, la bouche ouverte, sans bouger.**
 
@@ -1391,7 +1394,7 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
   **Il la prend à deux mains, souffle sur le verre, l'essuie avec sa manche et te la rend plus propre.**
 
 - Basile : On était trois, Aldric, Séraphin et moi. Moi, j'étais le drôle. C'est pratique, d'être le drôle. Personne ne te demande si ça va.
-  **Basile : On était trois, Aldric, Séraphin et moi. Moi, je faisais les blagues. Quand tu fais les blagues, personne ne te demande si ça va.**
+  **Basile : On était trois, Aldric, Séraphin et moi. Un soir, je me suis cassé le poignet et j'ai fait une blague dessus. Ils ont tellement ri qu'ils m'ont passé la marmite à porter. Je l'ai portée.**
 
 - Basile : Chut. Écoute. Non, rien, je voulais juste voir si tu m'obéirais. HA !
   **Basile : Chut, plus un bruit ! ...Non, rien, je voulais voir si tu m'obéirais. HA !**
@@ -1415,10 +1418,10 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
   **Basile : Je me suis arrêté ici. Aldric m'a demandé si on continuait, et j'ai répondu : « Vas-y, je garde la porte, des fois qu'on nous la vole. » Il a ri, et il a continué sans moi.**
 
 - Basile : Dix ans que je la trouve moins drôle.
-  **Basile : Ça fait dix ans, et j'entends encore ses pas dans l'escalier.**
+  **Basile : Il avait déjà sa jambe gauche qui traînait. Ça faisait un pas, et puis un frottement. Je les ai comptés jusqu'à ce que je n'entende plus rien. Cent quarante.**
 
 - Basile : Parce que j'avais peur. Voilà. Dix ans de blagues pour ne pas dire trois mots.
-  **Basile : J'avais peur. C'est tout bête. J'avais les jambes qui ne montaient plus, et au lieu de le dire, j'ai fait le malin.**
+  **Basile : Je lui ai dit que j'avais un caillou dans ma botte. Je l'ai enlevée, je l'ai secouée, et il n'y avait pas de caillou. Il a bien vu. Il m'a laissé la moitié de son pain.**
 
 - Basile : Moi, je redescends. Je vais ouvrir un truc à Nocturne. Un endroit où on rit. Passe.
   **Basile : Moi je redescends. Je vais ouvrir une petite salle à Nocturne, avec une scène et de mauvaises blagues. Passe me voir, je te garde un tabouret.**
@@ -1431,6 +1434,9 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
 
 - Basile rit de nouveau, à Nocturne. Il raconte Aldric à ceux qui ne l'ont pas connu.
   **Basile a ouvert sa salle à Nocturne. Le soir, il raconte la fois où Aldric est tombé dans la fontaine, et chaque soir la fontaine est plus profonde.**
+
+- Milo : Mon papa travaille dans les grottes, au vingt et unième. Il ne rentre plus trop. Si je lui ramène un Écho énorme, il sera obligé de me regarder.
+  **Milo : Mon papa travaille dans les grottes, au vingt et unième. Dimanche, il s'est endormi dans sa soupe pendant que je lui racontais un truc. Si je lui ramène un Écho énorme, il restera réveillé jusqu'à la fin.**
 
 - Il descend. Il se retourne trois fois. Il ne descend pas du tout, en fait.
   **Il descend en se retournant trois fois. Arrivé au tournant, il remonte par l'autre côté en croyant que tu ne le vois pas.**
@@ -1648,6 +1654,9 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
 - Sa voix n'a plus la petite toux. Elle a l'air d'un enfant.
   **Il ne tousse plus au milieu de ses phrases. On dirait un enfant qui s'explique.**
 
+- Monsieur Candide : On m'a fait pour consoler. Personne ne m'a dit quand m'arrêter.
+  **Monsieur Candide : La première fois, c'était une petite fille qui pleurait. Je lui ai mis un sourire, et elle a arrêté. Après, sa mère l'a appelée pour le goûter. Elle n'arrivait plus à ouvrir la bouche pour mordre dans sa tartine.**
+
 - Il enlève son sourire. Dessous, une petite brume toute ronde, qui tremble. Elle fait un drôle de bruit. Elle apprend.
   **Il enlève son visage. Dessous, il y a une petite boule de brume qui tremble, et qui fait un drôle de bruit. Elle essaie de pleurer, elle ne sait pas bien comment on fait.**
 
@@ -1698,6 +1707,9 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
 
 - Trois coups. Derrière une porte. Ou toutes les portes.
   **On frappe trois coups derrière une des portes.**
+
+- Sacha : Attends. J'ai peur d'ouvrir. Si c'est encore un miroir... Je préfère une voix à un miroir.
+  **Sacha : Attends, j'ai la main qui glisse sur la poignée. La dernière porte que j'ai ouverte, derrière, il y avait un miroir. J'avais déjà dit bonjour.**
 
 - Un mur. Juste un mur. Et au milieu, gravé à la main, ton nom. La pierre est encore chaude.
   **Derrière la porte, il y a un mur avec ton nom gravé au milieu. La poussière de pierre est encore par terre, toute fraîche.**
@@ -1771,6 +1783,12 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
 - Tu l'attrapes. Tu ne redescends pas tout de suite. Vous mangez le sandwich la tête en bas. Les miettes tombent vers le plafond.
   **Tu l'attrapes, et vous mangez le sandwich la tête en bas. Les miettes tombent vers le plafond.**
 
+- Tamsin : Si je la remonte, le temps repart. Pour moi aussi. Je me souviendrai de tout. Même de ce que j'ai voulu oublier.
+  **Tamsin : Si je la remonte, demain, ce sera vraiment demain. Je vais savoir pour qui je gardais le deuxième sandwich. ...J'ai les mains qui glissent.**
+
+- Tamsin : J'ai regardé mes bras, cette nuit. Il y a un nom que j'ai barré. Plusieurs fois. Je crois que je l'aimais beaucoup.
+  **Tamsin : J'ai regardé mes bras, cette nuit. Il y a un nom que j'ai barré, et puis réécrit, et puis barré. J'ai appuyé si fort que ça a fait une marque.**
+
 - Tic. Tac. Son visage change. Elle pose la main sur sa bouche. Elle pleure longtemps, et tu restes.
   **L'horloge repart. Tamsin écoute un moment, puis elle met la main devant sa bouche. Elle pleure longtemps, et tu restes à côté.**
 
@@ -1829,7 +1847,7 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
   **Tu te retournes parce qu'il ne chante plus. Sur le sable noir, il n'y a que tes traces, depuis le début.**
 
 - Séraphin : Je ne voulais pas te le dire. Je suis resté là, au soixante-dix-septième, il y a neuf ans. J'ai donné ma place à Aldric sur un radeau. Il pleurait, l'imbécile. Je lui ai chanté quelque chose pour qu'il arrête.
-  **Séraphin : J'attendais le bon moment pour te le dire, et il n'y en a pas eu. Je suis mort ici, il y a neuf ans. Il n'y avait qu'une place sur le radeau. Ton père pleurait, alors je lui ai chanté quelque chose pour qu'il pense à ramer.**
+  **Séraphin : Le radeau était là, contre ce rocher, et il n'y avait qu'une place. Ton père pleurait tellement qu'il ramait à l'envers. Je lui ai chanté le refrain depuis la rive, pour qu'il garde le rythme. Je suis mort ici, il y a neuf ans.**
 
 - Vous chantez faux tous les deux. Sa voix devient plus légère, puis il n'y a plus que la tienne. Tu finis la chanson.
   **Vous chantez faux tous les deux. À la moitié du deuxième couplet, tu es le seul à chanter. Tu vas jusqu'au bout.**
@@ -1842,6 +1860,9 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
 
 - Une cloche sonne un nom par jour. Aujourd'hui, tu connais le nom.
   **Une Veilleuse lit un nom à voix haute, et tu le connais.**
+
+- La Tour des Veilleurs garde une liste. Une Veilleuse la lit à voix haute, un nom par jour, pour que personne ne soit oublié.
+  **À la Tour des Veilleurs, une Veilleuse lit un nom à voix haute chaque jour. Quand elle l'écorche, elle s'excuse et elle le relit.**
 
 - Tu poses les bottes au pied du mur. La Veilleuse les regarde. Elle pousse une pierre, derrière la liste.
   **Tu poses les bottes au pied du mur. La Veilleuse les regarde, puis elle pousse une pierre derrière la liste.**
@@ -1865,7 +1886,10 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
   **Elle arrête de pétrir. Elle te prend la tête dans ses mains, et tu te retrouves avec de la farine jusque dans les oreilles.**
 
 - Ysolde : Je n'osais plus. Je t'avais laissé dire Ysolde, après. Je croyais que je ne méritais plus l'autre mot.
-  **Ysolde : Tu m'as appelée Ysolde la semaine où il est parti. Tu étais fâché. Moi, je n'ai rien dit, et après... après ça faisait trop longtemps.**
+  **Ysolde : La semaine où il est parti, tu as cassé un bol et tu m'as appelée Ysolde, pour me mettre en colère. J'ai ramassé les morceaux. Le lendemain tu as recommencé, et j'ai répondu.**
+
+- Ysolde : Il est trop cuit. Elle sourit. « J'ai crié ton nom par cette fenêtre tous les soirs. Même quand tu étais là-haut. Surtout là. »
+  **Ysolde : Il est trop cuit. Elle sourit. « À sept heures, j'ouvrais la fenêtre et je criais ton nom. Tu étais là-haut, je le savais bien. C'est le chien d'Armand qui venait. Il a pris du poids. »**
 
 - Sur le tronc aux encoches, à hauteur d'enfant, un soleil gravé. Tu poses le doigt dessus. Tu te souviens.
   **Il y a un soleil gravé sur le tronc aux encoches, à hauteur d'enfant. C'est toi qui l'avais fait, avec son couteau, et il te tenait la main.**
@@ -1990,6 +2014,9 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
 - La corde claque. Il reste là encore une seconde. Puis il s'enfonce, sans bruit, comme un roi qui se lève de table.
   **La corde claque. Il reste encore un moment à regarder Morvane, puis il s'enfonce sans faire de bruit.**
 
+- Capitaine Morvane : ...Merci. Je n'aurais jamais osé. Qu'est-ce que j'aurais fait, après ?
+  **Capitaine Morvane : ...Merci. J'ai un couteau dans la poche depuis vingt ans pour ça. Il me sert à éplucher mes pommes. Bon. Il va falloir que j'apprenne à marcher droit, moi, sans rien qui tire.**
+
 - Il plie. Il ne tombe pas. Il pose une écaille devant toi, large comme un bouclier, et repart. Morvane a enlevé son chapeau.
   **Il plie, mais il ne tombe pas. Il pousse une écaille large comme un bouclier jusqu'à toi et il repart. Morvane a enlevé son chapeau.**
 
@@ -2047,6 +2074,9 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
 - Infirmière Blanche : Ils ne sont pas malades. Ils attendent quelqu'un qui ne revient pas. Je change les draps. Je ne sais pas faire plus.
   **Infirmière Blanche : Ils ne sont pas malades. Leurs dresseurs sont montés et ils les attendent. Moi je change les draps et je leur lis le menu. Celui du fond, je n'arrive pas à le faire manger.**
 
+- Infirmière Blanche : Son dresseur est monté il y a six ans. Je lui dis chaque soir que c'est pour demain. Je mens très bien.
+  **Infirmière Blanche : Son dresseur est monté il y a six ans. Le soir, je lui dis que c'est pour demain, et je pose sa gamelle. Il me regarde, et il la repousse vers moi avec son nez.**
+
 - Il regarde le gant. Il regarde la porte. Il descend du lit. Ses pattes tremblent. Il garde le gant.
   **Il regarde le gant, puis la porte. Il descend du lit sur ses pattes qui tremblent, et il emporte le gant.**
 
@@ -2090,7 +2120,7 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
   **Tu dis tout haut que tu lui en veux d'être parti. Tu pensais que tu allais crier, et tu l'as dit comme on demande le sel.**
 
 - Tu la poses entre la cuillère et les biscuits. Elle n'a pas l'air si méchante, vue d'en haut.
-  **Tu la dis tout haut, entre la cuillère et les biscuits. Elle fait moins peur une fois qu'on l'a dite à une cuillère.**
+  **Tu la dis tout haut, accroupi devant la cuillère et les biscuits. Ta voix déraille sur le dernier mot. Tu prends un biscuit, il est mou. Il en manque trois, maintenant.**
 
 - Tu ajustes ton sac. Il est lourd. C'est le tien.
   **Tu remets ton sac sur ton dos, avec tout dedans.**
@@ -2198,7 +2228,7 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
   **Il est entré dans la Source de son plein gré, au milieu des lucioles. Il y a un creux à sa place.**
 
 - Après Séraphin, il a voulu redescendre. Il est resté trois nuits. Puis il a repris l'escalier du haut.
-  **Après Séraphin, il est resté trois nuits dans une chambre, à se demander s'il redescendait. Il a repris l'escalier du haut.**
+  **Après Séraphin, il a passé trois nuits dans une chambre, le sac fait. Il est reparti par l'escalier du haut, avec la cuillère de Séraphin.**
 
 - Les cristaux fredonnent la berceuse de ton père. Pas presque. Exactement. Avec la petite faute à la fin.
   **Les cristaux fredonnent la berceuse de ton père, avec la petite faute à la fin.**
@@ -2216,10 +2246,19 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
   **Dix jouets en bois sont alignés sur une planche : un canard, un bateau, un Écho à trois pattes. Il a écrit un âge sous chacun. Six ans, sept ans, huit ans.**
 
 - « Je t'ai laissé au trentième. J'ai dit que je revenais. J'ai eu peur. Tu es sûrement encore assis devant l'escalier. Tu étais plus courageux que moi. »
-  **« Je t'ai laissé devant l'escalier du trentième et j'ai dit que j'allais chercher de l'eau. J'avais peur, voilà. J'espère que tu n'as pas attendu. Je sais bien que tu as attendu. »**
+  **« Au trentième, je t'ai dit que j'allais chercher de l'eau. J'ai même pris ta gourde, pour faire vrai. Elle est chez moi, à côté de l'évier. Je ne bois pas dedans. »**
+
+- Trois nuits. Trois phrases, au couteau.
+  **Il a gravé une ligne par nuit, au couteau. La dernière est toute de travers.**
+
+- « Première nuit. Il chantait faux. Je donnerais tout pour l'entendre chanter faux. »
+  **« Première nuit. Ce matin, j'ai attendu qu'il chante pour me lever. Je me suis levé à midi. »**
+
+- « Deuxième nuit. Je redescends demain. Je n'en peux plus. Le petit aura un père. »
+  **« Deuxième nuit. Je redescends demain. J'ai ciré mes bottes, pour l'arrivée. »**
 
 - « Troisième nuit. Si je redescends, Séraphin est mort pour rien. Si je monte, je rate sa vie. Je ne sais pas. Je ne sais pas. »
-  **« Troisième nuit. Si je redescends, il est mort pour rien. Si je monte, le petit perd ses dents sans moi. J'ai refait mon sac deux fois. »**
+  **« Troisième nuit. J'ai refait mon sac deux fois. Il y a sa cuillère dedans. Je monte. »**
 
 - Tu restes là un moment. Personne ne te presse.
   **Tu t'allonges un moment sur la couverture. Le plafond est plein de petites croix, une par heure sans dormir.**
@@ -2345,7 +2384,7 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
   **Tu entends Basile se moucher.**
 
 - Ton propre souffle. Tu as traversé beaucoup d'étages sans parler à personne.
-  **Tu entends tes pas, et c'est tout. Tu as traversé beaucoup d'étages sans parler à personne.**
+  **Tu dis bonjour, pour essayer. Ta voix est tout enrouée. Ça fait plusieurs étages que tu n'as parlé à personne.**
 
 - Elle connaît tous ceux que tu as aidés. Tu ne lui as rien dit.
   **Elle continue avec les noms de tous ceux que tu as aidés. Tu ne lui en avais donné aucun.**
@@ -2494,7 +2533,7 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
   **Ysolde : ${0}, tu n'as pas touché à ton assiette depuis la fête. Je ne vais pas te demander ce que tu as vu là-haut.**
 
 - Ysolde : J'étais montée, moi aussi. Je suis redescendue sans lui. Va. Mais reviens. Promets-le.
-  **Ysolde : J'y suis montée, moi aussi, quand j'étais jeune. Je suis rentrée sans la personne que je cherchais, et je n'en ai jamais parlé à personne. Toi, quand tu rentres, tu me racontes. D'accord ?**
+  **Ysolde : J'y suis montée, moi aussi, quand j'étais jeune. J'avais emporté deux gamelles. J'en ai redescendu une pleine, et ma mère l'a lavée sans rien me demander. Toi, quand tu rentres, tu me racontes. D'accord ?**
 
 - Les lucioles reviennent une à une dans la forêt. Elles se posent sur tes Échos.
   **Les lucioles reviennent dans la forêt. Trois d'entre elles se posent sur tes Échos, et plus personne n'ose bouger.**
@@ -2626,7 +2665,7 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
   **Brumâtre : Tu peux baisser les mains. Je ne vais pas me battre. Je suis fatiguée, et toi aussi.**
 
 - Brumâtre : Ce que tu voulais voir en arrivant en haut. Je n'ai rien inventé. Tu l'avais déjà, tout prêt, dans la tête.
-  **Brumâtre : Quand les gens arrivent ici, ils sont à bout. Je leur montre ce qu'ils avaient envie de trouver. Toi, tu voulais rentrer et que tout le monde soit à table.**
+  **Brumâtre : Tu es arrivé ici, et tu ne tenais plus debout. Alors j'ai mis une table, j'ai allumé des lampions, et j'ai assis tout le monde autour. J'ai oublié l'odeur du gâteau. Je l'oublie à chaque fois.**
 
 - Brumâtre : Tu as vaincu un reflet. Le tien. Il avait très envie que ce soit fini.
   **Brumâtre : Tu as battu quelque chose qui me ressemblait. Tu avais tellement envie que ce soit fini que tu n'as pas regardé de près.**
@@ -2635,7 +2674,7 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
   **Brumâtre : Ton père n'a rien dit non plus. Il s'est assis par terre, à peu près là où tu es, et il a délacé ses bottes.**
 
 - Brumâtre : La brume n'est pas une maladie. C'est ce qui reste quand on perd quelqu'un et qu'on ne le dit à personne.
-  **Brumâtre : Il y a des gens qui perdent quelqu'un et qui n'en parlent plus jamais. Ce qu'ils ne disent pas, il faut bien que ça aille quelque part. Ça monte ici, et c'est moi qui m'en occupe.**
+  **Brumâtre : Chez toi, il y a une femme qui lave deux tasses tous les soirs et qui n'en parle à personne. Quand elle range la deuxième, il arrive un peu plus de brume ici. Je la ramasse. Il y a beaucoup de tasses, dans ton village.**
 
 - Brumâtre : Aldric a eu sa fête, lui aussi. Tu y étais. Tu courais vers lui avec ta lanterne.
   **Brumâtre : Aldric a eu la sienne, de fête. Tu étais dedans. Tu avais six ans, tu courais vers lui avec ta lanterne, et elle ne s'éteignait pas.**
@@ -3820,7 +3859,7 @@ Relecture du 20 décembre 2026. Avant en premier, après en dessous. Les règles
   **Ton Écho arrive à un grand palier, et il va lui falloir un Parchemin pour apprendre la suite. Rends des missions à Bertille et viens te battre contre moi, je t'en donnerai.**
 
 - Assieds-toi. Au cinquantième, on m'a montré la même fin, à moi aussi. J'y ai cru onze ans.
-  **Assieds-toi. Moi aussi j'ai eu droit à une fête, au cinquantième. Tous mes élèves étaient à table. Je suis restée onze jours.**
+  **Assieds-toi. Au cinquantième, tous mes élèves étaient à table. Nino avait les coudes dessus, comme toujours. Je lui ai dit de se tenir droit, et il a obéi du premier coup. Il n'a jamais obéi du premier coup. Je suis restée onze jours quand même.**
 
 - Pas encore. Change l'ordre, change l'idée, reviens.
   **C'est raté pour cette fois. Essaie avec un autre Écho en tête, le tien avait le mauvais type. Je suis là jusqu'à ce soir.**

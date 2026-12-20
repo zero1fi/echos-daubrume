@@ -35,7 +35,23 @@ Test : lire à voix haute. Si personne ne dirait ça à table, on réécrit.
 
 **Un avertissement** dit quoi, où, pourquoi, et quoi faire. « Au onzième il y a de la vase qui empoisonne. Garde deux Potions pour la sortie. »
 
-**Une scène triste** montre une personne, un objet, un geste. Le joueur comprend seul.
+**Une scène triste ou grave** se raconte, elle ne s'explique pas. Dans cet ordre :
+1. un détail vécu : un geste, un objet, un repas, un rire, une main, une odeur ;
+2. la vérité, dite simplement, en une phrase courte et complète ;
+3. le silence, ou la personne qui parle d'autre chose.
+
+À ne pas écrire : « Tout le monde était là, même ma sœur, et ma sœur était morte. Voilà pourquoi je ne remonte plus. » C'est un résumé.
+À écrire : « Ma sœur riait, elle me servait du gâteau, et elle avait de la crème sur la manche. J'ai voulu l'essuyer. Elle était morte depuis deux ans. »
+
+Interdit dans ces scènes :
+- « voilà pourquoi », « c'est comme ça que j'ai compris », « comme quoi », et toute phrase qui tire la leçon ;
+- nommer l'émotion (« j'avais peur », « je donnerais tout pour ») quand un geste peut la montrer ;
+- la psychologie : « les gens qui perdent quelqu'un n'en parlent plus » ;
+- finir sur une maxime. On finit sur l'objet, sur un silence ou sur la soupe.
+
+Test : est-ce qu'on pourrait dessiner la scène ? Si non, il manque le détail. Un enfant a le droit de dire « j'ai peur » ou « il me manque », et le joueur aussi dans un choix.
+
+Une réplique déjà concrète ne se retouche pas (Mamie Rose et ses chats, Colombe et le livre en retard, Suzon et le pain).
 
 **Une quête** suit cet ordre :
 1. ce que la personne fait quand on arrive ;
@@ -99,7 +115,7 @@ Test : lire à voix haute. Si personne ne dirait ça à table, on réécrit.
 - Sa lanterne à initiales s'est fendue au quatorzième, il l'a laissée au quarantième. Sa vieille lanterne est restée chez toi. Plus haut, il en utilise une autre, dont l'anse est réparée avec un nœud à lui.
 - Il boite de la jambe gauche. Braise, son Écho, est morte au seizième.
 - Les trois amis : Aldric, Basile, Séraphin. Séraphin est mort au soixante-dix-septième en donnant sa place.
-- Au cinquantième, la fête est fausse. Personne ne le raconte avant que le joueur y soit allé : Yva parle du gâteau devenu poussière, pas plus. Ce que les villageois y disent doit sonner trop bien.
+- Au cinquantième, la fête est fausse. Personne ne le raconte avant que le joueur y soit allé : avant, Yva parle seulement du gâteau devenu poussière. Elle raconte sa sœur après. Ce que les villageois y disent doit sonner trop bien.
 
 ## Côté code
 

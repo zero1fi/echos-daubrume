@@ -10,7 +10,7 @@ Object.assign(CFG, {
     trade: [60, 180, 450, 1100, 2800], tradeLvl: 3, // prix chez la troqueuse : base + niveau x tradeLvl
   },
   lvlCap: { until: 10, gap: 3 }, // jusqu'à l'étage 10, un Écho errant n'a jamais plus de 3 niveaux de plus que ton meilleur Écho
-  flee: { freeGap: 3, first: .8, drop: .15, min: .5, rest: 60, again: .25 }, // écart < 3 : 100 % ; sinon 80 % ; -15 % par fuite récente (une de moins par minute), 50 % au pire ; échec = coup gratuit, puis +25 % à l'essai suivant
+  flee: { freeGap: 3, first: .8, drop: .15, min: .5, rest: 60 }, // écart < 3 : 100 % ; sinon 80 % ; -15 % par fuite récente (une de moins par minute), 50 % au pire ; échec = coup gratuit et plus d'essai pendant ce combat
   guard: { calmFloors: 5, calm: .3, p: fl => Math.min(.75, .45 + fl * .006) }, // Écho qui garde un coffre
   runes: { from: 2, chance: .35 },
   help: { from: 3, chance: .12, lvl: 1.1 }, // personne attaquée : Écho 10 % plus fort que l'étage
@@ -122,18 +122,6 @@ function decorate(f, fl, seed) {
       }
     }
   }
-  if (fl === S.rescue && !flags.vasco) {
-    const [sx, sy] = f.stairs, near = [];
-    for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) if ((a || b) && Math.abs(a) + Math.abs(b) >= 2 && free(sx + a, sy + b)) near.push([sx + a, sy + b]);
-    const vp = N4.map(([a, b]) => [sx + a, sy + b]).find(([x, y]) => free(x, y));
-    if (vp && near.length >= 3) {
-      occ.add(vp + '');
-      f.npcs.push({ id: 'vasco', name: 'Braconnier Vasco', skin: 'knight', x: vp[0], y: vp[1], dir: 'down', trainer: true, after: rescueScene,
-        team: () => [[wpick(th.pool), base + 1], [wpick(th.pool), base + 2], [wpick(th.pool), base + 3]],
-        pre: "Pas touche aux cages ! Chaque Écho là-dedans est déjà vendu. Si tu veux les ouvrir, il faudra d'abord battre les miens.", post: 'C\'est bon, arrête. La clé est là, prends-la. Je vais devoir rembourser tout le monde, moi.' });
-      near.filter(p => !occ.has(p + '')).sort(() => R() - .5).slice(0, 3).forEach(([x, y], i) => { occ.add(x + ',' + y); f.mobs.push({ id: 'cage' + i, sp: wpick(th.pool, R), lvl: base, x, y, still: true, tame: true, caged: true, nolabel: true, aggro: false, talk: () => say("Il est enfermé dans une cage. Le braconnier a la clé.") }); });
-    }
-  }
   if (fl >= CFG.help.from && !th.boss && !Object.values(S).includes(fl) && !gone.includes('victime') && R() < CFG.help.chance) {
     const s = spot((x, y) => free(x, y) && free(x + 1, y) && far(x, y, 10));
     if (s) {
@@ -149,8 +137,7 @@ function decorate(f, fl, seed) {
   const fixed = [...f.npcs, ...f.mobs.filter(o => o.still)], block = new Set([...f.chests.map(c => c.x + ',' + c.y), ...objC]);
   const reach = () => { const seen = new Set([f.start + '']), q = [f.start]; while (q.length) { const [x, y] = q.shift(); for (const [a, b] of N4) { const k = (x + a) + ',' + (y + b); if (seen.has(k) || block.has(k) || !'.,=FH'.includes(rows[y + b]?.[x + a] || 'T')) continue; seen.add(k); q.push([x + a, y + b]); } } return seen; };
   const ok = () => { const r = reach(), near = (x, y) => N4.some(([a, b]) => r.has((x + a) + ',' + (y + b))); return near(...f.stairs) && f.chests.every(c => near(c.x, c.y)) && (!f.secret || r.has(f.secret.x + ',' + f.secret.y)); };
-  for (const o of fixed) { const k = o.x + ',' + o.y; block.add(k); if (!ok()) { block.delete(k); if (o.guard || o.caged || o.id === 'agresseur') f.mobs.splice(f.mobs.indexOf(o), 1); else f.npcs.splice(f.npcs.indexOf(o), 1); if (o.id === 'victime') { f.mobs = f.mobs.filter(m => m.id !== 'agresseur'); f.help = null; } } }
-  if (!f.npcs.some(n => n.id === 'vasco')) f.mobs = f.mobs.filter(m => !m.caged);
+  for (const o of fixed) { const k = o.x + ',' + o.y; block.add(k); if (!ok()) { block.delete(k); if (o.guard || o.id === 'agresseur') f.mobs.splice(f.mobs.indexOf(o), 1); else f.npcs.splice(f.npcs.indexOf(o), 1); if (o.id === 'victime') { f.mobs = f.mobs.filter(m => m.id !== 'agresseur'); f.help = null; } } }
   if (f.help && !f.npcs.some(n => n.id === 'victime')) { f.mobs = f.mobs.filter(m => m.id !== 'agresseur'); f.help = null; }
 }
 const _buildFloor = buildFloor;
@@ -160,7 +147,7 @@ buildFloor = () => { _buildFloor(); DG.secret = LASTF?.secret; DG.help = LASTF?.
 let ghostNext = false;
 // souffle : une fuite récente de moins par minute. Avant, chaque fuite relançait tout le délai et la chance restait au plus bas.
 const fuiteSouffle = () => Math.max(0, (save.fleeN || 0) - Math.floor((Date.now() - (save.fleeT || 0)) / (CFG.flee.rest * 1000)));
-const fuiteChance = () => { const F = CFG.flee; return Math.min(1, Math.max(F.min, (B.foe.lvl - B.me.lvl < F.freeGap ? 1 : F.first) - F.drop * fuiteSouffle()) + F.again * (B.fuiteRate || 0) + (save.flags?.bottes ? .15 : 0)); };
+const fuiteChance = () => { const F = CFG.flee; return Math.min(1, Math.max(F.min, (B.foe.lvl - B.me.lvl < F.freeGap ? 1 : F.first) - F.drop * fuiteSouffle()) + (save.flags?.bottes ? .15 : 0)); };
 const _runTurn = runTurn;
 runTurn = async act => {
   if (ghostNext) {
@@ -169,15 +156,15 @@ runTurn = async act => {
     await say("Il n'y avait rien. Ton Écho renifle par terre, vexé, et revient s'asseoir.", 1500); return 'run';
   }
   if (act.kind !== 'run' || B.tr || B.noRun) return _runTurn(act);
+  if (B.fuiteKo) return; // déjà ratée : aucun tour perdu
   const n = fuiteSouffle(), p = fuiteChance();
   if (Math.random() >= p) {
     if (save.bag.cloche > 0) { save.bag.cloche--; await say("Tu agites la Cloche de fuite, et l'Écho se bouche les oreilles. Tu as le temps de filer !", 1200); return 'run'; }
-    B.fuiteRate = (B.fuiteRate || 0) + 1;
-    await say(`Tu n'arrives pas à fuir (${Math.round(p * 100)} % de chances). ${nm(B.foe)} en profite ! Le prochain essai sera plus facile.`, 1700);
+    B.fuiteKo = 1; // le bouton reste grisé jusqu'à la fin du combat, B est neuf au suivant
+    await say(`Tu n'arrives pas à fuir (${Math.round(p * 100)} % de chances). ${nm(B.foe)} te barre la route : plus moyen de fuir pendant ce combat. Tu peux encore attaquer, te soigner ou changer d'Écho.`, 2600);
     const r = await doMove('foe', aiPick()); return r === 'next' ? undefined : r;
   }
   save.fleeN = n + 1; save.fleeT = Date.now();
-  B.fuiteRate = 0;
   await say(n ? `Tu prends la fuite ! Tu es essoufflé : plus que ${Math.round(fuiteChance() * 100)} % de chances la prochaine fois. Ton souffle revient peu à peu, en une minute par fuite.` : `Tu prends la fuite ! La prochaine : ${Math.round(fuiteChance() * 100)} % de chances, le temps de reprendre ton souffle.`, 1600);
   return 'run';
 };
@@ -406,29 +393,10 @@ async function storyArrive(fl) {
   save.story ||= {};
   if (fl === 1 && !save.story.tuto) { save.story.tuto = 1; await say("Regarde la carte en haut à droite. L'ovale violet, c'est le portail qui mène plus haut. Les coffres et les Échos y sont dessinés aussi."); await say("Sur les trois premiers étages, les Échos sont calmes. Profites-en pour ouvrir des coffres et gagner des niveaux."); }
   if (fl === CFG.ai.calmFloors + 1 && !save.story.chasse) { save.story.chasse = 1; await say("À partir d'ici, les Échos te courent après. Si tu vois un « ! » au-dessus d'un Écho, il t'a repéré. Change de salle et il laissera tomber."); }
-  if (fl === CFG.special.rescue && !save.flags.vasco) await say("Tu entends des Échos crier du côté du portail, et quelqu'un qui leur dit de se taire.");
   if (TRACES[fl] && !save.story['t' + fl]) { save.story['t' + fl] = 1; await traceScene(fl); }
 }
 const _goFloor = goFloor;
 goFloor = async fl => { await _goFloor(fl); await storyArrive(fl); };
-
-// le braconnier
-async function rescueScene(n) {
-  const list = NPCS.donjon, cages = DG.mobs.filter(o => o.caged);
-  emote(n, 'dots', 1200); await sleep(900);
-  list.splice(list.indexOf(n), 1); sfx('ok.ogg', .4);
-  await say('Tu ouvres les cages une par une.'); gain('Échos libérés', 'aide');
-  for (const o of cages) { o.caged = false; emote(o, '!', 900); hop(o); await sleep(250); }
-  for (let s = 0; s < 6; s++) { for (const o of cages) { const d = Math.abs(o.x - P.x) + Math.abs(o.y - P.y) > 1 && bfsStep(o); if (d && mobFree(o.x + d[0], o.y + d[1])) { o.fx = o.x; o.fy = o.y; o.x += d[0]; o.y += d[1]; o.t = 0; } } await sleep(230); }
-  for (let i = 0; i < 5; i++) { for (const o of cages) { hop(o); if (i % 2 === 0) emote(o, 'heart', 900); } if (i === 1) emote(P, 'heart', 2000); await sleep(380); }
-  await say("Les Échos sortent et se frottent contre tes jambes. Il y en a un qui s'est assis sur ton pied et qui ne bouge plus.");
-  const band = Math.floor((DG.fl - 1) / 10), ids = Object.keys(SP).filter(id => SP[id].rar >= 2 && SP[id].rar <= 3 && Math.floor(((SP[id].fl || 1) - 1) / 10) === band);
-  const id = pick(ids.length ? ids : THEMES[DG.fl].pool); await loadMon(id);
-  for (const o of cages) DG.mobs.splice(DG.mobs.indexOf(o), 1);
-  CS.mons.push({ sp: id, x: P.x + 1, y: P.y, fx: P.x + 1, fy: P.y, t: 0, face: 'left', nolabel: true }); emote(CS.mons[0], 'heart', 2000); await sleep(1400); CS.mons = [];
-  await joinTeam(mkMon(id, lvlAt(DG.fl)));
-  await say(`Les autres partent en courant sans se retourner. ${SP[id].name} reste avec toi. C'est un Écho ${RN(id).toLowerCase()}, et il t'obéira toujours.`);
-}
 
 // une personne attaquée
 async function helpScene() {
@@ -583,7 +551,7 @@ const NUITLINES = {
   'Poète Lune': ["Poète Lune : J'écris un poème par étage, et j'en suis à trente. Pour le trente et unième, j'attends que quelqu'un me raconte. Moi, je n'y retourne pas.", "Poète Lune : Il fait toujours nuit, à Nocturne. Au début je dormais tout le temps. Maintenant je me règle sur le pain du café : quand il sort, c'est le matin."],
   'Danseuse Elsa': ["Danseuse Elsa : On entend la musique du café jusqu'ici. Ça fait trois ans que je répète sur la même chanson, et Anselme se trompe toujours au même endroit.", "Danseuse Elsa : Tu viens d'arriver, toi, tu regardes encore le sol. Tu peux te détendre, rien ne va sortir des pavés."],
   'Grimpeur Joss': ["Grimpeur Joss : Je suis allé jusqu'au trente-huit. Au trente-cinq, j'ai vu ma cuisine au milieu du couloir. Avec la lumière allumée. J'ai fait demi-tour.", "Grimpeur Joss : Au Bois des Silences, des Échos imitent des voix. Si quelqu'un de ta famille t'appelle, demande-lui d'abord de venir, lui."],
-  'Vieille Odette': ["Vieille Odette : Un homme est passé, il y a des années. Il a sorti un dessin de sa poche et il l'a montré à tout le café. On n'a jamais su si c'était un cheval ou une maison.", "Vieille Odette : Il a bu son café debout, il avait l'air pressé. Il a dit « à demain » à Ozan. Les gens disent ça, quand ils partent."],
+  'Vieille Odette': ["Vieille Odette : Un homme est passé, il y a des années. Il a sorti un dessin de sa poche et il l'a montré à tout le café. On n'a jamais su si c'était un cheval ou une maison.", "Vieille Odette : Il a bu son café debout et il s'est brûlé la langue. Il a dit « à demain » à Ozan, et il a payé deux cafés. Ozan lui doit toujours le deuxième."],
   'Petite Mika': ["Petite Mika : Moi je suis née ici. Il paraît que chez vous, il y a une grosse lampe dans le ciel et que personne ne l'allume. C'est vrai ?", "Petite Mika : Parle pas fort, mon Écho dort dans ma capuche. Il m'a fait pipi dessus hier, mais je le garde."],
 };
 NPCS.nuit = [

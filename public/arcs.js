@@ -75,7 +75,7 @@ const ARCS = [
       = mieux | « Mieux qu'une victoire » | Les enfants sont du même avis
       Les enfants lui sautent au cou. Il tombe une septième fois.
       !don super 2` },
-    { fl: 66, ind: "Depuis les enfants, on parle d'un dresseur qui ne tombe jamais pour de bon.", sent: "Les épaves chantent. Une voix chante faux par-dessus.", t: `
+    { fl: 66, ind: "Les enfants que Gaspard a défendus racontent l'histoire à tout le monde. Dans leur version, il tombe douze fois et il a une cape.", sent: "Les épaves chantent. Une voix chante faux par-dessus.", t: `
       Gaspard : Toi ! Tombe bien. Le quatre-vingt-dixième. Pour de vrai. Ne me laisse pas gagner, je le verrais.
       !duel 3 1
       [gagne]
@@ -106,7 +106,7 @@ const ARCS = [
       [tendre]
       Il la prend à deux mains, souffle sur le verre, l'essuie avec sa manche et te la rend plus propre.
       []
-      Basile : On était trois, Aldric, Séraphin et moi. Moi, je faisais les blagues. Quand tu fais les blagues, personne ne te demande si ça va.
+      Basile : On était trois, Aldric, Séraphin et moi. Un soir, je me suis cassé le poignet et j'ai fait une blague dessus. Ils ont tellement ri qu'ils m'ont passé la marmite à porter. Je l'ai portée.
       !verite trois
       !don potion 2`,
       ap: `
@@ -133,14 +133,14 @@ const ARCS = [
     { fl: 29, ind: "Il parlait d'une salle gardée, juste avant le Colosse. Il n'y est jamais allé seul.", t: `
       Basile est devant une porte de pierre. Il fait tourner une petite clé entre ses doigts et il ne t'entend pas arriver.
       Basile : Je me suis arrêté ici. Aldric m'a demandé si on continuait, et j'ai répondu : « Vas-y, je garde la porte, des fois qu'on nous la vole. » Il a ri, et il a continué sans moi.
-      Basile : Ça fait dix ans, et j'entends encore ses pas dans l'escalier.
+      Basile : Il avait déjà sa jambe gauche qui traînait. Ça faisait un pas, et puis un frottement. Je les ai comptés jusqu'à ce que je n'entende plus rien. Cent quarante.
       ? Basile n'est jamais monté plus haut
       = pardon | « Il ne t'en voulait pas » | Tu en es presque sûr
       = question | « Pourquoi tu ne l'as pas suivi ? » | Il le mérite peut-être
       [pardon]
       Basile : Tu n'en sais rien. ...Merci quand même.
       [question]
-      Basile : J'avais peur. C'est tout bête. J'avais les jambes qui ne montaient plus, et au lieu de le dire, j'ai fait le malin.
+      Basile : Je lui ai dit que j'avais un caillou dans ma botte. Je l'ai enlevée, je l'ai secouée, et il n'y avait pas de caillou. Il a bien vu. Il m'a laissé la moitié de son pain.
       []
       Il te met la clé dans la main et referme tes doigts dessus.
       Basile : Son atelier, là-haut. Il m'en avait parlé. « Au-dessus de l'Observatoire, là où rien ne pousse. » Va voir pour moi.
@@ -168,7 +168,7 @@ const ARCS = [
     { fl: 3, sent: "Une toute petite lanterne s'agite entre les troncs.", t: `
       Un garçon essaie de capturer une souche. Il lui parle très gentiment.
       Milo : Elle ne bouge pas mais je crois qu'elle m'aime bien. Je m'appelle Milo. J'ai neuf ans et DEMI.
-      Milo : Mon papa travaille dans les grottes, au vingt et unième. Il ne rentre plus trop. Si je lui ramène un Écho énorme, il sera obligé de me regarder.
+      Milo : Mon papa travaille dans les grottes, au vingt et unième. Dimanche, il s'est endormi dans sa soupe pendant que je lui racontais un truc. Si je lui ramène un Écho énorme, il restera réveillé jusqu'à la fin.
       ? Milo veut monter
       = plume | Lui donner une plume brillante | « C'est un trophée, montre-lui ça »
       = village | Le renvoyer au village | Il est trop petit pour la tour
@@ -321,11 +321,12 @@ const ARCS = [
 
   { id: 'douze', nom: 'Numéro Douze', tons: ['triste', 'passionnant'], who: 'Vorga', skin: 'knight~3', role: "marchande d'Échos", etapes: [
     { fl: 13, sent: "Un bruit de chaîne. Puis plus rien.", t: `
-      !ech caillouche 1 0
-      Un Écho tire une charrette deux fois plus lourde que lui. Il a une chaîne au cou et un numéro peint sur le dos, le 12.
-      Vorga : On regarde, on ne touche pas. Le Douze est solide, il porte deux cents kilos et il ne mange presque rien. Cent cinquante pièces et tu repars avec.
+      !chaine traine caillouche
+      Une femme tire un Caillouche au bout d'une chaîne. Il freine des quatre pattes et laisse des traits dans la poussière. Il a un numéro peint sur le dos, le 12.
+      Vorga : Avance, le Douze. Plus tu tires, plus ça serre, depuis le temps tu devrais le savoir.
+      Vorga : Toi, tu regardes mais tu ne touches pas. Il est à vendre. Il est solide, il porte deux cents kilos et il ne mange presque rien. Cent cinquante pièces et tu repars avec.
       !point
-      Le Douze garde la tête baissée. Quand tu t'approches, il se met sur le côté pour que tu montes la charge plus facilement.
+      Le Douze garde la tête baissée. Quand tu t'approches, il se met sur le côté pour que tu poses ta charge sur son dos plus facilement.
       ? Vorga vend Numéro Douze
       = payer | Payer 150 pièces | Et ouvrir la chaîne | p150
       = battre | Te battre pour lui | Vorga a l'air de s'y attendre
@@ -338,11 +339,13 @@ const ARCS = [
       Vorga crache par terre et te jette la clé. « Prends-le. Il boite, de toute façon. »
       [payer/battre]
       !son ok.ogg
+      !chaine casse
       La chaîne tombe, mais le Douze ne bouge pas. Tu t'éloignes un peu. Il fait un pas, il regarde la chaîne par terre, puis il en fait un autre.
-      !sauts
+      !chaine file
       Puis il court droit devant lui. Il s'arrête, il se retourne pour voir si quelqu'un le rappelle, et il repart.
       [partir]
-      La charrette grince longtemps derrière toi. Tu entends encore la chaîne à l'étage d'après.
+      Vorga tire un coup sec, et le Douze finit par la suivre. Tu entends encore la chaîne à l'étage d'après.
+      !chaine emmene
       []
       !ech off
       !part` },
@@ -439,7 +442,7 @@ const ARCS = [
       Au fond du Marché des Ombres, il y a un étal avec des dizaines de masques qui sourient. Tu en reconnais un : c'est la tête que ton père avait à la fête.
       Monsieur Candide : Je ne veux de mal à personne. Les gens pleurent, je n'aime pas ça. Alors je leur mets quelque chose sur la figure.
       Il ne tousse plus au milieu de ses phrases. On dirait un enfant qui s'explique.
-      Monsieur Candide : On m'a fait pour consoler. Personne ne m'a dit quand m'arrêter.
+      Monsieur Candide : La première fois, c'était une petite fille qui pleurait. Je lui ai mis un sourire, et elle a arrêté. Après, sa mère l'a appelée pour le goûter. Elle n'arrivait plus à ouvrir la bouche pour mordre dans sa tartine.
       ? Que faire de Monsieur Candide ?
       = consoler | T'asseoir et le laisser être triste | Il ne sait pas comment on fait
       = briser | Casser les masques | Un par un
@@ -545,7 +548,7 @@ const ARCS = [
       Sacha : J'ai gravé ton nom sur chaque mur, tu sais. Ça me fait une compagnie. Ça te va bien, en rouge.
       []
       Tu poses la main sur la poignée. Elle est glacée.
-      Sacha : Attends. J'ai peur d'ouvrir. Si c'est encore un miroir... Je préfère une voix à un miroir.
+      Sacha : Attends, j'ai la main qui glisse sur la poignée. La dernière porte que j'ai ouverte, derrière, il y avait un miroir. J'avais déjà dit bonjour.
       ? La porte
       = ouvrir | Ouvrir | Il faut savoir
       = attendre | Laisser fermé et glisser quelque chose dessous | Un bout de ton écharpe
@@ -693,8 +696,8 @@ const ARCS = [
       !part` },
     { fl: 74, ind: "Si l'horloge repart un jour, Tamsin se souviendra peut-être. Ou s'en ira.", t: `
       Tamsin a fini. Une petite horloge de poche, au bord du lac. Il manque juste un tour de clé.
-      Tamsin : Si je la remonte, le temps repart. Pour moi aussi. Je me souviendrai de tout. Même de ce que j'ai voulu oublier.
-      Tamsin : J'ai regardé mes bras, cette nuit. Il y a un nom que j'ai barré. Plusieurs fois. Je crois que je l'aimais beaucoup.
+      Tamsin : Si je la remonte, demain, ce sera vraiment demain. Je vais savoir pour qui je gardais le deuxième sandwich. ...J'ai les mains qui glissent.
+      Tamsin : J'ai regardé mes bras, cette nuit. Il y a un nom que j'ai barré, et puis réécrit, et puis barré. J'ai appuyé si fort que ça a fait une marque.
       ? La petite horloge
       = remonter | La remonter avec elle | À deux, sur la même clé
       = laisser | La laisser arrêtée | Elle est heureuse, comme ça
@@ -773,7 +776,7 @@ const ARCS = [
       Tu te retournes parce qu'il ne chante plus. Sur le sable noir, il n'y a que tes traces, depuis le début.
       Séraphin : Ah. Tu as regardé.
       !point
-      Séraphin : J'attendais le bon moment pour te le dire, et il n'y en a pas eu. Je suis mort ici, il y a neuf ans. Il n'y avait qu'une place sur le radeau. Ton père pleurait, alors je lui ai chanté quelque chose pour qu'il pense à ramer.
+      Séraphin : Le radeau était là, contre ce rocher, et il n'y avait qu'une place. Ton père pleurait tellement qu'il ramait à l'envers. Je lui ai chanté le refrain depuis la rive, pour qu'il garde le rythme. Je suis mort ici, il y a neuf ans.
       ? Séraphin s'efface
       = chanter | Chanter avec lui | Tu connais l'air. Ton père le fredonnait
       = merci | Lui dire merci | Pour ton père, et pour les six étages
@@ -789,7 +792,7 @@ const ARCS = [
       !verite radeau
       !don plume 2` },
     { fl: 89, ind: "Les Veilleurs gardent les noms de ceux qui ne sont pas redescendus.", sent: "Une Veilleuse lit un nom à voix haute, et tu le connais.", obj: 1, t: `
-      La Tour des Veilleurs garde une liste. Une Veilleuse la lit à voix haute, un nom par jour, pour que personne ne soit oublié.
+      À la Tour des Veilleurs, une Veilleuse lit un nom à voix haute chaque jour. Quand elle l'écorche, elle s'excuse et elle le relit.
       « Séraphin, de Cendrebourg. Tombé au soixante-dix-septième. A donné sa place. »
       Tu poses les bottes au pied du mur. La Veilleuse les regarde, puis elle pousse une pierre derrière la liste.
       « Il y a une chambre. Aldric y a dormi trois nuits, après. Je n'ai laissé entrer personne. Mais avec ces bottes-là, d'accord. »
@@ -824,9 +827,9 @@ const ARCS = [
       = pain | « Il est bon » | Elle comprend quand même
       [maman]
       Elle arrête de pétrir. Elle te prend la tête dans ses mains, et tu te retrouves avec de la farine jusque dans les oreilles.
-      Ysolde : Tu m'as appelée Ysolde la semaine où il est parti. Tu étais fâché. Moi, je n'ai rien dit, et après... après ça faisait trop longtemps.
+      Ysolde : La semaine où il est parti, tu as cassé un bol et tu m'as appelée Ysolde, pour me mettre en colère. J'ai ramassé les morceaux. Le lendemain tu as recommencé, et j'ai répondu.
       [pain]
-      Ysolde : Il est trop cuit. Elle sourit. « J'ai crié ton nom par cette fenêtre tous les soirs. Même quand tu étais là-haut. Surtout là. »
+      Ysolde : Il est trop cuit. Elle sourit. « À sept heures, j'ouvrais la fenêtre et je criais ton nom. Tu étais là-haut, je le savais bien. C'est le chien d'Armand qui venait. Il a pris du poids. »
       []
       !coeur` },
   ], fin: "Le pain est cuit tous les soirs. Le croûton est pour toi." },
@@ -963,7 +966,7 @@ const ARCS = [
       = combattre | L'affronter | Un gardien que personne ne raconte
       [couper]
       La corde claque. Il reste encore un moment à regarder Morvane, puis il s'enfonce sans faire de bruit.
-      Capitaine Morvane : ...Merci. Je n'aurais jamais osé. Qu'est-ce que j'aurais fait, après ?
+      Capitaine Morvane : ...Merci. J'ai un couteau dans la poche depuis vingt ans pour ça. Il me sert à éplucher mes pommes. Bon. Il va falloir que j'apprenne à marcher droit, moi, sans rien qui tire.
       !don elixir 1
       [combattre]
       !duel 1 4 Vieux Sillage
@@ -1045,7 +1048,7 @@ const ARCS = [
   { id: 'blanche', nom: 'Le lit du fond', cat: 'moment', tons: ['triste', 'attachement'], who: 'Infirmière Blanche', skin: 'florist~9', role: 'Hôpital des Échos', etapes: [{ fl: 84, sent: "Quelqu'un respire au fond du couloir, trop lentement pour quelqu'un qui dort.", t: `
       Infirmière Blanche : Ils ne sont pas malades. Leurs dresseurs sont montés et ils les attendent. Moi je change les draps et je leur lis le menu. Celui du fond, je n'arrive pas à le faire manger.
       Dans le lit du fond, un petit Écho serre un gant d'adulte contre lui.
-      Infirmière Blanche : Son dresseur est monté il y a six ans. Je lui dis chaque soir que c'est pour demain. Je mens très bien.
+      Infirmière Blanche : Son dresseur est monté il y a six ans. Le soir, je lui dis que c'est pour demain, et je pose sa gamelle. Il me regarde, et il la repousse vers moi avec son nez.
       ? Le petit Écho du lit du fond
       = emmener | Lui proposer de monter avec toi | Chercher ensemble
       = rester | T'asseoir jusqu'à ce qu'il dorme | Tu as le temps
@@ -1091,7 +1094,7 @@ const ARCS = [
       [colere]
       Tu dis tout haut que tu lui en veux d'être parti. Tu pensais que tu allais crier, et tu l'as dit comme on demande le sel.
       [peur]
-      Tu la dis tout haut, entre la cuillère et les biscuits. Elle fait moins peur une fois qu'on l'a dite à une cuillère.
+      Tu la dis tout haut, accroupi devant la cuillère et les biscuits. Ta voix déraille sur le dernier mot. Tu prends un biscuit, il est mou. Il en manque trois, maintenant.
       [rien]
       Tu remets ton sac sur ton dos, avec tout dedans.
       []
@@ -1190,7 +1193,7 @@ const VERITES = {
   radeau: "Séraphin lui a laissé sa place sur le radeau. Après ça, les grimpeurs entendaient Aldric chanter faux dans les escaliers.", anniversaires: "Il a fêté tes anniversaires, seul, avec quelques jours d'erreur.",
   sac: "Il a trouvé ton doudou au fond de son sac. Il ne l'a jamais enlevé, même quand il a dû laisser la poêle.", source: "Il est entré dans la Source de son plein gré, au milieu des lucioles. Il y a un creux à sa place.",
   mere: "Ysolde est ta mère. C'est elle qui a trouvé ton nom.", atelier: "Il a construit, dans la tour, un jouet pour chaque année où il n'était pas là.",
-  chambre: "Après Séraphin, il est resté trois nuits dans une chambre, à se demander s'il redescendait. Il a repris l'escalier du haut.", grotte: "Il a appris votre berceuse au glacier, pour ne pas être le seul à la connaître.",
+  chambre: "Après Séraphin, il a passé trois nuits dans une chambre, le sac fait. Il est reparti par l'escalier du haut, avec la cuillère de Séraphin.", grotte: "Il a appris votre berceuse au glacier, pour ne pas être le seul à la connaître.",
 };
 
 // ---------- étages secrets : petits lieux sans combat, ouverts par une histoire. fl : étage où la trappe apparaît
@@ -1242,7 +1245,7 @@ const SECRETS = {
       [porte]
       « Vous ne vous en souvenez pas. C'était un mardi. J'allais très mal. Vous avez tenu la porte et vous avez dit "après vous". J'ai pensé : il y a un après. Merci. »
       [echo]
-      « Je t'ai laissé devant l'escalier du trentième et j'ai dit que j'allais chercher de l'eau. J'avais peur, voilà. J'espère que tu n'as pas attendu. Je sais bien que tu as attendu. »
+      « Au trentième, je t'ai dit que j'allais chercher de l'eau. J'ai même pris ta gourde, pour faire vrai. Elle est chez moi, à côté de l'évier. Je ne bois pas dedans. »
       Tu la plies avec soin. Ton Écho n'a pas bougé d'à côté de toi.
       []
       !piece invitation
@@ -1251,10 +1254,10 @@ const SECRETS = {
   chambre: { nom: 'Étage 89 et demi, la Chambre des trois nuits', fl: 89, bg: 'cave', music: null, tint: ['#203040', .35], stars: false, porte: "Une pierre descellée, derrière la liste des noms.", ind: "La Veilleuse a laissé une pierre ouverte, derrière la liste.",
     rows: ['TTTTTTTTTTTT', 'TT........TT', 'T..........T', 'T..........T', 'T....FF....T', 'TT........TT', 'TTTTTTTTTTTT'], at: [5, 5], sortie: [8, 4],
     choses: [['stone', 2, 1, 'Mur gravé', `
-      Trois nuits. Trois phrases, au couteau.
-      « Première nuit. Il chantait faux. Je donnerais tout pour l'entendre chanter faux. »
-      « Deuxième nuit. Je redescends demain. Je n'en peux plus. Le petit aura un père. »
-      « Troisième nuit. Si je redescends, il est mort pour rien. Si je monte, le petit perd ses dents sans moi. J'ai refait mon sac deux fois. »
+      Il a gravé une ligne par nuit, au couteau. La dernière est toute de travers.
+      « Première nuit. Ce matin, j'ai attendu qu'il chante pour me lever. Je me suis levé à midi. »
+      « Deuxième nuit. Je redescends demain. J'ai ciré mes bottes, pour l'arrivée. »
+      « Troisième nuit. J'ai refait mon sac deux fois. Il y a sa cuillère dedans. Je monte. »
       !verite chambre`], ['rock', 8, 1, 'Paillasse', `
       Une couverture pliée au carré. Dessous, une quatrième phrase, plus petite, griffonnée au charbon. Il ne voulait pas qu'on la voie.
       « Pardon, {nom}. »

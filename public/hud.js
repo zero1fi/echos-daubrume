@@ -59,7 +59,7 @@ function applySettings() {
   Object.assign(KEYMAP, BASEKEYS);
   for (const [act, key] of Object.entries(SET.binds)) KEYMAP[key] = act;
   AUD.vm = SET.vm / 100; AUD.vs = SET.vs / 100; window.TXT_SPD = SET.speed; document.body.classList.toggle('calme', SET.calme === true);
-  if (AUD.cur) AUD.cur.volume = .32 * AUD.vm;
+  if (AUD.cur) AUD.cur.volume = .32 * AUD.vm * AUD.bas;
   localStorage.setItem(SET_KEY, JSON.stringify(SET));
   renderSide();
 }

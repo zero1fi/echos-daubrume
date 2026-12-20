@@ -341,7 +341,7 @@ body.cine #hud { opacity: 0; pointer-events: none; transition: opacity .4s; }
 #caption { position: fixed; left: 50%; top: 14vh; translate: -50% 0; z-index: 9; font: 24px "Echos Pixel", monospace; color: #f4ecd8; text-shadow: 3px 3px 0 #0b0912, -1px -1px 0 #0b0912; letter-spacing: .02em; opacity: 0; transition: opacity .45s; pointer-events: none; text-align: center; white-space: nowrap; -webkit-font-smoothing: none; }
 #caption.show { opacity: 1; }
 body.souvenir #cv { filter: sepia(.65) saturate(.85) contrast(1.05) brightness(1.03); }
-body.souvenir #cv + * { }
+body.souvenir #hud { opacity: 0; pointer-events: none; transition: opacity .4s; }
 body.chill #hud .frame { opacity: .35; transition: opacity .6s; }
 
 /* pierre des runes */

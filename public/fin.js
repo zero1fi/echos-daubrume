@@ -319,7 +319,7 @@ const ysF = NPCS.bourg.find(n => n.id === 'ysolde'), _ysF = ysF.talk;
 ysF.talk = async () => {
   const st = save.story || {};
   if (st.ending && !st.ysEnd) { st.ysEnd = 1; healAll(); return say({ detruire: "Ysolde : Tu es rentré. J'ai sorti deux tasses, et je n'arrive pas à me rappeler pour qui est la deuxième. Assieds-toi, prends-la.", liberer: "Ysolde : Il est passé cette nuit. Il a réparé la charnière de la porte, celle que je lui demandais depuis des années. Après, il a dit au revoir. Merci, mon grand.", gardien: "Ysolde : Tu as la journée, c'est ça ? Alors on commence par manger. J'ai fait du pain, et j'ai gardé le croûton." }[st.ending]); }
-  if (inDeuil() && !st.deuilTalk) { st.deuilTalk = 1; healAll(); await say(`Ysolde : ${save.name}, tu n'as pas touché à ton assiette depuis la fête. Je ne vais pas te demander ce que tu as vu là-haut.`); return say("Ysolde : J'y suis montée, moi aussi, quand j'étais jeune. Je suis rentrée sans la personne que je cherchais, et je n'en ai jamais parlé à personne. Toi, quand tu rentres, tu me racontes. D'accord ?"); }
+  if (inDeuil() && !st.deuilTalk) { st.deuilTalk = 1; healAll(); await say(`Ysolde : ${save.name}, tu n'as pas touché à ton assiette depuis la fête. Je ne vais pas te demander ce que tu as vu là-haut.`); return say("Ysolde : J'y suis montée, moi aussi, quand j'étais jeune. J'avais emporté deux gamelles. J'en ai redescendu une pleine, et ma mère l'a lavée sans rien me demander. Toi, quand tu rentres, tu me racontes. D'accord ?"); }
   return _ysF();
 };
 // titres et quêtes jusqu'à 100

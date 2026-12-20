@@ -7,8 +7,9 @@ exports.essai = async ({ joueur, vrai, infos }) => {
         const D = __aubrumeDebug; D.soigner(); D.etage(fl); save.fleeT = 0; if (!D.combat(genre)) return { rien: 1 };
         const o = D.cible; let n = 0, textes = []; const t0 = performance.now();
         while (performance.now() - t0 < 14000) {
-          const e = await D.passer(1500, l => { const i = l.findIndex(t => /^(Fuite|Run)\b/.test(t)); if (i >= 0) { n++; for (const m of save.team) m.hp = Math.max(m.hp, 1); return i; } const c = l.findIndex(t => /^(Combattre|Fight)/.test(t)); return c >= 0 ? c : 0; });
-          textes.push(...e.textes); if (!B && !lock) break;
+          const e = await D.passer(1500, l => { const i = l.findIndex(t => /^(Fuite|Run)\b/.test(t)); if (i >= 0) { n++; Math.random = () => .01; // réussite forcée : l'échec, qui ferme la fuite pour ce combat, est dans bugs.js
+            for (const m of save.team) m.hp = Math.max(m.hp, 1); return i; } const c = l.findIndex(t => /^(Combattre|Fight)/.test(t)); return c >= 0 ? c : 0; });
+          D.graine(null); textes.push(...e.textes); if (!B && !lock) break;
         }
         const tk = tick; await D.attends(1500); const reprise = !!B || lock > 0;
         return { n, reprise, fini: !B && !lock, map: save.map, la: DG?.mobs.includes(o), textes: textes.filter(t => /fui|brume bloque|Impossible|garde/i.test(t)).slice(-3) };
