@@ -74,6 +74,18 @@ Claude a très bien bossé sur ce projet : structure 100 étages, fake ending, i
 
 Note : `README.md` est dépassé, il parle encore d'une tour de 20 étages. Le jeu vise 100 étages d'histoire.
 
+## Vault Obsidian (retours de jeu, décisions, bugs)
+
+Vault de zero et Muse : `E:\Téléchargements\vault`, hors du dépôt (le dépôt est public, ne jamais la copier dedans). À chaque demande de zero, lire d'abord la note qui correspond, une seule ou deux, jamais toute la vault :
+
+- Bug, débogage, combat : `BUGS-A-RETESTER.md` puis `TECHNIQUE-A-COMPLETER-PAR-CLAUDE.md`
+- Histoire, quêtes, dialogues : `VISION-HISTOIRE.md` ; dialogues : `DIALOGUES.md` du dépôt (référence), la note de la vault donne l'esprit
+- Villes, maison, PC, casino, guilde, coop : `VILLES-GUILDE.md` ; contrôles et règles de jeu : `GAMEPLAY.md`
+- DA, HUD : `DA-HUD.md` ; site, application, versions : `SITE-APPLI.md` ; licences, Steam : `LICENCES-STEAM.md`
+- État et priorités : `ETAT.md`
+
+Ce fichier-ci reste la référence technique ; la vault dit ce que zero a vu en jeu et décidé. Ce qui y est « non confirmé » ou « proposition Muse » n'est pas une décision. Après un chantier poussé : mettre à jour `ETAT.md`, la note du domaine et `BUGS-A-RETESTER.md` (marquer « corrigé dans le code », ne retirer une ligne que si zero l'a retestée en jeu).
+
 ## Règles à ne jamais casser
 
 - Sauvegarde joueur et migration des anciennes sauvegardes.
