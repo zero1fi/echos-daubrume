@@ -444,7 +444,6 @@ function atmoTick() {
     for (let i = Math.ceil(ATMO.rain * GFX.part * 2); i--;) { const x = (cam.x + Math.random() * cv.width) / Z, y = (cam.y + Math.random() * cv.height) / Z, c = m.rows[Math.floor(y / 16)]?.[Math.floor(x / 16)]; if (isOpen(c)) { const w = c === '~' || puddle(m, x, y); if (w || Math.random() < .5) ATMO.rings.push({ x, y, t, l: w ? 46 : 16, w, s: 4 + Math.random() * 4 }); } }
     if (t % 150 === 0 && ambAc()) { nz(3600, 0, 3.4, .045 * ATMO.rain, .5); nz(900, 0, 3.4, .03 * ATMO.rain, .4); }
   } else if (t % 420 === 60 && ambAc()) nz(B.cave ? 180 : 340, 0, 4, .05, .8, B.cave ? 120 : 620);
-  if (t % 1300 === 700 && Math.random() < .5 && B.snd && mode === 'world' && !msg) amb(pick(B.snd));
   const at = (id, x, y, dir) => { const o = ATMO.seen.get(id); if (o && (o[0] !== x || o[1] !== y) && Math.abs(o[0] - x) + Math.abs(o[1] - y) < 3) stepFx(m, B, x, y, o[0], o[1], dir); ATMO.seen.set(id, [x, y]); };
   at('moi', P.x, P.y, P.dir); if (t % 3 === 0) for (const [id, o] of Object.entries(net.others)) if (o.map === netMap()) at(id, Math.round(o.px / 16), Math.round(o.py / 16), o.dir);
   if (t % 20 === 0 && LVQ()) for (const o of m.objs) if (o.k.startsWith('cabin')) ATMO.puffs.push({ x: o.x * 16 + o.w * 11, y: o.y * 16 + 6, vx: .07 + ATMO.wind * .06, vy: -.14, s: 1, t, l: 170 });

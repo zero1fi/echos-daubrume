@@ -5,7 +5,7 @@
 // amb : lumière ambiante (multiplie l'image), wash : voile de température, fog : couleur et densité, mat : matière du sol,
 // fond : ce qu'on voit au-delà des arbres (null = forêt), sun : ombres portées [décalage x, longueur, force], wet : flaques, sheen : sol brillant,
 // wx : particules [type, quantité], rays : rayons, clouds : ombres de nuages, vig : bords de l'écran, deco : petits objets, dens : leur quantité,
-// lamp : lumières posées au bord des murs [couleur, chance, rayon], snd : sons lointains, deep : couleur du fond des bois
+// lamp : lumières posées au bord des murs [couleur, chance, rayon], snd : plus joué (pas de son au hasard dans la tour), deep : couleur du fond des bois
 const BIOMES = {
   1: { amb: [.9, .95, .82], wash: ['255,214,120', .07], fog: ['190,230,190', .16], mat: 'herbe', fond: null, sun: [.55, .42, .3], wet: .04, sheen: 0, wx: [['flies', 1], ['pollen', 1]], rays: ['255,240,170', .2], clouds: .16, vig: ['6,26,20', .55], deco: ['champi', 'fleur', 'caillou', 'racine', 'touffe'], dens: .2, fg: 'feuilles', snd: ['feuilles'], deep: '4,22,20' },
   2: { amb: [.6, .76, .78], wash: ['70,130,130', .08], fog: ['170,205,200', .6], mat: 'vase', fond: null, sun: [.2, .3, .2], wet: .34, sheen: 0, wx: [['bubble', .5], ['wisp', .25]], rays: null, clouds: 0, vig: ['4,18,24', .7], deco: ['roseau', 'roseau', 'racine', 'champi', 'os'], dens: .24, fg: 'feuilles', snd: ['bulles'], deep: '4,18,24' },

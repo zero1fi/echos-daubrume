@@ -1,4 +1,3 @@
-Le PC de la maison a un vrai écran bombé, avec un bestiaire, tes statistiques et un casino de 12 jeux à jouer avec tes pièces.
-La bibliothèque de la maison est refaite : un livre par projet et par amélioration.
-Le gardien à deux est maintenant aussi difficile que seul.
-Un vélo acheté chez Rosalie fonctionne avec la touche B.
+Plus de sons ni de phrases au hasard dans la tour.
+Quand un texte parle d'un sifflement, d'un hoquet ou de coups à la porte, tu l'entends.
+Lampadaires et bacs à fleurs des villes redessinés au pixel.

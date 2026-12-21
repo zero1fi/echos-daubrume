@@ -55,6 +55,16 @@ const SND = {
 };
 function amb(n, ...a) { if (!SND[n] || window.FAST) return; AMBI.last.push(n); if (AMBI.last.length > 40) AMBI.last.shift(); SND[n](...a); }
 
+// bruits que les textes de la tour décrivent : sifflement, ronflement, hoquet, coups frappés, corde, craquement, horloge
+Object.assign(SND, {
+  sifflet: () => { an(1650, 0, .32, .07, 'sine', 2250); an(2250, .36, .14, .06, 'sine', 2150); an(2150, .52, .5, .07, 'sine', 1500); nz(2400, 0, 1, .02, 4); },
+  ronfle: () => { for (const t of [0, 1.7]) { nz(140, t, 1.1, .5, 2, 90, 'lowpass'); an(78, t + .1, .9, .05, 'sawtooth', 62); } },
+  hoquet: () => { for (const t of [0, .9]) { an(520, t, .09, .08, 'triangle', 900); nz(1400, t, .08, .2, 3); } },
+  toc: () => { for (const t of [0, .32, .64]) { nz(260, t, .09, .8, 1.5, 140, 'lowpass'); an(120, t, .1, .1, 'sine', 80); } },
+  claque: () => { nz(1800, 0, .07, .9, .8); an(180, 0, .12, .08, 'triangle', 90); },
+  craque: () => { for (let i = 0; i < 5; i++) nz(2600 + (i * 477) % 1500, i * .06 + (i % 2) * .03, .04, .5, 2); },
+  horloge: () => { for (let i = 0; i < 4; i++) an(i % 2 ? 1900 : 2300, i * .5, .04, .05, 'square'); SND.cloche(2, .14); },
+});
 // ---------- un texte de narration qui parle d'un son joue ce son
 const TXTSND = [
   [/cloches?[^.]*trois coups/i, 'cloche3'], [/agites la cloche/i, 'clochette'], [/cloches?[^.]*(sonn|tint)/i, 'cloche'],
@@ -62,6 +72,7 @@ const TXTSND = [
   [/entendu ton nom|murmure|chuchot|La voix se tait|C'est moi\.\.\. Viens/i, 'murmure'], [/grince/i, 'grince'], [/mettent à chanter/i, 'cristal'], [/fredonne|berceuse/i, 'berceuse'],
   [/bulles/i, 'bulles'], [/entend la mer|vagues/i, 'vague'], [/pierre hurle|gronde|grogne|rugit|de lourd respire/i, 'grogne'], [/tonnerre/i, 'tonnerre'], [/la pluie du|il pleut/i, 'pluie'],
   [/vent (passe|souffle|se lève)|juste le vent|rafale/i, 'vent'], [/éternue/i, 'eternue'], [/pierre roule/i, 'cailloux'], [/tapes du pied/i, 'pas'], [/crépite|mèche brûle/i, 'braise'], [/sol tremble/i, 'tonnerre'], [/cœur cogne/i, 'coeur'],
+  [/\bsiffl(e|es|ent|er|ant|ement)\b|\bsifflet\b/i, 'sifflet'], [/ronfl/i, 'ronfle'], [/hoquet/i, 'hoquet'], [/trois coups|on frappe|frappe à la porte/i, 'toc'], [/claque/i, 'claque'], [/craqu/i, 'craque'], [/horloge (sonne|repart)/i, 'horloge'],
 ];
 const TXTNOT = /n'entend|sans bruit/i;
 function textSound(t) {
@@ -245,15 +256,7 @@ place = (id, ...r) => {
   const el = $('#floortitle'); el.innerHTML = `<b>${esc(MAPS[id].name)}</b>`; el.className = ''; void el.offsetWidth; el.className = 'show';
 };
 
-// ---------- petits événements par biome : une phrase, un son, puis une vraie pause
-// [phrase, son, condition] : la phrase ne s'affiche que si ce qu'elle dit est vraiment à l'écran, sinon rien du tout
-const voitCase = ch => { for (let y = -4; y <= 4; y++) for (let x = -7; x <= 7; x++) if (tileAt(P.x + x, P.y + y) === ch) return true; return false; };
-const meteo = k => !!ATMO.B?.wx.some(a => a[0] === k);
-const BIOEV = {
-  feu: [['Des braises tombent autour de toi.', 'braise', () => meteo('ember')]], eau: [["Des bulles remontent à la surface de l'eau.", 'bulles', () => voitCase('~')]], plante: [['Les hautes herbes bougent.', 'feuilles', () => voitCase(',')]],
-  foudre: [['Le tonnerre roule au-dessus de toi.', 'tonnerre', () => ATMO.rain > 0 || !!ATMO.B?.storm]], vent: [['Le vent emporte les feuilles.', 'vent', () => meteo('leaf') || meteo('autumn')]], glace: [['La neige tombe sans un bruit.', 'cristal', () => meteo('snow')]],
-  poison: [['La mare fait de grosses cloques.', 'poison', () => voitCase('~')]], roche: [], ombre: [], normal: [], metal: [], astral: [],
-};
+// ---------- dans la tour, plus de phrase ni de son au hasard : seuls les vrais événements parlent
 const LOST = {
   eau: 'Elle est où, ma mare ?', feu: "J'ai froid... Où suis-je ?", plante: "C'est pas mon buisson, ça !", glace: 'Ça fond ! Où suis-je ?', ombre: 'Il fait tout noir... Où suis-je ?', foudre: 'Trop de bruit ! Où suis-je ?',
   roche: 'Toutes les pierres se ressemblent !', vent: "Le vent m'a emporté... Où suis-je ?", metal: 'Ça résonne partout ! Où suis-je ?', poison: 'Ça pique le nez... Où suis-je ?', astral: 'Le ciel est en bas ? Où suis-je ?',
@@ -285,17 +288,13 @@ function lostDraw() {
   if (!DG || save.map !== 'donjon') return;
   for (const o of DG.mobs) if (o.lost && !o.calm && o.txt && Date.now() < o.txt.until) { const [x, y] = mobPos(o); drawBubble(o.txt, x * Z - cam.x + 8 * Z, (y - 22) * Z - cam.y, 8 * Math.max(1, Math.round(4 * Z / 8))); }
 }
-const BIODIT = { l: '' }; // jamais deux fois la même phrase de suite, ni deux fois sur le même étage
 function bioTick() {
   if (!DG || save?.map !== 'donjon' || INTRO.on || mode !== 'world') return;
   if (DG.bio !== DG.fl) { DG.bio = DG.fl; DG.bioAt = tick + 2000 + Math.random() * 1500; lostSpawn(); }
   for (const o of DG.mobs) if (o.lost && !o.calm) {
     if (tick % 26 === 0) o.face = o.face === 'left' ? 'right' : 'left';
-    if (tick > o.bub && Math.abs(o.x - P.x) + Math.abs(o.y - P.y) < 9) { o.bub = tick + 520; const l = LOST[THEMES[DG.fl].types?.[0]]; o.txt = { text: o.n++ % 2 && l ? l : 'Où suis-je ??', until: Date.now() + 3200 }; an(780, 0, .12, .06, 'triangle', 980); an(980, .16, .14, .05, 'triangle', 720); }
+    if (tick > o.bub && Math.abs(o.x - P.x) + Math.abs(o.y - P.y) < 9) { o.bub = tick + 520; const l = LOST[THEMES[DG.fl].types?.[0]]; o.txt = { text: o.n++ % 2 && l ? l : 'Où suis-je ??', until: Date.now() + 3200 }; }
   }
-  if (lock || msg || curMenu || quiet(DG.fl) || tick < DG.bioAt) return;
-  DG.bioAt = tick + 4500 + Math.random() * 3900; const l = pick((THEMES[DG.fl].types || ['normal']).flatMap(t => BIOEV[t] || []).filter(l => l[2]() && l[0] !== DG.bioDit && l[0] !== BIODIT.l)); if (!l) return; DG.bioDit = BIODIT.l = l[0];
-  _capA(l[0], 2600); amb(l[1]);
 }
 
 // ---------- branchements
