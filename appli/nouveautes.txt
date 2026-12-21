@@ -1,3 +1,2 @@
-Plus de sons ni de phrases au hasard dans la tour.
-Quand un texte parle d'un sifflement, d'un hoquet ou de coups à la porte, tu l'entends.
-Lampadaires et bacs à fleurs des villes redessinés au pixel.
+Objets des villes redessinés au pixel comme le reste du jeu : caisses, Première Lanterne, souche à la petite porte.
+Puits, stèles, statues, barrières, bancs, filets, sources, bureau et porte de la maison gagnent ombres et relief.

@@ -33,7 +33,22 @@ const VM = ['herbe', 'pave', 'dalle', 'planche', 'terre', 'sable', 'eau', 'briqu
 for (const [k, C] of Object.entries(VILLES)) PLACES[vId(k)] = { mat: 'herbe', fond: null, deco: [], dens: 0, lamp: null, ...C.b, snow: C.neige };
 
 // ---------- petits dessins : un canvas enregistré comme une planche de tuiles
-function vSprite(k, w, h, fn) { if (OBJ[k]) return k; const c = mkCanvas(w, h), x = c.getContext('2d'); fn((X, Y, W, H, col) => { x.fillStyle = col; x.fillRect(Math.round(X), Math.round(Y), Math.round(W), Math.round(H)); }, x); IMG['tiles/' + k] = c; OBJ[k] = [k, 0, 0, w, h]; return k; }
+// objets dessinés en aplats : on leur donne le relief des tuiles du jeu (lumière en haut à gauche, ombre bleutée en bas à droite, grain fixe, contour d'encre)
+const VPLAT = /^(vo_(banc|bancpierre|puitsv|filet|cristaux|source|stele|barriere|statue|parapet|scene|barv|barh|barque)|m_(bureau|porte|paillasson))$/;
+function vRelief(x, w, h, k) {
+  const d = x.getImageData(0, 0, w, h), p = d.data, o = new Uint8ClampedArray(p), A = (i, j) => i < 0 || j < 0 || i >= w || j >= h ? 0 : p[(j * w + i) * 4 + 3], L = (i, j) => { const q = (j * w + i) * 4; return p[q] * .3 + p[q + 1] * .59 + p[q + 2] * .11; };
+  const vide = (i, j) => A(i, j) < 60, encre = (i, j) => !vide(i, j) && L(i, j) < 46, bord = (i, j) => vide(i, j) || encre(i, j), sd = [...k].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const q = (j * w + i) * 4; if (vide(i, j)) { if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => !vide(i + a, j + b) && !encre(i + a, j + b) && A(i + a, j + b) > 200)) { o[q] = 20; o[q + 1] = 16; o[q + 2] = 24; o[q + 3] = 255; } continue; }
+    if (encre(i, j) || p[q + 3] < 200) continue;
+    let f = 0; if (bord(i, j - 1)) f += 2; else if (bord(i, j - 2)) f += 1; if (bord(i, j + 1)) f -= 2; if (bord(i - 1, j)) f += 1; if (bord(i + 1, j)) f -= 1;
+    const n = Math.abs((i * 374761393 + j * 668265263 + sd) ^ (i * j * 1274126177)) % 17; if (!f) f = n === 0 ? -1 : n === 1 ? 1 : 0;
+    const t = f > 0 ? Math.min(f, 3) * .09 : 0, s = f < 0 ? Math.min(-f, 3) * .12 : 0;
+    o[q] = p[q] + (255 - p[q]) * t - p[q] * s; o[q + 1] = p[q + 1] + (246 - p[q + 1]) * t - p[q + 1] * s; o[q + 2] = p[q + 2] + (220 - p[q + 2]) * t - p[q + 2] * s * .55;
+  }
+  x.putImageData(new ImageData(o, w, h), 0, 0);
+}
+function vSprite(k, w, h, fn) { if (OBJ[k]) return k; const c = mkCanvas(w, h), x = c.getContext('2d'); fn((X, Y, W, H, col) => { x.fillStyle = col; x.fillRect(Math.round(X), Math.round(Y), Math.round(W), Math.round(H)); }, x); if (VPLAT.test(k)) vRelief(x, w, h, k); IMG['tiles/' + k] = c; OBJ[k] = [k, 0, 0, w, h]; return k; }
 
 // ---------- bâtiments : w, h en cases, mh = hauteur du mur en cases, d = case de la porte, dl = largeur de la porte
 function batC(s) {
@@ -105,7 +120,7 @@ const VOBJ = {
   bancpierre: [32, 18, R => { R(1, 7, 30, 8, INK); R(2, 8, 28, 4, '#b4b8cc'); R(2, 8, 28, 1, '#e8eefa'); R(4, 13, 5, 4, '#7a809c'); R(23, 13, 5, 4, '#7a809c'); }],
   bac: [16, 16, R => vPx(R, ['...p.......y....', '..pcp.....ycy...', '...p...y...y....', '.r.g..ycy.g..p..', 'rcrGg.gyg.Gg.pcp', '.rgGgGgGgGgGgGp.', '.gGgsgGgsgGgsGg.', 'KKKKKKKKKKKKKKKK', 'KWWWWWWWWWWWWWWK', 'KwwwwwwwwwwwwwwK', 'KddddddddddddddK', 'KwwwKwwwwwwKwwwK', 'KwwwKwwwwwwKwwwK', 'KddddddddddddddK', '.KKKKKKKKKKKKKK.', '..K..........K..'], { W: '#b07a50', w: '#8a5a3c', d: '#6b4630', s: '#4a3424', g: '#4f9a5c', G: '#76bc6e', p: '#f2a0c8', y: '#f4cf62', r: '#e2797a', c: '#fff6dc' })],
   puitsv: [32, 32, R => { R(2, 14, 28, 16, INK); R(3, 15, 26, 14, '#8d8694'); R(3, 20, 26, 1, '#5e5868'); R(3, 25, 26, 1, '#5e5868'); R(7, 15, 18, 4, '#1c3a4a'); R(4, 2, 3, 14, INK); R(25, 2, 3, 14, INK); R(1, 0, 30, 5, INK); R(2, 1, 28, 3, '#94404a'); R(15, 5, 2, 8, '#c9a45c'); }],
-  caisses: [27, 24, R => { R(0, 8, 14, 14, INK); R(1, 9, 12, 12, '#a0703f'); R(1, 14, 12, 1, '#6b4630'); R(12, 12, 14, 12, INK); R(13, 13, 12, 10, '#b4824c'); R(13, 17, 12, 1, '#6b4630'); R(4, 0, 11, 9, INK); R(5, 1, 9, 7, '#c4935a'); }],
+  caisses: [27, 24, R => vPx(R, ['....KKKKKKKKKKK............', '....KWWWWWWWWWK............', '....KWnwwwwwndK............', '....KWwdwwwwwdK............', '....KWwwddwwwdK............', '....KWddddddddK............', '....KWwwwwwdwdK............', '....KWnwwwwwndK............', 'KKKKKKKKKKKKKKK............', 'KWWWWWWWWWWWWKK............', 'KWnwwwwwwwwndK.............', 'KWwdwwwwwwwwKKKKKKKKKKKKKKK', 'KWwwdwwwwwwwKWWWWWWWWWWWWWK', 'KWddddddddddKWnwwwwwwwwwndK', 'KWwwwwdwwwwwKWwddwwwwwwwwdK', 'KWwwwwwdwwwwKWwwddwwwwwwwdK', 'KWwwwwwwdwwwKWddddddddddddK', 'KWddddddddddKWwwwwwdwwwwwdK', 'KWwwwwwwwwdwKWwwwwwwdwwwwdK', 'KWnwwwwwwwwnKWwwwwwwwddwwdK', 'KdddddddddddKWddddddddddddK', 'KKKKKKKKKKKKKWnwwwwwwwwwndK', '............KdddddddddddddK', '............KKKKKKKKKKKKKKK'], { w: '#b4824c', W: '#d4a468', d: '#7a5234', n: '#3e2a1c' })],
   filet: [32, 24, R => { R(1, 4, 30, 2, INK); R(2, 4, 2, 18, INK); R(28, 4, 2, 18, INK); for (let y = 6; y < 18; y += 3) for (let x = 4; x < 28; x += 3) { R(x, y, 1, 1, '#c8d6dc'); R(x + 1, y + 1, 1, 1, '#8fa6b2'); } R(9, 9, 6, 3, '#e8a08a'); R(18, 12, 6, 3, '#9fc8dc'); }],
   barque: [64, 30, R => { R(1, 10, 62, 8, INK); R(4, 12, 56, 16, INK); R(2, 11, 60, 4, '#b07a50'); R(6, 16, 52, 9, '#86503a'); R(6, 21, 52, 2, '#5f3628'); R(10, 12, 44, 3, '#4e3424'); R(30, 0, 3, 14, INK); R(16, 11, 4, 4, '#c08a54'); R(42, 11, 4, 4, '#c08a54'); }],
   voilier: [96, 66, R => { R(5, 46, 86, 18, INK); R(1, 43, 94, 9, INK); R(2, 44, 92, 4, '#c6d6dc'); R(7, 49, 82, 12, '#35577e'); R(7, 56, 82, 2, '#1f3450'); R(46, 0, 4, 46, INK); R(47, 1, 2, 44, '#8c6a4c'); for (let y = 4; y < 38; y++) { const w = (y - 2) * .95; R(50, y, w, 1, y % 9 ? '#efe4c8' : '#c5b184'); R(45 - w * .8, y + 3, w * .8, 1, y % 9 ? '#e2d4b4' : '#b7a274'); } R(50, 0, 10, 4, '#d8504a'); }],

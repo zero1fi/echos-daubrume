@@ -1,6 +1,6 @@
 [package]
 name = "echos-aubrume"
-version = "0.9.3"
+version = "0.9.4"
 edition = "2021"
 description = "Échos d'Aubrume"
 authors = ["zero"]
