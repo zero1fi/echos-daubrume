@@ -11,7 +11,7 @@
 .eqp .gau { display: grid; gap: 10px; } .eqp .slots { display: grid; gap: 8px; padding: 2px; }
 #win .slot.slot { display: grid; grid-template-columns: 56px minmax(0, 1fr); grid-template-rows: auto auto; gap: 0 10px; align-content: center; min-height: 60px; padding: 2px 10px 4px 0; font: 16px/1.3 var(--f); text-align: left; color: var(--encre); background: #e4d5ad; border: 0; border-radius: 0; box-shadow: var(--biseau), inset 0 -4px 0 #c9b687; cursor: var(--c-main); }
 #win .slot img { grid-row: 1 / 3; align-self: stretch; width: 56px; height: 56px; padding: 2px 4px; box-sizing: border-box; margin: 0; background: #d3c194; animation: none; }
-.slot .nm small { color: var(--encre2); } #win .slot .nm { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; } .slot .nm b { font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .slot .nm small { flex: none; }
+.slot .nm small { color: #554530; } #win .slot .nm { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; } .slot .nm b { font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .slot .nm small { flex: none; }
 #win .slot:hover { background: #f1e4c1; } #win .slot:active { transform: translateY(2px); }
 #win .slot.on { background: #fffaf0; box-shadow: var(--biseau), inset 6px 0 0 #2f9c84, inset 0 -4px 0 #d8c89c; padding-left: 6px; } #win .slot.on img { width: 50px; background: #e9dcb8; }
 #win .slot.ko { filter: none; } #win .slot.ko img { filter: grayscale(1); opacity: .55; }

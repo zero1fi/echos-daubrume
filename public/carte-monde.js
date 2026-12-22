@@ -25,6 +25,8 @@ Object.assign(MAPIC, {
 });
 delete MAPICC.chest; Object.assign(PIXCOL, { g: '#5f9a64', G: '#8fc486' });
 // chaque icône cernée de papier clair : elle se voit sur l'eau, la neige ou la lave
+// la flèche des sorties, tournée dans les quatre sens : elle montre par où on part
+{ const d = MAPIC.sortie, l = d.map(r => [...r].reverse().join('')), b = d.map((_, i) => d.map(r => r[i]).join('')); Object.assign(MAPIC, { sortie_right: d, sortie_left: l, sortie_down: b, sortie_up: [...b].reverse() }); }
 const CMICO = {};
 function cmIco(k, halo = '#fff6dc') {
   return CMICO[k + halo] ||= (() => { const b = mkCanvas(12, 12), x = b.getContext('2d'), s = mkCanvas(10, 10); drawGrid(s.getContext('2d'), MAPIC[k] || MAPIC.lieu, 0, 0); for (const [i, j] of [[0, 1], [2, 1], [1, 0], [1, 2]]) x.drawImage(s, i, j); x.globalCompositeOperation = 'source-in'; x.fillStyle = halo; x.fillRect(0, 0, 12, 12); x.globalCompositeOperation = 'source-over'; x.drawImage(s, 1, 1); return b; })();
@@ -40,9 +42,11 @@ const cmVoit = k => !(SET.carteOff || []).includes(k);
 const CMGENRE = [[/^v_gate/, 'barriere'], [/guild|chantier/i, 'guilde'], [/cafe|café/i, 'cafe'], [/velo|vélo/i, 'velo'], [/fontaine|source/i, 'fontaine'], [/etal|galerie|epicerie|pain$|criee|boutique|taille|loge|serre|marchand/i, 'magasin'], [/soin|ysolde|infirm|refuge|auberge|repos|veillee/i, 'soins'], [/^home|maison$|^help$/i, 'maison'], [/phare/i, 'phare'], [/archiv|obs$|rune/i, 'livre'], [/souche|champignon|bolet/i, 'arbre'], [/scene|jeu|peche|voyante|arene/i, 'scene']];
 const CMNOMS = { vb_fontaine: 'La fontaine', vb_lanterne: 'La Première Lanterne', tower: 'Tour de Brume', v_statue: 'La statue', bar: 'Comptoir', lit: 'Lit', garderobe: 'Garde-robe', pc: 'Réserve', altar: 'Autel' };
 const CMPLUS = { v_valombre: [[23, 60, 'arbre', 'Parc des Murmures'], [106, 56, 'bateau', 'Canal des Dormeuses']], v_ondee: [[53, 76, 'bateau', 'Les quais']] };
-const CMPARENT = { maison: 'lieu', phare: 'lieu', fontaine: 'lieu', livre: 'lieu', arbre: 'lieu', scene: 'lieu', bateau: 'lieu', barriere: 'sortie' };
+const CMPARENT = { maison: 'lieu', phare: 'lieu', fontaine: 'lieu', livre: 'lieu', arbre: 'lieu', scene: 'lieu', bateau: 'lieu', barriere: 'sortie', sortie_up: 'sortie', sortie_down: 'sortie', sortie_left: 'sortie', sortie_right: 'sortie' };
 const CMVERS = { tour: 'le pied de la Tour', route: 'la Route 1', donjon: 'la Tour' };
 const cmNomCarte = id => CMVERS[id] || (cityOf(id) ? VILLES[cityOf(id)].nom : MAPS[id]?.name || '');
+// une sortie part vers le bord qu'elle touche ; loin des bords, dans le sens où on arrive de l'autre côté
+const cmCote = (m, c, dest) => { const t = f => c.every(f); return [dest[0], t(p => p[1] <= 1) ? 'up' : t(p => p[1] >= m.h - 2) ? 'down' : t(p => p[0] <= 1) ? 'left' : t(p => p[0] >= m.w - 2) ? 'right' : dest[3]]; };
 function cmLieux(m) {
   const l = [], vus = new Set(), pose = (x, y, k, n, p) => l.push({ x, y, k, n, p, cat: CMPARENT[k] || k });
   for (const o of m.all || m.objs) {
@@ -53,13 +57,13 @@ function cmLieux(m) {
   }
   for (const [x, y, k, n] of CMPLUS[save.map] || []) pose(x, y, k, n, 4);
   // sorties : les bords qui mènent ailleurs
-  const S = new Map(), voir = (x, y, id) => { if (!S.has(id)) S.set(id, []); S.get(id).push([x, y]); };
-  if (m.sorties) for (const s of m.sorties) for (const [x, y] of s.cases) voir(x, y, s.dest[0]);
+  const S = new Map(), voir = (x, y, id, d) => { if (!S.has(id)) S.set(id, []); const c = S.get(id); c.push([x, y]); if (DIRS[d]) c.d = d; };
+  if (m.sorties) for (const s of m.sorties) for (const [x, y] of s.cases) voir(x, y, ...cmCote(m, s.cases, s.dest));
   else {
-    const v = Object.entries(VSORTIES).filter(([, q]) => q[0] === save.map); for (const [k, [, x, y]] of v) { voir(x, y, vId(k)); voir(x, y + 1, vId(k)); }
-    for (const y of [0, m.h - 1]) for (let x = 0; x < m.w; x++) if (WALK.includes(m.rows[y][x]) && !v.some(([, q]) => q[1] === x && (q[2] === y || q[2] + 1 === y))) { let d = null; try { d = m.warp?.(x, y); } catch {} if (d) voir(x, y, d[0]); }
+    const v = Object.entries(VSORTIES).filter(([, q]) => q[0] === save.map); for (const [k, [, x, y]] of v) for (const j of [0, 1]) voir(x, y + j, vId(k), x ? 'right' : 'left');
+    for (const y of [0, m.h - 1]) for (let x = 0; x < m.w; x++) if (WALK.includes(m.rows[y][x]) && !v.some(([, q]) => q[1] === x && (q[2] === y || q[2] + 1 === y))) { let d = null; try { d = m.warp?.(x, y); } catch {} if (d) voir(x, y, d[0], y ? 'down' : 'up'); }
   }
-  for (const [id, c] of S) { const n = cmNomCarte(id), g = l.find(q => q.k === 'barriere' && c.some(p => Math.abs(p[0] - q.x) < 5 && Math.abs(p[1] - q.y) < 6)); if (!n) continue; if (g) { g.n = `Vers ${n}, fermé`; continue; } pose(c.reduce((a, p) => a + p[0], 0) / c.length + .5, c.reduce((a, p) => a + p[1], 0) / c.length + .5, 'sortie', `Vers ${n}`, 6); }
+  for (const [id, c] of S) { const n = cmNomCarte(id), g = l.find(q => q.k === 'barriere' && c.some(p => Math.abs(p[0] - q.x) < 5 && Math.abs(p[1] - q.y) < 6)); if (!n) continue; if (g) { g.n = `Vers ${n}, fermé`; continue; } pose(c.reduce((a, p) => a + p[0], 0) / c.length + .5, c.reduce((a, p) => a + p[1], 0) / c.length + .5, 'sortie_' + (c.d || 'right'), `Vers ${n}`, 6); }
   return l;
 }
 // ce qui bouge ou se vide : Échos, coffres, portail, gens. Dans les étages à brouillard, on ne voit que ce qui est proche
@@ -123,8 +127,8 @@ function cmCadre(m) {
 }
 // taille de la toile et crans de zoom : le lieu entier, puis des agrandissements entiers pour garder des pixels nets
 function cmTaille() {
-  const c = CM.c, r = c.parentElement, d = devicePixelRatio || 1, w = Math.max(200, Math.round(r.clientWidth * d)), h = Math.max(160, Math.round(r.clientHeight * d)); if (c.width === w && c.height === h && CM.zt) return; c.width = w; c.height = h;
-  const m = CM.m, S = cmPlan(m).S, q = CM.bb = cmCadre(m), tot = Math.min(w / (q.x1 - q.x0 + 1), h / (q.y1 - q.y0 + 1)); CM.u = Math.max(1, Math.round(d)); CM.ui = Math.max(2 * CM.u, Math.round(h / 440));
+  const c = CM.c, r = c.parentElement, d = (devicePixelRatio || 1) * (HT.z || 1), w = Math.max(200, Math.round(r.clientWidth * d)), h = Math.max(160, Math.round(r.clientHeight * d)); if (c.width === w && c.height === h && CM.zt) return; c.width = w; c.height = h;
+  const m = CM.m, S = cmPlan(m).S, q = CM.bb = cmCadre(m), tot = Math.min(w / (q.x1 - q.x0 + 1), h / (q.y1 - q.y0 + 1)); CM.u = Math.max(1, Math.round(d)); CM.ui = Math.max(2, Math.round(2 * d), Math.round(h / 440));
   const fit = tot < S ? tot : tot / S > 1.5 && tot / S < 2 ? S * 1.5 : Math.floor(tot / S) * S, max = Math.max(fit, 48 * CM.u); CM.niv = [fit]; for (let k = 1; k * S <= max; k++) if (k * S > fit * 1.22) CM.niv.push(k * S); if (CM.niv.length < 2) CM.niv.push(Math.ceil(fit / S + 1) * S);
   if (CM.zt) { CM.z = CM.zt = CM.niv.reduce((a, b) => Math.abs(b - CM.zt) < Math.abs(a - CM.zt) ? b : a); CM.anc = null; cmBorne(); } CM.cle = '';
 }
@@ -161,7 +165,7 @@ function cmLegende(b) {
 // ---------- la place de chaque nom, calculée une fois par cran de zoom : rien ne bouge quand on glisse la carte
 const cmPolice = () => pxT(8 * CM.ui);
 function cmRange(x) {
-  const z = CM.zt, u = CM.ui, cle = [z, CM.c.width, CM.c.height, SET.carteOff, CM.map].join('|'); if (CM.cle === cle) return; CM.cle = cle;
+  const z = CM.zt, u = CM.ui, cle = [z, CM.c.width, CM.c.height, SET.carteOff, CM.map, P.x, P.y].join('|'); if (CM.cle === cle) return; CM.cle = cle;
   const fs = cmPolice(), e = 8 * u, pos = [], pr = [], W = CM.c.width, H = CM.c.height, b = CM.bb, bd = 12 * CM.u, gx = ((b.x0 + b.x1) * z - W) / 2, gy = ((b.y0 + b.y1) * z - H) / 2, x0 = Math.min((b.x0 - CMARGE) * z, gx) + bd, x1 = (b.x0 + b.x1) * z - x0, y0 = Math.min((b.y0 - CMARGE) * z, gy) + bd, y1 = (b.y0 + b.y1) * z - y0;
   x.font = `${fs}px ${FONT}`; const choc = (a, b, g) => a[0] - g < b[2] && a[2] + g > b[0] && a[1] - g < b[3] && a[3] + g > b[1];
   for (const l of CM.lieux.filter(l => !l.mini && cmVoit(l.cat)).sort((a, b) => b.p - a.p)) { // épingles, regroupées si elles se touchent
@@ -170,6 +174,7 @@ function cmRange(x) {
   for (const q of pos) pr.push(q.b = [q.X - e, q.Y - e, q.X + e, q.Y + e]);
   // le coin des boutons et celui de la rose des vents restent libres quand tout le lieu est affiché
   if (DG && save.map === 'donjon') for (const o of [...DG.chests, ...DG.mobs.filter(o => !o.amb), { x: DG.stairs[0], y: DG.stairs[1] }]) pr.push([(o.x + .5) * z - 5 * u, (o.y + .5) * z - 5 * u, (o.x + .5) * z + 5 * u, (o.y + .5) * z + 5 * u]);
+  if (CM.map === save.map) pr.push([(P.x + .5) * z - 6 * u, (P.y + .5) * z - 12 * u, (P.x + .5) * z + 6 * u, (P.y + .5) * z + 4 * u]); // le joueur ne cache pas un nom
   if (z === CM.niv[0]) pr.push([gx, gy + H - 116 * CM.u, gx + 66 * CM.u, gy + H], [gx + W - 48 * u, gy, gx + W, gy + 56 * u]);
   if (cmVoit('noms')) for (const q of pos) { // noms : à droite, à gauche, dessous, dessus, puis en biais
     const l = q.l[0], n = q.l.length > 1 ? `${l.n} +${q.l.length - 1}` : l.n, w = Math.ceil(x.measureText(n).width) + 6 * u, h = fs + 4 * u, d = e + u;
@@ -231,7 +236,7 @@ function cmDessine(t) {
   const vus = CM.pos.map(q => [q, Math.round(ox + q.X * z / CM.zt), Math.round(oy + q.Y * z / CM.zt)]).filter(([, X, Y]) => dans(X, Y, 420 * CM.u));
   if (al > 0) { x.globalAlpha = al * .92; for (const [q, X, Y] of vus) if (q.r) cmPlaque(x, X + q.r[0], Y + q.r[1], q.r[2], q.r[3], q.n, v1); x.globalAlpha = 1; }
   for (const [q, X, Y] of vus) {
-    const k = q.l[0].k, R = (a, b, w, h, f) => { x.fillStyle = f; x.fillRect(X + a * u, Y + b * u, w * u, h * u); }; R(-7, -8, 14, 16, '#3a2a1e'); R(-8, -7, 16, 14, '#3a2a1e'); R(-7, -7, 14, 14, '#fbf3dd'); R(-7, 5, 14, 2, CMPIED[k] || '#b9a3d8'); x.drawImage(cmIco(k), 1, 1, 10, 10, X - 5 * u, Y - 6 * u, 10 * u, 10 * u);
+    const k = q.l[0].k, R = (a, b, w, h, f) => { x.fillStyle = f; x.fillRect(X + a * u, Y + b * u, w * u, h * u); }; R(-7, -8, 14, 16, '#3a2a1e'); R(-8, -7, 16, 14, '#3a2a1e'); R(-7, -7, 14, 14, '#fbf3dd'); R(-7, 5, 14, 2, CMPIED[k] || CMPIED[q.l[0].cat] || '#b9a3d8'); x.drawImage(cmIco(k), 1, 1, 10, 10, X - 5 * u, Y - 6 * u, 10 * u, 10 * u);
     if (q.l.length > 1) { const a = X + 4 * u, b = Y - 11 * u, n = q.l.length; x.font = `${8 * Math.max(1, Math.floor(u * .9))}px ${FONT}`; x.fillStyle = '#0d1b22'; x.fillRect(a, b, 8 * u, 8 * u); x.fillStyle = '#7fe7d2'; x.fillRect(a + v1, b + v1, 8 * u - 2 * v1, 8 * u - 2 * v1); x.fillStyle = '#0d1b22'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, a + 4 * u, b + 4 * u); x.font = po; }
     CM.hits.push({ X, Y, r: e, gr: q.l.length > 1, n: q.r && q.l.length < 2 ? '' : q.l.map(l => l.n) });
   }

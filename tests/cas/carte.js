@@ -10,6 +10,9 @@ exports.essai = async ({ joueur, vrai, infos, attends, photo }) => {
       n.push(CM.pos.filter(q => q.r).length + '/' + CM.pos.length); } return { pb, n: n.join(' '), niv: CM.niv.map(v => +v.toFixed(1)).join() }; });
   const serie = async (p, l, nom) => { for (const z of l) { await lieu(p, z); const r = await noms(p); if (r.pb.length) ko.push(`${nom} ${z} : ${r.pb.slice(0, 3)}`); infos.push(`${nom} ${z} : crans ${r.niv}, noms ${r.n}`); } };
   const p = await joueur({ niveau: 40, best: 89 }, { taille: { width: 1600, height: 900 } });
+  // les flèches des sorties montrent le bord par où on part
+  const sens = await p.evaluate(() => { const av = save.map, o = {}; for (const id of ['bourg', 'route', 'tour', 'maison', ...Object.keys(VILLES).map(k => 'v_' + k)]) { save.map = id; const m = MAPS[id]; for (const l of cmLieux(m)) if (l.cat === 'sortie' && l.k !== 'barriere') { const v = l.y < 2 ? 'up' : l.y > m.h - 2 ? 'down' : l.x < 2 ? 'left' : l.x > m.w - 2 ? 'right' : '?'; o[id + ' ' + l.n] = [l.k, 'sortie_' + v]; } } save.map = av; return o; });
+  vrai(Object.keys(sens).length >= 11, 'sorties : ' + Object.keys(sens)); for (const [n, [a, b]] of Object.entries(sens)) vrai(a === b, `flèche à l'envers : ${n}, ${a} au lieu de ${b}`);
   const geste = async () => {
     await lieu(p, 'v_valombre'); const b = await p.locator('.bigmap').boundingBox(), ici = [b.x + b.width * .7, b.y + b.height * .3], vu = () => p.evaluate(([x, y]) => { const r = CM.c.getBoundingClientRect(), k = CM.c.width / r.width; return { z: CM.z, zt: CM.zt, x: CM.cx + ((x - r.left) * k - CM.c.width / 2) / CM.z, y: CM.cy + ((y - r.top) * k - CM.c.height / 2) / CM.z }; }, ici);
     await p.mouse.move(...ici); await p.mouse.wheel(0, -100); await attends(700); const a = await vu(); await p.mouse.wheel(0, -100); await p.mouse.wheel(0, -100); await attends(60);
