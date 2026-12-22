@@ -31,6 +31,19 @@ Test : lire à voix haute. Si personne ne dirait ça à table, on réécrit.
 - Le personnage qui explique l'histoire du monde comme une encyclopédie.
 - La même idée sur la brume redite par plusieurs personnes. Chacun ne sait que ce qu'il a vu.
 
+## Entrée en scène
+
+Le joueur ne connaît personne dans la Tour. À la première rencontre, dans les trois premières bulles :
+
+1. on voit ce que la personne fait, avec un objet ;
+2. elle dit ou montre qui elle est, et son lien avec le héros ou avec Aldric ;
+3. on sait pourquoi elle est là, dans la Tour ;
+4. si elle donne quelque chose, elle dit pourquoi.
+
+Un nom nouveau arrive toujours avec son lien : « Braise, son Écho », « Séraphin, le troisième de la bande ». La narration dit « ton père », pas « quelqu'un », quand le héros le reconnaît.
+
+Une scène ratée peut se jouer plusieurs étages plus haut (`to` dans `arcs.js`) : ne jamais écrire « ici, au premier étage ».
+
 ## Cas par cas
 
 **Un avertissement** dit quoi, où, pourquoi, et quoi faire. « Au onzième il y a de la vase qui empoisonne. Garde deux Potions pour la sortie. »
@@ -62,7 +75,7 @@ Une réplique déjà concrète ne se retouche pas (Mamie Rose et ses chats, Colo
 
 **Un gardien** : on décrit ce qu'on voit et ce qui est dangereux. S'il parle, il est calme et poli. Il ne crie pas, il ne menace pas en vers.
 
-**Un Écho** ne fait pas de phrases. Il fait un geste, un bruit, une bêtise. Seule Brumâtre parle.
+**Un Écho** ne fait pas de phrases. Il fait un geste, un bruit (« Ploc ? ...Ploc ? »), une bêtise. Seule Brumâtre parle.
 
 **Une info de jeu** (touche, prix, règle) reste nette et courte. Pas de poésie dans une consigne.
 
@@ -94,6 +107,16 @@ Une réplique déjà concrète ne se retouche pas (Mamie Rose et ses chats, Colo
 
 **Oriane.** A fondé la première guilde avec Aldric. Elle commande, elle tutoie tout le monde, et elle a perdu des élèves dans la Tour.
 
+**Gaspard.** Annonce comme au tournoi, puis avoue. Compte ses défaites et reste honnête.
+
+**Milo.** Neuf ans et demi, très sérieux, oublie les « ne ». Veut que son père reste réveillé pour l'écouter.
+
+**Honorine.** Voisine âgée de Cendrebourg, prend le héros pour Aldric. Ordres tendres, poires, toit qui fuit. Elle ne dit pas qu'elle oublie.
+
+**Noé.** Apprenti d'Ysolde, garde le portail au 6 et au 13. Veut être célèbre, a faim, a honte de rentrer.
+
+**Les gens attaqués** (`VICTIMES` dans `story.js`). Anouk est pressée, Marius plaisante sur son âge, Inès note tout, Paul défend les plantes, Tom protège son goûter.
+
 **Tilio.** Le garçon qui fait la course avec toi. Vantard, généreux, promet le chocolat chaud.
 
 **Nell.** Cartographe bavarde. Parle de sa carte, du pain de sa mère, de ses erreurs.
@@ -113,6 +136,7 @@ Une réplique déjà concrète ne se retouche pas (Mamie Rose et ses chats, Colo
 - Ysolde est montée bien avant lui, pour chercher son frère. Elle est revenue seule et n'en parle qu'après ton cinquantième étage, sans dire qui elle cherchait.
 - Écharpe rouge : la sienne. Il a prêté celle-là pendant ta fièvre.
 - Sa lanterne à initiales s'est fendue au quatorzième, il l'a laissée au quarantième. Sa vieille lanterne est restée chez toi. Plus haut, il en utilise une autre, dont l'anse est réparée avec un nœud à lui.
+- Le héros n'est jamais entré dans la Tour avant le début du jeu. Ce qu'il reconnaît là-haut vient de la maison ou du village.
 - Il boite de la jambe gauche. Braise, son Écho, est morte au seizième.
 - Les trois amis : Aldric, Basile, Séraphin. Séraphin est mort au soixante-dix-septième en donnant sa place.
 - Au cinquantième, la fête est fausse. Personne ne le raconte avant que le joueur y soit allé : avant, Yva parle seulement du gâteau devenu poussière. Elle raconte sa sœur après. Ce que les villageois y disent doit sonner trop bien.

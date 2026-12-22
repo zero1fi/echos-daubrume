@@ -14,12 +14,12 @@ const ARCS = [
     { fl: 1, sent: "Quelqu'un s'entraîne à crier « victoire » derrière les arbres.", t: `
       Gaspard : Halte ! Tu as devant toi Gaspard, dresseur invaincu !
       Son Écho lui tire la manche et lui souffle quelque chose à l'oreille.
-      Gaspard : ...Invainqueur, pardon. Je n'ai jamais gagné. Quarante-deux combats. Mais je le sens bien, celui-là.
+      Gaspard : ...Invainqueur, pardon. J'ai fait quarante-deux combats et je les ai tous perdus. Les Échos sauvages ne me laissent même pas finir ma phrase. Toi, tu as l'air poli. Tu veux bien te battre contre moi ?
       !duel 1 -2
       [gagne]
-      Gaspard : Quarante-trois. Bon. Tu as vu, j'ai presque attaqué.
+      Gaspard : Bon, ça fait quarante-trois. Mais tu as vu ? Cette fois, j'ai presque réussi à attaquer.
       [perdu]
-      Gaspard : J'ai... j'ai gagné ? Non, attends, ton Écho s'est juste assis. Ça ne compte pas. Je suis honnête, moi.
+      Gaspard : Attends, j'ai gagné ? ...Ah non, ton Écho s'est juste assis. Je ne la compte pas, celle-là. Je suis honnête, moi.
       []
       ? Que dire à Gaspard ?
       = rire | Rire avec lui | Il rit déjà
@@ -28,28 +28,29 @@ const ARCS = [
       !coeur
       Vous riez tous les deux. Son Écho rit aussi, un peu trop fort, et Gaspard le regarde d'un air vexé.
       [conseil]
-      Gaspard : Regarder mon Écho... Attends, je note. Tu as un crayon ? Non ? Bon, je le répète jusqu'à ce soir. Regarder mon Écho. Regarder mon Écho.
+      Gaspard : Regarder mon Écho... D'accord. Tu as un crayon ? Non ? Alors je vais le répéter jusqu'à ce soir. Regarder mon Écho. Regarder mon Écho.
       []
+      Gaspard : Tiens, prends deux Potions. J'en achète pour dix combats, et mes combats ne durent jamais assez longtemps pour les boire.
       !don potion 2`,
       ap: `Gaspard : Quarante-trois défaites. Tu sais combien de gens abandonnent à la première ? Presque tous. Je suis devant presque tout le monde.` },
     { fl: 18, ind: "Gaspard monte aussi. Il va lentement, parce qu'il s'excuse auprès de chaque Écho qu'il croise.", sent: "Un « presque ! » résonne dans le marais.", t: `
       Gaspard est assis dans la boue jusqu'à la taille. Il te fait signe comme si tout allait bien.
-      Gaspard : Cinquante-huit. Là, j'ai perdu contre une grenouille. Pas un Écho. Une grenouille.
+      Gaspard : Cinquante-huit défaites. La dernière, c'était contre une grenouille. Pas un Écho, hein. Une vraie grenouille.
       [rire]
-      Gaspard : Tu te souviens, on avait ri, en bas. C'est le meilleur moment de ma montée, en vrai.
+      Gaspard : Tu te souviens, on avait bien ri, en bas ? J'y repense quand je suis coincé dans la boue. Ça fait souvent.
       [conseil]
       Gaspard : J'ai fait comme tu as dit, j'ai regardé mon Écho. Eh bien, il a peur du noir ! Trois ans qu'on voyage ensemble et je ne le savais pas. Maintenant on dort avec la lampe.
       []
       !duel 2 -1
       [gagne]
-      Gaspard : Cinquante-neuf. Mais il a tenu trois tours ! Trois !
+      Gaspard : Ça fait cinquante-neuf. Mais tu as vu, il a tenu trois tours ! D'habitude, c'est un.
       []
       !part
       Il repart en pataugeant. Son Écho lui tient la lanterne.` },
     { fl: 37, ind: "La dernière fois, il marchait vers les hauteurs en tenant sa lampe allumée.", t: `
-      Gaspard : Ah, c'est toi. Je redescends.
+      Gaspard : Ah, c'est toi. Moi, j'arrête. Je redescends.
       Il a son sac sur le dos et il regarde ses chaussures. Son Écho marche loin derrière lui.
-      Gaspard : Soixante-dix-neuf. Un type m'a dit que mon Écho méritait mieux que moi. J'y pense depuis trois étages. Je crois qu'il a raison.
+      Gaspard : J'en suis à soixante-dix-neuf défaites. Hier, un grimpeur m'a dit que mon Écho méritait mieux que moi. J'y pense depuis trois étages, et je crois qu'il a raison.
       ? Gaspard veut abandonner
       = reste | « Demande-le-lui, à ton Écho » | Pas à un inconnu
       = descend | « Rentre te reposer » | On peut s'arrêter sans avoir perdu
@@ -69,34 +70,34 @@ const ARCS = [
       L'Écho charge et Gaspard tombe. Il se relève, il retombe, il se relève encore. Au bout de la sixième fois, l'Écho le regarde sans comprendre et s'en va.
       !ech off
       !coeur
-      Gaspard : Quatre-vingt-huit... Non. Attends. Il est parti. Ça compte comme quoi, ça ?
+      Gaspard : Ça fait quatre-vingt-huit... Attends, non. C'est lui qui est parti. Alors ça compte comme quoi, ça ?
       ? Ça compte comme quoi ?
       = victoire | « Une victoire » | Il n'a pas l'air d'y croire
       = mieux | « Mieux qu'une victoire » | Les enfants sont du même avis
       Les enfants lui sautent au cou. Il tombe une septième fois.
       !don super 2` },
-    { fl: 66, ind: "Les enfants que Gaspard a défendus racontent l'histoire à tout le monde. Dans leur version, il tombe douze fois et il a une cape.", sent: "Les épaves chantent. Une voix chante faux par-dessus.", t: `
-      Gaspard : Toi ! Tombe bien. Le quatre-vingt-dixième. Pour de vrai. Ne me laisse pas gagner, je le verrais.
+    { fl: 66, ind: "Les enfants que Gaspard a défendus racontent l'histoire à tout le monde. Dans leur version, il tombe douze fois et il a une cape.", sent: "Les épaves grincent, et quelqu'un chante faux par-dessus le bruit.", t: `
+      Gaspard : Toi ! Tu tombes bien. Mon quatre-vingt-dixième combat, je le veux contre toi. Ne me laisse pas gagner, je le verrais.
       !duel 3 1
       [gagne]
-      Gaspard regarde son Écho, par terre, tout content. Il se met à rire.
-      Gaspard : Quatre-vingt-dix. Tu sais quoi ? Je n'ai même plus mal. Je vais ouvrir une école. Pour apprendre à tomber.
+      Son Écho est couché sur le dos, l'air ravi. Gaspard le regarde, et il se met à rire.
+      Gaspard : Quatre-vingt-dix. Tu sais quoi ? Je n'ai même plus mal. Je vais ouvrir une école, pour apprendre aux gens à tomber.
       [perdu]
       Gaspard et son Écho se regardent, la bouche ouverte, sans bouger.
-      Gaspard : On a... On a gagné. Petit, on a GAGNÉ ! Je dois m'asseoir. Non, courir. Non, m'asseoir.
+      Gaspard : On a... On a gagné. Petit, on a GAGNÉ ! Il faut que je m'assoie. Non, que je coure. Non, que je m'assoie.
       []
       !piece ruban
       Il détache le ruban de sa veste, celui qu'il gardait pour sa première victoire, et te le donne.
-      Gaspard : Garde-le, j'avais prévu de l'encadrer mais je n'ai pas de mur.` },
+      Gaspard : Garde-le. Je voulais l'encadrer, mais je n'ai pas de mur.` },
   ], fin: "Gaspard tient une école à Nocturne. Le premier cours, c'est comment tomber sans se casser les dents." },
 
   { id: 'basile', nom: "Basile, l'ami qui rit", tons: ['ami du père', 'triste', 'drôle'], who: 'Basile', skin: 'miner~2', role: "vieil ami d'Aldric", etapes: [
     { fl: 2, sent: "Un gros rire secoue les feuilles.", t: `
       Basile : HA ! Non mais regarde-moi ça ! Un mioche avec une lanterne plus vieille que lui ! Tu l'as volée à un musée ?
-      Il rit tellement qu'il doit se tenir à un arbre. Puis la lumière de ta lanterne passe sur son visage.
+      Il rit tellement qu'il doit se tenir à un arbre. Puis il se penche pour mieux voir ta lanterne, l'anse tordue, la rayure sur le verre.
       !point
-      Il voit l'anse tordue et la rayure sur le verre, et il arrête de rire.
-      Basile : C'est moi, la rayure. J'ai fait tomber cette lanterne dans un escalier le jour de ses vingt ans. Il m'a fait la tête pendant une heure.
+      Basile : C'est la lanterne d'Aldric, ça. ...Alors tu es son petit. Moi, c'est Basile. Ton père et moi, on grimpait ensemble.
+      Basile : La rayure, c'est moi. J'ai fait tomber cette lanterne dans un escalier le jour de ses vingt ans. Il m'a fait la tête pendant une heure.
       Il essaie de rire encore une fois, mais ça ne vient pas. Alors il s'assied par terre et il pleure en reniflant, sans se cacher.
       ? Basile connaissait ton père
       = assis | S'asseoir à côté de lui | Sans rien dire
@@ -106,17 +107,18 @@ const ARCS = [
       [tendre]
       Il la prend à deux mains, souffle sur le verre, l'essuie avec sa manche et te la rend plus propre.
       []
-      Basile : On était trois, Aldric, Séraphin et moi. Un soir, je me suis cassé le poignet et j'ai fait une blague dessus. Ils ont tellement ri qu'ils m'ont passé la marmite à porter. Je l'ai portée.
+      Basile : Le troisième de la bande, c'était Séraphin. Un soir, je me suis cassé le poignet et j'ai fait une blague dessus. Ils ont tellement ri qu'ils n'ont pas compris que c'était cassé. J'ai porté la marmite jusqu'au camp.
       !verite trois
+      Basile : Prends ces deux Potions, tu vas plus haut que moi. Je vais juste au marais, au quatorzième. On a enterré un truc là-bas, tous les trois, et je voudrais le retrouver.
       !don potion 2`,
       ap: `
-      Basile : Tu ris comme lui, tu sais ? La bouche fermée, par le nez. Ça m'énervait.` },
+      Basile : Tu ris comme ton père, tu sais ? La bouche fermée, par le nez. Ça m'énervait.` },
     { fl: 14, ind: "Basile connaît les marais. Il y cherche quelque chose qu'ils avaient caché à trois.", t: `
       Basile : Chut, plus un bruit ! ...Non, rien, je voulais voir si tu m'obéirais. HA !
       Il creuse au pied d'une souche avec une cuillère à soupe. Vu la taille du trou, il est là depuis ce matin.
-      Basile : On avait enterré une bouteille ici. Pour le jour où on serait vieux et célèbres. Je suis vieux, c'est déjà la moitié.
+      Basile : Avec ton père et Séraphin, on avait enterré une bouteille ici, pour le jour où on serait vieux et célèbres. Je suis vieux, c'est déjà la moitié.
       !prop purple-potion
-      La bouteille est là. Il y a un papier attaché autour du goulot, avec trois écritures différentes.
+      Sa cuillère tape sur du verre. C'est la bouteille, avec un papier attaché autour du goulot. Chacun des trois y avait écrit son vœu.
       Il y a écrit, l'un sous l'autre : « Séraphin : être sage. Basile : être riche. Aldric : être rentré à l'heure pour le dîner. »
       Basile : ...L'imbécile. Il n'a jamais été foutu de rentrer à l'heure.
       ? La bouteille des trois amis
@@ -132,7 +134,7 @@ const ARCS = [
       !pieces 60` },
     { fl: 29, ind: "Il parlait d'une salle gardée, juste avant le Colosse. Il n'y est jamais allé seul.", t: `
       Basile est devant une porte de pierre. Il fait tourner une petite clé entre ses doigts et il ne t'entend pas arriver.
-      Basile : Je me suis arrêté ici. Aldric m'a demandé si on continuait, et j'ai répondu : « Vas-y, je garde la porte, des fois qu'on nous la vole. » Il a ri, et il a continué sans moi.
+      Basile : C'est ici que je me suis arrêté, il y a dix ans. Aldric m'a demandé si on continuait, et j'ai répondu : « Vas-y, je garde la porte, des fois qu'on nous la vole. » Il a ri, et il a continué sans moi.
       Basile : Il avait déjà sa jambe gauche qui traînait. Ça faisait un pas, et puis un frottement. Je les ai comptés jusqu'à ce que je n'entende plus rien. Cent quarante.
       ? Basile n'est jamais monté plus haut
       = pardon | « Il ne t'en voulait pas » | Tu en es presque sûr
@@ -143,7 +145,7 @@ const ARCS = [
       Basile : Je lui ai dit que j'avais un caillou dans ma botte. Je l'ai enlevée, je l'ai secouée, et il n'y avait pas de caillou. Il a bien vu. Il m'a laissé la moitié de son pain.
       []
       Il te met la clé dans la main et referme tes doigts dessus.
-      Basile : Son atelier, là-haut. Il m'en avait parlé. « Au-dessus de l'Observatoire, là où rien ne pousse. » Va voir pour moi.
+      Basile : C'est la clé de son atelier, là-haut. « Au-dessus de l'Observatoire, là où rien ne pousse », il disait. Moi, je n'irai jamais. Va voir pour moi.
       !piece cle_atelier
       !ouvre atelier
       Basile : Moi je redescends. Je vais ouvrir une petite salle à Nocturne, avec une scène et de mauvaises blagues. Passe me voir, je te garde un tabouret.` },
@@ -155,7 +157,7 @@ const ARCS = [
       Il rit et il pleure en même temps, et il se mouche dans la nappe d'à côté.
       [atelier:posee]
       Tu lui racontes l'établi, les jouets, et la lettre avec son nom dessus. Tu l'as laissée là-haut.
-      Basile : ...C'est à moi d'y aller, c'est ça ? Soixante étages. À mon âge. Il cherche déjà ses bottes. HA ! L'imbécile, il m'a eu.
+      Basile : ...C'est à moi d'y aller, c'est ça ? Presque soixante étages, à mon âge ! HA ! L'imbécile, il m'a eu. Où est-ce que j'ai mis mes bottes ?
       []
       [garder]
       Basile : Et la bouteille ? Tu l'as toujours ? Garde-la. Je veux être là quand on l'ouvrira.
@@ -166,24 +168,24 @@ const ARCS = [
 
   { id: 'milo', nom: 'Milo veut être grand', tons: ['mignon', 'attachement'], who: 'Milo', skin: 'childactor~0', role: 'neuf ans et demi', etapes: [
     { fl: 3, sent: "Une toute petite lanterne s'agite entre les troncs.", t: `
-      Un garçon essaie de capturer une souche. Il lui parle très gentiment.
-      Milo : Elle ne bouge pas mais je crois qu'elle m'aime bien. Je m'appelle Milo. J'ai neuf ans et DEMI.
-      Milo : Mon papa travaille dans les grottes, au vingt et unième. Dimanche, il s'est endormi dans sa soupe pendant que je lui racontais un truc. Si je lui ramène un Écho énorme, il restera réveillé jusqu'à la fin.
+      Un garçon parle tout doucement à une souche d'arbre. Il lui tend une lanterne ouverte pour qu'elle entre dedans.
+      Milo : Chut, je suis en train de la capturer. Elle bouge pas, mais je crois qu'elle m'aime bien. Moi c'est Milo, j'ai neuf ans et DEMI.
+      Milo : Mon papa est mineur au vingt et unième étage. Il rentre que le dimanche, et dimanche il s'est endormi dans sa soupe pendant que je lui parlais. Si je lui ramène un Écho énorme, il restera réveillé jusqu'à la fin.
       ? Milo veut monter
       = plume | Lui donner une plume brillante | « C'est un trophée, montre-lui ça »
       = village | Le renvoyer au village | Il est trop petit pour la tour
       [plume]
       !coeur
-      Milo : Elle est énorme ! Enfin, elle vient d'un truc énorme ! Merci ! Je te la rendrai quand je serai célèbre !
+      Milo : Elle est énorme ! Enfin, elle vient d'un truc énorme ! Merci ! Tiens, prends mes deux Lanternes. Avec les souches, elles marchent pas.
       [village]
-      Milo : Tu parles comme les grands. D'accord. Je descends.
+      Milo : Tu parles comme les grands. D'accord, je redescends. Tiens, prends mes deux Lanternes. Avec les souches, elles marchent pas.
       Il descend en se retournant trois fois. Arrivé au tournant, il remonte par l'autre côté en croyant que tu ne le vois pas.
       []
       !don lanterne 2`,
       ap: `
-      Milo : La souche m'a mordu. Enfin, une écharde. Mais c'est pareil.` },
+      Milo : La souche m'a mordu. Enfin, c'est une écharde, mais ça fait pareil.` },
     { fl: 17, ind: "Milo n'est pas rentré au village, tu en es sûr. Il a dû filer dans la forêt.", sent: "Une petite voix compte jusqu'à cent pour ne pas pleurer.", t: `
-      Milo est perché dans un arbre. En bas, une dizaine d'yeux rouges attendent.
+      Milo est perché dans un arbre. En bas, des Échos aux yeux rouges attendent qu'il descende.
       Milo : Quatre-vingt-sept, quatre-vingt-huit... Ah ! Salut ! Je... je les surveille ! Ils sont pris au piège !
       ? Comment le faire descendre ?
       = sauter | « Saute, je t'attrape » | Il ferme les yeux
@@ -198,7 +200,7 @@ const ARCS = [
       Il te donne un dessin froissé : deux bonshommes qui se tiennent la main. Le grand n'a pas de visage. « Je m'en souvenais plus bien », il dit.
       !part` },
     { fl: 21, ind: "Son père, Renaud, creuse dans les premières grottes. Milo y est sûrement déjà.", gens: [['Renaud', 'miner~5', 1, 0]], t: `
-      Un mineur frappe la roche. Milo est derrière lui depuis un moment, mais il n'ose pas parler, et l'homme ne s'est pas retourné.
+      Un mineur frappe la roche. C'est Renaud, le père de Milo. Milo est derrière lui depuis un moment, mais il n'ose pas parler, et son père ne s'est pas retourné.
       Renaud : Si c'est pour la paie, revenez demain.
       ? Renaud ne voit pas son fils
       = verite | « Il est monté seul, pour vous » | Vingt et un étages
@@ -211,7 +213,7 @@ const ARCS = [
       Renaud : ...Milo. Tu as grandi. Quand est-ce que tu as grandi ?
       !coeur
       Milo : J'ai neuf ans et demi. J'ai pas eu d'Écho énorme. J'ai essayé.
-      Renaud : Je mettais de l'argent de côté pour toi. Je voulais rentrer avec une grosse somme. Viens là. Viens là, mon grand.
+      Renaud : Je mettais de l'argent de côté pour toi. Je voulais rentrer avec une grosse somme, alors je restais toujours un mois de plus. Viens là, bonhomme.
       La pioche reste par terre. Ils descendent ensemble, et Milo raconte la souche, l'arbre et les yeux rouges. Maintenant, il y en avait cent.
       !don eclat 1
       !part` },
@@ -219,38 +221,39 @@ const ARCS = [
 
   { id: 'honorine', nom: "Honorine t'appelle Aldric", tons: ['triste', 'souvenir'], who: 'Honorine', skin: 'monk~6', role: 'vieille dame', etapes: [
     { fl: 4, sent: "Une vieille dame t'appelle de loin : « Aldric ? C'est toi, Aldric ? »", t: `
-      Honorine : Aldric ! Ah, te voilà enfin. Tu es en retard. Tu avais promis pour mon toit.
+      Une vieille dame de Cendrebourg vient vers toi. Elle est montée jusqu'ici en chaussons, avec un panier de poires au bras.
+      Honorine : Aldric ! Ah, te voilà enfin. J'ai attendu toute la matinée. Il pleut dans ma cuisine, et tu avais promis de réparer mon toit.
       Elle te prend les deux mains. Les siennes sont glacées. Elle te remonte le col, comme si tu allais prendre froid.
       ? Honorine te prend pour ton père
       = jouer | « Je m'en occupe, promis » | Elle a l'air si heureuse
       = vrai | « Je suis son enfant » | Ça lui fera peut-être mal
       [jouer]
       !coeur
-      Honorine : Tu dis toujours ça. Et tu le fais toujours. Tiens, mange, tu es maigre.
+      Honorine : Tu dis toujours ça, et tu finis toujours par venir. Tiens, mange, tu es maigre.
       [vrai]
       Elle garde le sourire, mais elle cherche. Elle regarde ta figure, puis ta lanterne, puis de nouveau ta figure.
-      Honorine : Son enfant... Oui, il a un petit garçon. Il m'a montré une dent de lait dans un mouchoir. Il l'a montrée à toute la rue, cette dent.
+      Honorine : Son enfant... Oui, il a un petit garçon. Il m'a montré sa dent de lait dans un mouchoir. Il l'a montrée à toute la rue, cette dent.
       []
       Elle te donne une poire. Puis une deuxième, « pour le petit ».
       !don baie_pv 2`,
       ap: `
-      Honorine : Il va pleuvoir, et ça goutte dans ma cuisine. J'ai mis la bassine. Aldric doit passer pour le toit.` },
+      Honorine : Ne t'inquiète pas pour moi, je rentre avant la pluie, je connais le chemin. Et puis Aldric doit passer pour le toit. J'ai déjà mis la bassine sous la fuite.` },
     { fl: 32, ind: "On a vu une vieille dame passer dans le canyon, un panier au bras. Elle marchait plus vite que les grimpeurs.", t: `
       Honorine : Tu n'es pas Aldric.
       Elle te dit ça sans lever la tête, en épluchant une poire.
-      Honorine : Il avait une cicatrice, là, au menton. Il était tombé de mon poirier. À sept ans il me volait mes poires, et moi je regardais par la fenêtre et je comptais les branches cassées.
+      Honorine : Aldric a une cicatrice au menton, et toi tu n'en as pas. Il est tombé de mon poirier. À sept ans il volait mes poires, et moi je regardais par la fenêtre et je comptais les branches cassées.
       [jouer]
       Honorine : Tu as fait semblant, l'autre fois. C'était gentil. J'ai chanté toute la soirée, la voisine s'est plainte.
       [vrai]
-      Honorine : Tu me l'avais dit, n'est-ce pas ? Je l'ai su, et puis je l'ai perdu en rentrant. Maintenant je l'écris sur ma main, regarde.
+      Honorine : Tu me l'avais dit, n'est-ce pas ? Je le savais encore en rentrant, et le lendemain je ne le savais plus. Maintenant, je l'écris sur ma main, regarde.
       []
       Honorine : Quand il a eu sa lanterne, il est venu me la montrer avant tout le monde. Même avant sa mère. Ne le dis à personne.
       !verite poires
       !don super 2
       !part` },
-    { fl: 61, ind: "Honorine oublie de plus en plus de choses, mais elle continue de monter. Elle dit qu'elle a rendez-vous.", sent: "Quelqu'un chante une chanson pour endormir les enfants. Il en manque la moitié.", t: `
+    { fl: 61, ind: "Honorine oublie de plus en plus de choses, mais elle continue de monter. Elle dit qu'elle a rendez-vous.", sent: "Quelqu'un chante une berceuse, et il en manque la moitié.", t: `
       Honorine est assise au bord de l'eau noire. Son panier est vide. Elle ne te voit pas tout de suite.
-      Honorine : Aldric ? ...Je savais que tu viendrais. Je voulais te dire quelque chose avant de ne plus savoir quoi.
+      Honorine : Aldric ? ...Je savais que tu viendrais. J'ai quelque chose à te dire, et il faut que je le dise tout de suite, sinon je vais l'oublier.
       ? Elle attend Aldric
       = etre | Être Aldric, une dernière fois | « Je suis là, Honorine »
       = soi | Rester toi, et lui tenir la main | « Il n'est pas là. Moi oui »
@@ -301,9 +304,9 @@ const ARCS = [
     { fl: 34, ind: "La Flaquette et la Siffloune sont parties s'installer quelque part, un étage où il y a de la mousse et de l'eau.", t: `
       !ech flaquette 1 0
       !ech siffloune 2 0
-      Elles se sont fait un nid toutes les deux. La Flaquette a grossi. La Siffloune a l'air très fatiguée et très contente.
+      La Flaquette et la Siffloune se sont fait un nid toutes les deux. L'une a grossi, l'autre a l'air très fatiguée et très contente.
       !ech pipeau 1 1
-      Entre elles, quelque chose de minuscule essaie de siffler et fait des bulles.
+      Entre elles, leur petit essaie de siffler et fait des bulles.
       !coeurs
       Le petit te regarde, regarde ses parents, et vient s'asseoir sur ton pied. Les parents ont l'air soulagés d'avoir cinq minutes.
       ? Le petit est sur ton pied
@@ -320,11 +323,11 @@ const ARCS = [
   ], fin: "La Flaquette et la Siffloune n'ont plus d'étage entre elles. Le petit siffle déjà mieux que toi." },
 
   { id: 'douze', nom: 'Numéro Douze', tons: ['triste', 'passionnant'], who: 'Vorga', skin: 'knight~3', role: "marchande d'Échos", etapes: [
-    { fl: 13, sent: "Un bruit de chaîne. Puis plus rien.", t: `
+    { fl: 13, sent: "Une chaîne traîne par terre, pas loin. Elle s'arrête quand tu t'arrêtes.", t: `
       !chaine traine caillouche
       Une femme tire un Caillouche au bout d'une chaîne. Il freine des quatre pattes et laisse des traits dans la poussière. Il a un numéro peint sur le dos, le 12.
       Vorga : Avance, le Douze. Plus tu tires, plus ça serre, depuis le temps tu devrais le savoir.
-      Vorga : Toi, tu regardes mais tu ne touches pas. Il est à vendre. Il est solide, il porte deux cents kilos et il ne mange presque rien. Cent cinquante pièces et tu repars avec.
+      Vorga : Toi, tu regardes mais tu ne touches pas. Je m'appelle Vorga, je vends des Échos aux mineurs. Celui-là porte deux cents kilos et il ne mange presque rien. Cent cinquante pièces et tu repars avec.
       !point
       Le Douze garde la tête baissée. Quand tu t'approches, il se met sur le côté pour que tu poses ta charge sur son dos plus facilement.
       ? Vorga vend Numéro Douze
@@ -351,7 +354,7 @@ const ARCS = [
       !part` },
     { fl: 33, si: c => c.douze?.some(k => k !== 'partir'), ind: "Un Écho sans chaîne court quelque part au-dessus des grottes.", t: `
       !ech caillouche 1 0
-      C'est le Douze. Il s'est frotté contre un rocher jusqu'à effacer son numéro, et il reste une trace plus claire sur son dos.
+      C'est le Douze, l'Écho que Vorga traînait au bout d'une chaîne. Il s'est frotté contre un rocher jusqu'à effacer son numéro, et il reste une trace plus claire sur son dos.
       !ech pipeau 2 1
       !ech musaraille 0 1
       Des petits le suivent, avec des marques de chaîne au cou eux aussi. Il est retourné les chercher.
@@ -378,7 +381,7 @@ const ARCS = [
       Il prend la chaîne entre ses dents et tire avec toi. C'est lui qui tire le plus fort.
       [sauver]
       Vorga reste à quatre pattes un long moment, sans dire merci. Puis elle enlève toutes les clés de sa ceinture et les pose devant toi.
-      Vorga : Il y en a vingt-six. Les cages sont au quatre-vingt-unième. Dépêche-toi, avant que je change d'avis.
+      Vorga : Il y a vingt-six clés, une par cage. Les cages sont au quatre-vingt-unième. Dépêche-toi, avant que je change d'avis.
       !piece cles
       !don plume 2
       [chaine]
@@ -423,9 +426,9 @@ const ARCS = [
       !part` },
     { fl: 53, ind: "Tu penses encore à la fête du cinquantième, et à ces gens qui souriaient trop.", sent: "Une odeur de gâteau. Tu accélères sans savoir pourquoi.", t: `
       !gris
-      Monsieur Candide : C'était une belle fête, n'est-ce pas ?
+      Monsieur Candide : C'était une belle fête, au cinquantième, n'est-ce pas ?
       Il est assis au plafond, la tête en bas. Mais sa bouche est à l'endroit, et il te sourit.
-      Monsieur Candide : J'avais tout préparé, les lampions, la musique, le gâteau. J'avais même fait rire ton père. Tu étais si content, et puis tu es parti. J'ai fait quelque chose de mal ?
+      Monsieur Candide : C'est moi qui avais tout préparé, les lampions, la musique, le gâteau. J'avais même fait rire ton père. Tu étais si content, et puis tu es parti. J'ai fait quelque chose de mal ?
       ? C'était lui
       = colere | « C'était un mensonge » | Ta voix tremble
       = doute | « ...On peut y retourner ? » | Tu ne voulais pas le dire
@@ -447,7 +450,7 @@ const ARCS = [
       = consoler | T'asseoir et le laisser être triste | Il ne sait pas comment on fait
       = briser | Casser les masques | Un par un
       [consoler]
-      Il enlève son visage. Dessous, il y a une petite boule de brume qui tremble, et qui fait un drôle de bruit. Elle essaie de pleurer, elle ne sait pas bien comment on fait.
+      Il enlève son visage. Dessous, il y a une petite boule de brume qui tremble et qui fait un drôle de bruit. Elle essaie de pleurer, mais personne ne lui a appris.
       !coeur
       Elle reste contre toi un moment, puis elle te rend le masque de ton père. Quand on le tient à l'envers, il a l'air de pleurer.
       [briser]
@@ -461,10 +464,10 @@ const ARCS = [
   ], fin: "L'étal est vide. Au marché, les gens ont de nouveau le droit de faire la tête." },
 
   { id: 'lettres', nom: 'Les lettres d\'Iris', tons: ['amour', 'drôle'], who: 'Iris', skin: 'heroine_red', role: 'sonneuse de cloches', etapes: [
-    { fl: 16, sent: "Une cloche sonne à côté du rythme. Elle recommence. Encore à côté.", t: `
-      Iris : Ah non, pas maintenant, je rate tout. Enfin si. Tu montes ? Tu peux porter quelque chose ?
-      Elle te tend une lettre. Elle la reprend. Elle te la tend.
-      Iris : C'est pour Côme. Il répare les forges, au vingt-sixième. On s'est parlé une fois, quatre minutes. Il a dit « attention à la marche ». Depuis je rate mes cloches.
+    { fl: 16, sent: "Une cloche sonne, toujours un peu trop tard. Quelqu'un râle et recommence.", t: `
+      Iris : Ah non, pas maintenant, j'essaie de sonner cette cloche et je rate tout ! ...Attends. Tu montes ? Tu pourrais porter quelque chose pour moi ?
+      Elle te tend une lettre, elle la reprend, elle vérifie le nom dessus, et elle te la tend encore.
+      Iris : C'est pour Côme, il répare les forges au vingt-sixième. On s'est parlé une fois, quatre minutes. Il m'a dit « attention à la marche ». Depuis, je pense à lui et je rate mes cloches.
       ? La lettre d'Iris
       = fermee | La porter sans l'ouvrir | Elle a collé le cachet trois fois
       = lue | L'ouvrir un peu plus loin | Juste pour voir
@@ -474,14 +477,14 @@ const ARCS = [
       !piece lettre_iris
       Iris : Si jamais il rit, ne me le dis pas. S'il sourit, dis-le-moi. Tu vois la différence, hein ?`,
       ap: `
-      Iris : Vingt-sixième. Les forges. Il a un tablier trop grand. Enfin, je crois. Je n'ai pas fait attention.` },
+      Iris : Il est aux forges, au vingt-sixième. Il a un tablier trop grand, les cheveux en bataille et une brûlure au coude gauche. Enfin, je crois, je n'ai pas fait attention.` },
     { fl: 26, ind: "Côme répare les forges du vingt-sixième. Attention à la marche.", gens: [['Côme', 'fisher~2', 0, 0]], solo: 'Côme', t: `
       Côme : Attention à la...
       Tu trébuches sur la marche.
-      Côme : Tout le monde tombe, je suis désolé. Une seule personne l'a vue à temps. Elle s'est retournée, elle a ri, et depuis je n'ai pas réparé la marche.
+      Côme : Tout le monde tombe, je suis désolé. Moi c'est Côme, je répare les forges. Une seule personne a vu la marche à temps. Elle s'est retournée, elle a ri, et depuis je n'ose plus la réparer.
       Tu lui donnes la lettre. Il la lit, il s'assied sur l'enclume, et il se relève d'un coup parce que l'enclume est chaude.
       [lue]
-      Côme : Le cachet est ouvert. ...Tu l'as lue. Bon. Tu aurais fait quoi, toi, à ma place ?
+      Côme : Le cachet est ouvert. ...Tu l'as lue. Bon, tant mieux, j'ai besoin d'un avis. Tu répondrais quoi, toi, à ma place ?
       []
       ? Côme ne sait pas quoi répondre
       = simple | « Dis-lui la vérité » | Même courte
@@ -494,7 +497,7 @@ const ARCS = [
       Il a souri, il n'a pas ri. Iris va te poser la question.
       !part` },
     { fl: 36, ind: "Iris suit l'orage, à cause des cloches. Elle attend une réponse en faisant semblant que non.", t: `
-      La foudre tombe sur une cloche. Iris lui crie dessus.
+      La foudre tombe sur la cloche qu'Iris est en train de sonner. Iris lâche la corde et crie sur l'orage.
       Iris : Alors ? Il a ri ? Ne me dis rien. Dis-le-moi.
       Tu lui donnes la réponse de Côme.
       [simple]
@@ -527,28 +530,28 @@ const ARCS = [
   { id: 'sacha', nom: 'La voix derrière le mur', tons: ['passionnant', 'attachement'], who: 'Sacha', skin: 'adventurer_green', role: "quelqu'un", etapes: [
     { fl: 25, cache: 1, sent: "Trois coups contre un mur. Une pause. Trois coups.", t: `
       Tu t'approches du mur de fer. On frappe trois coups, et tu réponds par trois coups. Plus rien pendant un moment.
-      ??? : ...Il y a quelqu'un ? Pour de vrai ? Dis quelque chose. N'importe quoi.
+      ??? : ...Il y a quelqu'un ? Tu as répondu, hein, je n'ai pas rêvé ? Parle-moi. Dis n'importe quoi, ça fait trop longtemps que je n'ai pas entendu une voix.
       ? Dire n'importe quoi
       = nom | Dire ton nom | Lentement
       = blague | Raconter une blague nulle | « C'est un Écho qui entre dans un café... »
       [nom]
-      ??? : {nom}. {nom}. Attends, je le grave. Moi c'est Sacha.
+      ??? : {nom}. {nom}. Attends, je le grave sur le mur, comme ça je ne l'oublierai pas. Moi c'est Sacha.
       [blague]
       Personne ne répond. Puis tu entends rire dans une manche, de l'autre côté. « Elle est nulle. T'en as une autre ? Moi c'est Sacha. »
       []
-      Sacha : Je suis dans le labyrinthe depuis... je ne sais pas. Il n'y a pas de porte de mon côté. Mais il y a un escalier. Alors je monte.
-      Sacha : On fait la course ? Plus haut, si tu entends trois coups, c'est moi. Faut répondre, hein. La dernière personne qui m'a entendu a cru que c'était la tuyauterie.
+      Sacha : Je suis dans ce labyrinthe depuis... je ne sais plus. De mon côté, il n'y a pas de porte, seulement un escalier. Alors je monte, et je me dis qu'en haut les murs finiront bien par s'arrêter.
+      Sacha : On fait la course ? Si tu entends trois coups, plus haut, c'est moi, et il faut répondre. La dernière personne qui m'a entendu a cru que c'était la tuyauterie.
       !don ether 1` },
-    { fl: 57, cache: 1, ind: "Trois coups contre un mur. Si tu les entends, réponds.", sent: "On frappe trois coups derrière une des portes.", t: `
-      Des portes partout. Derrière l'une d'elles, trois coups.
+    { fl: 57, cache: 1, ind: "Sacha tape trois coups contre les murs. Si tu les entends, il a demandé que tu répondes.", sent: "On frappe trois coups derrière une des portes.", t: `
+      Il y a des portes partout. On frappe trois coups derrière l'une d'elles, et tu réponds.
       Sacha : {nom} ! C'est toi ? Dis-moi que c'est toi !
       [blague]
-      Sacha : La blague ! Je l'ai racontée à un Écho. Il n'a pas ri. Personne n'a d'humour, de mon côté.
+      Sacha : Ta blague ! Je l'ai racontée à un Écho, et il n'a pas ri. Personne n'a d'humour, de mon côté.
       [nom]
-      Sacha : J'ai gravé ton nom sur chaque mur, tu sais. Ça me fait une compagnie. Ça te va bien, en rouge.
+      Sacha : J'ai gravé ton nom sur tous les murs où je suis passé. Comme ça, le soir, j'ai quelqu'un à qui raconter ma journée.
       []
       Tu poses la main sur la poignée. Elle est glacée.
-      Sacha : Attends, j'ai la main qui glisse sur la poignée. La dernière porte que j'ai ouverte, derrière, il y avait un miroir. J'avais déjà dit bonjour.
+      Sacha : Attends. J'ai la main sur la poignée, et je n'ose pas. La dernière porte que j'ai ouverte, il y avait un miroir derrière. J'avais déjà dit bonjour.
       ? La porte
       = ouvrir | Ouvrir | Il faut savoir
       = attendre | Laisser fermé et glisser quelque chose dessous | Un bout de ton écharpe
@@ -556,7 +559,7 @@ const ARCS = [
       Derrière la porte, il y a un mur avec ton nom gravé au milieu. La poussière de pierre est encore par terre, toute fraîche.
       Sacha, déjà loin : Alors ? C'était moi ? Continue ! On est presque au même étage !
       [attendre]
-      Quelque chose tire doucement le tissu de l'autre côté. Un petit « oh ». Puis un papier sort sous la porte : un dessin de toi. Pas ressemblant du tout.
+      On tire doucement le tissu de l'autre côté, et tu entends un petit « oh ». Puis un papier sort sous la porte. C'est ton portrait, et il ne te ressemble pas du tout.
       []
       !piece gravure` },
     { fl: 98, cache: 1, ind: "Plus haut que tout le monde, quelqu'un frappe peut-être encore trois coups.", sent: "Trois coups, mais sur du bois cette fois, et tu entends un feu craquer.", t: `
@@ -579,10 +582,10 @@ const ARCS = [
   ], fin: "Sacha garde un feu au quatre-vingt-dix-huitième. Trois coups, et quelqu'un répond." },
 
   { id: 'ulysse', nom: 'Le facteur Ulysse', tons: ['drôle', 'mignon'], who: 'Facteur Ulysse', skin: 'postboy~6', role: 'poste aérienne', etapes: [
-    { fl: 31, sent: "Des enveloppes tombent du ciel. Suivies d'un juron.", t: `
+    { fl: 31, sent: "Des enveloppes tombent du ciel, et quelqu'un jure, là-haut.", t: `
       Facteur Ulysse : Attention en dessous ! ...Trop tard. Bon, rien de cassé ? Parfait. Signe là.
       Un homme pend à l'envers sous un grand Écho à plumes. L'Écho regarde ailleurs, comme s'il ne le connaissait pas.
-      Facteur Ulysse : Poste de la tour, on livre partout ! J'ai du courrier pour Cendrebourg, mais Gertrude refuse de descendre sous le trentième. Elle a le vertige. Seulement vers le bas.
+      Facteur Ulysse : Ulysse, facteur de la tour ! J'ai du courrier pour Cendrebourg, mais ma Gertrude refuse de descendre sous le trentième étage. Elle a le vertige, et seulement vers le bas. Tu pourrais t'en charger ?
       ? Le courrier de Cendrebourg
       = prendre | Prendre la lettre | Elle date d'il y a dix ans
       = gertrude | Parler à Gertrude | Entre gens sérieux
@@ -602,9 +605,9 @@ const ARCS = [
       !verite armand
       !pieces 150` },
     { fl: 68, ind: "Gertrude vole plus haut que tout le monde. Ulysse est dessous, probablement.", t: `
-      Facteur Ulysse : Ah, mon meilleur employé ! Mon seul employé ! La lettre est arrivée ? Il a pleuré ? C'est bon signe, quand ils pleurent.
+      Facteur Ulysse : Ah, mon meilleur employé ! Enfin, mon seul employé. Armand a eu sa lettre ? Il a pleuré ? C'est bon signe, quand ils pleurent.
       Gertrude te renifle et te pose la tête sur l'épaule. Elle pèse autant qu'une armoire.
-      Facteur Ulysse : Elle t'aime bien. Elle ne m'a jamais fait ça. Dix ans. Bon. Monte, on te dépose près du portail. Cadeau de la maison.
+      Facteur Ulysse : Elle t'aime bien. Dix ans qu'on travaille ensemble, et elle ne m'a jamais fait ça. Bon, monte, on te dépose près du portail. Cadeau de la maison.
       ? Voler avec Gertrude
       = voler | Monter sur son dos | Tu gardes les yeux ouverts
       = plustard | Continuer à pied | Ulysse est vexé, Gertrude aussi
@@ -617,20 +620,20 @@ const ARCS = [
       !don mega 2
       []
       !ouvre quai
-      Facteur Ulysse : Ah, et il y a du courrier sans adresse, au Quai des Oubliés. Un peu plus haut, la trappe marquée d'une plume. Si tu as le cœur solide.` },
+      Facteur Ulysse : Au fait, il y a du courrier sans adresse au Quai des Oubliés. C'est un peu plus haut, sous la trappe marquée d'une plume. Emporte un mouchoir.` },
   ], fin: "Le courrier arrive, maintenant. En retard, mouillé, et un peu mâché. Mais il arrive." },
 
   { id: 'graine', nom: 'La graine qui écoute', tons: ['mignon', 'souvenir'], who: 'Botaniste Paul', skin: 'florist~5', role: 'herboriste', etapes: [
     { fl: 43, sent: "Quelqu'un parle tout bas à des plantes. Les plantes ont l'air de s'ennuyer.", t: `
       Botaniste Paul : Ne marche pas là. Ni là. Là non plus. Voilà, sur un pied, parfait, ne bouge plus.
       Il te montre une graine grise au creux de sa main.
-      Botaniste Paul : Elle pousse seulement si on lui dit quelque chose de vrai. J'ai tout essayé. « Tu es jolie » : rien. « J'ai cinquante ans » : une feuille, puis elle est morte. J'en ai cinquante-six.
+      Botaniste Paul : Cette graine pousse seulement si on lui dit quelque chose de vrai. Je lui ai dit que j'avais cinquante ans, et sa feuille est morte. J'en ai cinquante-six. Essaie, toi.
       ? Dire quelque chose de vrai à la graine
       = manque | « Mon père me manque » | Tu ne l'avais jamais dit tout haut
       = peur | « J'ai peur de le trouver » | Et de ne pas le trouver
       = envie | « Parfois, j'ai envie de rentrer » | Et de ne plus y penser
-      La graine s'ouvre. Juste un peu. Une lueur turquoise, minuscule, comme une luciole qui se réveille.
-      Botaniste Paul : ...Oh. Plante-la chez toi. Pas ici. Ici tout finit par mordre.
+      La graine s'ouvre un tout petit peu. Il y a une lueur turquoise dedans, pas plus grosse qu'une luciole.
+      Botaniste Paul : ...Ça alors. Elle ne m'a jamais fait ça. Plante-la chez toi, à Cendrebourg. Ici, tout ce qui pousse finit par mordre.
       !piece graine
       !part` },
     { map: 'bourg', x: 9, y: 11, from: 43, obj: 1, ind: "La graine est chaude dans ta poche. Elle voudrait de la terre de Cendrebourg.", t: `
@@ -660,7 +663,7 @@ const ARCS = [
     { fl: 55, sent: "Tic. Tac. Tic. ...Tic.", t: `
       Tamsin : Bonjour ! On ne se connaît pas, je m'appelle Tamsin, je répare la grande horloge. Tu peux me tenir cet engrenage ?
       Tu tiens l'engrenage pendant qu'elle visse. Elle te parle de son chat, de l'horloge, d'un fromage, sans jamais finir une histoire.
-      L'horloge sonne. Tamsin cligne des yeux. Elle te regarde.
+      L'horloge sonne. Tamsin cligne des yeux, et elle te regarde comme si tu venais d'arriver.
       Tamsin : Bonjour ! On ne se connaît pas, je m'appelle Tamsin...
       ? Tamsin vient de t'oublier
       = presenter | Te présenter encore une fois | Comme si c'était la première
@@ -676,14 +679,14 @@ const ARCS = [
       ap: `
       Tamsin : Bonjour ! On ne se connaît pas, je m'appelle Tamsin !` },
     { fl: 59, ind: "Tamsin cherche une pièce pour son horloge, un peu plus haut. Elle ne saura plus qui tu es.", t: `
-      Tamsin flotte à un mètre du sol, une clé à molette entre les dents. Elle te voit. Elle fronce les sourcils.
+      Tamsin flotte à un mètre du sol, une clé à molette entre les dents. Elle te voit, et elle fronce les sourcils.
       [note]
-      Elle regarde ses mains. Elle a écrit partout, jusqu'aux coudes.
-      Tamsin : « {nom}. » Attends. « Si tu vois cette tête, souris, c'est un ami. » ...C'est mon écriture, ça.
+      Elle regarde ses mains, puis ses bras. Elle a écrit dessus jusqu'aux coudes.
+      Tamsin : « {nom}. » Attends, il y a une suite. « Si tu vois cette tête, souris, c'est un ami. » ...C'est mon écriture, ça.
       [presenter]
-      Tamsin : Bonjour. On ne se... Non. C'est bizarre. Je ne te connais pas, mais j'avais gardé un deuxième sandwich. Je ne savais pas pour qui.
+      Tamsin : Bonjour. On ne se... Non. C'est bizarre, je ne te connais pas, et j'ai envie de te donner la moitié de mon sandwich. J'en fais toujours deux, et je ne sais plus pour qui est l'autre.
       []
-      Elle te montre ce qu'elle cherche : la dernière dent d'un engrenage. Elle est juste là, hors de portée, à flotter.
+      Elle te montre ce qu'elle essaie d'attraper. C'est une dent d'engrenage, la dernière qui lui manque, et elle flotte juste trop haut.
       ? Attraper la pièce
       = saut | Sauter dans la gravité violette | Et espérer redescendre
       = echo | Demander à ton Écho | Il lève les yeux au ciel
@@ -694,10 +697,10 @@ const ARCS = [
       []
       !coeur
       !part` },
-    { fl: 74, ind: "Si l'horloge repart un jour, Tamsin se souviendra peut-être. Ou s'en ira.", t: `
-      Tamsin a fini. Une petite horloge de poche, au bord du lac. Il manque juste un tour de clé.
-      Tamsin : Si je la remonte, demain, ce sera vraiment demain. Je vais savoir pour qui je gardais le deuxième sandwich. ...J'ai les mains qui glissent.
-      Tamsin : J'ai regardé mes bras, cette nuit. Il y a un nom que j'ai barré, et puis réécrit, et puis barré. J'ai appuyé si fort que ça a fait une marque.
+    { fl: 74, ind: "Tamsin a toutes ses pièces, maintenant. Si son horloge repart, elle se souviendra peut-être de toi.", t: `
+      Tamsin est assise au bord du lac. Elle a fini son horloge, une toute petite, qui tient dans la main. Il ne manque qu'un tour de clé.
+      Tamsin : Si je la remonte, demain, ce sera vraiment demain, et je n'oublierai plus. Je saurai pour qui je fais le deuxième sandwich. ...J'ai les mains qui glissent.
+      Tamsin : Cette nuit, j'ai relu mes bras. Il y a un nom que j'ai barré, réécrit, et barré encore. J'ai appuyé si fort que ça a laissé une marque.
       ? La petite horloge
       = remonter | La remonter avec elle | À deux, sur la même clé
       = laisser | La laisser arrêtée | Elle est heureuse, comme ça
@@ -706,7 +709,8 @@ const ARCS = [
       Tamsin : Il s'appelait Ivo. C'était mon petit frère, il détestait le fromage. Et toi tu es {nom}, et tu tiens bien les engrenages. Tu vois, je n'ai même pas regardé ma main.
       [laisser]
       Elle range la clé dans ta poche. « Garde-la. Si un jour je te la demande vraiment, tu verras la différence. »
-      Tamsin : Bonjour ! On ne se connaît pas, je m'appelle... Elle s'arrête. Elle sourit. « Non. Toi, je te connais. »
+      Tamsin : Bonjour ! On ne se connaît pas, je m'appelle...
+      Elle s'arrête, et elle sourit. « Non. Toi, je te connais. »
       []
       !coeur
       !piece montre
@@ -727,9 +731,9 @@ const ARCS = [
       De l'autre côté, il pose sa main au même endroit. Il regarde ailleurs, et il n'a pas l'air de savoir pourquoi il fait ça.
       []
       De la buée monte sur le miroir. Tu l'essuies avec ta manche, et tu es tout seul dedans.` },
-    { fl: 63, ind: "Un port, des lanternes, un quai. Tilio est assis quelque part au bord de l'eau.", sent: "Quelqu'un compte des bateaux à voix basse. Il n'y a pas de bateaux.", t: `
-      Tilio est là, en vrai, sans miroir. Il compte des bateaux, et le port est vide.
-      Tilio : Vingt-deux. Salut. Tu attends quelqu'un ? Moi aussi, je crois. Je ne sais plus qui.
+    { fl: 63, ind: "Dans le miroir, Tilio était assis sur un quai, au milieu des lanternes. Ce port est quelque part plus haut.", sent: "Quelqu'un compte des bateaux à voix basse. Il n'y a pas de bateaux.", t: `
+      Tilio est assis sur le quai, en vrai cette fois. Il compte des bateaux, et le port est vide.
+      Tilio : Vingt-deux. Salut. T'attends quelqu'un ? Moi aussi, je crois. Je sais plus qui.
       !point
       Il te fait une place sur le banc, poliment, comme à quelqu'un qu'on n'a jamais vu.
       ? Tilio ne te reconnaît pas
@@ -738,13 +742,13 @@ const ARCS = [
       [bandeau]
       Il prend le bandeau et le noue sans y penser, de travers, comme toujours. Puis ses mains s'arrêtent sur le nœud.
       [chocolat]
-      Tilio : Non, c'est le premier arrivé qui... Il s'arrête. Il te fixe.
+      Tilio : Non, c'est le premier arrivé qui paie. ...Attends. Comment je sais ça, moi ?
       []
       Tilio : ...C'est toi qui m'as battu quatre fois.
       !excl
-      Tilio : Je croyais que j'étais arrivé en haut. On m'a donné une médaille, on m'a dit de m'asseoir. Je sais plus depuis combien de temps je suis assis. J'ai plus de médaille, en plus.
+      Tilio : Je croyais que j'étais arrivé en haut. On m'a donné une médaille et on m'a dit de m'asseoir. Je sais pas depuis combien de temps je suis assis. Et j'ai même plus la médaille.
       !coeur
-      Tilio : Je monte. Doucement. Attends-moi pas, hein. Mais... attends-moi un peu.
+      Tilio : Je vais remonter, mais doucement. M'attends pas, hein. Enfin... attends-moi un peu.
       !don super 3
       !part` },
     { fl: 99, ind: "Tilio a dit de ne pas l'attendre. Puis de l'attendre un peu.", sent: "Le couloir blanc sent le chocolat.", t: `
@@ -759,7 +763,7 @@ const ARCS = [
 
   { id: 'seraphin', nom: 'Les bottes de Séraphin', tons: ['ami du père', 'triste', 'attachement'], who: 'Séraphin', skin: 'monk~2', role: "troisième ami d'Aldric", etapes: [
     { fl: 71, sent: "Un homme marche devant toi en chantant, très fort et très faux.", t: `
-      Séraphin : Tu marches comme Aldric, trop vite, et le nez sur tes chaussures. Moi c'est Séraphin, le troisième de la bande. Les gens se souviennent de Basile, parce qu'il crie.
+      Séraphin : Tu marches comme Aldric, trop vite, et le nez sur tes chaussures. Moi c'est Séraphin. Avec ton père et Basile, on était trois. Les gens se souviennent de Basile, parce qu'il crie.
       [basile:assis/tendre]
       Séraphin : Basile t'a parlé de moi ? En bien ? Non ? Ça me rassure.
       []
@@ -776,7 +780,8 @@ const ARCS = [
       Tu te retournes parce qu'il ne chante plus. Sur le sable noir, il n'y a que tes traces, depuis le début.
       Séraphin : Ah. Tu as regardé.
       !point
-      Séraphin : Le radeau était là, contre ce rocher, et il n'y avait qu'une place. Ton père pleurait tellement qu'il ramait à l'envers. Je lui ai chanté le refrain depuis la rive, pour qu'il garde le rythme. Je suis mort ici, il y a neuf ans.
+      Séraphin : Le radeau était là, contre ce rocher, et il n'y avait qu'une place. Ton père pleurait tellement qu'il ramait à l'envers. Je lui ai chanté le refrain depuis la rive, pour qu'il garde le rythme.
+      Séraphin : Je suis mort ici, il y a neuf ans.
       ? Séraphin s'efface
       = chanter | Chanter avec lui | Tu connais l'air. Ton père le fredonnait
       = merci | Lui dire merci | Pour ton père, et pour les six étages
@@ -836,9 +841,9 @@ const ARCS = [
 
   // ---------- un étage, une histoire
   { id: 'cachecache', nom: 'Cache-cache', cat: 'souvenir', tons: ['souvenir', 'mignon'], etapes: [{ fl: 9, obj: 1, sent: "Quelqu'un compte, très loin : « ...huit, neuf, dix ! »", t: `
-      Il y a un soleil gravé sur le tronc aux encoches, à hauteur d'enfant. C'est toi qui l'avais fait, avec son couteau, et il te tenait la main.
+      Sous les encoches, à hauteur d'enfant, ton père a gravé un soleil. Il y a le même au village, sur l'arbre où tu comptais jusqu'à dix quand vous jouiez à cache-cache.
       !f cachecache
-      Tu rouvres les yeux devant le tronc. Il courait plus vite que toi, à l'époque. Il t'avait laissé gagner, et tu n'y avais jamais pensé.
+      Tu rouvres les yeux devant le tronc. Ton père courait bien plus vite que toi. Ce jour-là, il s'est laissé trouver trois fois.
       !piece soleil` }], fin: "Un après-midi d'été, tu as trouvé ton père trois fois." },
   { id: 'chant', nom: 'Le glacier qui chante', cat: 'secret', tons: ['passionnant'], etapes: [{ fl: 23, obj: 1, sent: "La glace joue quatre notes. Elle attend.", t: `
       Quatre stalactites de couleurs différentes tintent l'une après l'autre. Puis elles s'arrêtent, et la glace attend que tu répondes.
@@ -866,7 +871,7 @@ const ARCS = [
       Tu lui laisses une baie, « pour la statue ». En partant tu l'entends mastiquer, et tu ne te retournes pas, parce qu'elle mérite de gagner.
       !don baie_atk 1` }], fin: "Elle n'a pas bougé. Officiellement." },
   { id: 'verre', nom: 'Le souffle et le verre', cat: 'moment', tons: ['mignon'], who: 'Souffleuse Perle', skin: 'heroine_brown', role: 'verrière', etapes: [{ fl: 27, sent: "Une lueur orange, au bout des galeries.", t: `
-      Souffleuse Perle : Ne respire pas trop fort, j'en ai cassé neuf ce matin. Donne-moi ton Écho.
+      Souffleuse Perle : Ne marche pas sur le verre, j'ai cassé neuf lampes ce matin. J'ai trop soufflé, je n'ai plus d'air. Tu me prêtes ton Écho cinq minutes ?
       Elle fait souffler ton Écho de tête dans un long tube. Au bout, une bulle de verre grossit, tremble, et prend une forme.
       ? Quelle forme ?
       = lampe | Une lampe ronde | Comme celle de la cuisine
@@ -879,9 +884,9 @@ const ARCS = [
       !piece verre
       Souffleuse Perle : C'est son souffle à lui, dedans. Ne le mets pas près du poêle, et ne le fais pas tomber, je ne fais pas les réparations.` }], fin: "Une petite lumière en verre, avec le souffle de ton Écho dedans." },
   { id: 'puits', nom: 'Le puits qui répète', cat: 'moment', tons: ['malaisant', 'souvenir'], etapes: [{ fl: 28, obj: 1, sent: "Ta propre voix, quelque part en dessous.", t: `
-      Tu te penches au-dessus du puits. Les grimpeurs disent qu'on y entend ce qu'on a dit ailleurs dans la tour.
+      Tu te penches au-dessus d'un puits. Les grimpeurs disent qu'on y entend des choses qui ont été dites à d'autres étages, même il y a longtemps.
       !f puits
-      Puis tu entends quelqu'un d'autre, tout au fond, et l'écho est vieux : « Un, deux, trois. Si tu m'entends, petit, compte avec moi. »
+      Puis la voix de ton père monte du fond. Il a dû dire ça ici il y a des années : « Un, deux, trois. Si tu m'entends, petit, compte avec moi. »
       !verite puits` }], fin: "Tu as entendu ta propre voix dans le puits. Et la sienne, qui comptait jusqu'à trois." },
   { id: 'ombre', nom: 'Celui qui marche comme toi', cat: 'moment', tons: ['malaisant'], etapes: [{ fl: 35, obj: 1, sent: "Tes pas font deux bruits.", t: `
       !gris
@@ -915,8 +920,8 @@ const ARCS = [
       !don eclat 1` }], fin: "La foudre est tombée. Personne n'était dessous." },
   { id: 'double', nom: 'Celui qui est resté', cat: 'moment', tons: ['triste', 'malaisant'], etapes: [{ fl: 51, obj: 1, sent: "Il y a un trou dans le nuage, et tu vois Cendrebourg sous tes pieds.", t: `
       Par une fenêtre ouverte dans le sol, tu vois ta chambre. Quelqu'un est assis sur ton lit. C'est toi.
-      Celui-là n'est jamais monté. Il a une canne à pêche contre le mur et il a pris un peu de ventre. Sur l'étagère, ta lanterne est couverte de poussière.
-      Il lève la tête. Il te voit.
+      Cet autre toi n'est jamais monté. Il a une canne à pêche contre le mur et il a pris un peu de ventre. Sur l'étagère, sa lanterne est couverte de poussière.
+      Il lève la tête, et il te voit.
       ? L'autre toi
       = signe | Lui faire un signe | Il hésite, puis il répond
       = conseil | « N'y va pas » | Ou peut-être « vas-y »
@@ -935,7 +940,7 @@ const ARCS = [
       = tous | Tous ceux que tu as croisés | En tout petit, dans les marges
       = moi | Le tien | Pour une fois
       [papa]
-      Il y est déjà, dans son écriture à lui. Il avait ajouté en dessous : « Garder trois pages pour mon enfant, il écrit gros. »
+      Ton père s'y est déjà inscrit lui-même. Il a ajouté en dessous : « Garder trois pages pour mon enfant, il écrit gros. »
       [nell]
       L'encre sèche. Sur l'étagère, il y a un livre que tu n'avais pas vu : « Carte de la tour, par Nell. » La moitié est fausse, et il y a des dessins d'Échos dans les marges.
       [tous]
@@ -945,12 +950,12 @@ const ARCS = [
       []
       !piece plume_noms` }], fin: "Le nom est écrit dans le grand livre de la bibliothèque." },
   { id: 'lanternes', nom: 'Quatre lanternes', cat: 'souvenir', tons: ['souvenir', 'triste'], etapes: [{ fl: 65, obj: 1, sent: "La marée rapporte une odeur d'huile de lampe.", t: `
-      La marée pose une allumette à tes pieds, une longue, comme celles qu'on garde pour les lanternes. Tu en avais volé une boîte, un soir.
+      La marée pose une longue allumette à tes pieds. Tu en avais volé une boîte entière, un soir où ton père ne rentrait pas.
       !f lanternes
-      La mer se retire. L'allumette que tu tiens est brûlée, et tu ne l'avais pas allumée.
+      La mer se retire. L'allumette que tu tiens a brûlé jusqu'au bout, et tu ne te rappelles pas l'avoir allumée.
       !don mega 1` }], fin: "Un soir, tu as allumé le village pour que ton père retrouve son chemin." },
   { id: 'morvane', nom: 'Le sillage', cat: 'moment', tons: ['passionnant'], who: 'Capitaine Morvane', skin: 'fisher~7', role: 'pêcheuse de géants', etapes: [{ fl: 69, sent: "L'eau se creuse. Un Écho aussi long qu'une rue passe dessous.", t: `
-      Capitaine Morvane : TIENS CETTE CORDE ! Pose pas de question ! Au bout il y a soixante ans de ma vie !
+      Capitaine Morvane : TIENS CETTE CORDE ! Pose pas de questions ! Au bout, il y a l'Écho que je poursuis depuis soixante ans !
       La corde file. Au large, un dos plus grand que ta maison sort de l'eau et replonge.
       ? La corde se tend
       = tenir | Tenir bon | Tes semelles fument
@@ -958,15 +963,15 @@ const ARCS = [
       [tenir]
       Capitaine Morvane : OUI ! NON ! LES DOIGTS ! ATTENTION AUX DOIGTS !
       [donner]
-      Capitaine Morvane : Malin. Plus malin que moi à ton âge. Plus malin que moi maintenant.
+      Capitaine Morvane : Malin. Plus malin que moi à ton âge, et plus malin que moi maintenant.
       []
-      Le Vieux Sillage sort de l'eau. Il a de vieux harpons rouillés plantés partout dans le dos. Il penche la tête pour te voir de plus près.
+      C'est le Vieux Sillage. Il sort de l'eau, avec des harpons rouillés plantés partout dans le dos, et il penche la tête pour te voir de plus près.
       ? Le Vieux Sillage
       = couper | Couper la corde | Soixante ans, c'est assez
       = combattre | L'affronter | Un gardien que personne ne raconte
       [couper]
       La corde claque. Il reste encore un moment à regarder Morvane, puis il s'enfonce sans faire de bruit.
-      Capitaine Morvane : ...Merci. J'ai un couteau dans la poche depuis vingt ans pour ça. Il me sert à éplucher mes pommes. Bon. Il va falloir que j'apprenne à marcher droit, moi, sans rien qui tire.
+      Capitaine Morvane : ...Merci. J'ai un couteau dans la poche depuis vingt ans pour ça, et je m'en sers pour mes pommes. Bon. Il va falloir que j'apprenne à marcher droit, sans rien qui tire.
       !don elixir 1
       [combattre]
       !duel 1 4 Vieux Sillage
@@ -1008,7 +1013,7 @@ const ARCS = [
       Les petits Échos dégringolent de ses poils pour te remercier. Tu en as dans les cheveux.
       !don eclat 2` }], fin: "Elle dort. Tu as marché sur la pointe des pieds jusqu'au portail." },
   { id: 'anniversaires', nom: 'Quatre anniversaires', cat: 'moment', tons: ['triste', 'souvenir'], etapes: [{ fl: 78, obj: 1, sent: "Quatre chemins. Quatre odeurs de bougie.", t: `
-      Il y a un paquet sous chaque arbre, avec de la ficelle et du papier brun. C'est son écriture : « Pour tes onze ans. » « Pour tes treize ans. » « Pour tes seize ans. » « Pour le prochain. »
+      Il y a un paquet sous chaque arbre, avec de la ficelle et du papier brun. C'est l'écriture de ton père : « Pour tes onze ans. » « Pour tes treize ans. » « Pour tes seize ans. » « Pour le prochain. »
       Il n'avait pas de calendrier. Il a noté la date sur chaque paquet, et il s'est trompé de quelques jours à chaque fois.
       ? Ouvrir un paquet
       = onze | Tes onze ans | Le papier est tout doux
@@ -1028,8 +1033,9 @@ const ARCS = [
       !verite anniversaires
       !don mega 1` }], fin: "Il ne les avait pas oubliés. Aucun." },
   { id: 'tablee', nom: 'La table mise', cat: 'moment', tons: ['attachement', 'triste'], who: 'Petite Aube', skin: 'childactor~4', role: 'elle met la table', etapes: [{ fl: 81, sent: "Un bruit d'assiettes, dans une rue où plus personne n'habite.", t: `
+      Une petite fille met la table au milieu de la rue vide. Elle porte à deux mains une soupière où il n'y a rien.
       Petite Aube : Attention, c'est chaud ! Enfin, c'est froid. Mais on fait comme si.
-      Une petite fille met la table au milieu de la rue vide. À chaque assiette qu'elle pose, elle dit un nom.
+      À chaque assiette qu'elle pose, elle dit le nom de quelqu'un qui habitait là.
       !f tablee
       Petite Aube : Et celle-là, c'est pour toi. Je mets toujours une assiette de plus. Maman disait : on ne sait jamais qui a faim.
       ? La soupe imaginaire
@@ -1046,7 +1052,7 @@ const ARCS = [
       []
       !don super 3` }], fin: "Petite Aube met toujours une assiette de plus. Maintenant, elle sait à qui elle est." },
   { id: 'blanche', nom: 'Le lit du fond', cat: 'moment', tons: ['triste', 'attachement'], who: 'Infirmière Blanche', skin: 'florist~9', role: 'Hôpital des Échos', etapes: [{ fl: 84, sent: "Quelqu'un respire au fond du couloir, trop lentement pour quelqu'un qui dort.", t: `
-      Infirmière Blanche : Ils ne sont pas malades. Leurs dresseurs sont montés et ils les attendent. Moi je change les draps et je leur lis le menu. Celui du fond, je n'arrive pas à le faire manger.
+      Infirmière Blanche : Ces Échos-là ne sont pas malades. Leurs dresseurs sont montés, et ils les attendent. Moi, je change les draps et je leur lis le menu. Mais celui du fond, je n'arrive pas à le faire manger.
       Dans le lit du fond, un petit Écho serre un gant d'adulte contre lui.
       Infirmière Blanche : Son dresseur est monté il y a six ans. Le soir, je lui dis que c'est pour demain, et je pose sa gamelle. Il me regarde, et il la repousse vers moi avec son nez.
       ? Le petit Écho du lit du fond
@@ -1065,7 +1071,7 @@ const ARCS = [
       !ech grignon 2 0
       !ech caillouche 3 0
       Trois Échos en costume montent sur scène. L'un porte une écharpe rouge beaucoup trop longue et se prend les pieds dedans. Il joue ton père.
-      Le Caillouche fait la Tour. Il est très bon. Le Grignon fait « la Brume » en agitant un drap et en criant « ouuuh ».
+      Le Caillouche joue la Tour, et il la joue très bien. Le Grignon joue la Brume, en agitant un drap et en criant « ouuuh ».
       !sauts
       Le faux Aldric tombe, se relève, salue et retombe. Tu es tout seul dans la salle et tu ris à t'en faire mal au ventre.
       Puis il sort une poupée de chiffon qui tient une lanterne, et tu comprends que c'est toi. Il lui remonte le col et il oublie son texte.
@@ -1080,13 +1086,13 @@ const ARCS = [
       !coeurs
       !don lant_argent 1` }], fin: "Dix-sept saluts. Un triomphe." },
   { id: 'maisonvide', nom: 'Le sac de ton père', cat: 'souvenir', tons: ['souvenir', 'triste'], etapes: [{ fl: 87, obj: 1, sent: "Une planche grince. Celle de l'entrée. Elle a toujours grincé.", t: `
-      Tu pousses la porte. Il y a un sac de voyage sur la table, à moitié fait. C'est la veille de son départ, et tu avais voulu aider.
+      Tu pousses la porte. C'est ta maison, la veille du départ de ton père. Son sac est sur la table, à moitié fait, et tu veux l'aider.
       !f sac
-      La maison est vide et le sac a disparu. Dans ta poche, il y a un bouton de sa veste. Tu l'avais gardé, et tu lui avais dit que tu ne l'avais pas vu.
+      La maison est vide et le sac a disparu. Dans ta poche, il y a un bouton de sa veste. Il l'avait cherché partout, ce soir-là, et tu lui avais dit que tu ne l'avais pas vu.
       !piece bouton
       !verite sac` }], fin: "Tu avais fait son sac avec lui, la veille. Tu avais six ans et tu étais très fier." },
   { id: 'adieux', nom: 'La Place des Adieux', cat: 'moment', tons: ['triste', 'attachement'], etapes: [{ fl: 88, obj: 1, sent: "Des centaines de petits objets sont posés par terre, bien alignés.", t: `
-      Ceux qui continuent laissent ici ce qu'ils ne veulent plus porter. Il y a des boutons, des lettres, une cuillère, et un paquet de biscuits où il en manque deux.
+      Les grimpeurs laissent ici ce qu'ils ne veulent pas porter plus haut. Il y a des boutons, des lettres, une cuillère, et un paquet de biscuits où il en manque deux.
       ? Laisser quelque chose
       = colere | Ta colère contre lui | D'être parti
       = peur | Ta peur de ne pas suffire | Elle prend de la place
@@ -1098,7 +1104,7 @@ const ARCS = [
       [rien]
       Tu remets ton sac sur ton dos, avec tout dedans.
       []
-      Un peu plus loin, il y a un gant d'adulte, le gauche. Ysolde a tricoté le même à ton père, et il disait toujours qu'il perdrait le gauche en premier.
+      Un peu plus loin, il y a un gant d'adulte, le gauche. Il ressemble à ceux qu'Ysolde avait tricotés pour ton père. Il disait toujours qu'il perdrait le gauche en premier.
       !soin
       !don mega 1` }], fin: "Tu t'es arrêté à la Place des Adieux, là où les grimpeurs laissent des choses." },
   { id: 'source', nom: 'Ce que la Source garde', cat: 'moment', tons: ['souvenir', 'triste'], etapes: [{ fl: 92, obj: 1, sent: "L'eau éclaire le plafond. En s'approchant, on entend des prénoms.", t: `
@@ -1220,11 +1226,11 @@ const SECRETS = {
   atelier: { nom: "Étage 58 et demi, l'Atelier d'Aldric", fl: 58, bg: 'cave', music: 'maison', tint: ['#ffb060', .16], stars: true, porte: "Une petite porte derrière un télescope mort. Elle a une serrure.", ind: "La clé de Basile ouvre une porte, près de l'Observatoire.",
     rows: ['TTTTTTTTTTTT', 'TT........TT', 'T..........T', 'T..======..T', 'T..======..T', 'T..........T', 'TT........TT', 'TTTTTTTTTTTT'], at: [5, 6], sortie: [8, 5],
     choses: [['stone', 2, 1, 'Étagère', `
-      Dix jouets en bois sont alignés sur une planche : un canard, un bateau, un Écho à trois pattes. Il a écrit un âge sous chacun. Six ans, sept ans, huit ans.
+      Dix jouets en bois sont alignés sur une planche : un canard, un bateau, un Écho à trois pattes. Ton père a écrit un âge sous chacun. Six ans, sept ans, huit ans. Il en a fait un par anniversaire manqué.
       Le dernier n'est pas fini. C'est une petite lanterne. Elle s'ouvre. Dedans, il a gravé : « Tu es trop grand pour les jouets. Tant pis. »
       !verite atelier
       !tenue miner`], ['rock', 8, 1, 'Établi', `
-      Des outils bien rangés. Une tasse. Et une lettre pliée. « À Basile. »
+      Ses outils sont bien rangés, à côté d'une tasse. Il y a aussi une lettre pliée, avec « À Basile » écrit dessus.
       ? La lettre pour Basile
       = lettre | La prendre pour lui | Sans la lire
       = posee | La laisser ici | C'est lui qui devrait monter
@@ -1234,11 +1240,11 @@ const SECRETS = {
       Tu la redresses un peu, pour qu'on la voie en entrant.
       []
       !piece photo
-      Au mur, une photo. Trois garçons qui rient. Le pouce de quelqu'un cache la moitié du ciel.`]] },
+      Une photo est punaisée au mur. Aldric, Basile et Séraphin rient, et le pouce de quelqu'un cache la moitié du ciel.`]] },
   quai: { nom: 'Étage 68 et demi, le Quai des Oubliés', fl: 68, bg: 'night_plain', music: 'donjon2', tint: ['#102040', .4], stars: true, porte: "Une trappe marquée d'une plume. Ça sent le sel et le papier.", ind: "Ulysse a parlé d'une trappe marquée d'une plume.",
     rows: ['TTTTTTTTTTTTTTTT', 'TT~~~~~~~~~~~~TT', 'T~~~~~~~~~~~~~~T', 'T~~~==~~~~==~~~T', 'T..============T', 'T..============T', 'TT............TT', 'TTTTTTTTTTTTTTTT'], at: [7, 6], sortie: [12, 5],
     choses: [['stone', 2, 5, 'Sacs de courrier', `
-      Des lettres sans adresse. Des centaines. « À celui qui m'a tenu la porte. » « À maman, où qu'elle soit. » « À mon Écho, pardon. »
+      Les sacs sont pleins de lettres sans adresse. « À celui qui m'a tenu la porte. » « À maman, où qu'elle soit. » « À mon Écho, pardon. »
       ? Tu peux en lire une
       = porte | « À celui qui m'a tenu la porte »
       = echo | « À mon Écho, pardon »
@@ -1249,17 +1255,17 @@ const SECRETS = {
       Tu la plies avec soin. Ton Écho n'a pas bougé d'à côté de toi.
       []
       !piece invitation
-      Au fond du sac, une enveloppe épaisse, sans nom. Un sceau de cire que tu n'as jamais vu. « À qui monte pour quelqu'un. » Le reste est illisible, pour l'instant.
+      Au fond du sac, il y a une enveloppe épaisse, sans nom. Tu n'as jamais vu ce sceau de cire. Dessus, on lit : « À qui monte pour quelqu'un. » Le reste est illisible, pour l'instant.
       !don mega 2`]] },
   chambre: { nom: 'Étage 89 et demi, la Chambre des trois nuits', fl: 89, bg: 'cave', music: null, tint: ['#203040', .35], stars: false, porte: "Une pierre descellée, derrière la liste des noms.", ind: "La Veilleuse a laissé une pierre ouverte, derrière la liste.",
     rows: ['TTTTTTTTTTTT', 'TT........TT', 'T..........T', 'T..........T', 'T....FF....T', 'TT........TT', 'TTTTTTTTTTTT'], at: [5, 5], sortie: [8, 4],
     choses: [['stone', 2, 1, 'Mur gravé', `
-      Il a gravé une ligne par nuit, au couteau. La dernière est toute de travers.
-      « Première nuit. Ce matin, j'ai attendu qu'il chante pour me lever. Je me suis levé à midi. »
+      Après la mort de Séraphin, ton père a dormi trois nuits ici. Il a gravé une ligne par nuit, au couteau. La dernière est toute de travers.
+      « Première nuit. Ce matin, j'ai attendu que Séraphin chante pour me lever. Je me suis levé à midi. »
       « Deuxième nuit. Je redescends demain. J'ai ciré mes bottes, pour l'arrivée. »
       « Troisième nuit. J'ai refait mon sac deux fois. Il y a sa cuillère dedans. Je monte. »
       !verite chambre`], ['rock', 8, 1, 'Paillasse', `
-      Une couverture pliée au carré. Dessous, une quatrième phrase, plus petite, griffonnée au charbon. Il ne voulait pas qu'on la voie.
+      Tu soulèves une couverture pliée au carré. Dessous, ton père a écrit une quatrième phrase au charbon, toute petite, pour que personne ne la voie.
       « Pardon, {nom}. »
       !point
       Tu t'allonges un moment sur la couverture. Le plafond est plein de petites croix, une par heure sans dormir.
@@ -1288,7 +1294,7 @@ const NOUVELLES = {
   20: ["Deux lanternes de plus, ce soir. Et la brume s'est arrêtée à la rivière, comme avant.", "Vieil Armand : On voit de nouveau l'autre rive ! J'ai ressorti ma grande canne, et figure-toi qu'il y avait un nid dedans."],
   40: ["On a nettoyé la place et sorti des chaises. Jules et Armand ne se parlaient plus depuis l'histoire du seau, et ils jouent aux cartes.", "Troqueuse Maëlle : On a demandé de tes nouvelles trois fois ce matin. J'ai dit que tu allais bien. Dis-moi que tu vas bien."],
   60: ["Il pleut sur Cendrebourg et les lanternes sont restées dehors. Quelqu'un court de l'une à l'autre pour les rallumer.", "Lou : C'est moi. Ysolde dit que si on les laisse allumées, tu sauras où rentrer."],
-  70: ["Quelqu'un a repeint le panneau du village. En petit, dessous : « {nom} habite ici. »", "Vieil Armand : Moi ? Non. Je n'ai rien peint. Il a de la peinture jusqu'au coude."],
+  70: ["Quelqu'un a repeint le panneau du village. En petit, dessous : « {nom} habite ici. »", "Vieil Armand : Moi ? Non, je n'ai rien peint. Ça, sur ma manche ? C'est du yaourt."],
   80: ["Sept grimpeurs dorment dans la grange. Ils sont redescendus cette nuit, et Ysolde fait la soupe dans la lessiveuse parce que la marmite est trop petite.", "Mira : C'est la première fois que je compte plus de retours que de départs. Je recompte tous les soirs."],
   90: ["Tout le village est dehors, avec des couvertures, et regarde la tour. Elle est presque bleue, ce soir.", "Ysolde : Plus que dix étages. Non, je ne te dis pas de faire attention, tu ne m'écoutes jamais. Tiens, ton écharpe. Je l'ai lavée deux fois, elle sentait le Grignon."],
 };

@@ -354,7 +354,7 @@ const MEMS = {
 };
 async function memoryScene(fl) {
   const [src, o, fn] = MEMS[fl], pere = actor('Aldric', pereSkin(), 0, 0), kid = actor(kidName(), save.skin || 'childactor', 0, 0);
-  await say("Tu arrives dans une petite clairière, à l'écart du chemin. Quelqu'un a fait cuire du pain par ici. Tu t'assieds une minute et tu fermes les yeux.");
+  await say("Tu arrives dans une petite clairière, à l'écart du chemin. Ça sent le pain chaud, comme chez toi le matin. Tu t'assieds une minute et tu fermes les yeux.");
   if (src === 'bourg') refreshFarm();
   await scene(souvMap(src), [pere, kid], () => fn(pere, kid), { ...o, souvenir: true, music: 'maison' });
   await say('Tu rouvres les yeux. Il n\'y a personne dans la clairière. Tu te frottes le visage et tu reprends ton sac.');
@@ -364,14 +364,14 @@ async function memoryScene(fl) {
 const TRACES = {
   3: [null, ["Il y a des traces de bottes dans la boue. Elles sont grandes, et le pied gauche traîne un peu.", "Ton père boitait de la jambe gauche depuis qu'il était tombé du toit d'Honorine. Tu poses ton pied dans une des traces. Il est presque aussi grand.", 'La boue est sèche depuis des années, mais elles vont toutes dans le même sens, vers le portail.']],
   5: [null, ["Un papier plié en quatre est coincé sous une pierre. C'est l'écriture de ton père.", "« Si quelqu'un redescend, pouvez-vous passer à Cendrebourg, la maison à droite de la place ? Dites-leur que j'ai un jour de retard, et que j'ai mangé. »", "En bas, il a ajouté une ligne plus petite : « Et que le petit ne s'inquiète pas. » Le papier n'a jamais bougé d'ici."]],
-  6: ['ox_stick', ["Quelqu'un a campé ici. Les cendres sont tassées par la pluie, et il y a un « A » gravé sur la plus grosse pierre.", 'Dans les copeaux, tu trouves un petit canard en bois. Il lui manque une aile. Il a dû être interrompu.']],
-  7: [null, ["Une deuxième lettre est glissée dans une fente du mur.", "« Braise dort sur mes pieds depuis le cinquième, elle ne veut plus descendre. Moi je dis que c'est elle qui a peur. Elle dit sûrement pareil de moi. »", "« Cette nuit j'ai rêvé que tu avais perdu une dent et que je n'étais pas là. Ça m'a réveillé. Je suis resté assis un moment, et puis »"]],
-  9: [null, ['Quelqu\'un a fait des encoches sur un tronc, une par jour. Tu en comptes quarante-trois.', "Par terre, il y a une attelle faite avec deux branches et un lacet. Il est resté ici le temps que sa jambe guérisse."]],
+  6: ['ox_stick', ["Ton père a campé ici. Il a gravé son « A » sur la plus grosse pierre du feu, et la pluie a eu le temps de tasser les cendres.", 'Dans les copeaux, tu trouves un petit canard en bois avec une seule aile. Il n\'a pas eu le temps de tailler l\'autre.']],
+  7: [null, ["Une lettre de ton père est glissée dans une fente du mur, et elle est pour toi. Il y parle de Braise, son Écho.", "« Braise dort sur mes pieds depuis le cinquième, elle ne veut plus descendre. Moi je dis que c'est elle qui a peur. Elle dit sûrement pareil de moi. »", "« Cette nuit j'ai rêvé que tu avais perdu une dent et que je n'étais pas là. Ça m'a réveillé. Je suis resté assis un moment, et puis » La lettre s'arrête là, au milieu de la ligne."]],
+  9: [null, ['Ton père a taillé des encoches dans un tronc, une par jour. Tu en comptes quarante-trois.', "Il y a une attelle par terre, faite avec deux branches et un lacet. Il s'était fait mal à la jambe, et il a attendu ici de pouvoir remarcher."]],
   16: ['tuxeball', ['Quelqu\'un a construit une petite tombe avec des pierres plates. Une lanterne vide est posée dessus.', "Tu lis le nom gravé au couteau : « Braise ». C'était l'Écho de ton père. Quand tu étais petit, elle dormait au pied de ton lit et tu lui donnais tes croûtes.", 'Entre les pierres, il a laissé un morceau de pain. Il est dur comme du bois. Tu n\'y touches pas.']],
-  21: [null, ["L'eau renvoie les voix, ici. Tu dis ton prénom pour essayer, et c'est une voix d'homme qui te le répète.", "Tu te penches au-dessus de l'eau, mais tu es tout seul. Tu le redis encore une fois. Cette fois, rien ne répond."]],
-  24: ['purple-potion', ["Une fiole d'antidote est posée bien droite sur une souche. Elle est encore pleine.", "Il a écrit sur l'étiquette : « À celui qui passe après moi. Les champignons bleus, il ne faut pas. J'ai essayé. »", 'Tu regardes autour de toi. Il y a des champignons bleus partout.']],
-  28: [null, ["Quelqu'un a sculpté un enfant dans la glace, avec une lanterne à la main. Une oreille est beaucoup plus grande que l'autre.", "Il a fait ton bonnet, avec le pompon décousu. Tu avais ce bonnet à six ans."]],
-  33: [null, ['Il a écrit sur la paroi, au charbon : « Jour 212. Recousu ma botte. Plus de sel. Aujourd\'hui c\'est ton anniversaire, je crois. »', 'Juste à côté, il a dessiné un gâteau avec sept bougies.']],
+  21: [null, ["L'eau renvoie les voix, ici. Tu dis ton prénom pour essayer, et c'est la voix de ton père qui te le répète.", "Tu te penches au-dessus de l'eau, mais tu es tout seul. Tu le redis encore une fois. Cette fois, rien ne répond."]],
+  24: ['purple-potion', ["Une fiole d'antidote est posée bien droite sur une souche. Elle est encore pleine.", "Ton père a écrit sur l'étiquette : « À celui qui passe après moi. Les champignons bleus, il ne faut pas. J'ai essayé. »", 'Tu regardes autour de toi. Il y a des champignons bleus partout.']],
+  28: [null, ["Ton père a sculpté un enfant dans la glace, avec une lanterne à la main. Il a raté une oreille, elle est beaucoup plus grande que l'autre.", "L'enfant porte ton bonnet, avec le pompon décousu. C'est toi, à six ans."]],
+  33: [null, ['Ton père a écrit sur la paroi, au charbon : « Jour 212. Recousu ma botte. Plus de sel. Aujourd\'hui c\'est ton anniversaire, je crois. »', 'Juste à côté, il a dessiné un gâteau avec sept bougies.']],
   40: ['tuxeball_ancient', ['Une lanterne dépasse de la cendre. Le verre est fendu, et il y a les initiales de ton père sous le socle.', 'Tu essaies de l\'allumer, mais l\'huile est finie depuis longtemps. Tu la ranges dans ton sac quand même.']],
   47: [null, ['Une écharpe rouge est accrochée dans les roseaux, au bord de l\'eau. Elle a été reprisée plusieurs fois.', "C'est celle qu'il t'avait prêtée quand tu avais la fièvre. Il y a encore la tache de sirop que tu avais faite dessus."]],
 };
@@ -398,13 +398,20 @@ async function storyArrive(fl) {
 const _goFloor = goFloor;
 goFloor = async fl => { await _goFloor(fl); await storyArrive(fl); };
 
-// une personne attaquée
+// une personne attaquée : chacun appelle et remercie à sa façon
+const VICTIMES = {
+  'Grimpeuse Anouk': ["Toi, là-bas ! Il m'a mordu la jambe et mes Échos sont K.O. Occupe-toi de lui, s'il te plaît !", "Merci. Je montais sans Potions pour aller plus vite, et voilà le résultat. Prends ça, moi je redescends me faire recoudre."],
+  'Vieux Marius': ["Hé, jeune homme ! Celui-là m'a mordu la jambe, et je ne cours déjà pas vite d'habitude. Tu peux m'en débarrasser ?", "Merci. Ma femme croit que je suis aux champignons, alors je vais en ramasser trois ou quatre en redescendant. Tiens, ça, c'est pour toi."],
+  'Cartographe Inès': ["Par ici ! Je dessinais ma carte, il m'a sauté dessus par-derrière et il m'a mordu la jambe. Je ne peux pas courir !", "Merci. Je vais noter sur ma carte qu'il ne faut pas s'asseoir ici. Prends ça, je rentre faire soigner ma jambe."],
+  'Botaniste Paul': ["Attention où tu marches, il y a des pousses ! ...Et aide-moi, s'il te plaît, il ne lâche plus ma jambe !", "Merci. J'avais mis le pied dans son nid en cueillant une fougère, il n'avait pas complètement tort. Prends ça, moi je rentre."],
+  'Petit Tom': ["Au secours ! Il m'a mordu la jambe et il veut mon goûter !", "T'es trop fort ! Tiens, je l'avais trouvé dans un coffre, je te le donne. Moi je rentre, et je dirai à maman que je suis tombé."],
+};
 async function helpScene() {
   const h = DG.help, vic = NPCS.donjon.find(n => n.id === 'victime'), mob = DG.mobs.find(o => o.id === 'agresseur');
   if (!vic || !mob) return;
   await pan(h.x + .5, h.y, 40); vic.alert = tick; sfx(pick(['cry1.ogg', 'cry2.ogg']), .4);
   for (let i = 0; i < 4; i++) { hop(mob); await sleep(260); }
-  await say(`${vic.name} : Par ici ! Il m'a mordu la jambe, je ne peux plus courir !`);
+  await say(`${vic.name} : ${VICTIMES[vic.name][0]}`);
   const c = await menu([{ label: 'Aider', value: 1, cls: 'c-red center' }, { label: 'Passer ton chemin', value: 0, cls: 'center' }], { cols: 2, title: `${vic.name} est attaqué` });
   CS.cam = null;
   const bye = () => { NPCS.donjon.splice(NPCS.donjon.indexOf(vic), 1); const i = DG.mobs.indexOf(mob); if (i >= 0) DG.mobs.splice(i, 1); save.dun.gone.push('victime', 'agresseur'); };
@@ -414,7 +421,7 @@ async function helpScene() {
   if (r === 'lose') return dunLose();
   const i = DG.mobs.indexOf(mob); if (i >= 0) DG.mobs.splice(i, 1);
   emote(vic, 'heart', 1800); gain(`Tu as aidé ${vic.name}`, 'aide');
-  await say(`${vic.name} : Merci. J'avais fini mes Potions hier, je croyais que j'y restais. Prends ça, tu en auras plus besoin que moi. Moi, je rentre.`);
+  await say(`${vic.name} : ${VICTIMES[vic.name][1]}`);
   await say(`Tu reçois : ${give('cloche')} et ${give(pick(['mega', 'grand_ether', 'lant_argent', 'eclat']))}.`);
   bye();
 }
@@ -453,8 +460,8 @@ function runeURL(k) {
 }
 const rollRune = () => { let r = Math.random() * RUNES.reduce((a, b) => a + b[2], 0); for (const x of RUNES) if ((r -= x[2]) < 0) return x[0]; return 'coeur'; };
 async function runesEvent() {
-  if (used('runes')) return say('Les runes sont éteintes. Elles ont déjà parlé à cet étage.');
-  await say('Un rocher couvert de runes. Trois cercles de pierre se mettent à tourner quand on pose la main dessus.');
+  if (used('runes')) return say('Les runes sont éteintes. La pierre ne sert qu\'une fois par étage.');
+  await say('Un rocher couvert de runes porte trois cercles de pierre. Si tu poses la main dessus, ils tournent. Deux signes pareils te donnent une aide, sauf le crâne, qui attire des ennuis.');
   const c = await menu([{ html: '<span>Faire tourner<small>Une fois par étage. Le crâne porte malheur.</small></span>', value: 1, cls: 'c-red center' }, { label: 'Partir', value: 0, cls: 'center' }], { cols: 1, title: 'Pierre des runes' });
   if (!c) { delete save.dun.used.runes; return; }
   const res = [rollRune(), rollRune(), rollRune()];
@@ -491,7 +498,7 @@ async function runeEffect(res) {
   if (sym === 'oeil') {
     if (big) { const [sx, sy] = DG.stairs, t = [[0, 1], [1, 0], [-1, 0], [0, -1], [0, 2]].map(([a, b]) => [sx + a, sy + b]).find(([x, y]) => walkable(x, y)); if (t) { await fade(() => { Object.assign(P, { x: t[0], y: t[1], tx: t[0], ty: t[1], moving: false }); save.x = t[0]; save.y = t[1]; }); return say("L'œil s'ouvre. Tu te retrouves devant le portail."); } }
     const t = Object.values(DIRS).map(([a, b]) => [P.x + a * 2, P.y + b * 2]).find(([x, y]) => mobFree(x, y)); if (t) { DG.chests.push({ id: 'rune' + tick, x: t[0], y: t[1], sz: 2 }); return say('Un grand coffre sort de terre, juste à côté.'); }
-    return say("L'œil cligne, puis se referme.");
+    return say("L'œil cligne et se referme. Il ne se passe rien.");
   }
   if (sym === 'crane') {
     if (!big) { for (const m of save.team) if (m.hp > 0) m.hp = Math.max(1, Math.floor(m.hp * .7)); sfx('Growl1.wav', .3); return say('Un froid glacial. Tes Échos perdent un tiers de leurs PV.'); }
@@ -714,7 +721,7 @@ function storyTick() {
     if (n.wander) { n.hx ??= n.x; n.hy ??= n.y; n.px ??= n.x * 16; n.py ??= n.y * 16; const dx = n.x * 16 - n.px, dy = n.y * 16 - n.py; n.px += clamp(dx, -.7, .7); n.py += clamp(dy, -.7, .7); n.f = dx || dy ? [0, 1, 2, 1][Math.floor((n.px + n.py) / 8) % 4] : 1; }
   }
   if (DG && save?.map === 'donjon' && DG.fl === CFG.special.horreur && mode === 'world' && !lock) {
-    if (tick % 1100 === 500 && Math.random() < .7) caption(pick(['Quelqu\'un a murmuré ton nom, sur ta gauche.', 'Ça marche derrière toi, et ça boite.', 'Tes Échos regardent tous derrière toi.', 'Tu vois de la buée quand tu respires.']), 2200);
+    if (tick % 1100 === 500 && Math.random() < .7) caption(pick(['Quelqu\'un a murmuré ton nom, sur ta gauche.', 'Quelqu\'un marche derrière toi en boitant.', 'Tes Échos regardent tous derrière toi.', 'Tu vois de la buée quand tu respires.']), 2200);
     if (!CS.phantom && tick % 900 === 300) {
       const t = [[6, 0], [-6, 0], [0, 5], [0, -5], [5, 4], [-5, -4]].map(([a, b]) => [P.x + a, P.y + b]).find(([x, y]) => walkable(x, y));
       if (t) CS.phantom = { x: t[0], y: t[1], until: tick + 260 };

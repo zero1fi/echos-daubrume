@@ -4,7 +4,7 @@ exports.essai = async ({ joueur, vrai, infos, attends, photo }) => {
   const lent = p => p.evaluate(() => { window.TXT_SPD = 40; window.passe = setInterval(() => { if (msg?.done) finishMsg(); }, 120); });
   const cache = async () => { const p = await joueur({ niveau: 20, best: 12 }); await lent(p);
     const r = await p.evaluate(async () => {
-      const D = __aubrumeDebug, dit = []; D.etage(9); await D.attends(500); const av = [save.map, P.x, P.y, AUD.cur && AUD.cur.volume]; const c0 = caption; caption = (t, ms) => { dit.push(t); return c0(t, ms); };
+      const D = __aubrumeDebug, dit = []; D.etage(9); await D.attends(500); for (let i = 0; i < 100 && (lock || msg); i++) await D.attends(100); /* un message d'arrivée encore affiché fausserait le verrou */ const av = [save.map, P.x, P.y, AUD.cur && AUD.cur.volume]; const c0 = caption; caption = (t, ms) => { dit.push(t); return c0(t, ms); };
       window.souv = script(() => QF.cachecache()).then?.(() => { window.souvFini = 1; }) ?? 0; const t0 = performance.now(); while (!(Q.play?.depuis && !lock && !msg) && performance.now() - t0 < 20000) await D.attends(60);
       window.dit = dit; return { av, buts: Q.play.buts.map(b => [b.k, b.x, b.y]), bas: AUD.bas, vol: AUD.cur?.volume, atteint: Q.play.buts.map(b => !!findPath(b.x, b.y, true)) };
     }); infos.push('cache-cache ' + JSON.stringify(r)); vrai(r.atteint.every(Boolean), 'cachette hors de portée'); vrai(r.bas < .3 && !(r.vol > .1), 'musique trop forte ' + r.vol);

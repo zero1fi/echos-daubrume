@@ -135,7 +135,7 @@ THEMES[13].types = ['foudre', 'vent'];
 THEMES.forEach((t, i) => { if (!t) return; t.id = i; if (!t.types) t.types = [...new Set(t.pool.flatMap(id => SP[id].types))]; delete t.boss; });
 THEMES[15].intro = "Il fait nuit en plein jour. Le gardien est couché près de l'escalier, et tu ne vois que ses yeux.";
 THEMES[5].intro = "La lune est rouge et les Échos sont énervés. Ils te verront de plus loin, garde une Cloche de fuite à portée de main.";
-THEMES[10].intro = "Le plafond se soulève et retombe lentement. Il y a un Écho énorme qui dort à l'étage du dessus.";
+THEMES[10].intro = "Le sol se soulève un peu, puis il redescend. C'est le gardien de l'étage qui respire. Il dort devant le portail, et il va falloir le battre pour monter.";
 THEMES[20].intro = "Le Trône de Brume est vide. Celle qui l'occupait est montée plus haut.";
 
 // gardiens : 15, 30, 45 et 50, puis répartition des 500 Échos (une dizaine d'espèces propres à chaque étage)

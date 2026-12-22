@@ -172,7 +172,8 @@ function genFloor(fl, seed) {
   for (let i = ri(2, 3) + Math.floor(rooms.length / 4) + (R() < .15 ? 2 : 0); i--;) { const s = spot(rp(others)); if (s) chests.push({ id: 'c' + i, x: s[0], y: s[1], sz: chestSize(fl, R) }); }
   for (let i = CFG.mobs(fl); i--;) { const s = spot(rp(others)); if (s) { const lvl = clamp(ri(base - 1, base + 1), 2, 100); mobs.push({ id: 'm' + i, sp: rp(th.pool), lvl, x: s[0], y: s[1], aggro: fl > CFG.ai.calmFloors || R() < CFG.ai.calmAggro }); } }
   if (th.rival && !save.flags['noe' + (save.cycle || 0) + '_' + fl]) npcs.push({ id: 'noe' + (save.cycle || 0) + '_' + fl, name: 'Noé', skin: 'rogue', x: end.cx, y: end.cy + 1, dir: 'down', trainer: true, team: () => [['pipeau', base], [RIVAL[save.starter], base + 2], ['brumelin', base + 1]].map(([id, l]) => [evoId(id, l), l]),
-    pre: "Tu es devant le portail de cet étage, et c'est moi qui le garde. Pose ton sac, tu vas avoir besoin de tes deux mains.", post: "...D'accord. Monte. Je te rattraperai plus haut." });
+    pre: fl < 11 ? "Tu viens de Cendrebourg ? C'est Ysolde qui t'envoie, hein. Moi c'est Noé, son apprenti. Je rentrerai quand je serai célèbre, et pour ça je dois battre tous ceux qui veulent prendre ce portail." : "Encore toi ! Mes Échos ont grandi, et moi j'ai appris à cuire les champignons sans me rendre malade. Tu ne prends pas ce portail avant de m'avoir battu.",
+    post: fl < 11 ? "Bon, d'accord, passe. Si tu vois Ysolde, dis-lui que je mange bien. C'est faux, j'ai fini mon pain hier." : "Tu as gagné, passe. Je vais redescendre manger chez Ysolde dimanche. Ne lui dis pas que c'est pour la soupe." });
   if (th.boss) mobs.push({ id: 'boss', sp: th.boss, lvl: clamp(base + (fl === CFG.floors ? 6 : 4), 2, 100), x: end.cx, y: end.cy + 1, boss: true, aggro: true });
   return { rows: g2.map(r => r.join('')), objs, start: [start.cx, start.cy], stairs: [end.cx, end.cy], chests, mobs, npcs };
 }
@@ -196,7 +197,7 @@ async function goFloor(fl) {
   await fade(() => { buildFloor(); place('donjon', DG.start[0], DG.start[1], 'down'); });
   floorTitle(fl); await sleep(1600);
   const th = THEMES[fl];
-  if (th.rival && !save.flags['noe' + (save.cycle || 0) + '_' + fl]) await say("Quelqu'un se tient près de l'escalier, et tu reconnais sa façon de se tenir.");
+  if (th.rival && !save.flags['noe' + (save.cycle || 0) + '_' + fl]) await say("Un garçon de ton âge est planté devant le portail, les bras croisés. Il va falloir le battre pour monter.");
   else if (th.intro) await say(th.intro, 1800);
 }
 async function towerDoor() {

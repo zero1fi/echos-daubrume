@@ -248,7 +248,7 @@ function qTick() {
     if (Q.free.length && tick % 70 === 0) { const m = pick(Q.free); hop(m); m.face = m.face === 'left' ? 'right' : 'left'; }
     if (P.moving) return;
     if (save.map === 'bourg' && !document.body.classList.contains('cine') && Object.keys(NOUVELLES).some(n => !qs().d['n' + n] && (save.story?.['pal' + n] || (save.best || 0) > +n))) return script(qNews);
-    if (save.map === 'bourg' && qs().d.vieux === 1) { qs().d.vieux = 2; return script(async () => { await say("Vieil Armand : Bastien dit que des gens te demandent, dans la tour. Pas en haut. Aux étages que tu as traversés en courant."); await say("À la porte de la tour, tu peux maintenant revenir sur d'anciens étages. Ta place tout en haut est gardée."); }); }
+    if (save.map === 'bourg' && qs().d.vieux === 1) { qs().d.vieux = 2; return script(async () => { await say("Vieil Armand : Bastien dit que des gens te demandent, dans la tour. Tu es passé en courant à leur étage, et tu ne les as pas vus."); await say("À la porte de la tour, tu peux maintenant revenir sur d'anciens étages. Ta place tout en haut est gardée."); }); }
     const e = (Q.town || []).find(e => Math.abs(P.x - e.x) + Math.abs(P.y - e.y) <= 1); if (e) { Q.town.splice(Q.town.indexOf(e), 1); return script(() => qScene(e)); }
     return;
   }
@@ -476,11 +476,11 @@ const qMet = () => [['gaspard', 'Gaspard'], ['milo', 'Milo'], ['honorine', 'Hono
 // ======================================================================
 let qTab = 'main';
 const Q_OLD = [ // rencontres d'avant, racontées par vie.js
-  { nom: 'Tilio, le rival', on: () => hapDone('rival1'), fin: () => hapDone('rival5') || (save.q?.s?.tilio2 || 0) > 0, t: () => "Il monte aussi. Le premier en haut a gagné, il dit.", f: 'Une course, quatre combats, une promesse.' },
-  { nom: 'Nell, cartographe', on: () => !!vst().nell, fin: () => vst().nell === 'morte', t: () => 'Elle marche avec toi. Elle dessine tout. La moitié est juste.', f: "Quarante-sept étages. Sa stèle est près de l'étang." },
+  { nom: 'Tilio, le rival', on: () => hapDone('rival1'), fin: () => hapDone('rival5') || (save.q?.s?.tilio2 || 0) > 0, t: () => "Il monte aussi, et il a décidé que c'était une course.", f: 'Une course, quatre combats, une promesse.' },
+  { nom: 'Nell, cartographe', on: () => !!vst().nell, fin: () => vst().nell === 'morte', t: () => 'Elle marche avec toi et elle dessine la carte de la tour. La moitié est juste.', f: "Quarante-sept étages. Sa stèle est près de l'étang." },
   { nom: 'Bastien, perdu dans le marais', on: () => !!vst().bastien, fin: () => true, f: "Il est rentré. Armand en parle encore." },
   { nom: 'Pia et Bouton', on: () => hapDone('enfant'), fin: () => true, f: 'Ils se sont retrouvés.' },
-  { nom: 'Le secret de Corvin', on: () => !!vst().corvin, fin: () => hapDone('veilleur2'), t: () => vst().corvin === 'garde' ? "Tu as promis de te taire. Il s'en souviendra." : 'Tu as parlé. La Cité sait, maintenant.', f: 'La porte, la réserve, et ce que tu en as fait.' },
+  { nom: 'Le secret de Corvin', on: () => !!vst().corvin, fin: () => hapDone('veilleur2'), t: () => vst().corvin === 'garde' ? "Tu as promis de ne pas parler de sa porte. Si tu es blessé, il t'ouvrira." : 'Tu as parlé de sa porte aux Veilleurs. Ils vont la murer.', f: 'La porte, la réserve, et ce que tu en as fait.' },
 ];
 const qLabel = (a, k) => { for (const s of a.etapes) for (const l of qLines(s.t)) if (l[0] === '=') { const p = l.slice(1).split('|').map(x => x.trim()); if (p[0] === k) return p[1]; } return ''; };
 function qWhere(st) { return st.fl && (save.best || 0) >= st.fl + 10 && st.fl <= 49 ? ` (${worldOf(st.fl).name})` : ''; }

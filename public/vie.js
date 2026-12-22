@@ -584,10 +584,10 @@ const HAPS = {
   8: ['ald8', async a => {
     CS.props.push({ k: 'feather', x: a.x, y: a.y }); CS.cam = [a.x, a.y];
     await say("Quelqu'un a gravé le mur à hauteur d'homme : « A. est passé ici. Il fait froid mais j'ai encore des chaussettes sèches. »");
-    await say("Tu reconnais ses « A » pointus comme des toits. Il les faisait pareils sur les pots de confiture.");
+    await say("Tu reconnais les « A » de ton père, pointus comme des toits. Il les faisait pareils sur les pots de confiture.");
   }],
   11: ['villageois', async a => {
-    await say("Villageois Bastien : Tu es de Cendrebourg, non ? Je cherchais des champignons, j'ai suivi un chemin, et il n'est plus là. Ça fait deux jours que je tourne.");
+    await say("Villageois Bastien : Tu es de Cendrebourg, non ? Je suis Bastien, le neveu d'Armand. Je cherchais des champignons, et le chemin par où je suis venu n'est plus là. Ça fait deux jours que je tourne.");
     await say("Son genou saigne et il n'a pas d'Écho avec lui. Il tient encore son panier, avec trois champignons dedans.");
     const c = await menu([{ html: '<span>Lui donner une Potion<small>Il redescendra seul</small></span>', value: 1, disabled: !(save.bag.potion > 0) }, { html: '<span>Le porter jusqu\'au portail<small>Ça prend du temps, mais il sera en sécurité</small></span>', value: 2 }], { cols: 1, title: 'Bastien est perdu' });
     if (c === 1) { save.bag.potion--; vst().bastien = 'potion'; gain('Tu as aidé Bastien', 'aide'); return say("Villageois Bastien : Ça ira, avec ça. Je vais suivre la lumière violette, comme tu as dit. Si tu rentres avant moi, dis à mon oncle Armand de ne pas m'attendre pour pêcher."); }
@@ -598,12 +598,12 @@ const HAPS = {
   17: ['sel', async a => {
     const st = vst(); if (!(st.leftN > 0)) return;
     CS.props.push({ k: 'feather', x: a.x, y: a.y }); CS.cam = [a.x, a.y];
-    await say("Un sac déchiré est posé contre un mur. Il y a un nom brodé dessus. C'est la personne qui t'avait appelé à l'aide, plus bas.");
+    await say("Un sac déchiré est posé contre un mur, avec un nom brodé dessus. C'est celui de la personne qui t'avait appelé à l'aide, plus bas.");
     await say("Il reste une gourde à moitié pleine et une liste de courses. Tu refermes le sac et tu le poses bien droit.");
   }],
   19: ['ald19', async a => {
     CS.cam = [a.x, a.y]; await say("Un bout de laine rouge est pris dans les ronces. Tu tires doucement, et il y en a long comme ton bras.");
-    await say("C'est la laine de son écharpe. Tu reconnais l'endroit où Ysolde l'avait reprisée en bordeaux, parce qu'elle n'avait plus de rouge.");
+    await say("C'est la laine de l'écharpe de ton père. Tu reconnais l'endroit où Ysolde l'avait reprisée en bordeaux, parce qu'elle n'avait plus de rouge.");
     vst().echarpe = 1; gainPere("L'écharpe rouge de ton père");
   }],
   22: ['rival2', async a => {
@@ -615,7 +615,7 @@ const HAPS = {
     const sp = wpick(THEMES[DG.fl].pool); await loadMon(sp); const m = { sp, x: a.x, y: a.y, fx: a.x, fy: a.y, t: 1, face: 'left', nolabel: true, ghostA: .6 }; CS.mons.push(m); CS.cam = [a.x, a.y];
     emote(m, 'dots', 1600); await sleep(1200);
     await say(`Un vieux ${SP[sp].name} est assis devant un mur. Il est si vieux qu'on voit un peu à travers. Il se lève quand il aperçoit ta lanterne.`);
-    await say("Il renifle la laine rouge dans ta poche, puis il fait quelques pas vers l'escalier en traînant la patte gauche. Il imite ton père.");
+    await say("Il renifle la laine rouge dans ta poche, puis il fait quelques pas vers l'escalier en traînant la patte gauche. C'est la démarche de ton père. Il a dû marcher longtemps derrière lui.");
     emote(m, 'heart', 1500); await sleep(1500);
   }],
   38: ['rival3', async a => {
@@ -634,7 +634,7 @@ const HAPS = {
   }],
   44: ['ald44', async a => {
     CS.props.push({ k: 'feather', x: a.x, y: a.y }); CS.cam = [a.x, a.y];
-    await say('Une page de carnet est coincée sous une pierre. « Il y a un Écho blessé au fond de la salle. Si je m\'en occupe, je perds la journée, et je suis déjà en retard. »');
+    await say('Une page du carnet de ton père est coincée sous une pierre. « Il y a un Écho blessé au fond de la salle. Si je m\'en occupe, je perds la journée, et je suis déjà en retard. »');
     await say("« J'y suis allé. Le petit ne m'aurait pas parlé pendant une semaine, sinon. Il m'a mordu, au fait. L'Écho, pas le petit. »");
   }],
   45: ['rival4', async a => {
@@ -728,8 +728,8 @@ const HAPS = {
     await say(c === 1 ? 'Veilleur Corvin : Merci. Repasse si tu es blessé. Frappe deux fois, et pas comme un Veilleur.' : "Veilleur Corvin : Alors laisse-moi une heure. Il y a quelqu'un qui dort derrière, et il a la jambe cassée.");
   }],
   86: ['ald86', async a => {
-    CS.cam = [a.x, a.y]; await say("Tu trouves son nom dans la liste des Veilleurs : « Aldric, grimpeur, accueilli au 84e. Lit 6. Reparti le lendemain, a demandé qu'on donne son lit à la petite de la 12. »");
-    await say("Dans la colonne du départ, il y a deux cases, haut et bas. Il a coché bas, puis il a rayé.");
+    CS.cam = [a.x, a.y]; await say("Tu trouves le nom de ton père dans la liste des Veilleurs : « Aldric, grimpeur, accueilli au 84e. Lit 6. Reparti le lendemain, a demandé qu'on donne son lit à la petite de la 12. »");
+    await say("Dans la colonne du départ, il fallait cocher « haut » ou « bas ». Il a coché « bas », puis il a rayé.");
   }],
   88: ['veilleur2', async a => {
     const st = vst(); if (!st.corvin) return;

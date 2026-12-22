@@ -247,8 +247,8 @@ place = (id, ...r) => {
 
 // ---------- dans la tour, plus de phrase ni de son au hasard : seuls les vrais événements parlent
 const LOST = {
-  eau: 'Elle est où, ma mare ?', feu: "J'ai froid... Où suis-je ?", plante: "C'est pas mon buisson, ça !", glace: 'Ça fond ! Où suis-je ?', ombre: 'Il fait tout noir... Où suis-je ?', foudre: 'Trop de bruit ! Où suis-je ?',
-  roche: 'Toutes les pierres se ressemblent !', vent: "Le vent m'a emporté... Où suis-je ?", metal: 'Ça résonne partout ! Où suis-je ?', poison: 'Ça pique le nez... Où suis-je ?', astral: 'Le ciel est en bas ? Où suis-je ?',
+  eau: 'Ploc ? ...Ploc ?', feu: "Brrr... Brrr...", plante: "Snif, snif. ...Snif ?", glace: 'Plic, plic, plic... Iiih !', ombre: 'Hou ? ...Hou hou ?', foudre: 'Bzz ? Bzzzt !',
+  roche: 'Grom ? ...Grom.', vent: "Fuiii ? ...Fuiii ?", metal: 'Cling ? ...Cling, cling ?', poison: 'Atchi ! ...Blub ?', astral: 'Piou ? ...Ouuu ?',
 };
 const LOSTCD = 5 * 60e3, quiet = fl => [CFG.special.horreur, CFG.special.ville, CFG.special.paradis].includes(fl) || !!THEMES[fl]?.boss;
 // on ne pose personne là où ça couperait un passage : tout ce qui était accessible doit le rester
@@ -256,7 +256,7 @@ function reach() { const seen = new Set([P.x + ',' + P.y]), q = [[P.x, P.y]]; wh
 function safeSpot(put, off) { const n = reach(); for (let i = 0; i < 20; i++) { const s = spotFar(i < 12 ? 5 : 2, 13); if (!s) continue; const o = put(s); if (reach() >= n - 1) return o; off(o); } return null; }
 async function lostTalk(o) {
   o.face = P.x > o.x ? 'right' : 'left'; const n = SP[o.sp].name;
-  await say(`Un ${n} tout seul. Il tremble, il regarde partout et n'ose plus faire un pas.`);
+  await say(`Un ${n} est tout seul au milieu du chemin. Il a perdu les siens, il tremble, et il n'ose plus faire un pas.`);
   const c = await menu([{ html: "<span>Le rassurer<small>Tu t'assieds un moment près de lui</small></span>", value: 1 }, { html: '<span>Lui montrer le portail<small>Il saura où aller</small></span>', value: 2 }, { label: 'Le laisser', value: 0, cls: 'center' }], { cols: 1, title: 'Un Écho perdu' });
   if (!c) { o.bub = tick + 240; return; }
   o.calm = 1; emote(o, 'heart', 2200); for (let i = 0; i < 3; i++) { hop(o); await sleep(300); }
@@ -282,7 +282,7 @@ function bioTick() {
   if (DG.bio !== DG.fl) { DG.bio = DG.fl; DG.bioAt = tick + 2000 + Math.random() * 1500; lostSpawn(); }
   for (const o of DG.mobs) if (o.lost && !o.calm) {
     if (tick % 26 === 0) o.face = o.face === 'left' ? 'right' : 'left';
-    if (tick > o.bub && Math.abs(o.x - P.x) + Math.abs(o.y - P.y) < 9) { o.bub = tick + 520; const l = LOST[THEMES[DG.fl].types?.[0]]; o.txt = { text: o.n++ % 2 && l ? l : 'Où suis-je ??', until: Date.now() + 3200 }; }
+    if (tick > o.bub && Math.abs(o.x - P.x) + Math.abs(o.y - P.y) < 9) { o.bub = tick + 520; const l = LOST[THEMES[DG.fl].types?.[0]]; o.txt = { text: o.n++ % 2 && l ? l : 'Hiii ? Hiii ?', until: Date.now() + 3200 }; }
   }
 }
 

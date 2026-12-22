@@ -1,5 +1,5 @@
-Title screen, HUD, battles, menus and settings redone, easier to read.
-Bigger interface on large screens, and everything works with the keyboard.
-Map: exit arrows point the right way.
-Two-player battles: buttons are no longer cut off.
-Updates: a proper screen, and the game looks for them more often.
+Dialogue rewritten from the first floor to the 89th: you know right away who is talking and what they want.
+Your father's letters and traces now clearly come from him.
+Bastien, Vorga, Iris, Côme, Sacha and others introduce themselves when you meet them.
+People under attack in the tower now each have their own words.
+English version updated with the new texts.
