@@ -1,7 +1,7 @@
 // Échos d'Aubrume : entrée du jeu. Cartes avant le menu (casque, avertissement, auteur, crédits), logo, écran titre, musique du titre.
 // Le décor est dans entree-scene.js. Les cartes ne passent qu'une fois, sauf réglage « Au lancement ».
 
-const VERSION = '0.9.5', VU_KEY = 'echos_accueil_vu2'; // changer la fin quand l'avertissement change : tout le monde le revoit une fois
+const VERSION = '0.9.6', VU_KEY = 'echos_accueil_vu2'; // changer la fin quand l'avertissement change : tout le monde le revoit une fois
 const attendsE = ms => new Promise(r => setTimeout(r, ms));
 const aGeste = () => navigator.userActivation?.hasBeenActive !== false; // avant le premier geste, le navigateur refuse le son
 
@@ -159,7 +159,7 @@ function titreEnLigne() { const n = net.on ? Object.keys(net.others).length : 0,
 function seuilTitre(T) {
   T.classList.add('seuil'); $('#title .tbody').innerHTML = '<p class="appel"><i></i><span>Appuie sur une touche</span></p>';
   return new Promise(res => {
-    const fin = e => { if (e.type === 'keydown') { if (e.ctrlKey || e.altKey || e.metaKey || e.key === 'Tab' || TOUCHE_MUETTE.test(e.key) || document.activeElement?.id === 'tlang') return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; } else if (e.target.closest?.('#tlang, #svavis, #majavis')) return; removeEventListener('keydown', fin, true); removeEventListener('click', fin, true); setTimeout(() => { sonT('ok'); tmStart(); }, 0); T.classList.remove('seuil'); $('#title .tbody').innerHTML = ''; res(); };
+    const fin = e => { if ($('#maj')) return; if (e.type === 'keydown') { if (e.ctrlKey || e.altKey || e.metaKey || e.key === 'Tab' || TOUCHE_MUETTE.test(e.key) || document.activeElement?.id === 'tlang') return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; } else if (e.target.closest?.('#tlang, #svavis, #majavis')) return; removeEventListener('keydown', fin, true); removeEventListener('click', fin, true); setTimeout(() => { sonT('ok'); tmStart(); }, 0); T.classList.remove('seuil'); $('#title .tbody').innerHTML = ''; res(); };
     addEventListener('keydown', fin, true); addEventListener('click', fin, true);
   });
 }
@@ -175,7 +175,7 @@ async function title() {
   const T = $('#title'), premier = !LOGO.im, arrive = premier && !ENT.retour; let vu; try { vu = localStorage.getItem(VU_KEY); } catch {} T.classList.remove('hidden', 'fond'); tsPeint(); if (premier) logoPeint(); LOGO.t0 = performance.now(); if (!ENT.vues) TS.t0 = LOGO.t0; tsCam(arrive ? 1 : 0); $('#title .tbody').innerHTML = '';
   const attend = arrive && !ENT.geste && !aGeste() && !DEV && vu !== 'test'; /* 'test' : posé par tests/lancer.js */ T.classList.toggle('doux', entDoux()); const entre = () => { T.classList.remove('la'); void T.offsetWidth; T.classList.add('la'); clearTimeout(title.fl); title.fl = setTimeout(() => T.classList.remove('la'), 2900); }; // arrivée finie : le menu est repeint net, sans calque resté de l'animation
   $('#entree').className = 'fini'; ENT.on = false; $('#tver').textContent = `Version ${VERSION}`; T.querySelector('.credit').innerHTML = `<i>${ico('casque')}</i><span>Mieux avec un casque</span>`; titreEnLigne(); clearInterval(title.iv); title.iv = setInterval(titreEnLigne, 1500); if (!TS.on) { TS.on = true; requestAnimationFrame(titreBoucle); }
-  if (attend) await seuilTitre(T); else tmStart(); T.classList.toggle('suite', attend); entre(); if (arrive) tsCam(0, attend ? 1500 : 2100);
+  window.majTitre?.(); if (attend) await seuilTitre(T); else tmStart(); T.classList.toggle('suite', attend); entre(); if (arrive) tsCam(0, attend ? 1500 : 2100);
   const M = (v, t, ic) => `<button type="button" class="btn lig" data-v="${v}"><i class="ic">${ico(ic)}</i><span>${t}</span></button>`, B = (v, t, c = 'pierre', ic = '') => `<button type="button" class="btn ${c}" data-v="${v}">${ic ? `<i class="ic">${ico(ic)}</i>` : ''}<span>${t}</span></button>`, fin = () => { clearInterval(title.iv); tmStop(); };
   const part0 = async (suite, lieu, tete) => { fin(); T.classList.add('va'); if (!entDoux()) { TS.part = performance.now(); await attendsE(520); } const p = lieu && passage(lieu, tete); await fade(() => { T.classList.add('hidden'); T.classList.remove('va'); TS.part = 0; suite?.(); }); await p?.(); }; // la brume se referme, puis le jeu
   const ou = s => s.map === 'donjon' && s.dun?.fl ? `Étage ${s.dun.fl}` : MAPS[s.map]?.name || 'Cendrebourg', quand = () => { try { return SV.m.t ? svJour(SV.m.t) : ''; } catch { return ''; } };

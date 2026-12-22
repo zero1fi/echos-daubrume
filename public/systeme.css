@@ -14,7 +14,7 @@
 /* taille du texte (Réglages) : --zt agrandit le HUD et les fenêtres d'un bloc, comme le zoom du navigateur. hudTaille() dans hud.js.
    Dans ces blocs, écrire les tailles d'écran avec var(--vh) et var(--vw), jamais vh ou vw */
 :root { --zt: 1; --vh: 1vh; --vw: 1vw; }
-:is(#hud, #win, #dialog, #battle, #gains, #bulle, #pause, #floortitle, #ihint) { zoom: var(--zt); --vh: calc(1vh / var(--zt)); --vw: calc(1vw / var(--zt)); }
+:is(#hud, #win, #dialog, #battle, #gains, #bulle, #pause, #floortitle, #ihint, #maj) { zoom: var(--zt); --vh: calc(1vh / var(--zt)); --vw: calc(1vw / var(--zt)); }
 
 .btn.pierre { --b0: url(img/ui/b-pierre.png); --b1: url(img/ui/b-pierre-on.png); --b2: url(img/ui/b-pierre-bas.png); --bm: #cfdcdb; background: url(img/ui/t-dalle.png) padding-box; text-shadow: 0 2px 0 #14262d; }
 .btn.pierre:is(.sel, :hover, :focus-visible):not(:disabled) { background: url(img/ui/t-dalle-on.png) padding-box; border-image-source: var(--b1); }

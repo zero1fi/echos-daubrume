@@ -1,0 +1,17 @@
+/* Mise à jour de l'application : une page du carnet posée sur l'écran titre (maj.js) */
+#maj { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: #050b0fd9; animation: majfond .4s steps(6); }
+#maj .mfr { width: min(904px, calc(94 * var(--vw))); max-height: calc(96 * var(--vh)); overflow: auto; box-sizing: border-box; display: grid; color: var(--encre); background: var(--page); border: 8px solid transparent; border-bottom-width: 12px; border-image: url(img/ui/papier.png) 8 8 12 8; animation: majpose .45s .1s steps(9) backwards; }
+#maj .mim { position: relative; overflow: hidden; border-bottom: 4px solid var(--encre); background: var(--nuit); } #maj canvas { display: block; width: 100%; aspect-ratio: 296 / 104; image-rendering: pixelated; }
+#maj .mim b { position: absolute; left: 136px; bottom: 28px; font: 400 72px/1 var(--ft); color: #fff6dc; text-shadow: 4px 0 0 #0a1420, -4px 0 0 #0a1420, 0 4px 0 #0a1420, 0 -4px 0 #0a1420, 4px 4px 0 #0a1420, -4px 4px 0 #0a1420, 0 8px 0 #0a1420; }
+#maj h2 { margin: 0; padding: 16px 32px 0; font: 400 48px/1.05 var(--ft); color: var(--encre); text-wrap: balance; }
+#maj ul { list-style: none; margin: 0; padding: 12px 32px 4px; display: grid; gap: 4px; font: 16px/1.5 var(--f); } #maj li { position: relative; padding-left: 20px; } #maj li::before { content: ''; position: absolute; left: 2px; top: 9px; width: 6px; height: 6px; background: var(--luciole-encre); box-shadow: 0 0 0 2px #7fe7d299; }
+#maj .mbt { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 14px 32px 20px; } #maj .mbt p { flex: 1 1 240px; margin: 0; font: 16px/1.4 var(--f); color: var(--encre2); }
+#maj .btn { min-height: 56px; padding: 0 20px; justify-content: center; font-size: 16px; } #maj .btn:focus-visible { outline: 2px solid var(--luciole-encre); outline-offset: 2px; }
+#maj .moui { min-width: 260px; font-family: var(--ft); font-size: 24px; line-height: 1.2; }
+#maj .mba { padding: 12px 32px 24px; } #maj .mba p { margin: 0 0 12px; font: 400 24px/1.2 var(--ft); color: var(--luciole-encre); } #maj .mba span { display: grid; grid-template-columns: repeat(25, 1fr); gap: 4px; padding: 6px; background: var(--nuit); box-shadow: 0 0 0 2px var(--encre); } #maj .mba i { height: 20px; background: #1d343d; } #maj .mba i.on { background: var(--luciole); box-shadow: inset 0 -4px 0 #4fb8a6; }
+#maj .mba.rate { padding-bottom: 0; } #maj .mba.rate span { display: none; } #maj .mba.rate p { margin: 0; font: 16px/1.5 var(--f); color: #8f2a1c; }
+#maj.va :is(.mbt, .mco) { display: none; } #maj:has(.rate) .mco { display: none; }
+#maj.doux, #maj.doux .mfr { animation: none; }
+#majavis { position: absolute; right: 28px; top: 28px; width: auto; z-index: 4; }
+@keyframes majfond { from { opacity: 0; } } @keyframes majpose { from { transform: translateY(48px); opacity: 0; } }
+@media (max-height: 640px) { #maj .mim canvas { aspect-ratio: 296 / 72; } #maj h2 { font-size: 24px; padding-top: 10px; } #maj .mim b { font-size: 48px; bottom: 16px; } #maj .mbt { padding-bottom: 12px; } }

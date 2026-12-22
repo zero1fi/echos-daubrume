@@ -1,5 +1,2 @@
-Accueil, HUD, combat, menus et réglages refaits, plus lisibles.
-Interface agrandie sur les grands écrans, tout se joue aussi au clavier.
-Équipe : PM et coût des attaques affichés. Quêtes : objectif toujours en haut.
-Carte : les flèches des sorties pointent du bon côté.
-Combat à deux : les boutons ne sont plus coupés.
+Les mises à jour ont enfin leur grand écran, avec les nouveautés.
+L'application les cherche dès l'ouverture, puis toutes les dix minutes.

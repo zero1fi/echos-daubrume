@@ -10,12 +10,12 @@ use tauri_plugin_updater::{Update, UpdaterExt};
 pub struct Trouvee(Mutex<Option<Update>>);
 
 #[derive(Serialize)]
-pub struct Version { version: String, notes: String }
+pub struct Version { version: String, notes: String, notes_en: Option<String> }
 
 #[tauri::command]
 pub async fn maj_cherche(app: AppHandle, t: State<'_, Trouvee>) -> Result<Option<Version>, String> {
     let u = app.updater().map_err(|e| e.to_string())?.check().await.map_err(|e| e.to_string())?;
-    let v = u.as_ref().map(|u| Version { version: u.version.clone(), notes: u.body.clone().unwrap_or_default() });
+    let v = u.as_ref().map(|u| Version { version: u.version.clone(), notes: u.body.clone().unwrap_or_default(), notes_en: u.raw_json.get("notes_en").and_then(|n| n.as_str()).map(String::from) });
     *t.0.lock().map_err(|e| e.to_string())? = u;
     Ok(v)
 }

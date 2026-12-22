@@ -91,7 +91,7 @@ const _openSettingsL = openSettings; openSettings = function () {
     ${NATIF ? li('Application', '', bt('maj', 'Chercher une mise à jour'), mode === 'world' && bt('quitte', 'Quitter le jeu')) : ''}<p class="hint svmsg" role="status"></p>`;
   z.prepend(d); const dit = t => d.querySelector('.svmsg').textContent = t, zone = d.querySelector('.svz');
   const A = {
-    quitte: () => { store(); NATIF.quitte(); }, dossier: () => NATIF.dossier(), choix: () => svChoisir(), sort: () => svTelecharge(), maj: () => { dit('Recherche...'); majCherche(1).then(v => dit(v === null ? 'Impossible de vérifier pour le moment.' : v ? 'Une version est prête sur l\'écran titre.' : 'Tu as la dernière version.')); },
+    quitte: () => { store(); NATIF.quitte(); }, dossier: () => NATIF.dossier(), choix: () => svChoisir(), sort: () => svTelecharge(), maj: () => { dit('Recherche...'); MAJ.non = ''; majCherche().then(v => dit(v === null ? 'Impossible de vérifier pour le moment.' : v ? 'Une version est prête. Retourne au menu pour l\'installer.' : 'Tu as la dernière version.')); },
     cle: () => { zone.innerHTML = `<input class="svcle" readonly value="${svJolie(svCle())}" aria-label="Ma clé">`; const i = zone.firstChild; i.select(); svEnvoie(); navigator.clipboard?.writeText(i.value).then(() => dit('Clé copiée. Garde-la pour toi : elle ouvre ta partie.')).catch(() => dit('Garde-la pour toi : elle ouvre ta partie.')); },
     entre: () => { zone.innerHTML = '<input class="svcle" maxlength="30" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" aria-label="Clé"><button class="btn" type="button">Retrouver</button>'; const [i, ok] = zone.children; i.focus(); const va = async () => {
       const k = i.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!/^[A-HJ-NP-Z2-9]{20}$/.test(k)) return dit('Une clé fait vingt signes. Vérifie ce que tu as tapé.'); if (!net.on) return dit('Le serveur ne répond pas. Réessaie dans un moment.'); dit('Recherche...');
@@ -102,18 +102,8 @@ const _openSettingsL = openSettings; openSettings = function () {
   d.querySelectorAll('[data-sv]').forEach(x => x.onclick = () => A[x.dataset.sv]()); return r;
 };
 
-// ---------- mises à jour de l'application : proposées sur l'écran titre, jamais en pleine partie
-async function majCherche() { if (!NATIF) return false; try { const v = await NATIF.majCherche(); if (v) majAvis(v); return !!v; } catch { return null; } }
-function majAvis(v) {
-  if ($('#majavis')) return; const d = Object.assign(document.createElement('div'), { id: 'majavis' }); d.innerHTML = `<b>Version ${esc(v.version)} disponible</b>${v.notes ? `<p>${esc(v.notes).slice(0, 400)}</p>` : ''}<button class="btn papier" type="button">Installer et relancer</button>`; $('#title').append(d);
-  const x = d.querySelector('button'); x.onclick = async () => { x.disabled = true; try { await svFichier(); await NATIF.majInstalle(p => { x.textContent = `Téléchargement ${p} %`; }); } catch { x.disabled = false; x.textContent = 'Échec, réessayer'; } };
-}
-if (NATIF) { setTimeout(majCherche, 4000); setInterval(majCherche, 6 * 3600e3); }
-
 document.head.insertAdjacentHTML('beforeend', `<style>
 #svavis{position:absolute;right:28px;top:76px;width:auto;z-index:4}
-#majavis{position:absolute;right:28px;top:136px;width:300px;z-index:4;padding:14px 16px;background:var(--page);color:var(--encre);font-size:16px;line-height:1.35}
-#majavis p{margin:6px 0 10px;white-space:pre-line;font-size:16px;line-height:1.4;max-height:168px;overflow-y:auto}
 .svreg .svz{display:flex;gap:6px}.svreg .svz:not(:empty){margin:10px 4px}
 .svreg .svcle{flex:1;min-width:0;font:inherit;font-size:16px;padding:6px 8px;letter-spacing:1px}
 .svdeux .duo2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}

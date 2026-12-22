@@ -23,8 +23,8 @@ if (!existsSync('node_modules/@tauri-apps/cli')) stop('Lance « npm install » d
 lance(process.execPath, ['node_modules/@tauri-apps/cli/tauri.js', 'build'], { TAURI_SIGNING_PRIVATE_KEY: cle, TAURI_SIGNING_PRIVATE_KEY_PASSWORD: '' });
 
 const ou = 'target/release/bundle/nsis', exe = readdirSync(ou).find(f => f.endsWith(`_${v}_x64-setup.exe`)); if (!exe) stop("L'installateur n'a pas été créé.");
-const notes = readFileSync('nouveautes.txt', 'utf8').trim(), nom = 'Echos-d-Aubrume-setup.exe', S = '../sortie';
+const notes = readFileSync('nouveautes.txt', 'utf8').trim(), notes_en = readFileSync('nouveautes.en.txt', 'utf8').trim(), nom = 'Echos-d-Aubrume-setup.exe', S = '../sortie';
 mkdirSync(S, { recursive: true }); copyFileSync(join(ou, exe), join(S, nom));
-writeFileSync(join(S, 'latest.json'), JSON.stringify({ version: v, notes, pub_date: new Date().toISOString(), platforms: { 'windows-x86_64': { signature: readFileSync(join(ou, exe + '.sig'), 'utf8').trim(), url: `https://github.com/${DEPOT}/releases/download/v${v}/${nom}` } } }, null, 2));
+writeFileSync(join(S, 'latest.json'), JSON.stringify({ version: v, notes, notes_en, pub_date: new Date().toISOString(), platforms: { 'windows-x86_64': { signature: readFileSync(join(ou, exe + '.sig'), 'utf8').trim(), url: `https://github.com/${DEPOT}/releases/download/v${v}/${nom}` } } }, null, 2));
 if (publier) lance('gh', ['release', 'create', `v${v}`, join(S, nom), join(S, 'latest.json'), '--repo', DEPOT, '--target', 'main', '--title', `Échos d'Aubrume ${v}`, '--notes', notes.split('\n').map(l => `- ${l}`).join('\n')]);
 else console.log(`\nVersion ${v} prête dans sortie/ (${(statSync(join(S, nom)).size / 1e6).toFixed(1)} Mo). Rien n'est publié.`);

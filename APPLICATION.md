@@ -28,7 +28,7 @@ Côté joueur : le jeu prévient sur l'écran titre, un clic installe et relance
 Côté zero, pour sortir une version :
 
 1. Mettre le même numéro dans `appli/tauri.conf.json`, `appli/Cargo.toml`, `appli/package.json`, `appli/package-lock.json`, `VERSION` dans `public/entree.js` et `site/config.mjs`, puis `node site/construire.mjs`.
-2. Écrire les nouveautés dans `appli/nouveautes.txt`, 400 signes au plus.
+2. Écrire les nouveautés dans `appli/nouveautes.txt` et `appli/nouveautes.en.txt`, une par ligne, sept au plus.
 3. Commit et push.
 4. Dans `appli/` : `npm install` la première fois, puis `npm run publier`. Ça construit, signe et crée la version sur GitHub.
 

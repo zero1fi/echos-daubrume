@@ -1,0 +1,2 @@
+Updates finally get a proper screen, with the list of changes.
+The app looks for them as soon as it opens, then every ten minutes.
