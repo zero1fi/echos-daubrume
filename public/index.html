@@ -21,6 +21,7 @@
 </script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="carnet.css">
+<link rel="stylesheet" href="reglages.css">
 <link rel="stylesheet" href="villes.css">
 <link rel="stylesheet" href="coop.css">
 <link rel="stylesheet" href="cartes.css">
@@ -29,11 +30,13 @@
 <link rel="stylesheet" href="pc.css">
 <link rel="stylesheet" href="entree.css">
 <link rel="stylesheet" href="pause.css">
+<link rel="stylesheet" href="systeme.css">
 </head>
 <body>
 <div id="seuil" style="position:fixed;inset:0;z-index:99;background:#071118;display:grid;place-items:center;transition:opacity .4s;pointer-events:none"><img src="/icones/icone-128.png" width="128" height="128" alt="" style="image-rendering:pixelated"></div>
 <canvas id="cv"></canvas>
-<div id="entree"><canvas></canvas><div class="etxt" aria-live="polite"></div><div class="epts"></div><button type="button" class="epas"></button></div>
+<div id="entree"><canvas></canvas><div class="etxt" aria-live="polite"></div><div class="epts"></div><p class="esui"></p><button type="button" class="epas btn pierre"></button></div>
+<div id="echarge" role="status"></div>
 
 <div id="hud" class="hidden">
   <div id="lcol"><div id="party"></div><div id="goal"><b>À faire</b><span class="t"></span></div></div>
@@ -62,7 +65,7 @@
 <div id="title" class="hidden"><canvas id="tcv"></canvas>
   <canvas id="logo" role="img" aria-label="Échos d'Aubrume"></canvas>
   <div class="tbody"></div>
-  <p class="credit">Monstres et personnages : projet libre Tuxemon (CC BY-SA 4.0, CC BY)</p>
+  <p class="credit"></p>
   <div id="tbas"><span id="tligne"></span><span id="tver"></span></div>
 </div>
 <div id="chest" class="hidden"><div class="rays"></div><div class="confetti"></div><div class="tier"></div><canvas width="16" height="16"></canvas><div class="loot"></div></div>
@@ -76,6 +79,7 @@
 <script src="mondes.js"></script>
 <script src="carnet.js"></script>
 <script src="hud.js"></script>
+<script src="reglages.js"></script>
 <script src="fin.js"></script>
 <script src="vie.js"></script>
 <script src="combat.js"></script>
@@ -112,6 +116,8 @@
 <script src="entree.js"></script>
 <script src="liaison.js"></script>
 <script src="pause.js"></script>
+<script src="sons.js"></script>
+<script src="notifs.js"></script>
 <script>if (DEV) document.write('<script src="debug.js"><\/script>');</script>
 </body>
 </html>

@@ -7,10 +7,10 @@ const INTRO_SKIP = { skip: true };
 // ---------- son : motif d'Aldric (4 notes de boîte à musique) et ambiance, tout en Web Audio
 const ISND = { ac: null, master: null, amb: [] };
 function introAudio() {
-  if (!AUD.on) return null;
+  if (!AUD.on || document.hidden || !aSon()) return null;
   try {
-    if (!ISND.ac) { ISND.ac = new AudioContext(); ISND.master = ISND.ac.createGain(); ISND.master.connect(ISND.ac.destination); }
-    ISND.ac.resume?.(); ISND.master.gain.value = Math.max(.05, AUD.vm ?? 1);
+    if (!ISND.ac) { ISND.ac = new AudioContext(); ISND.master = ISND.ac.createGain(); ISND.master.connect(sortie(ISND.ac)); }
+    ISND.ac.resume?.(); ISND.master.gain.value = AUD.vm ?? 1;
     return ISND.ac;
   } catch { return null; }
 }
@@ -62,7 +62,7 @@ async function ifade(fn) { await iwait(fade(fn)); }
 async function untilOr(cond, ms) { const t0 = performance.now(); while (!cond() && performance.now() - t0 < ms) await isleep(80); return cond(); }
 function ihint(t) {
   INTRO.hint ||= Object.assign(document.createElement('div'), { id: 'ihint' }); document.body.append(INTRO.hint);
-  INTRO.hint.textContent = t || ''; INTRO.hint.classList.toggle('show', !!t);
+  if (t) INTRO.hint.textContent = t; INTRO.hint.classList.toggle('show', !!t); // le texte reste pendant le fondu, sinon un cadre vide traînait à l'écran
 }
 // chemin case par case d'un personnage de l'intro : il contourne l'eau, les maisons, les repères et l'enfant, jamais en diagonale
 function iroute(a, tx, ty, adj) {
@@ -253,16 +253,34 @@ addEventListener('keydown', e => {
   if (Math.hypot(f.sx - (P.x * 16 + 8) * Z + cam.x, f.sy - (P.y * 16) * Z + cam.y) < 16 * Z * 1.6) INTRO.caught = 1;
 }, true);
 
+// ---------- passer : on demande tant que l'intro n'a jamais été vue en entier
+const INTRO_VUE = 'echos_intro_vue';
+function introDemande(oui) {
+  if ($('#ipasse')) return; for (const k in keys) keys[k] = false;
+  const d = document.createElement('div'); d.id = 'ipasse'; d.innerHTML = `<div class="boite" role="alertdialog" aria-modal="true" aria-label="Passer l'intro ?"><p><b>Passer l'intro ?</b></p><p>Elle montre le départ de ton père et les commandes du jeu. Tu pourras la revoir dans les Réglages.</p><div class="duo"><button type="button" class="btn papier" data-p="0">Continuer l'intro</button><button type="button" class="btn pierre" data-p="1">Passer l'intro</button></div></div>`;
+  const L = [...d.querySelectorAll('button')], choisit = n => { L.forEach((b, i) => b.classList.toggle('sel', i === n)); L[n].focus(); }, ou = () => Math.max(0, L.findIndex(b => b.classList.contains('sel')));
+  const ferme = INTRO.ferme = () => { INTRO.ferme = null; removeEventListener('keydown', touche, true); d.remove(); };
+  const touche = e => {
+    if (e.ctrlKey || e.altKey || e.metaKey || /^F\d+$/.test(e.key)) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; const k = keyOf(e);
+    if (k === 'b') ferme(); else if (k === 'a' || k === 'enter') L[ou()].click(); else if (e.key === 'Tab' || ['up', 'down', 'left', 'right'].includes(k)) choisit(1 - ou());
+  };
+  L.forEach((b, i) => { b.onmouseenter = () => choisit(i); b.onclick = () => { ferme(); if (i) oui(); }; }); addEventListener('keydown', touche, true); document.body.append(d); choisit(0);
+}
+// Échap pendant une scène : la même demande. Si un texte, la carte ou un combat est ouvert, Échap garde son rôle
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.repeat || !INTRO.on || INTRO.skip || msg || curMenu || battleOpen() || !$('#win').classList.contains('hidden')) return; const b = $('#iskip'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); b.click();
+}, true);
+
 // ---------- la séquence
 async function introScene() {
   const prev = { mode, save, P: { ...P }, tint: CS.tint, lock }; lock = 0;
   INTRO.on = true; INTRO.skip = false; INTRO.lights = []; INTRO.flies = []; INTRO.season = null; INTRO.silence = false; INTRO.catch = null; INTRO.marks = []; INTRO.tut = INTRO.fight = null; INTRO.mapOk = 0; INTRO.suit = 0;
   INTRO.skipP = new Promise(r => INTRO.skipRes = r);
-  const btn = Object.assign(document.createElement('button'), { id: 'iskip', type: 'button', className: 'btn', textContent: 'Passer' });
+  const btn = Object.assign(document.createElement('button'), { id: 'iskip', type: 'button', className: 'btn pierre', textContent: 'Passer' });
   btn.onclick = () => {
     btn.blur();
-    if (!INTRO.replay && !btn.dataset.sure) { btn.dataset.sure = 1; btn.textContent = "Passer l'intro ? Oui"; setTimeout(() => { if (btn.isConnected) { delete btn.dataset.sure; btn.textContent = 'Passer'; } }, 3000); return; }
-    INTRO.skip = true; INTRO.skipRes(); if (msg) finishMsg();
+    const passe = () => { INTRO.skip = true; INTRO.skipRes(); if (msg) finishMsg(); };
+    if (INTRO.replay || localStorage.getItem(INTRO_VUE)) passe(); else introDemande(passe);
   };
   document.body.append(btn);
   const map0 = introMap(), kidSkin = 'childactor';
@@ -418,10 +436,10 @@ async function introScene() {
       for (let i = 20; i >= 0; i--) { INTRO.season.a = i / 20; await isleep(30); }
     }
     INTRO.season = null; await isleep(1200);
-    await iwait(caption('Dix ans plus tard...', 2600));
+    await iwait(caption('Dix ans plus tard...', 2600)); localStorage.setItem(INTRO_VUE, '1');
   } catch (e) { if (e !== INTRO_SKIP) console.error(e); }
   finally {
-    btn.remove(); ihint(''); INTRO.catch = null; introAmbience(false); introMusic(null, .3); $('#fade').classList.add('on');
+    INTRO.ferme?.(); btn.remove(); ihint(''); INTRO.catch = null; introAmbience(false); introMusic(null, .3); $('#fade').classList.add('on');
     // passé en plein combat : on le laisse se terminer en accéléré, sans rien afficher, puis on le ferme
     if (INTRO.fight) { INTRO.skip = true; window.FAST = 1; await Promise.race([INTRO.fight.catch(() => {}), new Promise(r => setTimeout(r, 2500))]); window.FAST = 0; }
     if (B || battleOpen()) closeBattle(); INTRO.tut = INTRO.fight = null; INTRO.marks = []; INTRO.mapOk = 0; document.body.classList.remove('imap');
@@ -448,17 +466,18 @@ startWorld = function () {
 const _openSettingsI = openSettings;
 openSettings = function () {
   const r = _openSettingsI(); const b = $('#win .wbody');
-  if (b && save?.team?.length && mode === 'world' && !b.querySelector('[data-intro]')) {
+  if (b?.querySelector('.rejoue') && save?.team?.length && mode === 'world' && !battleOpen() && !b.querySelector('[data-intro]')) {
     const x = Object.assign(document.createElement('button'), { className: 'btn center', type: 'button', textContent: "Revoir l'intro" }); x.dataset.intro = 1;
     x.onclick = () => { closeWin(); if (lock) return; INTRO.replay = true; script(async () => { await introScene(); INTRO.replay = false; }); };
-    b.append(x);
+    b.querySelector('.rejoue').append(x);
   }
   return r;
 };
 document.head.insertAdjacentHTML('beforeend', `<style>
 #iskip{position:fixed;top:calc(9vh + 10px);right:14px;z-index:40}
-#ihint{position:fixed;left:50%;bottom:calc(9vh + 14px);transform:translateX(-50%);z-index:40;opacity:0;transition:opacity .8s;pointer-events:none;max-width:90vw;text-align:center}
-#ihint.show{opacity:1}
+#ihint{position:fixed;left:50%;bottom:calc(9vh + 14px);transform:translateX(-50%);z-index:40;opacity:0;visibility:hidden;transition:opacity .35s steps(5),visibility 0s .35s;pointer-events:none;max-width:90vw;text-align:center}
+#ihint.show{opacity:1;visibility:visible;transition:opacity .35s steps(5)}
+body:has(#dialog:not(.hidden)) #ihint{opacity:0;visibility:hidden}
 #ihint{width:max-content}
 body.imap #hud{display:block!important;opacity:1!important}
 body.imap #lcol,body.imap #side,body.imap #chat,body.imap #mini .online{display:none!important}

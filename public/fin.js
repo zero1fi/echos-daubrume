@@ -301,7 +301,7 @@ drawMood = th => {
 };
 // musique plus lente et vide pendant le deuil, thème d'espoir au monde 10
 const _musicF = music;
-music = n => { _musicF(n); const d = deuilNow(); if (AUD.cur && d > .2) { AUD.cur.preservesPitch = false; AUD.cur.playbackRate = 1 - .16 * d; AUD.cur.volume *= 1 - .3 * d; } };
+music = n => { _musicF(n); const d = deuilNow(); if (AUD.cur && d > .2) { AUD.cur.preservesPitch = false; AUD.cur.playbackRate = 1 - .16 * d; AUD.cur.k = 1 - .3 * d; } };
 
 // ---------- village : PNJ qui remarquent ton état, et la fin choisie
 const SADL = {
@@ -349,7 +349,7 @@ const VICT = {
 async function bossVictoryFx(fl) {
   const v = VICT[worldOf(fl).n]; if (!v || !DG) return;
   const [col, txt, note] = v, [x, y] = DG.stairs;
-  cine(true); FXL.skyCol = col; sfx('shiney.ogg', .4);
+  cine(true); FXL.skyCol = col; sfx('shiney.ogg', .3);
   for (let k = 0; k < 4; k++) { spawnFlies(x, y + 1, 30, col); spawnFlies(P.x, P.y, 12, col); tone(note * (1 + k * .25), .5, 'sine', .04); await sleep(300); }
   await tween(k => { FXL.sky = k * .7; }, 70);
   if (worldOf(fl).n === 6) { CS.phantom = { x: x + 2, y: y - 1, until: tick + 140 }; }

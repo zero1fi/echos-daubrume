@@ -3,11 +3,11 @@
 // ---------- sons fabriqués par le navigateur (aucun fichier)
 const AMBI = { out: null, nb: null, last: [], drone: null };
 function ambAc() {
-  if (window.FAST || !AUD.on) return null;
+  if (window.FAST || !AUD.on || document.hidden || !aSon()) return null;
   try {
     const ac = AUD.ac ||= new AudioContext(); if (ac.state === 'suspended') ac.resume().catch(() => {});
     if (!AMBI.out) {
-      AMBI.out = ac.createGain(); AMBI.out.connect(ac.destination);
+      AMBI.out = ac.createGain(); AMBI.out.connect(sortie(ac));
       AMBI.nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = AMBI.nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
     return ac;
@@ -15,15 +15,15 @@ function ambAc() {
 }
 // note simple : fréquence, départ, durée, volume, forme, fréquence d'arrivée
 function an(f, at, d, v, type = 'sine', f2) {
-  const ac = ambAc(); if (!ac || !AUD.vs) return;
+  const ac = ambAc(), V = AUD[AUD.can]; if (!ac || !V) return;
   const o = ac.createOscillator(), a = ac.createGain(), t = ac.currentTime + at; o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
-  a.gain.setValueAtTime(.0001, t); a.gain.exponentialRampToValueAtTime(v * AUD.vs, t + Math.min(.02, d / 4)); a.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(a).connect(AMBI.out); o.start(t); o.stop(t + d + .05);
+  a.gain.setValueAtTime(.0001, t); a.gain.exponentialRampToValueAtTime(v * V, t + Math.min(.02, d / 4)); a.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(a).connect(AMBI.out); o.start(t); o.stop(t + d + .05);
 }
 // souffle filtré : vent, pas, chuchotement, grésillement
 function nz(f, at, d, v, q = 1, f2, type = 'bandpass') {
-  const ac = ambAc(); if (!ac || !AUD.vs) return;
+  const ac = ambAc(), V = AUD[AUD.can]; if (!ac || !V) return;
   const s = ac.createBufferSource(), b = ac.createBiquadFilter(), a = ac.createGain(), t = ac.currentTime + at; s.buffer = AMBI.nb; s.loop = true; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); if (f2) b.frequency.exponentialRampToValueAtTime(f2, t + d);
-  a.gain.setValueAtTime(.0001, t); a.gain.exponentialRampToValueAtTime(v * AUD.vs, t + d * .35); a.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(b).connect(a).connect(AMBI.out); s.start(t, Math.random()); s.stop(t + d + .05);
+  a.gain.setValueAtTime(.0001, t); a.gain.exponentialRampToValueAtTime(v * V, t + d * .35); a.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(b).connect(a).connect(AMBI.out); s.start(t, Math.random()); s.stop(t + d + .05);
 }
 const SND = {
   cloche: (at = 0, v = .22) => { for (const [k, w, d] of [[.5, .5, 3.4], [1, 1, 2.6], [1.19, .5, 2], [1.5, .35, 1.6], [2.02, .45, 1.3], [2.74, .2, .8]]) an(220 * k, at, d, v * w); nz(1800, at, .06, v * .5); },
@@ -53,7 +53,7 @@ const SND = {
   gresille: () => { nz(3400, 0, .4, .07, .6, 2100); nz(900, .08, .18, .07, 2); },
   coeur: (v = .4) => { for (const [at, k] of [[0, 1], [.19, .7]]) { an(74, at, .17, v * k, 'sine', 42); an(128, at, .09, v * k * .55, 'triangle', 70); nz(190, at, .05, v * k * .5, 1); } },
 };
-function amb(n, ...a) { if (!SND[n] || window.FAST) return; AMBI.last.push(n); if (AMBI.last.length > 40) AMBI.last.shift(); SND[n](...a); }
+function amb(n, ...a) { if (!SND[n] || window.FAST) return; AMBI.last.push(n); if (AMBI.last.length > 40) AMBI.last.shift(); canal('va', () => SND[n](...a)); }
 
 // bruits que les textes de la tour décrivent : sifflement, ronflement, hoquet, coups frappés, corde, craquement, horloge
 Object.assign(SND, {
@@ -91,6 +91,8 @@ const _capA = caption; caption = (t, ...r) => {
 const HOR = { t: 0, dg: null, bpm: 58, next: 0, beat: 0, stat: 0, blink: 0, refl: null, seen: 0, dim: 0 };
 // les animations jouent toujours à fond, même coupées dans le système ou le navigateur. Seul le réglage du jeu (Réglages, Confort) coupe flashs, secousses et glissements de caméra
 const CALM = { get matches() { return SET.calme === true; } };
+// flashs et secousses se coupent aussi à part (Réglages, Jeu et confort)
+const FLASHS = { get matches() { return CALM.matches || SET.flash === false; } }, SECOU = { get matches() { return CALM.matches || SET.secousse === false; } };
 const inHor = () => !!(DG && save?.map === 'donjon' && DG.fl === CFG.special.horreur && !INTRO.on);
 THEMES[CFG.special.horreur].music = 'angoisse';
 function drone(on) {
@@ -103,10 +105,10 @@ function drone(on) {
   G.gain.setTargetAtTime(.5 * AUD.vm, t, 2);
   // les quatre notes d'Aldric, trop lentes et un peu fausses, reviennent de loin
   let k = 0; const one = () => {
-    if (document.hidden || !AUD.vs) return; const m = [440, 261.6, 329.6, 293.7], i = k++ % 7;
+    if (document.hidden || !AUD.vm) return; const m = [440, 261.6, 329.6, 293.7], i = k++ % 7;
     if (i < 4) { an(m[i] * .985, 0, 3, .05 * AUD.vm + .0001); an(m[i] * 1.006, .03, 3, .04 * AUD.vm + .0001); } else if (i === 5) { an(932, 0, 4, .016 * AUD.vm + .0001); an(988, .1, 4, .016 * AUD.vm + .0001); }
   };
-  AMBI.drone = { g: G, n, iv: setInterval(() => { G.gain.setTargetAtTime(document.hidden ? 0 : .5 * AUD.vm, ac.currentTime, .3); one(); }, 2600) };
+  AMBI.drone = { g: G, n, iv: setInterval(() => { G.gain.setTargetAtTime(document.hidden ? 0 : .5 * AUD.vm * AUD.duck, ac.currentTime, .3); one(); }, 2600) };
 }
 const _musicA = music;
 music = function (n) { if (n === 'angoisse') { if (AUD.cur || AUD.name !== 'angoisse') _musicA(null); AUD.name = n; return drone(AUD.on); } drone(false); return _musicA(n); };
@@ -151,10 +153,10 @@ function horDraw() {
     if (im) { g.save(); g.globalAlpha = .85 * k; g.translate(0, 2 * fy); g.scale(1, -1); drawChar(g, R.skin, R.dir, 1, Math.round(px + Math.sin(now / 420) * Z * .4), fy - 2 * T, Z); if (R.skin !== save.skin) { g.fillStyle = '#c8323c'; g.fillRect(Math.round(px + 4 * Z), fy - 10 * Z, 8 * Z, 2 * Z); g.fillRect(Math.round(px + 10 * Z), fy - 8 * Z, 2 * Z, 4 * Z); } g.restore(); }
   }
   // le bord de l'écran se resserre à chaque battement
-  const b = CALM.matches ? 0 : Math.max(0, 1 - (now - HOR.beat) / 420), a = .3 + (HOR.dgr || 0) * .2 + b * .16, v = g.createRadialGradient(W / 2, H / 2, H * .28, W / 2, H / 2, H * .85); v.addColorStop(0, 'rgba(10,0,6,0)'); v.addColorStop(1, `rgba(16,0,8,${a})`); g.fillStyle = v; g.fillRect(0, 0, W, H);
-  const dt = now - HOR.dim; if (HOR.dim && dt < 4600 && !CALM.matches) { const q = Math.max(0, 1 - (dt % 1500) / 1200); g.fillStyle = `rgba(2,2,10,${.42 * q})`; g.fillRect(0, 0, W, H); }
+  const b = FLASHS.matches ? 0 : Math.max(0, 1 - (now - HOR.beat) / 420), a = .3 + (HOR.dgr || 0) * .2 + b * .16, v = g.createRadialGradient(W / 2, H / 2, H * .28, W / 2, H / 2, H * .85); v.addColorStop(0, 'rgba(10,0,6,0)'); v.addColorStop(1, `rgba(16,0,8,${a})`); g.fillStyle = v; g.fillRect(0, 0, W, H);
+  const dt = now - HOR.dim; if (HOR.dim && dt < 4600 && !FLASHS.matches) { const q = Math.max(0, 1 - (dt % 1500) / 1200); g.fillStyle = `rgba(2,2,10,${.42 * q})`; g.fillRect(0, 0, W, H); }
   if (now < HOR.stat) {
-    if (!CALM.matches) for (let i = 0; i < 4; i++) { const y = Math.random() * H | 0, h = Z * (2 + Math.random() * 5) | 0; g.drawImage(cv, 0, y, W, h, (Math.random() - .5) * 8 * Z | 0, y, W, h); }
+    if (!SECOU.matches) for (let i = 0; i < 4; i++) { const y = Math.random() * H | 0, h = Z * (2 + Math.random() * 5) | 0; g.drawImage(cv, 0, y, W, h, (Math.random() - .5) * 8 * Z | 0, y, W, h); }
     for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${i % 3 ? '205,210,220' : '20,18,30'},${.08 + Math.random() * .2})`; g.fillRect(Math.random() * W | 0, Math.random() * H | 0, Z * (1 + i % 4), Z); }
   }
   const bk = (now - HOR.blink) / (HOR.blinkMs || 900); if (HOR.blink && bk < 1) { const c = Math.pow(Math.sin(Math.PI * bk), .55), h = H * .52 * c; g.fillStyle = '#020104'; g.fillRect(0, 0, W, h); g.fillRect(0, H - h, W, h); }
@@ -210,15 +212,9 @@ addEventListener('keydown', e => {
   $('#hud').append(b);
 })();
 
-// ---------- notifications de gains : au centre, en bas, bien visibles
-const GBM = {
-  pieces: ['..OOOO..', '.OWOOOO.', 'OWOKKOOO', 'OOOKOOOO', 'OOOKOOOO', 'OOOKKOOO', '.OOOOOO.', '..OOOO..'],
-  ko: ['W.....W', '.W...W.', '..W.W..', '...W...', '..W.W..', 'YY...YY', 'Y.....Y'],
-  aide: ['...W...', '.W.W.W.', '.WWWWW.', 'WWWWWW.', '.WWWWW.', '..WWW..', '..XXX..'],
-  coeur: EMOBM.coeur,
-};
+// ---------- ce que le joueur gagne ou perd : repéré ici, montré par notifs.js
 const GNOTE = { q: [], el: null, base: null, obj: null, log: [] };
-function gain(text, kind = 'item', item) { if (window.FAST || INTRO.on) return; GNOTE.q.push({ text, kind, item }); GNOTE.log.push(text); if (GNOTE.log.length > 40) GNOTE.log.shift(); }
+function gain(text, kind = 'item', item) { if (window.FAST || INTRO.on) return; notif(kind, text, item); }
 const gainPere = (text, item) => gain(text, 'pere', item);
 function gainTick() {
   if (!save?.team?.length || mode === 'title') { GNOTE.base = null; return; }
@@ -227,13 +223,6 @@ function gainTick() {
   if (battleOpen() || !$('#chest').classList.contains('hidden')) return;
   const B0 = GNOTE.base, dc = (save.coins || 0) - B0.c; if (dc > 0 && !PCO.on) gain(`+${dc} pièce${dc > 1 ? 's' : ''}`, 'pieces'); B0.c = save.coins || 0;
   for (const k of Object.keys(save.bag)) { const d = (save.bag[k] || 0) - (B0.b[k] || 0); if (d > 0 && ITEMS[k]) k === 'page_aldric' || k === 'carnet_50' ? gainPere(`${k === 'carnet_50' ? 'Carnet' : 'Cadeau'} de ton père : ${ITEMS[k][0]}`, k) : gain(`+${d} ${ITEMS[k][0]}`, 'item', k); B0.b[k] = save.bag[k]; }
-  if (!GNOTE.q.length) return;
-  GNOTE.el ||= document.body.appendChild(Object.assign(document.createElement('div'), { id: 'gains' })); GNOTE.el.setAttribute('aria-live', 'polite');
-  if (GNOTE.el.childElementCount >= 3) return;
-  const n = GNOTE.q.shift(), d = document.createElement('div'); d.className = 'gn ' + n.kind;
-  const ic = n.item && ITEM_ICON[n.item] ? Object.assign(new Image(), { src: `img/items/${ITEM_ICON[n.item]}.png`, alt: '' }) : pixImg(GBM[n.kind === 'pere' ? 'coeur' : n.kind] || GBM.pieces, 3);
-  d.append(ic, Object.assign(document.createElement('span'), { textContent: n.text })); GNOTE.el.append(d); if (n.kind === 'pere') amb('berceuse', .09); else if (n.kind === 'aide') amb('coeurs');
-  const ms = n.kind === 'pere' ? 4600 : 3000; setTimeout(() => d.classList.add('out'), ms); setTimeout(() => d.remove(), ms + 400);
 }
 setInterval(gainTick, 220);
 gainCoins = async n => { save.coins = (save.coins || 0) + n; sfx('coinecho.wav', .35); };
@@ -242,7 +231,7 @@ const _battleA = battle;
 battle = async o => {
   const w = o?.wild, tr = o?.trainer, r = await _battleA(o); if (INTRO.on || window.FAST) return r;
   if (r === 'win') gain(tr ? `${tr.name} battu` : w && SP[w.id] ? `${o.boss ? 'Gardien ' : ''}${SP[w.id].name} vaincu` : 'Combat gagné', 'ko');
-  else if (r === 'caught' && w) gain(`${SP[w.id].name} capturé`, 'aide');
+  else if (r === 'caught' && w) gain(`${SP[w.id].name} capturé`, 'capture');
   return r;
 };
 
@@ -300,11 +289,3 @@ function bioTick() {
 // ---------- branchements
 const _storyTickA = storyTick; storyTick = () => { _storyTickA(); horTick(); emoNet(); bioTick(); };
 const _storyDrawA = storyDraw; storyDraw = () => { _storyDrawA(); lostDraw(); horDraw(); emoDraw(); };
-const ASTY = document.createElement('style');
-ASTY.textContent = `#gains{position:fixed;left:50%;bottom:72px;transition:bottom .2s;translate:-50% 0;z-index:8;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;max-width:94vw}
-body:has(#dialog:not(.hidden)) #gains{bottom:232px}
-.gn{display:flex;align-items:center;gap:12px;animation:gnin .28s cubic-bezier(.2,.9,.3,1)}
-.gn img{width:32px;height:32px;image-rendering:pixelated}.gn canvas{flex:none;image-rendering:pixelated}
-.gn.out{opacity:0;transition:opacity .35s}@keyframes gnin{from{opacity:0;transform:translateY(18px)}}
-@media(max-width:700px){#gains{bottom:112px}body:has(#dialog:not(.hidden)) #gains{bottom:300px}}`;
-document.head.append(ASTY);

@@ -50,7 +50,7 @@ async function vDecouvre(id) {
   const D = VDEC[id], v = vs(), S = async l => { for (const t of [].concat(l)) await say(`${D.qui} : ${t}`); };
   if (v.o[id]) return S(id === 'valombre' ? "La route tient bon. Je viens quand même la regarder tous les matins, je me suis habitué." : 'Bonne route. Et reviens raconter.');
   if ((save.best || 0) < D.best) return S(D.avant);
-  if (!v.q[id]) { v.q[id] = { t: [] }; if (D.lucioles) v.q[id].l = VLUCIOLES.map(p => [...p, 0]); await S(D.debut); sfx('ding.wav', .35); await say(`Nouvelle quête : ${VILLES[id].nom}.`, 1200); if (!vPret(id) || !D.type) return; }
+  if (!v.q[id]) { v.q[id] = { t: [] }; if (D.lucioles) v.q[id].l = VLUCIOLES.map(p => [...p, 0]); await S(D.debut); son('quete'); await say(`Nouvelle quête : ${VILLES[id].nom}.`, 1200); if (!vPret(id) || !D.type) return; }
   if (!vPret(id)) return S(D.pendant);
   await S(D.fin); v.o[id] = 1; sfx('temple_bell.mp3', .4); await fade(() => { vBarrieres(save.map); drawMini(true); }); await caption(`Nouvelle ville : ${VILLES[id].nom}`, 2400); store();
 }
@@ -105,7 +105,7 @@ const VSERV = [
 ];
 async function vServ(q, cible) {
   const v = vs(), e = v.m[q.id] || 0, A = q.qui[0], S = async (n, l) => { for (const t of [].concat(l)) await say(`${n} : ${t}`); };
-  const paie = async n => { v.m[q.id] = 2; delete v.q[q.id]; await S(n, q.fin); if (q.feu) vFeu(); const [c, it] = q.gain; sfx('tresor.ogg', .3); gain(q.nom, 'aide'); await say(`Tu reçois ${coins(c)} et ${give(it)}.`); gMission('aide'); if (VSERV.every(x => v.m[x.id] === 2) && !v.cos.includes('a5')) { v.cos.push('a5'); await say('Tu as aidé tout le monde dans les cinq villes. Les lucioles t\'ont suivi jusqu\'ici, et elles restent autour de toi : tu gagnes leur aura.'); } };
+  const paie = async n => { v.m[q.id] = 2; delete v.q[q.id]; await S(n, q.fin); if (q.feu) vFeu(); const [c, it] = q.gain; son('quetefin'); gain(q.nom, 'quete'); await say(`Tu reçois ${coins(c)} et ${give(it)}.`); gMission('aide'); if (VSERV.every(x => v.m[x.id] === 2) && !v.cos.includes('a5')) { v.cos.push('a5'); await say('Tu as aidé tout le monde dans les cinq villes. Les lucioles t\'ont suivi jusqu\'ici, et elles restent autour de toi : tu gagnes leur aura.'); } };
   if (cible) { if (e === 1) return paie(q.vers[0]); return S(q.vers[0], e === 2 ? 'Ah, te revoilà ! Encore merci pour l\'autre jour.' : pick(['Je regarde passer les gens. Celui-là, c\'est la troisième fois qu\'il cherche sa rue.', 'Il fait bon, non ?'])); }
   if (e === 2) return S(A, 'Encore merci. Passe quand tu veux.');
   if (!e) { await S(A, q.dit); if (q.type && allMons().some(m => SP[m.id].types.includes(q.type))) return paie(A); const ok = await menu([{ label: "D'accord", value: 1, cls: 'gold center' }, { label: 'Plus tard', value: 0, cls: 'center' }], { cols: 2, title: q.nom }); if (!ok) return; v.m[q.id] = 1; VE.l = vObjets(); if (q.vers) return say(`Tu prends ${q.objet}. ${q.vers[0]} attend quelque part en ville.`); return; }

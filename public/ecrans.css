@@ -1,7 +1,7 @@
 /* Sac à dos, Classement de la Tour, Guide des Échos */
-#win .panel:has(.sac, .cla, .gui) { width: min(1120px, 96vw); max-height: min(94vh, 900px); display: flex; flex-direction: column; }
+#win .panel:has(.sac, .cla, .gui) { width: min(1120px, calc(96 * var(--vw))); max-height: min(calc(94 * var(--vh)), 900px); display: flex; flex-direction: column; }
 #win .wbody:has(> .sac, > .cla, > .gui) { overflow: hidden; display: flex; min-height: 0; flex: 1; }
-.sac, .cla, .gui { flex: 1; min-width: 0; min-height: 0; display: grid; gap: 14px; line-height: 1.4; height: min(690px, calc(94vh - 110px)); }
+.sac, .cla, .gui { flex: 1; min-width: 0; min-height: 0; display: grid; gap: 14px; line-height: 1.4; height: min(690px, calc(calc(94 * var(--vh)) - 110px)); }
 :is(.sac, .cla, .gui) :is(svg, canvas) { display: block; image-rendering: pixelated; } :is(.sac, .cla, .gui) :is(h3, h4, p) { margin: 0; } :is(.sac, .cla, .gui) small { font-size: 16px; }
 :is(.sac, .cla, .gui) > * { min-width: 0; min-height: 0; } :is(.sac, .cla, .gui) > section { display: flex; flex-direction: column; gap: 8px; }
 .outils { display: flex; gap: 8px; align-items: stretch; } .outils .btn { min-height: 40px; padding: 2px 10px; white-space: nowrap; }
@@ -10,7 +10,7 @@
 
 /* ---------- sac : cuir cousu dehors, toile dedans */
 #win[data-mat=cuir] .panel { --fg: #f6e9cd; --mut: #dcc6a4; --hi: var(--luciole); --trait: #8e6146; --case: #2c1a14; color: var(--fg); background: var(--cuir) 0 0 / 192px padding-box; border: 18px solid transparent; border-image: var(--cuir-b) 9 / 18px round; image-rendering: pixelated; padding: 2px 6px 4px; }
-.sac { grid-template-columns: 240px 1fr; height: min(628px, calc(94vh - 120px)); } .sac aside { display: flex; flex-direction: column; gap: 10px; }
+.sac { grid-template-columns: 240px 1fr; height: min(628px, calc(calc(94 * var(--vh)) - 120px)); } .sac aside { display: flex; flex-direction: column; gap: 10px; }
 .sac .scene { width: 240px; flex: 1; min-height: 0; object-fit: cover; object-position: 50% 100%; border: 2px solid #140c08; outline: 2px dashed #d9b98a; outline-offset: -8px; }
 .bourse { background: url(img/ui/t-papier.png); color: var(--encre); border: 2px solid #140c08; padding: 8px 12px; display: grid; gap: 4px; } .bourse div { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; } .bourse img { width: 24px; height: 24px; } .bourse b { font-size: 24px; line-height: 1.2; }
 .onglets { display: flex; gap: 2px; align-items: flex-end; margin-bottom: -10px; padding: 0 6px; position: relative; }
@@ -66,8 +66,10 @@
 .aucun { margin: 60px auto; color: var(--encre2); } .aucun svg { width: 64px; height: 64px; } .aucun b { color: var(--encre); }
 :is(.sac, .cla, .gui) button:focus-visible { outline: 2px solid var(--luciole-encre); outline-offset: 2px; } .sac button:focus-visible { outline-color: var(--luciole); }
 
+@media (max-width: 1100px) { .gemmes { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 1000px) { .onglets { padding: 0; gap: 1px; } .onglets button { padding: 0 2px 10px; min-width: 0; } .sac .onglets svg { display: block; } .onglets button:not(.on) span { display: none; } }
 @media (max-width: 1180px) { .onglets svg { display: none; } .sac { grid-template-columns: 184px 1fr; } .sac .scene { width: 180px; height: 225px; } .cla { grid-template-columns: 180px 1fr; } .tour { width: 180px; height: 450px; } .gui { grid-template-columns: 168px 1fr; } .gui .outils { flex-wrap: wrap; } .gui nav svg { width: 24px; height: 24px; } .tien p { display: none; } .pas { grid-template-columns: 1fr 1fr; } .pas > div:nth-child(3)::before { display: none; } .pm { grid-template-columns: 96px 1fr; } .pm .notes { grid-column: 1 / -1; } }
 @media (max-height: 820px) { .lead { display: none; } .tour { width: 200px; height: 500px; } .cla { grid-template-columns: 200px 1fr; } }
 @media (max-height: 720px) { .cla aside p { display: none; } .tour { width: 180px; height: 450px; } .cla { grid-template-columns: 180px 1fr; } .podium .p1 .pied { width: 48px; height: 66px; } .podium .p1 .cour svg { width: 32px; height: 32px; margin-bottom: -10px; } .podium .socle .la { display: none; } .podium .socle { min-height: 0 !important; padding: 4px 6px; } .fiche { min-height: 108px; padding: 6px 14px; } .fiche .med { width: 80px; height: 80px; } .tien { padding: 4px 14px; } }
 @media (min-height: 1200px) and (min-width: 1700px) { #win .panel:has(.sac, .cla, .gui) { width: 1440px; max-height: 1080px; } .cla, .gui { height: 960px; } .sac { height: 900px; } .cla { grid-template-columns: 360px 1fr; } .tour { width: 360px; height: 900px; } .sac { grid-template-columns: 360px 1fr; } .sac .scene { width: 360px; } .gui { grid-template-columns: 240px 1fr; } }
-@media (max-width: 760px) { .sac, .cla, .gui { grid-template-columns: 1fr; height: calc(100vh - 90px); } .sac aside .scene, .cla aside, .gui blockquote, .gui nav span { display: none; } .sac, .gui { grid-template-rows: auto 1fr; } .onglets, .filtre, .fiche { flex-wrap: wrap; } .onglets { margin-bottom: 0; } .gui nav { grid-template-columns: repeat(4, 1fr); } .dal { grid-template-columns: 28px 32px 1fr auto; } .dal .la { display: none; } .gemmes, .trois, .pas { grid-template-columns: 1fr 1fr; } .poches { grid-template-columns: repeat(auto-fill, 96px); justify-content: center; } }
+@media (max-width: 760px) { .sac, .cla, .gui { grid-template-columns: 1fr; height: calc(calc(100 * var(--vh)) - 90px); } .sac aside .scene, .cla aside, .gui blockquote, .gui nav span { display: none; } .sac, .gui { grid-template-rows: auto 1fr; } .onglets, .filtre, .fiche { flex-wrap: wrap; } .onglets { margin-bottom: 0; } .gui nav { grid-template-columns: repeat(4, 1fr); } .dal { grid-template-columns: 28px 32px 1fr auto; } .dal .la { display: none; } .gemmes, .trois, .pas { grid-template-columns: 1fr 1fr; } .poches { grid-template-columns: repeat(auto-fill, 96px); justify-content: center; } }

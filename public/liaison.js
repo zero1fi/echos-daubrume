@@ -58,7 +58,7 @@ function svAffiche() { // sur l'écran titre seulement : jamais de question pend
 setInterval(() => { svAffiche(); if (mode !== 'title') svEnvoie(); }, 60000);
 
 // la lanterne du chargement s'efface quand les images du jeu sont là
-Promise.race([ENT.charge, new Promise(r => setTimeout(r, 9000))]).then(() => { const s = $('#seuil'); if (s) { s.style.opacity = 0; setTimeout(() => s.remove(), 450); } });
+Promise.race([ENT.charge, ENT.debut]).then(() => { const s = $('#seuil'); if (s) { s.style.opacity = 0; setTimeout(() => s.remove(), 450); } });
 
 // ---------- état du lien, dit en clair
 function lienTexte() {
@@ -70,9 +70,9 @@ function lienTexte() {
   setInterval(() => {
     const t = lienTexte(), e = $('#mini .online'); if (t && e && e.textContent !== t) e.textContent = t;
     if (net.on !== avant) {
-      if (net.on) { if (dit && jeu()) gain('De retour en ligne', 'aide'); dit = false; svVerifie(); } else if (avant) { net.etat = 'perdu'; net.t0 = coupe = performance.now(); } renderChat(); avant = net.on;
+      if (net.on) { if (dit && jeu()) gain('De retour en ligne', 'multi'); dit = false; svVerifie(); } else if (avant) { net.etat = 'perdu'; net.t0 = coupe = performance.now(); } renderChat(); avant = net.on;
     }
-    if (!net.on && coupe && performance.now() - coupe > 8000) { coupe = 0; net.others = {}; if (jeu()) { dit = true; gain('Connexion perdue, tu continues en solo', 'aide'); } } // petite coupure : on ne dit rien
+    if (!net.on && coupe && performance.now() - coupe > 8000) { coupe = 0; net.others = {}; if (jeu()) { dit = true; gain('Connexion perdue, tu continues en solo', 'alerte'); } } // petite coupure : on ne dit rien
   }, 700);
 }
 
@@ -81,13 +81,13 @@ const svHeure = t => new Date(t).toLocaleTimeString(langue(), { hour: '2-digit',
 const svEtat = () => !svPartie() ? 'Aucune partie sur ce PC pour le moment.' : SV.autre ? 'Une autre partie à toi est en ligne. Choisis laquelle garder.' : SV.vu && !SV.m.sale ? `Gardée sur ce PC. Copie en ligne à ${svHeure(SV.vu)}.` : net.on ? 'Gardée sur ce PC. La copie en ligne part dans la minute.' : 'Gardée sur ce PC. La copie en ligne partira au retour du serveur.';
 function svTelecharge() { const p = svPartie(); if (!p) return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ v: 1, t: SV.m.t || Date.now(), save: p.s })], { type: 'application/json' })); a.download = `echos-aubrume-etage-${p.best}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 const _openSettingsL = openSettings; openSettings = function () {
-  const r = _openSettingsL(), b = $('#win .wbody'), z = b?.querySelector('.setw section'); if (!z || DEV) return r;
+  const r = _openSettingsL(), b = $('#win .wbody'), z = b?.querySelector('.svici'); if (!z || DEV) return r;
   const d = document.createElement('div'); d.className = 'svreg'; const p = !!svPartie();
-  d.innerHTML = (NATIF ? `<h3>Application</h3><div class="speeds"><button class="btn" data-sv="plein">${NATIF.estPlein ? 'Fenêtre' : 'Plein écran'}</button><button class="btn" data-sv="maj">Chercher une mise à jour</button>${mode === 'world' ? '<button class="btn" data-sv="quitte">Quitter le jeu</button>' : ''}</div><p class="hint">F11 ou Alt + Entrée change aussi l'affichage.</p>` : '')
+  d.innerHTML = (NATIF ? `<h3>Application</h3><div class="speeds"><button class="btn" data-sv="maj">Chercher une mise à jour</button>${mode === 'world' ? '<button class="btn" data-sv="quitte">Quitter le jeu</button>' : ''}</div>` : '')
     + `<h3>Sauvegarde</h3><p class="hint svetat">${svEtat()}</p><div class="speeds">${SV.autre ? '<button class="btn" data-sv="choix">Choisir ma partie</button>' : ''}${p ? '<button class="btn" data-sv="cle">Voir ma clé</button>' : ''}<button class="btn" data-sv="entre">Entrer une clé</button>${NATIF ? '<button class="btn" data-sv="dossier">Dossier des copies</button>' : p ? '<button class="btn" data-sv="sort">Enregistrer un fichier</button>' : ''}<button class="btn" data-sv="lit">Ouvrir un fichier</button>${LS.lis('echos_avant') ? '<button class="btn" data-sv="avant">Partie mise de côté</button>' : ''}</div><div class="svz"></div><p class="hint svmsg" role="status">La clé retrouve ta partie sur un autre PC, sur le site comme dans l'application.</p>`;
   z.prepend(d); const dit = t => d.querySelector('.svmsg').textContent = t, zone = d.querySelector('.svz');
   const A = {
-    plein: () => NATIF.plein(!NATIF.estPlein).then(() => openSettings()), quitte: () => { store(); NATIF.quitte(); }, dossier: () => NATIF.dossier(), choix: () => svChoisir(), sort: () => svTelecharge(), maj: () => { dit('Recherche...'); majCherche(1).then(v => dit(v === null ? 'Impossible de vérifier pour le moment.' : v ? 'Une version est prête sur l\'écran titre.' : 'Tu as la dernière version.')); },
+    quitte: () => { store(); NATIF.quitte(); }, dossier: () => NATIF.dossier(), choix: () => svChoisir(), sort: () => svTelecharge(), maj: () => { dit('Recherche...'); majCherche(1).then(v => dit(v === null ? 'Impossible de vérifier pour le moment.' : v ? 'Une version est prête sur l\'écran titre.' : 'Tu as la dernière version.')); },
     cle: () => { zone.innerHTML = `<input class="svcle" readonly value="${svJolie(svCle())}" aria-label="Ma clé">`; const i = zone.firstChild; i.select(); svEnvoie(); navigator.clipboard?.writeText(i.value).then(() => dit('Clé copiée. Garde-la pour toi : elle ouvre ta partie.')).catch(() => dit('Garde-la pour toi : elle ouvre ta partie.')); },
     entre: () => { zone.innerHTML = '<input class="svcle" maxlength="30" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" aria-label="Clé"><button class="btn" type="button">Retrouver</button>'; const [i, ok] = zone.children; i.focus(); const va = async () => {
       const k = i.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!/^[A-HJ-NP-Z2-9]{20}$/.test(k)) return dit('Une clé fait vingt signes. Vérifie ce que tu as tapé.'); if (!net.on) return dit('Le serveur ne répond pas. Réessaie dans un moment.'); dit('Recherche...');
@@ -107,9 +107,9 @@ function majAvis(v) {
 if (NATIF) { setTimeout(majCherche, 4000); setInterval(majCherche, 6 * 3600e3); }
 
 document.head.insertAdjacentHTML('beforeend', `<style>
-#svavis{position:absolute;right:28px;top:28px;width:auto;z-index:4}
-#majavis{position:absolute;right:28px;top:92px;width:300px;z-index:4;padding:14px 16px;background:var(--page);color:var(--encre);font-size:16px;line-height:1.35}
-#majavis p{margin:6px 0 10px;white-space:pre-line;font-size:8px;line-height:1.7}
+#svavis{position:absolute;right:28px;top:76px;width:auto;z-index:4}
+#majavis{position:absolute;right:28px;top:136px;width:300px;z-index:4;padding:14px 16px;background:var(--page);color:var(--encre);font-size:16px;line-height:1.35}
+#majavis p{margin:6px 0 10px;white-space:pre-line;font-size:16px;line-height:1.4;max-height:168px;overflow-y:auto}
 .svreg .svz{display:flex;gap:6px}.svreg .svz:not(:empty){margin:8px 0}
 .svreg .svcle{flex:1;min-width:0;font:inherit;font-size:16px;padding:6px 8px;letter-spacing:1px}
 .svdeux .duo2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}

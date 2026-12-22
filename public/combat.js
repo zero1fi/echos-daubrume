@@ -152,7 +152,7 @@ const BM = { name: '', iv: 0 };
 function bossStop() { if (!BM.name) return; BM.name = ''; clearInterval(BM.iv); const g0 = BM.bus; try { g0.gain.setTargetAtTime(0, AUD.ac.currentTime, .15); } catch {} setTimeout(() => g0.disconnect(), 900); }
 function bossPlay(n) {
   if (BM.name === n) return; bossStop(); if (!AUD.on || !BMUS[n]) return;
-  try { const A = AUD.ac ||= new AudioContext(); A.resume?.(); BM.name = n; BM.bus = A.createGain(); BM.bus.connect(A.destination); BM.step = 0; BM.at = A.currentTime + .1; BM.iv = setInterval(bossTick, 80); } catch { BM.name = ''; }
+  try { const A = AUD.ac ||= new AudioContext(); if (!document.hidden) A.resume?.(); BM.name = n; BM.bus = A.createGain(); BM.bus.connect(sortie(A)); BM.step = 0; BM.at = A.currentTime + .1; BM.iv = setInterval(bossTick, 80); } catch { BM.name = ''; }
 }
 function bossNote(t, midi, d, v, type) {
   const A = AUD.ac, o = A.createOscillator(), f = A.createBiquadFilter(), g0 = A.createGain(); o.type = type; o.frequency.value = 440 * 2 ** ((midi - 69) / 12); f.type = 'lowpass'; f.frequency.value = 2400;
@@ -166,9 +166,9 @@ function bossDrum(t, k) {
   g0.gain.setValueAtTime(k === 's' ? .16 : .05, t); g0.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(f).connect(g0); s.start(t); s.stop(t + d + .02);
 }
 function bossTick() {
-  const A = AUD.ac; if (!AUD.on) return bossStop(); if (A.state !== 'running') return void A.resume?.();
+  const A = AUD.ac; if (!AUD.on) return bossStop(); if (document.hidden) return; if (A.state !== 'running') return void A.resume?.();
   const [bpm, root, prog, scale, mel, bass, lw, bw, dr] = BMUS[BM.name], hot = B?.phase2, q = 15 / (bpm * (hot ? 1.06 : 1)), deg = (d, o) => scale[d % 7] + 12 * Math.floor(d / 7) + o;
-  BM.bus.gain.value = .55 * (AUD.vm ?? 1); if (BM.at < A.currentTime) BM.at = A.currentTime + .05;
+  BM.bus.gain.setTargetAtTime(.55 * AUD.vm * AUD.duck, A.currentTime, .06); if (BM.at < A.currentTime) BM.at = A.currentTime + .05;
   while (BM.at < A.currentTime + .25) {
     const s = BM.step % 16, bar = Math.floor(BM.step / 16), ch = prog[bar % prog.length], t = BM.at;
     if (bass[s] === 'x') bossNote(t, root - 12 + ch + (s % 8 === 6 ? 12 : 0), q * 1.8, .17, bw);

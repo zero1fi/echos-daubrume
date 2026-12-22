@@ -43,6 +43,8 @@ btn('papier-on', INK, '#2f8f80', '#2f8f80', '#f9f1dc')
 btn('luciole', '#06201c', '#dcfff7', '#3fa596', '#7fe7d2')
 btn('alerte', '#1c0805', '#e58a6a', '#6e2417', '#8f3324')
 btn('mort', '#0a1216', '#34454c', '#26363d', '#1b2b32')
+btn('pierre', '#0a1216', '#93a3a8', '#3a494f', '#2b393f')  # la base sombre fait le second filet autour de la dalle
+btn('pierre-on', '#060d10', '#7fe7d2', '#7fe7d2', '#1c4a4c')
 
 def paper(dots, n):
     def f(p, S, R):
@@ -75,6 +77,14 @@ def stone(p, S, R):
         x, y = R.randrange(S), R.randrange(S)
         if y % 16 > 1: p[x, y] = hx(R.choice(('#3c4b52', '#4a5b62')))
 tile('t-pierre', '#43535a', stone)
+def dalle(grains):  # une seule pierre, sans joint : le texte reste net dessus
+    def f(p, S, R):
+        for _ in range(70):
+            x, y, c = R.randrange(S), R.randrange(S), hx(R.choice(grains))
+            for i in range(R.choice((1, 1, 2, 3))): p[(x + i) % S, y] = c
+    return f
+tile('t-dalle', '#43535a', dalle(['#3e4d54', '#48595f', '#3c4b52']), 64)
+tile('t-dalle-on', '#33605f', dalle(['#2e5958', '#396867', '#2c5554']), 64)
 def mist(p, S, R):  # longues traînées de brume, très discrètes
     for _ in range(16):
         x, y, w = R.randrange(S), R.randrange(S), R.randrange(16, 60)
@@ -110,4 +120,28 @@ for ch, rows in G.items():
     f['glyf'][n] = pen.glyph(); h[n] = ((len(rows[0]) + 1) * 128, 0)
     for t in f['cmap'].tables:
         if t.isUnicode(): t.cmap[ord(ch)] = n
-f.save(P); print('ok')
+f.save(P)
+
+# ---------- chiffres fins, dessinés pour le jeu : ceux de la police sont deux fois plus gras que ses lettres.
+# Police à part (Echos Chiffres), utilisée par l'entrée du jeu à travers --f. Voir public/systeme.css
+from fontTools.fontBuilder import FontBuilder
+D = {'0': ['.####.', '#....#', '#....#', '#....#', '#....#', '#....#', '.####.'], '1': ['..##..', '.#.#..', '...#..', '...#..', '...#..', '...#..', '.#####'],
+     '2': ['.####.', '#....#', '.....#', '..###.', '.#....', '#.....', '######'], '3': ['.####.', '#....#', '.....#', '..###.', '.....#', '#....#', '.####.'],
+     '4': ['...##.', '..#.#.', '.#..#.', '#...#.', '######', '....#.', '....#.'], '5': ['######', '#.....', '#####.', '.....#', '.....#', '#....#', '.####.'],
+     '6': ['.####.', '#.....', '#.....', '#####.', '#....#', '#....#', '.####.'], '7': ['######', '.....#', '....#.', '...#..', '..#...', '..#...', '..#...'],
+     '8': ['.####.', '#....#', '#....#', '.####.', '#....#', '#....#', '.####.'], '9': ['.####.', '#....#', '#....#', '.#####', '.....#', '.....#', '.####.']}
+def trace(rows):
+    pen = TTGlyphPen(None)
+    for y, r in enumerate(rows):
+        for x, k in enumerate(r):
+            if k == '#':
+                X, Y = x * 128, (6 - y) * 128
+                for i, q in enumerate([(X, Y), (X, Y + 128), (X + 128, Y + 128), (X + 128, Y)]): (pen.moveTo if i == 0 else pen.lineTo)(q)
+                pen.closePath()
+    return pen.glyph()
+b = FontBuilder(f['head'].unitsPerEm, isTTF=True); noms = {d: 'n' + d for d in D}; ordre = ['.notdef', *noms.values()]
+b.setupGlyphOrder(ordre); b.setupCharacterMap({ord(d): n for d, n in noms.items()}); b.setupGlyf({'.notdef': trace([]), **{noms[d]: trace(r) for d, r in D.items()}})
+b.setupHorizontalMetrics({n: (896, 0) for n in ordre}); b.setupHorizontalHeader(ascent=f['hhea'].ascent, descent=f['hhea'].descent)
+b.setupNameTable({'familyName': 'Echos Chiffres', 'styleName': 'Regular'}); b.setupOS2(sTypoAscender=f['hhea'].ascent, sTypoDescender=f['hhea'].descent, usWinAscent=max(0, f['hhea'].ascent), usWinDescent=abs(f['hhea'].descent)); b.setupPost()
+b.font['head'].created = b.font['head'].modified = 0; b.font.recalcTimestamp = False
+b.save('public/fonts/echos-chiffres.ttf'); print('ok')

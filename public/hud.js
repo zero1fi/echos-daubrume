@@ -53,13 +53,16 @@ const BASEKEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRig
 const SPEEDS = [['Lente', .7], ['Normale', 1.4], ['Rapide', 2.8], ['Instantanée', 999]];
 const SET = Object.assign({ vm: 80, vs: 80, speed: 1.4, binds: {} }, (() => { try { return JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch { return {}; } })());
 SET.binds = Object.assign({}, DEFBINDS, SET.binds);
+SET.v0 ??= 100; SET.vi ??= SET.vs; SET.va ??= SET.vs; SET.part ??= 100; // volume général, menus, ambiance (avant : suivaient les effets), lucioles et météo
 const keyName = k => ({ ' ': 'Espace', ArrowUp: 'Haut', ArrowDown: 'Bas', ArrowLeft: 'Gauche', ArrowRight: 'Droite', Shift: 'Maj', Enter: 'Entrée', Escape: 'Échap', Control: 'Ctrl', Tab: 'Tab', Backspace: 'Retour arr.' })[k] || (k.length === 1 ? k.toUpperCase() : k);
 function applySettings() {
   for (const k in KEYMAP) delete KEYMAP[k];
   Object.assign(KEYMAP, BASEKEYS);
   for (const [act, key] of Object.entries(SET.binds)) KEYMAP[key] = act;
-  AUD.vm = SET.vm / 100; AUD.vs = SET.vs / 100; window.TXT_SPD = SET.speed; document.body.classList.toggle('calme', SET.calme === true);
-  if (AUD.cur) AUD.cur.volume = .32 * AUD.vm * AUD.bas;
+  AUD.v0 = SET.v0 / 100; for (const k of ['vm', 'vs', 'vi', 'va']) AUD[k] = SET[k] / 100 * AUD.v0;
+  GFX.eff = SET.part / 100; if (GFX.key) GFX.part = GFX_LV[GFX.key].part * GFX.eff; if (typeof ISND !== 'undefined' && ISND.master) ISND.master.gain.value = AUD.on ? AUD.vm : 0; if (typeof CAFE !== 'undefined' && CAFE.ctx && save?.map === 'cafe') cafeAudio(true);
+  document.body.classList.toggle('sansflash', SET.flash === false); window.TXT_SPD = SET.speed; document.body.classList.toggle('calme', SET.calme === true); hudTaille(true);
+  if (AUD.cur) AUD.cur.volume = musVol(AUD.cur);
   localStorage.setItem(SET_KEY, JSON.stringify(SET));
   renderSide();
 }
@@ -69,62 +72,33 @@ function onSound() { if ($('#win .setw')) openSettings(); }
 const langue = () => /\/en\//.test(location.pathname) ? 'en' : 'fr';
 function changeLangue(l) { if (l === langue()) return; SET.lang = l; const b = SET.binds, q = l === 'en' ? [['z', 'w'], ['q', 'a']] : [['w', 'z'], ['a', 'q']]; if (b.up === q[0][0] && b.left === q[1][0]) { b.up = q[0][1]; b.left = q[1][1]; } localStorage.setItem(SET_KEY, JSON.stringify(SET)); if (mode !== 'title') store(); location.replace((l === 'en' ? 'en/' : '../') + location.search); }
 
-{ const x = Object.assign(document.createElement('button'), { type: 'button', id: 'tlang', lang: langue() === 'en' ? 'fr' : 'en', textContent: langue() === 'en' ? 'Français' : 'English' }); x.onclick = () => changeLangue(x.lang); $('#title').append(x); }
+{ const x = Object.assign(document.createElement('button'), { type: 'button', id: 'tlang', className: 'btn pierre', lang: langue() === 'en' ? 'fr' : 'en', textContent: langue() === 'en' ? 'Français' : 'English' }); x.onclick = () => changeLangue(x.lang); $('#title').append(x); }
 
-function openSettings() {
-  const y = $('#win .setw') && !$('#win').classList.contains('hidden') ? $('#win .wbody').scrollTop : 0, b = openWin('Réglages', true, true);
-  const slider = (id, label, v) => `<label class="srow"><span>${label}</span><input type="range" min="0" max="100" step="5" value="${v}" data-s="${id}"><b>${v}</b></label>`;
-  b.innerHTML = `<div class="setw">
-    <section><h3>Langue</h3>
-      <div class="speeds">${[['fr', 'Français'], ['en', 'English']].map(([v, n]) => `<button class="btn ${langue() === v ? 'sel' : ''}" data-lang="${v}" lang="${v}">${n}</button>`).join('')}</div>
-      <h3>Confort</h3>
-      <div class="srow"><span>Flashs, secousses et caméra qui glisse</span><button class="btn" data-a="calme">${SET.calme ? 'Coupés' : 'Activés'}</button><b></b></div>
-      <p class="hint">Coupe-les si tu es sensible aux lumières qui clignotent ou si le mouvement te donne la nausée.</p>
-      <h3>Au lancement</h3>
-      <div class="srow"><span>Casque, avertissement et auteur</span><button class="btn" data-a="accueil">${SET.accueil ? 'À chaque fois' : 'Une seule fois'}</button><b></b></div>
-      <div class="speeds"><button class="btn" data-a="revoir">Revoir maintenant</button></div>
-      <h3>Son</h3>
-      ${slider('vm', 'Musique', SET.vm)}${slider('vs', 'Effets', SET.vs)}
-      <div class="srow"><span>Son</span><button class="btn" data-a="mute">${AUD.on ? 'Activé' : 'Coupé'}</button><b></b></div>
-      <h3>Texte</h3>
-      <div class="speeds">${SPEEDS.map(([n, v]) => `<button class="btn ${SET.speed === v ? 'sel' : ''}" data-sp="${v}">${n}</button>`).join('')}</div>
-      <h3>Graphismes</h3>
-      <div class="speeds">${[['auto', 'Auto'], ['low', 'Petit PC'], ['mid', 'Moyen'], ['high', 'Gros PC']].map(([v, n]) => `<button class="btn ${GFX.pick === v ? 'sel' : ''}" data-gfx="${v}">${n}</button>`).join('')}</div>
-      <p class="hint">${esc(NAV)} détecté, ${/swiftshader|llvmpipe|software|basic render|aucun/i.test(GPU) ? 'sans carte graphique active' : 'carte graphique active'}. Réglage utilisé : ${{ low: 'Petit PC', mid: 'Moyen', high: 'Gros PC' }[GFX.key]}.${{ low: ' Lumière et météo simples, sans reflets, 30 images par seconde.', mid: ' Lumière, ombres et reflets simples.', high: ' Tout est activé : reflets complets, premier plan, grain.' }[GFX.key]}</p>
-      <h3>Tour</h3>
-      <div class="srow"><span>Voir les autres joueurs dans les étages</span><button class="btn" data-a="coop">${SET.coop !== false ? 'Oui' : 'Non'}</button><b></b></div>
-      <p class="hint">Vous partagez le plan de l'étage, pas les monstres ni les coffres. Prend effet au prochain étage.</p>
-      <h3>Autre</h3>
-      <div class="speeds"><button class="btn" data-a="credits">Crédits</button><button class="btn" data-a="reset">Touches par défaut</button></div>
-    </section>
-    <section><h3>Touches</h3><p class="hint">Clique sur une touche, puis appuie sur la nouvelle. Les flèches, Entrée et Échap marchent toujours.</p>
-      <div class="binds">${Object.keys(DEFBINDS).map(a => `<div class="brow"><span>${BINDNAMES[a]}</span><button class="btn key" data-k="${a}">${esc(keyName(SET.binds[a]))}</button></div>`).join('')}</div>
-    </section></div>`; b.scrollTop = y;
-  b.querySelectorAll('input[type=range]').forEach(i => i.oninput = () => { SET[i.dataset.s] = +i.value; i.nextElementSibling.textContent = i.value; applySettings(); if (i.dataset.s === 'vs') tone(660, .08); });
-  b.querySelectorAll('[data-sp]').forEach(x => x.onclick = () => { SET.speed = +x.dataset.sp; applySettings(); openSettings(); });
-  b.querySelectorAll('[data-gfx]').forEach(x => x.onclick = () => { SET.gfx = x.dataset.gfx; GFX.down = null; setGfx(SET.gfx); applySettings(); openSettings(); });
-  b.querySelectorAll('[data-lang]').forEach(x => x.onclick = () => changeLangue(x.dataset.lang));
-  b.querySelector('[data-a=coop]').onclick = () => { SET.coop = SET.coop === false; applySettings(); openSettings(); };
-  b.querySelector('[data-a=calme]').onclick = () => { SET.calme = !SET.calme; applySettings(); openSettings(); };
-  b.querySelector('[data-a=accueil]').onclick = () => { SET.accueil = !SET.accueil; applySettings(); openSettings(); };
-  b.querySelector('[data-a=revoir]').onclick = () => revoirEntree();
-  b.querySelector('[data-a=mute]').onclick = () => toggleSound();
-  b.querySelector('[data-a=credits]').onclick = () => openInfo('credits');
-  b.querySelector('[data-a=reset]').onclick = () => { SET.binds = { ...DEFBINDS }; applySettings(); openSettings(); };
-  b.querySelectorAll('[data-k]').forEach(x => x.onclick = () => {
-    x.textContent = 'Appuie...'; x.classList.add('sel');
-    const grab = e => {
-      e.preventDefault(); e.stopImmediatePropagation(); removeEventListener('keydown', grab, true);
-      if (e.key !== 'Escape') {
-        const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, act = x.dataset.k, other = Object.keys(SET.binds).find(a => SET.binds[a] === k);
-        if (other && other !== act) SET.binds[other] = SET.binds[act];
-        SET.binds[act] = k; applySettings();
-      }
-      openSettings();
-    };
-    addEventListener('keydown', grab, true);
-  });
+// ---------- taille du texte et HUD serré
+const TAILLES = { petit: 1, moyen: 1.25, gros: 1.5 }, HT = { z: 1, cle: '', mq: null };
+// jamais au point de sortir de l'écran : il reste toujours au moins 960 par 540 pour la mise en page
+function hudTaille(force) {
+  const z = Math.max(1, Math.min(TAILLES[SET.txt] || 1, innerWidth / 960, innerHeight / 540));
+  if (z !== HT.z) {
+    HT.z = z; document.documentElement.style.setProperty('--zt', z);
+    // les paliers de mise en page suivent la taille du texte, comme avec le zoom du navigateur
+    HT.mq ||= [...document.styleSheets].filter(s => /\/(style|carnet|cartes|ecrans|villes|coop|carte-monde|pause|reglages)\.css/.test(s.href || '')).flatMap(s => [...s.cssRules].filter(r => r.media && /px/.test(r.media.mediaText)).map(r => [r, r.media.mediaText]));
+    for (const [r, t] of HT.mq) r.media.mediaText = t.replace(/([\d.]+)px/g, (_, n) => n * z + 'px');
+  }
+  const L = $('#lcol'), R = $('#rcol'), C = $('#chat'), b = document.body.classList; if (!L?.offsetHeight) return;
+  const cle = () => [innerWidth, innerHeight, z, L.offsetHeight, R.offsetHeight, C.offsetHeight, C.offsetTop].join(); if (!force && cle() === HT.cle) return;
+  b.remove('lserre', 'rserre'); if (innerWidth / z > 760) { const r = e => e.getBoundingClientRect(); b.toggle('lserre', r(L).bottom > r(C).top - 4); b.toggle('rserre', r(R).bottom > innerHeight - 6); } HT.cle = cle();
 }
+addEventListener('resize', () => hudTaille()); setInterval(() => { if (mode === 'world') hudTaille(); }, 300);
+
+// ---------- combat : ce qui a été renforcé ou affaibli, à côté des PV
+const ETATN = { atk: 'ATQ', def: 'DÉF' };
+const _platesH = plates; plates = function () {
+  _platesH(); for (const s of ['foe', 'me']) {
+    const el = plateEl[s], t = Object.entries(B.st?.[s] || {}).filter(([k, v]) => v && ETATN[k]).map(([k, v]) => `<b class="${v > 0 ? '' : 'bas'}">${ETATN[k]} ${v > 0 ? '+' : '-'}${Math.abs(v)}</b>`).join('');
+    if (el.dataset.e === t) continue; el.dataset.e = t; let d = el.querySelector('.etats'); if (!d) { d = document.createElement('div'); d.className = 'etats'; el.append(d); } d.innerHTML = t;
+  }
+};
 
 // ---------- quêtes
 function questList() {
@@ -140,7 +114,7 @@ function questList() {
   return { main, found, total: tr.length };
 }
 function openQuests() {
-  const b = openWin('Quêtes'), q = questList(), cur = q.main.findIndex(x => !x[1]);
+  const b = openWin('Quêtes', true, true), q = questList(), cur = q.main.findIndex(x => !x[1]);
   b.innerHTML = `<div class="quests"><div class="qnow"><small>En cours</small><p>${esc(goalText() || 'Rien pour l\'instant.')}</p></div>
     ${cur < 0 ? '' : `<h3>L'histoire</h3><div class="qrow cur"><i class="qi">${ico('lamp')}</i><span>${esc(q.main[cur][0])}</span></div>`}
     ${(save.best || 0) < 1 ? '' : `<h3>Les traces de ton père</h3><div class="qrow ${q.found === q.total ? 'ok' : 'cur'}"><i class="qi">${ico('lamp')}</i><span>${q.found} trouvée${q.found > 1 ? 's' : ''} sur ${q.total}, cachées dans les étages</span></div>`}
@@ -151,7 +125,7 @@ function openQuests() {
 const SIDE = [['quest', 'Quêtes'], ['team', 'Équipe'], ['bag', 'Sac'], ['rec', 'Classement'], ['set', 'Réglages']];
 function renderSide() {
   const n = $('#side'); if (!n) return;
-  n.innerHTML = SIDE.map(([w, l]) => `<button class="btn ${w === 'quest' ? 'sq' : ''}" data-w="${w}" type="button"><i class="ic">${ico(w)}</i><span class="lb">${l}</span><kbd>${esc(keyName(SET.binds['w_' + w]))}</kbd></button>`).join('');
+  n.innerHTML = SIDE.map(([w, l]) => `<button class="btn ${w === 'quest' ? 'sq' : ''}" data-w="${w}" type="button" title="${l}" aria-label="${l}"><i class="ic">${ico(w)}</i><span class="lb">${l}</span><kbd>${esc(keyName(SET.binds['w_' + w]))}</kbd></button>`).join('');
   n.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { b.blur(); if (mode === 'world' && !lock) openInfo(b.dataset.w); });
   lastGoal = '';
 }

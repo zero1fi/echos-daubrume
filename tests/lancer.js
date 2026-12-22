@@ -23,7 +23,7 @@ const RAC = path.join(__dirname, '..'), CAP = path.join(RAC, 'captures'), PORT =
       },
     };
     let fin, ko; try { await Promise.race([T.essai(outils), new Promise((_, r) => fin = setTimeout(() => r(new Error(`coupé après ${T.limite || 40} s`)), (T.limite || 40) * 1000))]); if (T.tolere) console_.splice(0, 1e9, ...console_.filter(x => !T.tolere.test(x))); if (console_.length) throw new Error('console : ' + [...new Set(console_)].slice(0, 4).join(' / ')); } catch (e) { ko = e; rates++; }
-    clearTimeout(fin); if (ko && ctxs[0]) { const p = ctxs[0].pages()[0]; await Promise.race([p.screenshot({ path: path.join(CAP, 'rate-' + nom + '.png') }).catch(() => {}), new Promise(r => setTimeout(r, 2000))]); }
+    clearTimeout(fin); if (ko && ctxs[0]?.pages()[0]) { const p = ctxs[0].pages()[0]; await Promise.race([p.screenshot({ path: path.join(CAP, 'rate-' + nom + '.png') }).catch(() => {}), new Promise(r => setTimeout(r, 2000))]); }
     console.log(`${ko ? 'RATE' : 'ok  '} ${nom} (${((Date.now() - t0) / 1000).toFixed(1)} s)${ko ? '\n     ' + (ko.message || ko).slice(0, 900) : ''}${outils.infos.length ? '\n     ' + outils.infos.join('\n     ') : ''}`);
     await Promise.race([Promise.all(ctxs.map(c => c.close().catch(() => {}))), new Promise(r => setTimeout(r, 3000))]);
   };

@@ -427,7 +427,7 @@ const _drawFxD = drawFx;
 drawFx = (fx, amt) => { if (ATMO.B && fx === 'rain') return; _drawFxD(fx, amt); };
 
 // ---------- horloge : vent, éclairs, éclaboussures, pas, fumée, sons lointains
-function thunder(v) { if (!ambAc()) return; nz(300, 0, 2.6, .5 * v, .8, 70, 'lowpass'); nz(180, .5, 3, .5 * v, .8, 60, 'lowpass'); }
+function thunder(v) { if (!ambAc()) return; canal('va', () => { nz(300, 0, 2.6, .5 * v, .8, 70, 'lowpass'); nz(180, .5, 3, .5 * v, .8, 60, 'lowpass'); }); }
 function puddle(m, x, y) { if (m.wetAt) return m.wetAt(x, y); if (!m.wetC) return false; m.wetD ||= m.wetC.getContext('2d').getImageData(0, 0, m.wetC.width, m.wetC.height).data; return m.wetD[((Math.round(y) + GM * 16) * m.wetC.width + Math.round(x) + GM * 16) * 4 + 3] > 180; }
 function stepFx(m, B, x, y, ox, oy, dir) {
   const at = m.rows[y]?.[x], px = x * 16 + 8, py = y * 16 + 14, n = LVQ() ? 5 : 2, puff = (c, v, vy, l) => ATMO.puffs.push({ x: px + (Math.random() - .5) * 6, y: py, vx: (Math.random() - .5) * v, vy: -vy * (.5 + Math.random()), c, t: tick, l });
@@ -439,11 +439,10 @@ function stepFx(m, B, x, y, ox, oy, dir) {
 function atmoTick() {
   const B = ATMO.B, m = save && map(); if (!B || !m?.gc || battleOpen()) return; const t = tick;
   ATMO.wind = Math.sin(t / 210) * .6 + Math.sin(t / 77) * .3 + (DG?.gust && save.map === 'donjon' ? 1.5 : 0); ATMO.off += .12 + ATMO.wind * .3; ATMO.flash *= .93;
-  if ((B.storm || (ATMO.rain && !ATMO.red)) && t > ATMO.bolt) { const s = B.storm; ATMO.bolt = t + (s ? 420 + Math.random() * 700 : 1500 + Math.random() * 2400); ATMO.flash = (s ? .9 : .35) * (CALM.matches ? 0 : 1); setTimeout(() => thunder(s ? .8 : .4), (s ? 500 : 1400) + Math.random() * 1200); }
+  if ((B.storm || (ATMO.rain && !ATMO.red)) && t > ATMO.bolt) { const s = B.storm; ATMO.bolt = t + (s ? 420 + Math.random() * 700 : 1500 + Math.random() * 2400); ATMO.flash = (s ? .9 : .35) * (FLASHS.matches ? 0 : 1); setTimeout(() => thunder(s ? .8 : .4), (s ? 500 : 1400) + Math.random() * 1200); }
   if (ATMO.rain) { // gouttes au sol : anneau dans une flaque, petite couronne ailleurs
     for (let i = Math.ceil(ATMO.rain * GFX.part * 2); i--;) { const x = (cam.x + Math.random() * cv.width) / Z, y = (cam.y + Math.random() * cv.height) / Z, c = m.rows[Math.floor(y / 16)]?.[Math.floor(x / 16)]; if (isOpen(c)) { const w = c === '~' || puddle(m, x, y); if (w || Math.random() < .5) ATMO.rings.push({ x, y, t, l: w ? 46 : 16, w, s: 4 + Math.random() * 4 }); } }
-    if (t % 150 === 0 && ambAc()) { nz(3600, 0, 3.4, .045 * ATMO.rain, .5); nz(900, 0, 3.4, .03 * ATMO.rain, .4); }
-  } else if (t % 420 === 60 && ambAc()) nz(B.cave ? 180 : 340, 0, 4, .05, .8, B.cave ? 120 : 620);
+  } // pluie, vent et eau s'entendent en continu : nappes de sons.js
   const at = (id, x, y, dir) => { const o = ATMO.seen.get(id); if (o && (o[0] !== x || o[1] !== y) && Math.abs(o[0] - x) + Math.abs(o[1] - y) < 3) stepFx(m, B, x, y, o[0], o[1], dir); ATMO.seen.set(id, [x, y]); };
   at('moi', P.x, P.y, P.dir); if (t % 3 === 0) for (const [id, o] of Object.entries(net.others)) if (o.map === netMap()) at(id, Math.round(o.px / 16), Math.round(o.py / 16), o.dir);
   if (t % 20 === 0 && LVQ()) for (const o of m.objs) if (o.k.startsWith('cabin')) ATMO.puffs.push({ x: o.x * 16 + o.w * 11, y: o.y * 16 + 6, vx: .07 + ATMO.wind * .06, vy: -.14, s: 1, t, l: 170 });
@@ -466,7 +465,7 @@ function battleAir(c, bi) {
   const f = glowC(bi.fog[0]); c.imageSmoothingEnabled = true; for (let i = 0; i < 6; i++) { c.globalAlpha = Math.min(.26, bi.fog[1] * .6) * (.7 + Math.sin(tick / 70 + i) * .3); c.drawImage(f, (i * 210 + tick * (.25 + i % 3 * .12)) % (W + 460) - 460, 190 + i % 3 * 22, 460, 150); }
   if (B.boss && t < 130) { // entrée du gardien : la brume s'ouvre, deux lueurs douces à la couleur du monde
     for (let i = 0; i < 14; i++) { const s = i % 2 ? 1 : -1; c.globalAlpha = clamp(1.15 - t / 95, 0, 1) * .6; c.drawImage(f, W / 2 - 210 + s * (t * t * .035 + t * 1.6 + (i >> 1) * 62), -60 + (i * 97) % 300, 420, 210); }
-    const k = Math.max(0, 1 - Math.abs(t - 44) / 12, .7 - Math.abs(t - 70) / 18); if (k > 0) { c.globalAlpha = k * (CALM.matches ? 0 : .42); c.fillStyle = bi.snow ? '#e8f4ff' : `rgb(${bi.lamp?.[0] || bi.fog[0]})`; c.fillRect(0, 0, W, H); }
+    const k = Math.max(0, 1 - Math.abs(t - 44) / 12, .7 - Math.abs(t - 70) / 18); if (k > 0) { c.globalAlpha = k * (FLASHS.matches ? 0 : .42); c.fillStyle = bi.snow ? '#e8f4ff' : `rgb(${bi.lamp?.[0] || bi.fog[0]})`; c.fillRect(0, 0, W, H); }
     if (t >= 44 && ATMO.bt !== B.t0) { ATMO.bt = B.t0; thunder(.7); }
   }
 }
@@ -480,5 +479,5 @@ drawBattle = function () {
     const k = s ? (tick - s) / 44 : 1; if (k >= 1) continue; c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = `rgba(${col},${1 - k})`; c.lineWidth = 6 * (1 - k) + 1; c.beginPath(); c.ellipse(560, 168, (14 + k * 120) * big, (6 + k * 46) * big, 0, 0, 7); c.stroke();
     c.globalAlpha = (1 - k) * .6; c.drawImage(glowC(col), 560 - 110 * big, 160 - 110 * big, 220 * big, 220 * big); c.fillStyle = `rgb(${col})`; for (let i = 0; i < 12; i++) { const a = i * .523, d = k * 110 * big; c.fillRect(560 + Math.cos(a) * d, 158 + Math.sin(a) * d * .6 - k * 20, 4, 4); } c.restore();
   }
-  const h = B.boss && B.anim.hit ? tick - B.anim.hit.t : 99, sh = h < 10 && !CALM.matches; if (sh || ATMO.bz) { el.style.transform = sh ? `translate(${h & 2 ? 2 : -2}px,${h & 1 ? 1 : -1}px)` : ''; ATMO.bz = sh; }
+  const h = B.boss && B.anim.hit ? tick - B.anim.hit.t : 99, sh = h < 10 && !SECOU.matches; if (sh || ATMO.bz) { el.style.transform = sh ? `translate(${h & 2 ? 2 : -2}px,${h & 1 ? 1 : -1}px)` : ''; ATMO.bz = sh; }
 };

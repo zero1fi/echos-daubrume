@@ -124,7 +124,7 @@ function ecSacPeint(cv) {
 function openBag() {
   ecMatieres(); const b = openWin('Sac à dos', true, true), w = $('#win'); w.dataset.mat = 'cuir'; EC.q = '';
   b.innerHTML = `<div class="sac"><aside><canvas class="scene" width="120" height="290" aria-hidden="true"></canvas><div class="bourse"></div></aside>
-    <section><div class="onglets" role="tablist">${[['Tout'], ...POCKETS].map((p, i) => `<button type="button" role="tab" data-tab="${i}">${ico(i ? ECPOICO[i - 1] : 'bag', i === 4 ? ecCols(ECGEM[2]) : {})}<span>${p[0]}</span></button>`).join('')}</div>
+    <section><div class="onglets" role="tablist">${[['Tout'], ...POCKETS].map((p, i) => `<button type="button" role="tab" data-tab="${i}" title="${p[0]}" aria-label="${p[0]}">${ico(i ? ECPOICO[i - 1] : 'bag', i === 4 ? ecCols(ECGEM[2]) : {})}<span>${p[0]}</span></button>`).join('')}</div>
     <div class="outils"><label class="cherche">${ico('loupe')}<input type="text" maxlength="24" placeholder="Chercher un objet" aria-label="Chercher un objet" autocomplete="off" spellcheck="false"></label><button type="button" class="btn" data-tri></button></div>
     <div class="poches"></div><div class="fiche"></div></section></div>`;
   ecSacPeint(b.querySelector('.scene'));

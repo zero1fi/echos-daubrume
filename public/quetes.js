@@ -65,7 +65,7 @@ const QCMD = {
   pieces(x, n) { qKeep(s => { s.coins = (s.coins || 0) + +n; }); },
   paye(x, n) { qKeep(s => { s.coins = Math.max(0, (s.coins || 0) - n); }); sfx('coinecho.wav', .3); },
   blesse(x, n) { for (const m of save.team) if (m.hp > 0) m.hp = Math.max(1, Math.round(m.hp - stat(m, 'hp') * n / 100)); },
-  soin() { for (const m of save.team) { m.hp = stat(m, 'hp'); m.mp = maxMp(m); } sfx('niveau.ogg', .3); gain('Tes Échos sont soignés', 'aide'); },
+  soin() { for (const m of save.team) { m.hp = stat(m, 'hp'); m.mp = maxMp(m); } son('soin'); gain('Tes Échos sont soignés', 'soin'); },
   async part(x) { if (!x.n) return; for (const n of [x.n, ...x.gens]) { n.hide = 1; qOff(n); } x.n = null; x.gens = []; x.left = 1; await sleep(300); },
   async ech(x, sp, dx, dy) { if (sp === 'off') { CS.mons = []; Q.chaine = null; return; } if (sp === '*') sp = pick(THEMES[DG?.fl || 1].pool); await loadMon(sp); const s = qNear(x.x + +dx, x.y + +dy); CS.mons.push({ sp, x: s[0], y: s[1], fx: s[0], fy: s[1], t: 1, face: 'left', nolabel: true }); },
   async sauts() { for (let i = 0; i < 4; i++) { for (const m of CS.mons) hop(m); sfx('hop.ogg', .15); await sleep(240); } },
@@ -73,7 +73,7 @@ const QCMD = {
   prop(x, k) { CS.props.push({ k, x: x.x, y: x.y, bob: 1 }); },
   piece(x, k) { const q = qs(); if (q.p.includes(k)) return; q.p.push(k); gainPere(`Souvenir : ${PIECES[k][0]}`); },
   verite(x, k) { const q = qs(); if (q.vt.includes(k)) return; q.vt.push(k); gainPere("Ça, tu ne le savais pas sur ton père"); },
-  ouvre(x, k) { qs().o[k] = 1; gain('Un passage secret est ouvert', 'pere'); Q.sync = 0; if (DG?.fl === SECRETS[k].fl) DG.qDoor = 0; },
+  ouvre(x, k) { qs().o[k] = 1; gain('Un passage secret est ouvert', 'quete'); Q.sync = 0; if (DG?.fl === SECRETS[k].fl) DG.qDoor = 0; },
   tenue(x, s) { save.skins ||= []; if (save.skins.includes(s)) return QCMD.pieces(x, 250); save.skins.push(s); gain('Nouvelle tenue dans ta garde-robe', 'aide'); },
   son(x, f) { sfx(f, .4); }, async noir() { await fade(() => sleep(500)); },
   async gris() { cv.style.filter = 'grayscale(1) contrast(1.1)'; await sleep(900); cv.style.filter = ''; },
@@ -144,7 +144,7 @@ async function qScene(ev) {
   } catch (e) { console.error('histoire', arc.id, i, e); } finally {
     Q.run = 0; Q.chaine = null; cv.style.filter = ''; const q = qs(); q.s[arc.id] = i + 1;
     if (!x.left) { if (st.ap && x.n) x.n.talk = () => qRead(st.ap, x); else for (const n of [x.n, ...x.gens]) if (n) qOff(n); }
-    if (qDone(arc) && !arc.cat) gain(`Histoire terminée : ${arc.nom}`, 'aide'); Q.sync = 0; store();
+    if (qDone(arc) && !arc.cat) son('quetefin'), gain(`Histoire terminée : ${arc.nom}`, 'quete'); Q.sync = 0; store();
   }
 }
 function qFace(n) { const dx = P.x - n.x, dy = P.y - n.y; n.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy < 0 ? 'up' : 'down'; }
@@ -346,9 +346,9 @@ function ccPlace(buts) {
 // son rire : cinq à sept « ha » étouffés, à gauche ou à droite, forts de près et sourds de loin
 function ccRire(b) {
   const dx = b.x - P.x, d = Math.abs(dx) + Math.abs(b.y - P.y), pres = clamp(1 - d / 24, .22, 1); b.rit = tick; b.rires = (b.rires || 0) + 1;
-  if (!AUD.on || !AUD.vs || window.FAST) return;
+  if (!AUD.on || !AUD.vs || window.FAST || document.hidden) return;
   try {
-    const A = AUD.ac ||= new AudioContext(), f = A.createBiquadFilter(), v = A.createGain(), p = A.createStereoPanner(); A.resume?.(); f.type = 'lowpass'; f.frequency.value = 500 + 3200 * pres ** 2; v.gain.value = 1.5 * pres * AUD.vs; p.pan.value = clamp(dx / 7, -.95, .95); f.connect(v).connect(p).connect(A.destination);
+    const A = AUD.ac ||= new AudioContext(), f = A.createBiquadFilter(), v = A.createGain(), p = A.createStereoPanner(); A.resume?.(); f.type = 'lowpass'; f.frequency.value = 500 + 3200 * pres ** 2; v.gain.value = 1.5 * pres * AUD.vs; p.pan.value = clamp(dx / 7, -.95, .95); f.connect(v).connect(p).connect(sortie(A));
     let t = A.currentTime + .03; const n = 5 + b.rires % 3, h = 165 + b.rires % 3 * 12;
     for (let i = 0; i < n; i++) { const o = A.createOscillator(), g1 = A.createGain(), L = .085 + (i === n - 1 ? .07 : 0), F = h * (1.22 - i * .05); o.type = 'sawtooth'; o.frequency.setValueAtTime(F * 1.12, t); o.frequency.exponentialRampToValueAtTime(F * .86, t + L);
       g1.gain.setValueAtTime(0, t); g1.gain.linearRampToValueAtTime(.26 * (1 - i * .07), t + .016); g1.gain.exponentialRampToValueAtTime(.001, t + L);
@@ -356,11 +356,11 @@ function ccRire(b) {
   } catch {}
 }
 function ccTick(S, cur) {
-  const b = cur[0], dt = performance.now() - S.depuis, d = Math.abs(b.x - P.x) + Math.abs(b.y - P.y); b.niveau = dt > CCAIDE.clair ? 3 : dt > CCAIDE.lucioles ? 2 : dt > CCAIDE.cote ? 1 : 0; if (b.niveau > 2) b.aide = 1;
+  const b = cur[0], dt = performance.now() - S.depuis, d = Math.abs(b.x - P.x) + Math.abs(b.y - P.y); b.niveau = dt > CCAIDE.clair ? 3 : dt > CCAIDE.lucioles ? 2 : dt > CCAIDE.cote ? 1 : 0; if (b.niveau > 2 && !b.aide) { b.aide = 1; b.dit = b.rires || 0; S.rire = -999; } // l'indice clair vient tout de suite, puis un rire sur quatre
   if (dt > CCAIDE.sort && !P.moving) { b.sort = 1; return b; } // il n'en peut plus : jamais bloqué
   if (tick - (S.rire ?? -999) < (b.niveau ? 170 : 210)) return; S.rire = tick; ccRire(b);
-  if (b.rires % 2 === 0) return; const dx = b.x - P.x, dy = b.y - P.y;
-  caption(b.niveau === 3 && b.rires % 4 === 1 ? b.clair : d <= 3 ? 'Ça pouffe, tout près.' : b.niveau ? Math.abs(dx) > Math.abs(dy) ? dx < 0 ? 'Le rire vient de la gauche.' : 'Le rire vient de la droite.' : dy < 0 ? 'Le rire vient d\'en haut.' : 'Le rire vient d\'en bas.' : d <= 7 ? 'Un petit rire étouffé.' : 'Tu entends rire, un peu plus loin.', b.niveau === 3 ? 2600 : 1700);
+  const n = b.rires - (b.dit || 0); if (n % 2 === 0) return; const dx = b.x - P.x, dy = b.y - P.y;
+  caption(b.niveau === 3 && n % 4 === 1 ? b.clair : d <= 3 ? 'Ça pouffe, tout près.' : b.niveau ? Math.abs(dx) > Math.abs(dy) ? dx < 0 ? 'Le rire vient de la gauche.' : 'Le rire vient de la droite.' : dy < 0 ? 'Le rire vient d\'en haut.' : 'Le rire vient d\'en bas.' : d <= 7 ? 'Un petit rire étouffé.' : 'Tu entends rire, un peu plus loin.', b.niveau === 3 ? 2600 : 1700);
 }
 // la cachette et sa tête, dessinées à leur profondeur
 function ccEnts(S, ents) {

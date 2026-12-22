@@ -24,7 +24,7 @@ function coBillet(id, { titre, texte, dur, boutons = [], etat = '', skin }) {
   if (dur) { const u = b.querySelector('u'); u.style.animationDuration = dur + 'ms'; b.fin = setTimeout(() => coRange(id), dur + 400); } return b;
 }
 function coRange(id) { const b = $(`#cobox [data-id="${id}"]`); if (b) { clearTimeout(b.fin); b.remove(); } }
-const coDit = (t, n = 'aide') => { sysChat(t); gain(t, n); };
+const coDit = (t, n = 'multi') => { sysChat(t); gain(t, n); };
 
 // ---------- porte de la tour : seul, ou avec la guilde
 const _towerDoorK = towerDoor;
@@ -64,7 +64,7 @@ const coNote = (d, t) => { const p = $(`#cobox [data-id="inv${d.de}"] p`); if (p
 window.coRecu = d => {
   if (d.k === 'init') { if (save?.team?.length && mode !== 'title' && save.dun?.co) { CO.rt = 0; coRetour(); } return; }
   if (!save?.team?.length || mode === 'title' || mode === 'intro') return; const a = coAmi();
-  if (d.k === 'msg') { CO.note = d.text; coSalonMaj(); if (!CO.salon) sysChat(d.text), gain(d.text, 'aide'); return; }
+  if (d.k === 'msg') { CO.note = d.text; coSalonMaj(); if (!CO.salon) sysChat(d.text), gain(d.text, 'multi'); return; }
   if (d.k === 'inv') return coInvitation(d);
   if (d.k === 'invfin') { coRange('inv' + d.de); if (d.text) sysChat(d.text); return; }
   if (d.k === 'attente') { CO.env[d.to] = { name: d.name, fin: Date.now() + d.dur }; CO.note = `${d.name} a reçu ton invitation.`; return coSalonMaj(); }
@@ -89,7 +89,7 @@ window.coRecu = d => {
   if (d.k === 'palier') { const fl = d.fl; CO.trans = 1; return coQuand(() => { coFinie(); script(async () => { const t = coCy() * CFG.floors + fl; if (t > (save.best || 0)) { save.best = t; netRecord(); } await victory(fl); }); }); }
   if (d.k === 'boss') { CO.gard = 1; return coQuand(() => coGo()); }
   if (d.k === 'duo') return coDuoRecu(d);
-  if (d.k === 'terre') { const j = CO.s.j.find(j => j.id === d.id); if (j) { j.hp = 0; j.terre = Date.now() + d.left; } if (d.id !== net.id) { sfx('kick.ogg', .4); coDit(`${d.name} est à terre ! Tu as une minute pour venir l'aider.`, 'ko'); coSecours(); } return coPan(); }
+  if (d.k === 'terre') { const j = CO.s.j.find(j => j.id === d.id); if (j) { j.hp = 0; j.terre = Date.now() + d.left; } if (d.id !== net.id) { sfx('kick.ogg', .4); coDit(`${d.name} est à terre ! Tu as une minute pour venir l'aider.`, 'alerte'); coSecours(); } return coPan(); }
   if (d.k === 'debout') { const j = CO.s.j.find(j => j.id === d.id); if (j) { j.terre = 0; j.hp = 30; } coRange('aide'); if (d.id === net.id) CO.terre?.('debout', d.par); else coDit(`${j?.name} est debout.`); return coPan(); }
   if (d.k === 'tombe' || d.k === 'deroute') { if (CO.terre) CO.terre(d.k); else coFinie(); return; }
 };

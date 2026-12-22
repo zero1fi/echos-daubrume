@@ -2,10 +2,10 @@
 #pause { position: fixed; inset: 0; z-index: 5; display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 460px); gap: 56px; align-items: center; justify-content: center; align-content: center; padding: 24px 24px 24px 48px; background: #060d11d9; color: var(--papier); animation: pavoile .16s steps(4); }
 #pause::before { content: ''; position: absolute; inset: 0; background: url(img/ui/t-brume.png); opacity: .35; pointer-events: none; }
 #pause > div { position: relative; }
-#pause h2 { margin: 0 0 18px; font-size: 64px; line-height: 1; color: var(--papier); text-shadow: 0 4px 0 #8a6f42, 0 8px 0 #050d11; }
+#pause h2 { white-space: nowrap; margin: 0 0 18px; font-size: 64px; line-height: 1; color: var(--papier); text-shadow: 0 4px 0 #8a6f42, 0 8px 0 #050d11; }
 .pam { display: flex; flex-direction: column; gap: 5px; animation: pagauche .24s steps(6); }
-.pam .btn { width: 100%; min-height: 52px; padding: 2px 14px; text-align: left; background: url(img/ui/t-pierre.png) padding-box; --bb1: #56737a; --bm: #cfdcdb; text-shadow: 0 2px 0 #14262d; transition: translate .12s steps(3); }
-.pam .btn small { line-height: 1.3; margin-top: 2px; } .pam .btn:has(small) { min-height: 68px; } .pam .btn.sel { background: #4d6a70 padding-box; translate: 8px 0; outline: 0; } .pam .btn.sel::after { content: none; } .pam .btn:hover:not(.sel) { border-image-source: var(--b0); }
+.pam .btn { width: 100%; min-height: 52px; padding: 2px 14px; text-align: left; transition: translate .12s steps(3); }
+.pam .btn small { line-height: 1.3; margin-top: 2px; } .pam .btn:has(small) { min-height: 68px; } .pam .btn.sel { translate: 8px 0; outline: 0; }
 .pap { padding: 10px 12px; color: var(--encre); background: var(--page); border: 8px solid transparent; border-bottom-width: 12px; border-image: url(img/ui/papier.png) 8 8 12 8; animation: padroite .28s steps(7); }
 .pap canvas { display: block; width: 100%; border: 4px solid #1c120b; box-sizing: border-box; background: var(--nuit); }
 .pat { display: grid; grid-template-columns: 48px 1fr auto; gap: 12px; align-items: center; padding: 12px 2px; border-bottom: 2px dotted #c5b184; }
@@ -13,7 +13,8 @@
 .pab { padding: 10px 2px; border-bottom: 2px dotted #c5b184; } .pab p { margin: 2px 0 0; line-height: 1.4; }
 .pae { display: flex; gap: 10px; padding: 10px 2px 8px; } .pae span { width: 48px; } .pae img { display: block; width: 48px; height: 48px; } .pae .ko img { filter: grayscale(1); opacity: .5; }
 .pae i { display: block; height: 8px; margin-top: 2px; background: #bfae86; border: 2px solid var(--encre); } .pae u { display: block; height: 100%; background: #2f9c84; } .pae u.bas { background: var(--danger); }
-.paetat { margin: 4px 2px 0; line-height: 1.4; color: var(--encre2); }
+.paetat, .pasur { margin: 10px 2px 0; line-height: 1.5; color: var(--papier); } .pasur { margin: 0 2px 14px; } .paetat.mal { color: #ffb199; }
+.parac { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; } .pam .parac .btn { display: grid; justify-items: center; gap: 2px; min-height: 68px; padding: 6px 2px; text-align: center; } .parac svg { width: 30px; height: 30px; } .pam .parac .btn.sel { translate: 0 0; }
 body.enpause :is(#floortitle, #emobar, #guide, #ihint) { visibility: hidden; }
 body:has(#win:not(.hidden)) #pause { pointer-events: none; } body:has(#win:not(.hidden)) #pause > div { opacity: .2; }
 @keyframes pavoile { from { opacity: 0; } } @keyframes pagauche { from { opacity: 0; transform: translateX(-28px); } } @keyframes padroite { from { opacity: 0; transform: translateY(24px); } }

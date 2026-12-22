@@ -1,0 +1,106 @@
+/* Échos d'Aubrume : pièces communes de l'interface. Les couleurs et les cadres de base sont dans carnet.css.
+   À reprendre pour tout nouvel écran, au lieu de refaire un bouton :
+     .btn.pierre   choix d'un menu posé sur le décor (titre, pause, cartes d'entrée)
+     .btn.papier   le choix mis en avant, un seul par écran
+     .btn.c-red    effacer, perdre
+     .boite        une question sur une page du carnet
+     .signets      onglets : des signets de papier, comme dans le Sac (.stabs, .qtabs, .onglets suivent la même règle)
+     .btn.inter    oui ou non : la petite lanterne s'allume
+     .cred, .qvide textes longs et listes vides
+     #bulle        infobulle dessinée, à la place de celle du navigateur (notifs.js)
+     .gn           notification (notifs.js)
+   Trois états partout : repos, luciole (souris ou clavier), enfoncé. Désactivé : b-mort, dans carnet.css. */
+
+/* chiffres fins : ceux de la police sont deux fois plus gras que ses lettres. Fabriqués par tools/ui.py */
+@font-face { font-family: "Echos Chiffres"; src: url(fonts/echos-chiffres.ttf) format("truetype"); font-display: block; unicode-range: U+30-39; }
+
+/* taille du texte (Réglages) : --zt agrandit le HUD et les fenêtres d'un bloc, comme le zoom du navigateur. hudTaille() dans hud.js.
+   Dans ces blocs, écrire les tailles d'écran avec var(--vh) et var(--vw), jamais vh ou vw */
+:root { --zt: 1; --vh: 1vh; --vw: 1vw; }
+:is(#hud, #win, #dialog, #battle, #gains, #bulle, #pause, #floortitle, #ihint) { zoom: var(--zt); --vh: calc(1vh / var(--zt)); --vw: calc(1vw / var(--zt)); }
+
+.btn.pierre { --b0: url(img/ui/b-pierre.png); --b1: url(img/ui/b-pierre-on.png); --b2: url(img/ui/b-pierre-bas.png); --bm: #cfdcdb; background: url(img/ui/t-dalle.png) padding-box; text-shadow: 0 2px 0 #14262d; }
+.btn.pierre:is(.sel, :hover, :focus-visible):not(:disabled) { background: url(img/ui/t-dalle-on.png) padding-box; border-image-source: var(--b1); }
+.btn.papier { --b0: url(img/ui/b-papier.png); --b1: url(img/ui/b-papier-on.png); --b2: url(img/ui/b-papier-bas.png); --bb0: #e3d3ab; --bb1: #fbf4e2; --bf: var(--encre); --bm: #5a4a32; --hi: #1c6b60; }
+.btn:is(.pierre, .papier):active:not(:disabled) { border-image-source: var(--b2); }
+/* dans un menu, un seul choix allumé : la souris posée ailleurs ne compte plus dès qu'on prend le clavier */
+:is(#title .tbody, .pam) .btn:hover:not(.sel) { border-image-source: var(--b0); } :is(#title .tbody, .pam) .btn.pierre:hover:not(.sel) { background: url(img/ui/t-dalle.png) padding-box; } :is(#title .tbody, .pam) .btn.papier:hover:not(.sel) { background: var(--bb0) padding-box; }
+.btn.pierre.sel::after { content: none; }
+:is(#title, #entree) button:focus-visible { outline: 2px solid var(--luciole); outline-offset: 2px; }
+
+.boite { padding: 8px 10px; color: var(--encre); border: 8px solid transparent; border-bottom-width: 12px; border-image: url(img/ui/papier.png) 8 8 12 8; background: var(--page); font-size: 16px; line-height: 1.5; }
+.boite p { margin: 0; overflow-wrap: anywhere; text-wrap: balance; } .boite b { color: var(--luciole-encre); }
+
+/* HUD serré : posé par hudTaille() quand une colonne toucherait le bas de l'écran ou le chat */
+body.lserre #lcol { gap: 4px; } body.lserre #party .mon { grid-template-columns: 24px 1fr; border-width: 4px 6px 8px; } body.lserre #party .mon img { width: 24px; height: 24px; }
+body.lserre #party .mon .g { display: grid; grid-template-columns: minmax(0, 1fr) 52px; gap: 4px; align-items: center; } body.lserre #party .mon .l span:last-child { display: none; } body.lserre #party .mon .pv { display: block; } body.lserre #party .mon .pv span { display: block; margin-top: 3px; }
+body.lserre #party .hcard .cb .face { width: 24px; height: 24px; } body.lserre #party .hcard .cn small { display: none; } body.lserre #party .hcard .cs { margin-top: 2px; padding-top: 3px; }
+body.lserre #chat:not(.min) { left: 268px; } body.lserre #chat .log { height: 84px; } body.lserre:has(#chat:not(.min)) #emobar { display: none; }
+body.rserre #side { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; } body.rserre #side .btn { display: grid; place-items: center; grid-template-columns: 1fr; min-height: 40px; padding: 2px 0; gap: 2px; } body.rserre #side .btn::before, body.rserre #side .lb { display: none !important; } body.rserre #side .fold { grid-column: 1 / -1; min-height: 20px; }
+body.rserre.sidefold #side > button:not(.fold) { display: none; } body.rserre #mini .zone { font-size: 16px; padding-bottom: 2px; line-height: 1.15; }
+
+/* combat : attaque et défense montées ou baissées */
+.plate .etats { display: flex; flex-wrap: wrap; gap: 4px; } .plate .etats b { margin: 3px 0 2px; padding: 3px 5px; font-size: 8px; line-height: 1; color: #dcfff7; background: #1c6b60; } .plate .etats .bas { color: #ffe3d8; background: #8f2a1a; } .plate.me .etats { justify-content: flex-end; }
+#bmsg .t { text-wrap: pretty; } #bact .back { margin-top: 0; } #bact .btn.move { padding-block: 2px; } #bact .btn.move small { clear: both; line-height: 1.4; } #bact:has(.move) .back { padding-block: 0; line-height: 1.2; }
+
+/* passer l'intro : la scène reste visible derrière */
+#ipasse { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; padding: 16px; background: #060d11a6; }
+#ipasse .boite { width: min(460px, 100%); padding: 14px 16px; animation: ipose .2s steps(5); } #ipasse p + p { margin-top: 8px; }
+#ipasse .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; } #ipasse .btn { min-height: 44px; padding: 4px 8px; justify-content: center; text-align: center; } #ipasse .btn.sel { outline: 2px solid var(--luciole-encre); outline-offset: 2px; }
+@keyframes ipose { from { opacity: 0; transform: translateY(8px); } }
+body.calme #ipasse .boite { animation: none; }
+@media (max-width: 480px) { #ipasse .duo { grid-template-columns: 1fr; } }
+
+/* chargement : les images arrivent une par une, une luciole s'allume à chaque douzième */
+#echarge { position: fixed; left: 28px; bottom: 28px; z-index: 100; display: flex; align-items: center; gap: 14px; color: #9fb9b6; font-size: 16px; line-height: 1.4; pointer-events: none; opacity: 0; transition: opacity .3s steps(4); }
+#echarge.la { opacity: 1; } #echarge span { display: flex; gap: 4px; } #echarge i { width: 6px; height: 6px; background: #1d3d47; } #echarge i.on { background: var(--luciole); }
+#chat input::placeholder { font-size: 8px; }
+
+/* ---------- fenêtres : la brume derrière, l'arrivée, le titre et la croix, pareils partout */
+#win::before { content: ''; position: absolute; inset: 0; background: url(img/ui/t-brume.png) 0 0 / 128px; opacity: .3; pointer-events: none; animation: pavoile .16s steps(4); }
+#win .panel { position: relative; animation: wpose .18s steps(5); } @keyframes wpose { from { opacity: 0; transform: translateY(12px); } }
+body.calme #win .panel, body.calme #win::before, body.calme .sum .stage::after { animation: none; }
+.wtitle { position: relative; text-wrap: balance; } .wtitle::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 8px; height: 8px; margin-left: -4px; background: linear-gradient(var(--hi), var(--hi)) 2px 0 / 4px 8px no-repeat, linear-gradient(var(--hi), var(--hi)) 0 2px / 8px 4px no-repeat; }
+.wtitle .x { border: 6px solid transparent; border-bottom-width: 10px; border-image: var(--b0) 6 6 10 6; background: var(--bb0) padding-box; color: var(--bf); width: 44px; height: 44px; margin: -2px 0; padding: 8px; }
+.wtitle .x:is(:hover, :focus-visible) { border-image-source: var(--b1); background: var(--bb1) padding-box; color: var(--bf); } .wtitle .x:active { border-image-source: var(--b2); transform: none; }
+
+/* onglets : des signets de papier */
+:is(.stabs, .qtabs) { display: flex; flex-wrap: wrap; gap: 2px; align-items: flex-end; } .qtabs { margin-bottom: 0; padding: 0 6px; border-bottom: 4px solid #a58c5e; } .stabs { padding: 10px 6px 0; border-bottom: 4px solid #cdb88c; }
+:is(.stabs .btn.btn, .qtabs button) { flex: 0 1 auto; min-height: 40px; padding: 6px 16px; font: 16px/1.4 var(--f); color: #4a3a26; background: #cdb88c; border: 2px solid #140c08; border-bottom: 0; border-image: none; transform: none;
+  clip-path: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% 100%, 0 100%, 0 4px, 2px 4px, 2px 2px, 4px 2px); }
+.setw .stabs .btn { flex: 1 1 auto; } :is(.stabs .btn.btn, .qtabs button):hover { background: #e6d5ac; color: var(--encre); }
+:is(.stabs .btn.sel.sel, .qtabs button.on) { min-height: 46px; color: var(--encre); background: linear-gradient(#3fa596 0 4px, #0000 4px), #f4e8c8; } .stabs .btn.sel::after { content: none !important; }
+:is(.stabs .btn, .qtabs button):focus-visible { outline: 2px solid var(--luciole-encre); outline-offset: -6px; }
+
+/* oui ou non : une lanterne éteinte ou allumée */
+.btn.inter { display: inline-flex; align-items: center; gap: 10px; } .btn.inter::before { content: ''; flex: none; width: 28px; height: 12px; border: 2px solid #050d11; background: linear-gradient(#61757d, #61757d) 2px 2px / 8px 8px no-repeat, #0b181e; }
+.btn.inter.sel::before { background: linear-gradient(#dcfff7, #dcfff7) 18px 2px / 8px 8px no-repeat, #2f9c88; } .btn.inter.sel::after { content: none !important; }
+
+/* réglages : les explications se lisent */
+.setw .hint, .spied span { font-size: 16px; line-height: 1.4; } .setw .srow { grid-template-columns: 178px minmax(0, 1fr) 64px; } .setw .srow b { white-space: nowrap; }
+
+/* textes longs, listes vides */
+.cred h3 { margin: 14px 0 2px; font-size: 16px; line-height: 1.4; color: var(--hi); } .cred h3:first-child { margin-top: 0; } .cred p { margin: 0; line-height: 1.5; text-wrap: pretty; } .cred p:last-child { margin-top: 14px; padding-top: 10px; border-top: 2px dotted var(--trait); }
+.bless > h3 { display: flex; align-items: center; gap: 12px; } .bless > h3::after { content: ''; flex: 1; border-top: 2px dotted var(--trait); }
+.bless > p { margin: 0; padding: 12px 14px; line-height: 1.5; color: #cfdcda; background: #0b181e; box-shadow: inset 4px 0 0 #2f4a53; }
+
+/* équipe : l'Écho se tient dans la clairière, la nuit */
+.sum .stage { position: relative; background: radial-gradient(60px 10px at 50% 104px, #0009 98%, #0000), linear-gradient(#0d1b22 0 22%, #13323c 22% 42%, #1b444d 42% 58%, #275a60 58% 66%, #1c3f38 66% 70%, #234f43 70%); box-shadow: inset 0 0 0 2px #0a1216; }
+.sum .stage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#a9f3e4, #a9f3e4) 14% 30% / 2px 2px, linear-gradient(#7fe7d2, #7fe7d2) 26% 58% / 4px 4px, linear-gradient(#a9f3e4, #a9f3e4) 78% 26% / 4px 4px, linear-gradient(#7fe7d2, #7fe7d2) 88% 62% / 2px 2px; background-repeat: no-repeat; animation: lueur 3.4s steps(8) infinite; } .sum .stage img { position: relative; z-index: 1; }
+#win :is(.sum, .pcinfo) .tag { font-size: 16px; padding: 3px 8px; } .sum .moves small { font-size: 16px; }
+#win:is([data-mat=papier], [data-mat=parchemin]) :is(.sbar i, .xp i) { background: #cbb98f; border-color: var(--encre); }
+#win .slot, #win .slot:first-child { min-height: 58px; }
+
+/* ---------- notifications : une seule pile, à côté de la minicarte. Rien ne bloque les clics, sauf la petite croix */
+#gains { position: fixed; z-index: 8; width: 344px; max-width: calc(94 * var(--vw)); display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+.gn { --nc: #2f9c88; position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 0 10px; align-items: center; padding: 3px 6px 3px 10px; font: 16px/1.35 var(--f); color: var(--encre); background: var(--page); animation: gnin .24s steps(6); }
+.gn::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--nc); }
+.gn > i, .gn > i > * { display: block; width: 32px; height: 32px; image-rendering: pixelated; } .gn p { margin: 0; min-width: 0; overflow-wrap: anywhere; } .gn b { display: block; color: var(--nt, var(--luciole-encre)); } .gn p span { display: block; text-wrap: pretty; } .gn em { font-style: normal; color: var(--encre2); }
+.gn .fx { pointer-events: auto; align-self: start; width: 28px; height: 28px; padding: 8px; color: var(--encre2); background: none; border: 0; cursor: var(--c-main); } .gn .fx svg { display: block; width: 12px; height: 12px; } .gn .fx:is(:hover, :focus-visible) { color: var(--encre); background: #0002; outline: 0; }
+.gn:is(.pere, .quete) { --nc: var(--fil); --nt: #7a5a22; } .gn.pere { padding-block: 8px; border-image-source: url(img/ui/parchemin.png); background: url(img/ui/t-parchemin.png) padding-box; } .gn:is(.erreur, .alerte) { --nc: #a8402e; --nt: #8f2a1a; } .gn:is(.depense, .ko) { --nc: #66543a; --nt: #5a4a32; }
+.gn.out { opacity: 0; transform: translateX(24px); transition: opacity .2s steps(4), transform .2s steps(4); } @keyframes gnin { from { opacity: 0; transform: translateX(32px); } }
+#gains.bas .gn, #gains.haut .gn { animation-name: gnbas; } #gains.bas .gn.out, #gains.haut .gn.out { transform: none; } @keyframes gnbas { from { opacity: 0; transform: translateY(12px); } }
+body.calme .gn { animation: none; } body.calme .gn.out { transform: none; }
+
+/* infobulle */
+#bulle { position: fixed; z-index: 70; left: 0; top: 0; width: max-content; max-width: 260px; padding: 0 8px; font: 16px/1.4 var(--f); color: var(--papier); background: url(img/ui/t-brume.png) padding-box; border-image-source: url(img/ui/nuit.png); pointer-events: none; } #bulle:empty { display: none; }

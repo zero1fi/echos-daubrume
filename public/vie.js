@@ -244,7 +244,7 @@ function cafeAudio(on) {
   bar.classList.remove('hidden'); bar.querySelector('input').value = CAFE.vol; bar.querySelector('[data-m]').textContent = CAFE.mute ? 'Son coupé' : 'Couper';
   try {
     if (!CAFE.ctx) lofiStart();
-    CAFE.ctx.resume?.(); CAFE.gain.gain.setTargetAtTime(CAFE.mute || !AUD.on ? 0 : CAFE.vol * .9, CAFE.ctx.currentTime, .4);
+    CAFE.cible = null; if (!document.hidden) CAFE.ctx.resume?.(); CAFE.gain.gain.setTargetAtTime(CAFE.mute || !AUD.on ? 0 : CAFE.vol * .9 * AUD.v0, CAFE.ctx.currentTime, .4);
   } catch {}
 }
 // ---------- ambiance lofi du café, tout en Web Audio : piano électrique, basse, batterie feutrée,
@@ -253,7 +253,7 @@ function lofiStart() {
   const A = CAFE.ctx = new AudioContext(), sr = A.sampleRate;
   CAFE.gain = A.createGain(); CAFE.gain.gain.value = 0;
   const tape = A.createBiquadFilter(); tape.type = 'lowpass'; tape.frequency.value = 2400; tape.Q.value = .4;
-  CAFE.bus = tape; tape.connect(CAFE.gain).connect(A.destination);
+  CAFE.bus = tape; tape.connect(CAFE.gain).connect(sortie(A));
   const noise = (sec, fn) => { const b = A.createBuffer(1, sr * sec, sr), d = b.getChannelData(0); for (let i = 0, v = 0; i < d.length; i++) d[i] = v = fn(i, v); return b; };
   CAFE.white = noise(1, () => Math.random() * 2 - 1);
   const loop = (buf, ...nodes) => { const s = A.createBufferSource(); s.buffer = buf; s.loop = true; nodes.reduce((a, n) => a.connect(n), s).connect(CAFE.gain); s.start(); };
@@ -302,9 +302,9 @@ function lofiTick() {
 }
 function cafeBlip(kind) {
   if (!CAFE.ctx || CAFE.mute || !AUD.on) return; const A = CAFE.ctx, t = A.currentTime, o = A.createOscillator(), gn = A.createGain();
-  if (kind === 'clink') { o.type = 'triangle'; o.frequency.setValueAtTime(2200 + Math.random() * 900, t); gn.gain.setValueAtTime(.05 * CAFE.vol, t); gn.gain.exponentialRampToValueAtTime(.0001, t + .25); }
-  else { o.type = 'sawtooth'; o.frequency.setValueAtTime(90 + Math.random() * 60, t); gn.gain.setValueAtTime(.025 * CAFE.vol, t); gn.gain.exponentialRampToValueAtTime(.0001, t + .06); }
-  o.connect(gn).connect(A.destination); o.start(t); o.stop(t + .3);
+  if (kind === 'clink') { o.type = 'triangle'; o.frequency.setValueAtTime(2200 + Math.random() * 900, t); gn.gain.setValueAtTime(.05 * CAFE.vol * AUD.v0 + 1e-6, t); gn.gain.exponentialRampToValueAtTime(.0001, t + .25); }
+  else { o.type = 'sawtooth'; o.frequency.setValueAtTime(90 + Math.random() * 60, t); gn.gain.setValueAtTime(.025 * CAFE.vol * AUD.v0 + 1e-6, t); gn.gain.exponentialRampToValueAtTime(.0001, t + .06); }
+  o.connect(gn).connect(sortie(A)); o.start(t); o.stop(t + .3);
 }
 function cafeTick() {
   const inC = save.map === 'cafe';
@@ -861,7 +861,7 @@ function vieTick() {
   hapTick();
   const ko = save.team.filter(m => m.hp <= 0);
   if (!ko.length) vst().koTip = 0;
-  else if (!vst().koTip && !inRun() && ['bourg', 'route', 'tour', 'nuit'].includes(save.map)) { vst().koTip = 1; return script(() => say(`${nm(ko[0])} est K.O. Ysolde soigne tous tes Échos gratuitement, dans sa maison à gauche du village. Le Veilleur Aubin aussi, au pied de la tour. Une potion ne suffit pas : il faut une Plume d'aube.`)); }
+  else if (!vst().koTip && $('#win').classList.contains('hidden') && !inRun() && ['bourg', 'route', 'tour', 'nuit'].includes(save.map)) { vst().koTip = 1; return script(() => say(`${nm(ko[0])} est K.O. Ysolde soigne tous tes Échos gratuitement, dans sa maison à gauche du village. Le Veilleur Aubin aussi, au pied de la tour. Une potion ne suffit pas : il faut une Plume d'aube.`)); }
   if (tick % 30 === 0) nellStone();
   // les capacités de palier ne s'ouvrent plus toutes seules : ce sont des récompenses rares de la guilde (guilde.js)
   if (save.map === 'bourg' && vst().fake50 && !hapDone('pleurs') && !document.body.classList.contains('cine')) { hapSet('pleurs'); return script(pleurs); }
@@ -963,24 +963,15 @@ mobFight = async o => {
   return _mobFightB(o);
 };
 
-// ---------- gains lisibles tout de suite : pièces, objets, captures s'affichent en petites bulles près de la carte
+// ---------- pièces dépensées et captures : le HUD suit tout de suite
 const GAIN = { c: null, b: null, d: null };
 setInterval(() => {
   if (!save?.team?.length) return;
-  const c = save.coins || 0, b = { ...(save.bag || {}) }, d = Object.values(save.dex || {}).filter(v => v >= 3).length, out = [];
+  const c = save.coins || 0, b = { ...(save.bag || {}) }, d = Object.values(save.dex || {}).filter(v => v >= 3).length;
   if (GAIN.c != null) {
-    if (c < GAIN.c) out.push([`${c - GAIN.c} pièces`, '#f0998a']); // les gains s'affichent en grand, au centre (ambiance.js)
-    if (d > GAIN.d) out.push([`+${d - GAIN.d} capture${d - GAIN.d > 1 ? 's' : ''} au carnet`, '#7fe7d2']);
+    if (c < GAIN.c && !PCO.on) gain(`${GAIN.c - c} pièce${GAIN.c - c > 1 ? 's' : ''}`, 'depense'); if (c !== GAIN.c || d !== GAIN.d) updateHUD(true); // le PC montre déjà le solde
   }
   GAIN.c = c; GAIN.b = b; GAIN.d = d;
-  if (!out.length || PCO.on) return; // le PC montre déjà le solde
-  updateHUD(true);
-  const card = $('#party .hcard'); if (!card) return; const r = card.getBoundingClientRect();
-  out.slice(0, 4).forEach(([t, col], i) => {
-    const el = Object.assign(document.createElement('div'), { textContent: t });
-    el.style.cssText = `position:fixed;left:${r.right + 8}px;top:${r.top + 30 + i * 20}px;z-index:30;color:${col};font-size:12px;text-shadow:0 2px 0 #000,0 0 4px #000;pointer-events:none;transition:transform 1.8s ease-out,opacity 1.8s ease-in`;
-    document.body.append(el); requestAnimationFrame(() => { el.style.transform = 'translateY(-26px)'; el.style.opacity = '0'; }); setTimeout(() => el.remove(), 2000);
-  });
 }, 300);
 
 // ---------- après un palier : on peut repartir tout de suite sans retraverser le village

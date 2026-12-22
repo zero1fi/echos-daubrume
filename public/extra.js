@@ -2,26 +2,63 @@
 // (chargé après game.js, partage ses variables globales)
 
 // ---------- sons (musiques JRPG Collection de Yubatake, bruitages Tuxemon / Kelvin Shadewing / wubitog)
-const AUD = { on: localStorage.getItem('echos_son') !== '0', cur: null, name: '', ac: null, vm: 1, vs: 1, bas: 1 }; // bas : musique baissée pendant un souvenir
-const musiqueBas = k => { AUD.bas = k; if (AUD.cur) AUD.cur.volume = .32 * AUD.vm * k; };
-function music(n) {
-  if (AUD.name === n && AUD.cur && !AUD.cur.paused) return;
-  const old = AUD.cur; AUD.name = n; AUD.cur = null;
-  if (old) { let v = old.volume; const i = setInterval(() => { v -= .04; if (v <= 0) { clearInterval(i); old.pause(); } else old.volume = v; }, 30); }
-  if (!n || !AUD.on) return;
-  const a = new Audio('snd/' + n + '.ogg'); a.loop = !['defaite', 'victoire', 'tresor'].includes(n); a.volume = .32 * AUD.vm * (AUD.bas ?? 1); AUD.cur = a; a.play().catch(() => {});
+const AUD = { on: localStorage.getItem('echos_son') !== '0', cur: null, name: '', ac: null, vm: 1, vs: 1, vi: 1, va: 1, v0: 1, can: 'vs', bas: 1, basV: 1, duck: 1, vifs: new Set(), sorties: new Set() }; // bas : musique baissée pendant un souvenir, duck : pendant un dialogue ou la pause (sons.js)
+const musiqueBas = k => { AUD.bas = k; };
+// avant le premier geste, le navigateur refuse le son ; onglet caché : silence
+const aSon = () => navigator.userActivation?.hasBeenActive !== false;
+// sortie commune de tous les sons fabriqués : muet immédiat, puis un limiteur qui arrête les pics quand beaucoup de sons tombent ensemble
+function sortie(ac) {
+  if (!ac.sor) {
+    const g = ac.sor = ac.createGain(), c = ac.createDynamicsCompressor(), r = ac.createGain(); g.gain.value = AUD.on && !document.hidden ? 1 : 0;
+    c.threshold.value = -12; c.knee.value = 6; c.ratio.value = 14; c.attack.value = .003; c.release.value = .16; r.gain.value = .52; // le limiteur remonte le son tout seul, on le redescend
+    g.connect(c).connect(r).connect(ac.destination); AUD.sorties.add(ac);
+  }
+  return ac.sor;
 }
-function sfx(n, v = .55) { if (!AUD.on || !n || !AUD.vs) return; const a = new Audio('snd/' + n); a.volume = Math.min(1, v * AUD.vs); a.play().catch(() => {}); }
+function sortieMaj() {
+  const v = AUD.on && !document.hidden ? 1 : 0; for (const ac of AUD.sorties) if (ac.sorV !== v) { ac.sorV = v; ac.sor.gain.cancelScheduledValues(ac.currentTime); ac.sor.gain.setTargetAtTime(v, ac.currentTime, .008); }
+  if (!AUD.on) { for (const a of AUD.vifs) a.pause(); AUD.vifs.clear(); }
+}
+// ---------- musiques : fondu à l'entrée et à la sortie, une seule ancienne à la fois, et un lieu reprend là où il s'était arrêté
+const MUS = { vieux: new Set(), pos: {} }, JINGLE = ['defaite', 'victoire', 'tresor'], VIF = ['combat', 'boss', ...JINGLE];
+const musVol = a => Math.min(1, .32 * AUD.vm * AUD.basV * AUD.duck * (a.k ?? 1) * a.f);
+const musJette = a => { MUS.vieux.delete(a); a.pause(); a.removeAttribute('src'); a.load(); };
+function musTick() {
+  AUD.basV += (AUD.bas - AUD.basV) * .2; if (Math.abs(AUD.bas - AUD.basV) < .01) AUD.basV = AUD.bas; sortieMaj();
+  const c = AUD.cur; if (c) { if (!c.paused && c.f < 1) c.f = Math.min(1, c.f + 40 / c.ent); const v = musVol(c); if (c.volume !== v) c.volume = v; }
+  for (const a of MUS.vieux) { a.f -= 40 / a.sor; if (a.f <= 0 || document.hidden) musJette(a); else a.volume = musVol(a); }
+}
+setInterval(musTick, 40);
+function music(n) {
+  const old = AUD.cur; if (AUD.name === n && old && AUD.on && !old.ended) { if (old.paused && !document.hidden) old.play().catch(() => {}); return; }
+  AUD.name = n; AUD.cur = null; const vif = VIF.includes(n);
+  if (old) { if (old.loop && !VIF.includes(old.nom)) MUS.pos[old.nom] = [old.currentTime, Date.now()]; for (const a of MUS.vieux) a.sor = 120; old.sor = vif ? 260 : 900; MUS.vieux.add(old); if (!AUD.on) musJette(old); }
+  if (!n || !AUD.on) return;
+  const a = new Audio('snd/' + n + '.ogg'), p = MUS.pos[n]; a.nom = n; a.loop = !JINGLE.includes(n); a.f = vif ? .4 : 0; a.ent = vif ? 200 : 1100; a.volume = musVol(a); if (p && p[0] > 4 && Date.now() - p[1] < 3e5) a.currentTime = p[0];
+  AUD.cur = a; if (!document.hidden) a.play().catch(() => {});
+}
+// can : à quel volume va un son fabriqué (vs effets, vi menus, va ambiance)
+const canal = (k, f) => { const o = AUD.can; AUD.can = k; try { return f(); } finally { AUD.can = o; } };
+// un seul petit son de menu à la fois : survoler vite une liste ne mitraille pas
+let uiT = -1e9; const uiLibre = (ms = 80) => { const t = performance.now(); if (t - uiT < ms) return false; uiT = t; return true; };
+// fichiers mesurés un par un puis rapprochés : les trop forts baissent, les trop faibles montent
+const NIV = { 'faint.ogg': .5, 'temple_bell.mp3': .55, 'ding.wav': .6, 'hop.ogg': .55, 'coinecho.wav': .7, 'tornado1.ogg': .65, 'bubble.ogg': .7, 'ok.ogg': .8, 'cry1.ogg': .7, 'kick.ogg': 1.5, 'throw.ogg': 1.7, 'zap1.ogg': 1.9, 'niveau.ogg': 2.4 }, SFXT = {};
+function sfx(n, v = .55) {
+  const ui = n === 'menu.ogg', k = AUD[ui ? 'vi' : 'vs'], t = performance.now(); if (!AUD.on || !n || !k || document.hidden || !aSon()) return;
+  if (ui ? !uiLibre() : t - (SFXT[n] ?? -1e9) < 60) return; SFXT[n] = t; if (n === 'ok.ogg') uiT = t;
+  if (AUD.vifs.size > 11) { const a = AUD.vifs.values().next().value; a.pause(); AUD.vifs.delete(a); }
+  const a = new Audio('snd/' + n); a.volume = Math.min(1, v * k * (NIV[n] || 1)); AUD.vifs.add(a); a.onended = a.onerror = () => AUD.vifs.delete(a); a.play().catch(() => AUD.vifs.delete(a));
+}
 function tone(f, d = .12, type = 'square', v = .06, f2) {
-  if (!AUD.on || !AUD.vs) return; v *= AUD.vs;
+  if (!AUD.on || !AUD[AUD.can] || document.hidden || !aSon()) return; v *= AUD[AUD.can];
   try {
-    const ac = AUD.ac ||= new AudioContext(), o = ac.createOscillator(), g2 = ac.createGain(), t = ac.currentTime;
+    const ac = AUD.ac ||= new AudioContext(), o = ac.createOscillator(), g2 = ac.createGain(), t = ac.currentTime; if (ac.state === 'suspended') ac.resume().catch(() => {});
     o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
-    g2.gain.setValueAtTime(v, t); g2.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g2).connect(ac.destination); o.start(t); o.stop(t + d + .02);
+    g2.gain.setValueAtTime(.0001, t); g2.gain.exponentialRampToValueAtTime(v, t + Math.min(.006, d / 4)); g2.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g2).connect(sortie(ac)); o.start(t); o.stop(t + d + .02);
   } catch {}
 }
 const mapMusic = () => ({ maison: 'maison', nuit: 'maison', halte: 'boutique', donjon: DG ? THEMES[DG.fl]?.music : 'donjon' })[save?.map] || MAPS[save?.map]?.music || 'village';
-addEventListener('pointerdown', () => { if (AUD.on && AUD.cur?.paused) AUD.cur.play().catch(() => {}); else if (AUD.on && !AUD.cur && save?.team.length && mode !== 'battle') music(mapMusic()); });
+for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { if (AUD.on && AUD.cur?.paused && !AUD.cur.ended) AUD.cur.play().catch(() => {}); else if (AUD.on && !AUD.cur && !AUD.name && save?.team.length && mode === 'world') music(mapMusic()); });
 function toggleSound() { AUD.on = !AUD.on; localStorage.setItem('echos_son', AUD.on ? '1' : '0'); if (AUD.on) { AUD.name = ''; music(mode === 'battle' ? B?.mus || 'combat' : mapMusic()); } else music(null); if (typeof onSound === 'function') onSound(); }
 const TYPE_SFX = { feu: 'flamey.ogg', eau: 'bubble.ogg', plante: 'kick.ogg', foudre: 'zap1.ogg', roche: 'crumble.ogg', vent: 'tornado1.ogg', ombre: 'bite1.ogg', normal: 'kick.ogg' };
 
@@ -155,7 +192,7 @@ async function goFloor(fl) {
   save.dun = { fl, seed: shared ? ((Math.imul(slot, 2654435761) ^ Math.imul(fl, 97531)) >>> 0) % 1e9 + 1 : rand(1, 1e9), gone: [] };
   const tot = (save.cycle || 0) * CFG.floors + fl; if (tot > (save.best || 0)) { save.best = tot; netRecord(); }
   if (fl > 1 && save.home?.ferme) save.home.pousse = (save.home.pousse || 0) + (save.home.serre ? 2 : 1);
-  sfx('temple_bell.mp3', .35);
+  son('etage');
   await fade(() => { buildFloor(); place('donjon', DG.start[0], DG.start[1], 'down'); });
   floorTitle(fl); await sleep(1600);
   const th = THEMES[fl];
@@ -177,7 +214,7 @@ async function towerDoor() {
 function restoreSnap() { if (!save.snap) return; Object.assign(save, JSON.parse(save.snap)); save.snap = null; }
 async function stairsEvent() {
   if (DG.mobs.some(o => o.boss) || npcs().some(n => n.trainer && !save.flags[n.id])) return say("Le gardien de l'étage te barre la route. Bats-le d'abord.");
-  const top = DG.fl === CFG.floors, mid = CFG.checkpoints.includes(DG.fl), halt = CFG.haltes.includes(DG.fl);
+  son('portail'); const top = DG.fl === CFG.floors, mid = CFG.checkpoints.includes(DG.fl), halt = CFG.haltes.includes(DG.fl);
   while (true) {
     const c = await menu([
       { html: top ? '<span>Sortir au sommet<small>Sauvegarde, et une clé pour ta maison</small></span>' : mid ? `<span>Sauvegarder et rentrer<small>Une clé pour ta maison, tu reprendras à l'étage ${DG.fl + 1}</small></span>` : halt ? '<span>Monter<small>La Halte des Dresseurs t\'attend</small></span>' : `<span>Monter à l'étage ${DG.fl + 1}<small>${esc(THEMES[DG.fl + 1].name)}</small></span>`, value: 'go', cls: 'c-red center' },
@@ -390,7 +427,7 @@ prepMap(MAPS.halte);
 NPCS.halte = [
   { id: 'gus', name: 'Marchand Gus', skin: 'miner', x: 15, y: 8, dir: 'down', talk: () => shop() },
   { id: 'theo', name: 'Coach Théo', skin: 'postboy', x: 4, y: 8, dir: 'down', talk: () => coach() },
-  { id: 'veil', name: 'Veilleuse Ida', skin: 'monk', x: 7, y: 7, dir: 'down', talk: async () => { healAll(); sfx('niveau.ogg', .4); await say('Veilleuse Ida : Assieds-toi, j\'ai mis de l\'eau à chauffer. Enlève tes bottes, au moins cinq minutes. Ceux qui ne les enlèvent pas, je les vois redescendre sur le dos des autres.'); } },
+  { id: 'veil', name: 'Veilleuse Ida', skin: 'monk', x: 7, y: 7, dir: 'down', talk: async () => { healAll(); son('soin'); await say('Veilleuse Ida : Assieds-toi, j\'ai mis de l\'eau à chauffer. Enlève tes bottes, au moins cinq minutes. Ceux qui ne les enlèvent pas, je les vois redescendre sur le dos des autres.'); } },
 ];
 FACES['Marchand Gus'] = 'miner'; FACES['Coach Théo'] = 'postboy'; FACES['Veilleuse Ida'] = 'monk';
 const HALTE_PORTAL = [9, 2];
@@ -552,7 +589,7 @@ function drawBubble(bu, cx, by, fs) {
   lines.forEach((l, i) => g.fillText(l, cx, y + pad * .7 + i * f * 1.15));
   g.textBaseline = 'bottom'; g.globalAlpha = 1;
 }
-const sysChat = text => { net.chat.push({ name: 'Info', text }); renderChat(); };
+const sysChat = text => { net.chat.push({ name: 'Info', text }); renderChat(); if ($('#chat')?.classList.contains('min')) gain(text, 'multi'); }; // chat replié : le message passe en notification
 const dm = (o, t, d) => fetch('/dm', { method: 'POST', body: JSON.stringify({ to: o.id, from: net.id, name: save.name, t, d }) }).catch(() => {});
 const inRun = () => !!(save.dun || save.snap);
 const allMons = () => [...save.team, ...save.box];

@@ -3,7 +3,7 @@
 const $ = s => document.querySelector(s);
 const cv = $('#cv'); let g = cv.getContext('2d'); // l'aperçu des vélos dessine un instant ailleurs
 const bcv = $('#bcv'), bg = bcv.getContext('2d');
-const FONT = '"Echos Pixel", monospace';
+const FONT = '"Echos Chiffres", "Echos Pixel", monospace';
 
 // ---------- outils
 const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -14,7 +14,8 @@ const until = f => window.FAST ? (B && (B.dh.me = B.me.hp, B.dh.foe = B.foe.hp),
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const mkCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const IMG = {};
-const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => { IMG[src] = i; r(); }; i.onerror = () => r(); i.src = 'img/' + src + '.png'; });
+const CHARGE = { n: 0, fait: 0 }; // images demandées et arrivées : barre du lancement
+const loadImg = src => new Promise(f => { CHARGE.n++; const r = () => { CHARGE.fait++; f(); }, i = new Image(); i.onload = () => { IMG[src] = i; r(); }; i.onerror = () => r(); i.src = 'img/' + src + '.png'; });
 
 // ---------- types
 const TYPES = { normal: ['Normal', '#8f8a6a'], feu: ['Feu', '#e0622a'], eau: ['Eau', '#3f74d8'], plante: ['Plante', '#4a9e3a'], foudre: ['Foudre', '#c9a012'], roche: ['Roche', '#8f7848'], vent: ['Vent', '#3f9fb0'], ombre: ['Ombre', '#6a4a98'], glace: ['Glace', '#5fb8d8'], metal: ['Métal', '#7c8894'], poison: ['Poison', '#9a4ab0'], astral: ['Astral', '#c058a0'] };
@@ -306,8 +307,8 @@ function openWin(title, closable = true, wide = false) {
 }
 function closeWin() { $('#win').classList.add('hidden'); }
 const infoOpen = () => !$('#win').classList.contains('hidden') && $('#win').dataset.kind === 'info';
-// clic en dehors d'une fenêtre d'info : on la ferme
-addEventListener('pointerdown', e => { if (infoOpen() && !e.target.closest('#win .panel, #side, #title .tbody, #hud button')) { closeWin(); e.stopPropagation(); } }, true);
+// clic en dehors d'une fenêtre : on la ferme. Un menu ne se ferme ainsi que s'il a une croix, comme avec Échap
+addEventListener('pointerdown', e => { const w = $('#win'); if (!w.classList.contains('hidden') && w.dataset.kind === 'menu' && curMenu && !battleOpen() && w.querySelector('.x').style.display !== 'none' && !e.target.closest('#win .panel, #dialog, #entree, #pause, #ipasse')) { e.stopPropagation(); return curMenu.key('b'); } if (infoOpen() && !e.target.closest('#win .panel, #side, #title .tbody, #hud button')) { closeWin(); e.stopPropagation(); } }, true);
 function menu(items, { cols = 2, cancel = false, title = '', wide = false, def } = {}) {
   return new Promise(res => {
     const inBattle = battleOpen();
@@ -491,13 +492,13 @@ function interact() {
   if (door === 'help') return script(hutEvent);
   if (BUILD_ACT[door]) return script(BUILD_ACT[door]);
   if (door === 'home') { sfx('ok.ogg', .4); return script(() => fade(() => place('maison', 5, 8, 'up'))); }
-  if (door === 'lit' || door === 'soin') return script(async () => { healAll(); sfx('niveau.ogg', .35); if (door === 'lit') save.heal = { map: 'bourg', x: 18, y: 8 }; await say(door === 'lit' ? 'Tu fais une sieste. Tes Échos sont soignés.' : 'Une veilleuse soigne tes Échos sans un mot.'); });
+  if (door === 'lit' || door === 'soin') return script(async () => { healAll(); son('soin'); if (door === 'lit') save.heal = { map: 'bourg', x: 18, y: 8 }; await say(door === 'lit' ? 'Tu fais une sieste. Tes Échos sont soignés.' : 'Une veilleuse soigne tes Échos sans un mot.'); });
   if (door === 'boutique') return script(shop);
   if (door === 'projets') return script(projects);
   if (door === 'ferme') return script(farmEvent);
   if (door === 'pc') return script(async () => { if (!save.home?.pc) return say("Le PC est éteint. Construis-le avec une clé de maison, dans la bibliothèque juste à côté."); await openPC(); });
   if (door === 'altar') return script(altarEvent);
-  if (door) return script(async () => { healAll(); save.heal = { map: save.map, x: P.x, y: P.y }; await say(door === 'ysolde' ? "C'est la maison d'Ysolde. Tu te reposes un moment. Tes Échos sont soignés." : 'Ta maison. Tu fais une sieste rapide. Tes Échos sont soignés.'); });
+  if (door) return script(async () => { healAll(); son('soin'); save.heal = { map: save.map, x: P.x, y: P.y }; await say(door === 'ysolde' ? "C'est la maison d'Ysolde. Tu te reposes un moment. Tes Échos sont soignés." : 'Ta maison. Tu fais une sieste rapide. Tes Échos sont soignés.'); });
 }
 async function trainerEvent(n, seen) {
   if (seen) { n.alert = tick; await sleep(800); P.dir = OPP[n.dir]; }
@@ -606,8 +607,8 @@ async function runTurn0(act) {
   const fm = aiPick();
   if (act.kind === 'run') {
     if (B.tr || B.noRun) { await say(B.tr ? 'Impossible de fuir un combat de dresseur !' : 'La brume bloque la sortie !', 1100); return; }
-    if (Math.random() < .5 + speed('me') / speed('foe') * .4) { await say('Tu prends la fuite !', 800); return 'run'; }
-    await say('Impossible de fuir !', 800);
+    if (Math.random() < .5 + speed('me') / speed('foe') * .4) { son('fuite'); await say('Tu prends la fuite !', 800); return 'run'; }
+    son('erreur'); await say('Impossible de fuir !', 800);
   } else if (act.kind === 'switch') {
     await say(`Reviens, ${nm(B.me)} !`, 500); B.hideMe = true; await sleep(250); await sendOut(act.i);
   } else if (act.kind === 'item') {
@@ -622,7 +623,7 @@ async function runTurn0(act) {
 async function useItem({ it, ti }) {
   save.bag[it]--; B.lk = it;
   if (ITEM_FX[it].ball) return throwLantern(ITEM_FX[it].ball, ITEMS[it][0]);
-  const m = save.team[ti], txt = applyItem(it, m);
+  const m = save.team[ti], txt = applyItem(it, m); son('soin');
   await until(() => m !== B.me || B.dh.me === m.hp);
   await say(txt, 900);
 }
@@ -631,7 +632,7 @@ async function throwLantern(mult, name = 'Lanterne') {
   B.anim.throw = tick; sfx('throw.ogg', .5); await sleep(560); B.lant = true; B.hideFoe = true; flash = tick; await sleep(400);
   const f = B.foe, mx = stat(f, 'hp');
   const p = catchChance(f, mult), ok = Math.random() < p, shakes = ok ? 3 : p > .3 ? rand(1, 2) : rand(0, 1);
-  for (let i = 0; i < shakes; i++) { B.anim.shake = tick; await sleep(700); }
+  for (let i = 0; i < shakes; i++) { B.anim.shake = tick; son('secoue'); await sleep(700); }
   if (ok) {
     B.lantDone = true; seen(f.id, 3); sfx('recrue.ogg', .5); await say(`Et voilà ! ${nm(f)} est capturé !`);
     f.hp = Math.max(1, f.hp); if (f.bon) { const r = f.hp / stat(f, 'hp'); f.bon = {}; f.hp = Math.max(1, Math.round(stat(f, 'hp') * r)); } delete f.kd;
@@ -640,7 +641,7 @@ async function throwLantern(mult, name = 'Lanterne') {
     if (save.team.length < 6) { save.team.push(f); await say(`${nm(f)} rejoint ton équipe.`, 900); } else if (save.box.length < boxCap()) { save.box.push(f); await say(`Ton équipe est pleine. ${nm(f)} part dans ta réserve.`, 1200); } else await say(`Ta réserve est pleine (${boxCap()} places). Tu relâches ${nm(f)}. Agrandis-la chez toi.`, 1400);
     return 'caught';
   }
-  B.lant = false; B.hideFoe = false; flash = tick;
+  B.lant = false; B.hideFoe = false; flash = tick; son('rate');
   await say(shakes ? 'Raté ! Il y était presque...' : `${nm(f)} s'est échappé tout de suite !`, 900);
 }
 async function doMove(side, key) {
@@ -653,7 +654,7 @@ async function doMove(side, key) {
     const [who, stt] = mv[4].split(/[+-]/), up = mv[4].includes('+'), tgt = who === 'me' ? side : os;
     const cur = B.st[tgt][stt];
     if ((up && cur >= 6) || (!up && cur <= -6)) { await say(`${stt === 'atk' ? 'Son attaque' : 'Sa défense'} est déjà au ${up ? 'maximum' : 'minimum'}. Ça ne fait plus rien.`, 900); return; }
-    B.st[tgt][stt] += up ? 1 : -1; B.anim.stat = { side: tgt, up, t: tick };
+    B.st[tgt][stt] += up ? 1 : -1; B.anim.stat = { side: tgt, up, t: tick }; son(up ? 'monte' : 'baisse');
     await say(`${tgt === 'me' ? nm(B.me) : lbl('foe')} : ${stt === 'atk' ? 'Attaque' : 'Défense'} ${up ? 'augmente' : 'baisse'} ! (aucun dégât, c'est un effet)`, 900); return;
   }
   B.anim.lunge = { side, t: tick }; await sleep(180);
@@ -762,7 +763,12 @@ function openInfo(w) {
   if (w === 'pc') return save.home?.pc && script(() => openPC());
   if (w === 'credits') {
     const b = openWin('Crédits');
-    b.innerHTML = `<p style="line-height:1.5">Jeu, histoire et noms : Échos d'Aubrume.<br><br>Sprites des monstres, des personnages et fonds de combat : projet libre <a href="https://github.com/Tuxemon/Tuxemon" target="_blank" rel="noopener">Tuxemon</a>, sous licences CC BY-SA 4.0 et CC BY. Auteurs : Mike Bramson, Sanglorian, Leo et la communauté Tuxemon.<br><br>Musiques : JRPG Collection 1 et 2 de Yubatake (CC BY 3.0, OpenGameArt). Bruitages : Kelvin Shadewing (CC BY 3.0), wubitog (CC0), broumbroum (CC BY 3.0), Mike Koenig (CC BY 3.0). Meubles et objets : ArMM1998 et la communauté Tuxemon.<br><br>Police : PKMN RBYGSC de David Fens (FontStruct, licence non commerciale), complétée des accents français. Interface, cadres et icônes : dessinés pour le jeu.<br><br>Meubles des scènes de bâtiments : RPG Town &amp; World Tileset d'Arslan Eren (Pixemith, CC0).<br><br><a href="CREDITS-Tuxemon.md" target="_blank">Liste complète des auteurs</a></p>`;
+    b.innerHTML = `<div class="cred"><h3>Le jeu</h3><p>Jeu, histoire et noms : Échos d'Aubrume.</p>
+      <h3>Monstres et personnages</h3><p>Sprites des monstres, des personnages et fonds de combat : projet libre <a href="https://github.com/Tuxemon/Tuxemon" target="_blank" rel="noopener">Tuxemon</a>, sous licences CC BY-SA 4.0 et CC BY. Auteurs : Mike Bramson, Sanglorian, Leo et la communauté Tuxemon.</p>
+      <h3>Musiques et bruitages</h3><p>Musiques : JRPG Collection 1 et 2 de Yubatake (CC BY 3.0, OpenGameArt). Bruitages : Kelvin Shadewing (CC BY 3.0), wubitog (CC0), broumbroum (CC BY 3.0), Mike Koenig (CC BY 3.0).</p>
+      <h3>Meubles et bâtiments</h3><p>Meubles et objets : ArMM1998 et la communauté Tuxemon. Meubles des scènes de bâtiments : RPG Town &amp; World Tileset d'Arslan Eren (Pixemith, CC0).</p>
+      <h3>Lettres et icônes</h3><p>Police : PKMN RBYGSC de David Fens (FontStruct, licence non commerciale), complétée des accents français. Interface, cadres et icônes : dessinés pour le jeu.</p>
+      <p><a href="CREDITS-Tuxemon.md" target="_blank">Liste complète des auteurs</a></p></div>`;
   }
 }
 document.querySelectorAll('#hotbar [data-w]').forEach(b => b.onclick = () => { if (b.dataset.w === 'son') return toggleSound(); if (mode === 'world' && !lock) openInfo(b.dataset.w); });
@@ -852,7 +858,7 @@ function autoGfx() {
   return 'high';
 }
 const GFX = { pick: (() => { try { return JSON.parse(localStorage.getItem('echos_reglages'))?.gfx || 'auto'; } catch { return 'auto'; } })(), down: null, ft: [] };
-function setGfx(p) { GFX.pick = p; GFX.key = p === 'auto' ? (GFX.down || autoGfx()) : p; Object.assign(GFX, GFX_LV[GFX.key]); GFX.ft = []; if (typeof resize === 'function' && cv) resize(); }
+function setGfx(p) { GFX.pick = p; GFX.key = p === 'auto' ? (GFX.down || autoGfx()) : p; Object.assign(GFX, GFX_LV[GFX.key]); GFX.part *= GFX.eff ?? 1; GFX.ft = []; if (typeof resize === 'function' && cv) resize(); }
 // en auto : si le jeu rame plusieurs secondes, on descend d'un cran
 function gfxWatch(dt) {
   if (GFX.pick !== 'auto' || document.hidden || dt > 250) return;
@@ -1009,7 +1015,7 @@ function drawBattle() {
   const si = B.inT && tick - B.inT < 16 ? (16 - (tick - B.inT)) * 14 : 0;
   if (!B.hideMe) monDraw(B.me.id, true, 200 - si + slide, 302, 3, 'me');
   battleFx(c);
-  const f = tick - flash; if (f < 12 && !CALM.matches) { c.fillStyle = `rgba(255,255,255,${1 - f / 12})`; c.fillRect(0, 0, W, Hh); }
+  const f = tick - flash; if (f < 12 && !FLASHS.matches) { c.fillStyle = `rgba(255,255,255,${1 - f / 12})`; c.fillRect(0, 0, W, Hh); }
   plates();
 }
 function monDraw(id, back, x, y, k, side) {
@@ -1032,7 +1038,7 @@ function plates() {
     el.querySelector('.nm span').textContent = nm(m); el.querySelector('.nm em').textContent = 'N.' + m.lvl;
     const i = el.querySelector('.hp i'); i.style.width = r * 100 + '%'; i.style.background = hpCol(r);
     el.querySelector('.mp i').style.width = clamp(curMp(m) / maxMp(m), 0, 1) * 100 + '%'; el.querySelector('.mp b').textContent = curMp(m) + ' PM';
-    if (s === 'me') { el.querySelector('.num').textContent = `${curMp(m)}/${maxMp(m)} PM  ${Math.ceil(B.dh.me)}/${mx} PV`; el.querySelector('.xp i').style.width = clamp((m.xp - xpFor(m.lvl)) / (xpFor(m.lvl + 1) - xpFor(m.lvl)), 0, 1) * 100 + '%'; }
+    if (s === 'me') { el.querySelector('.num').textContent = `${curMp(m)}/${maxMp(m)}\u00a0PM  ${Math.ceil(B.dh.me)}/${mx}\u00a0PV`; el.querySelector('.xp i').style.width = clamp((m.xp - xpFor(m.lvl)) / (xpFor(m.lvl + 1) - xpFor(m.lvl)), 0, 1) * 100 + '%'; }
     else {
       const t = SP[m.id].types.join(); if (el.dataset.t !== t) { el.dataset.t = t; el.querySelector('.types').innerHTML = tags(SP[m.id].types); }
       const d = B.tr && B.foeTeam.length > 1 ? B.foeTeam.map(x => `<i class="${x.hp > 0 ? '' : 'ko'}"></i>`).join('') : ''; if (el.dataset.d !== d) { el.dataset.d = d; el.querySelector('.dots').innerHTML = d; }
@@ -1095,7 +1101,7 @@ async function intro() {
 
 (async () => {
   await new Promise(r => document.readyState === 'loading' ? addEventListener('DOMContentLoaded', r) : r());
-  try { await document.fonts.load('16px "Echos Pixel"', 'Aéèàùç0123456789'); } catch {}
+  try { await Promise.all([document.fonts.load('16px "Echos Pixel"', 'Aéèàùç'), document.fonts.load('16px "Echos Chiffres"', '0123456789')]); } catch {}
   const all = Object.values(NPCS).flat().map(n => n.skin).filter(s => !SKBASE[s]); // aieule et sage sont fabriquées en code
   await Promise.all([...new Set(CORE_SP.map(id => SP[id].art))].map(a => loadImg('mon/' + a)).concat(
     [...SKINS, ...all].map(s => loadImg('walk/' + s)), ['adventurer', 'heroine', ...all.filter(s => !s.includes('_'))].map(s => loadImg('face/' + s)), ['grass', 'forest', 'night_forest', 'cavern'].map(b => loadImg('bg/' + b)), ['outdoor', 'nature', 'houses', 'houses2', 'big', 'signs', 'objects', 'interior'].map(t => loadImg('tiles/' + t)), ['snow', 'night_snow', 'sunset', 'night_valley', 'night_plain', 'night_desert', 'cave'].map(b => loadImg('bg/' + b)), Object.values(ITEM_ICON).concat(['good_penny', 'yellow-key']).map(i => loadImg('items/' + i)), ['miner', 'postboy'].map(s => loadImg('walk/' + s).then(() => loadImg('face/' + s))), loadImg('walk/rogue'), loadImg('face/rogue')));

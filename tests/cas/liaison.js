@@ -11,7 +11,7 @@ exports.essai = async ({ joueur, vrai, attends, infos, photo }) => {
   const P1 = await ouvre(s); await P1.waitForFunction(() => SV.vu > 0 && !SV.m.sale, null, { timeout: 9000 });
   vrai((await partie(P1)).name === 'Essai', 'partie changée par la copie'); const cle = await P1.evaluate(() => svCle()); vrai(/^[A-HJ-NP-Z2-9]{20}$/.test(cle), 'clé ' + cle);
   // un autre PC retrouve la partie avec la clé
-  const P2 = await ouvre(null); vrai(await P2.evaluate(() => !svPartie()), 'P2 devrait être vide'); await P2.evaluate(() => openSettings()); await P2.click('[data-sv=entre]'); await P2.fill('.svcle', 'zzz'); await P2.click('.svz .btn'); vrai(/vingt|twenty/.test(await P2.textContent('.svmsg')), 'clé fausse acceptée');
+  const P2 = await ouvre(null); vrai(await P2.evaluate(() => !svPartie()), 'P2 devrait être vide'); await P2.evaluate(() => regOnglet('compte')); await P2.click('[data-sv=entre]'); await P2.fill('.svcle', 'zzz'); await P2.click('.svz .btn'); vrai(/vingt|twenty/.test(await P2.textContent('.svmsg')), 'clé fausse acceptée');
   await P2.fill('.svcle', cle.toLowerCase().match(/.{5}/g).join(' ')); await Promise.all([P2.waitForNavigation(), P2.click('.svz .btn')]); await P2.waitForFunction(() => mode === 'title' && net.on && SV.vu, null, { timeout: 20000 }); vrai((await partie(P2)).name === 'Essai', 'P2 sans la partie'); vrai(await P2.evaluate(() => !SV.autre), 'faux conflit après la clé');
   // P2 joue, P1 aussi : personne n'écrase l'autre en silence
   const joue = (p, n) => p.evaluate(async n => { const o = JSON.parse(LS.lis(SAVE_KEY)); o.money = n; save = { ...save, ...o }; store(); await svEnvoie(); return { sale: SV.m.sale, autre: !!SV.autre }; }, n);
@@ -29,5 +29,5 @@ exports.essai = async ({ joueur, vrai, attends, infos, photo }) => {
   // fichier illisible refusé, puis effacement : une copie reste de côté
   vrai(await P3.evaluate(() => svPrend('{"name":"x","team":[{"id":"nexiste"}]}')) === false, 'fichier faux accepté'); vrai(await P3.evaluate(() => svPrend('[]')) === false, 'liste acceptée');
   await P3.evaluate(() => svEfface()); vrai(await P3.evaluate(() => JSON.parse(LS.lis('echos_avant')).money === 444), 'pas de copie avant effacement');
-  await P3.evaluate(() => { closeWin(); openSettings(); }); await attends(300); await photo(P3, 'sauvegarde-reglages');
+  await P3.evaluate(() => { closeWin(); regOnglet('compte'); }); await attends(300); await photo(P3, 'sauvegarde-reglages');
 };

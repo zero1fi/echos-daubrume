@@ -1,0 +1,11 @@
+/* Réglages : onglets, deux colonnes, pied avec « Réinitialiser ». Lignes et curseurs : carnet.css */
+.setw { display: block; }
+.stabs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: -8px; padding: 10px 2px 8px; border-bottom: 2px dotted var(--trait); position: sticky; top: -8px; z-index: 2; background: url(img/ui/t-bois.png); }
+.setw .stabs .btn { flex: 1 1 auto; min-height: 36px; padding: 5px 12px; }
+.spage { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px; padding: 10px 2px; } .spage > section { min-width: 0; } .spage .svici { grid-column: 1 / -1; } .spage h3:first-child { margin-top: 0; }
+.setw .srow { grid-template-columns: 148px 1fr 56px; padding: 6px 0; } .setw .srow:has(.btn) .btn { min-width: 116px; }
+.setw :is(button, input):focus-visible { outline: 2px solid var(--papier); outline-offset: 2px; }
+.setw .btn:disabled { opacity: .55; }
+.fixe { margin: 0 0 10px; } .fixe > div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 2px dotted var(--trait); line-height: 1.4; } .fixe dt { color: var(--mut); } .fixe dd { margin: 0; text-align: right; }
+.spied { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 10px 2px 4px; border-top: 2px dotted var(--trait); } .spied span { margin-right: auto; } .setw .spied .btn { min-height: 36px; padding: 5px 14px; }
+@media (max-width: 760px) { .spage { grid-template-columns: 1fr; } .setw .srow { grid-template-columns: 112px 1fr 52px; } }

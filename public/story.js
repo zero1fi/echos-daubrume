@@ -165,7 +165,7 @@ runTurn = async act => {
     const r = await doMove('foe', aiPick()); return r === 'next' ? undefined : r;
   }
   save.fleeN = n + 1; save.fleeT = Date.now();
-  await say(n ? `Tu prends la fuite ! Tu es essoufflé : plus que ${Math.round(fuiteChance() * 100)} % de chances la prochaine fois. Ton souffle revient peu à peu, en une minute par fuite.` : `Tu prends la fuite ! La prochaine : ${Math.round(fuiteChance() * 100)} % de chances, le temps de reprendre ton souffle.`, 1600);
+  son('fuite'); await say(n ? `Tu prends la fuite ! Tu es essoufflé : plus que ${Math.round(fuiteChance() * 100)} % de chances la prochaine fois. Ton souffle revient peu à peu, en une minute par fuite.` : `Tu prends la fuite ! La prochaine : ${Math.round(fuiteChance() * 100)} % de chances, le temps de reprendre ton souffle.`, 1600);
   return 'run';
 };
 const HALLU = ["Il n'y avait personne. Ton Écho te regarde d'un drôle d'air.", "Tu cours jusqu'à l'endroit où il était. Il n'y a même pas de traces par terre.", "C'était une branche. Enfin, tu crois que c'était une branche.", "Tu vois des Échos partout parce que tu es fatigué. Trouve une salle de repos, ou redescends dormir."];

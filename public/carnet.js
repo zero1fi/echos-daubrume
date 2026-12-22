@@ -25,6 +25,14 @@ const ICO = {
   star: ['.....cc.....', '.....cc.....', '....cccc....', 'cccccccccccc', '.cccccccccc.', '..cccccccc..', '...cccccc...', '..cccccccc..', '..ccc..ccc..', '.cc......cc.'],
   todo: ['PPPPPPPP', 'PppppppP', 'PppppppP', 'PppppppP', 'PppppppP', 'PppppppP', 'PppppppP', 'PPPPPPPP'],
   ok: ['.........C', '........CC', '.......CCC', 'C.....CCC.', 'CC...CCC..', 'CCC.CCC...', '.CCCCC....', '..CCC.....', '...C......'],
+  plume: ['.........pp.', '.......pppp.', '......ppppP.', '.....ppPpP..', '....ppPppP..', '...ppPppP...', '...pPppP....', '..iPppP.....', '..iPPP......', '.ii.........', 'ii..........'],
+  porte: ['.SSSSSSSS.', '.SGggggGS.', '.SGggggGS.', '.SGggggGS.', '.SGggggGS.', '.SGgggcGS.', '.SGgggcGS.', '.SGggggGS.', '.SGggggGS.', '.SGggggGS.', 'SSSSSSSSSS'],
+  casque: ['...pppppp...', '..pP....Pp..', '.pP......Pp.', '.p........p.', '.p........p.', 'Scc......ccS', 'Scc......ccS', 'Scc......ccS', 'SCC......CCS', '.CC......CC.'],
+  info: ['...cccc...', '..cccccc..', '.ccc..ccc.', 'cccccccccc', 'cccc..cccc', 'cccc..cccc', 'cccc..cccc', '.ccc..ccc.', '..cccccc..', '...CCCC...'],
+  sauve: ['ggggggggggg.', 'gGppppppGgg.', 'gGpiiiipGgg.', 'gGppppppGgg.', 'gGpiiippGgg.', 'gGppppppGgg.', 'ggggggggggg.', 'gggcccccggg.', 'gggcCCCcggg.', 'GGGGGGGGGGG.'],
+  stop: ['..rrrrrr..', '.rrrrrrrr.', 'rrwwrrwwrr', 'rrwwwwwwrr', 'rrrwwwwrrr', 'rrrwwwwrrr', 'rrwwwwwwrr', 'rrwwrrwwrr', '.rrrrrrrr.', '..RRRRRR..'],
+  alerte: ['.....rr.....', '....rrrr....', '....rwwr....', '...rrwwrr...', '...rrwwrr...', '..rrrwwrrr..', '..rrrrrrrr..', '.rrrrwwrrrr.', '.rrrrrrrrrr.', 'RRRRRRRRRRRR'],
+  gens: ['..pp........', '.pppp..ss...', '.pppp.ssss..', '..pp..ssss..', '.cccc..ss...', 'cccccc.SSS..', 'cccccc.SSSS.', 'cccccc.SSSS.', 'CCCCCC.SSSS.'],
   lamp: ['....ss....', '...s..s...', '..gggggg..', '..gccccg..', '..gcwwcg..', '..gcwwcg..', '..gccccg..', '..gggggg..', '...GGGG...'],
 };
 const ICOX = ['ff....ff', 'fff..fff', '.ffffff.', '..ffff..', '..ffff..', '.ffffff.', 'fff..fff', 'ff....ff'];

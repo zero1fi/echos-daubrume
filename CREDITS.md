@@ -14,6 +14,9 @@ Le jeu est non commercial. Les sprites Tuxemon, la police et les sons ont leurs 
 ## Ambiance du café
 Musique lofi, feu de cheminée et machine à café générés dans le navigateur (Web Audio), sans fichier son.
 
+## Sons fabriqués
+Fenêtres, quêtes, soin, portail, étage, fuite, gardien, pas selon le sol, pluie, vent, eau, grillons et oiseaux : générés dans le navigateur (`public/sons.js`), sans fichier son ni pack ajouté.
+
 ## Intro
 Motif d'Aldric (4 notes de boîte à musique), eau, vent, lucioles et pas : générés dans le navigateur (Web Audio), sans fichier son. L'intro réutilise les cartes et sprites Tuxemon déjà présents.
 
@@ -33,7 +36,7 @@ Packs regardés pour l'inspiration, aucun fichier repris :
 Inspiration de lumière : Until Then (Polychroma Games), aucune ressource reprise.
 
 ## Interface (cadres, boutons, icônes, écran titre)
-Cadres, boutons et textures de papier, parchemin, bois, pierre et brume : générés par `tools/ui.py` dans `public/img/ui`.
+Cadres, boutons et textures de papier, parchemin, bois, pierre et brume : générés par `tools/ui.py` dans `public/img/ui`. Chiffres fins de l'entrée (`public/fonts/echos-chiffres.ttf`) : dessinés pour le jeu par le même outil, aucune police reprise.
 
 Icônes `page.png`, `bottes.png` et `cloche.png` (`public/img/items`) : dessinées pour le jeu par `tools/objets.py`, sans ressource extérieure.
 Icônes 16x16 : dessinées en code dans `public/carnet.js`. Écran titre, logo, cartes d'entrée et musique du titre : faits en code dans `public/entree.js` et `public/entree-scene.js`. Aucun fichier de pack ajouté.
