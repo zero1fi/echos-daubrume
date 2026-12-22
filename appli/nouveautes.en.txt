@@ -1,2 +1,5 @@
-Updates finally get a proper screen, with the list of changes.
-The app looks for them as soon as it opens, then every ten minutes.
+Title screen, HUD, battles, menus and settings redone, easier to read.
+Bigger interface on large screens, and everything works with the keyboard.
+Map: exit arrows point the right way.
+Two-player battles: buttons are no longer cut off.
+Updates: a proper screen, and the game looks for them more often.

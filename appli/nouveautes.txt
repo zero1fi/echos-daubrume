@@ -1,2 +1,5 @@
-Les mises à jour ont enfin leur grand écran, avec les nouveautés.
-L'application les cherche dès l'ouverture, puis toutes les dix minutes.
+Accueil, HUD, combat, menus et réglages refaits, plus lisibles.
+Interface agrandie sur les grands écrans, tout se joue aussi au clavier.
+Carte : les flèches des sorties pointent du bon côté.
+Combat à deux : les boutons ne sont plus coupés.
+Mises à jour : un grand écran, et le jeu les cherche plus souvent.
