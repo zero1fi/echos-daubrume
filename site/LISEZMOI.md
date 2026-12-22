@@ -11,7 +11,7 @@ Aucune dépendance. `dist` est le site à mettre en ligne, ne rien modifier deda
 - `config.mjs` : adresse du site, lien du jeu, application Windows (`null` la retire), Steam (`null` tant que la page n'existe pas), hébergeur, mesure d'audience (désactivée).
 - `textes.mjs` : tous les textes, français et anglais. `page.mjs` : la page. `legales.mjs` : mentions, confidentialité, conditions, crédits.
 - `src/` : styles, animations, images, vidéos, polices.
-- `outils/captures.js` et `outils/videos.js` : refont les captures et séquences dans le vrai jeu, avec un serveur jetable.
+- `outils/captures.js`, `outils/videos.js` et `outils/deux.js` (combat à deux) : refont les images et séquences dans le vrai jeu, avec un serveur jetable. `LANGUE=en-US` pour l'anglais. Les lancer un par un, sinon les vidéos saccadent.
 
 Le décor du haut est repris de l'écran titre du jeu (`public/entree-scene.js`) à chaque construction. Une version qui sort : changer `version` et `mo` dans `config.mjs`, puis reconstruire.
 

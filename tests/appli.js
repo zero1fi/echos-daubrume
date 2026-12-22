@@ -3,7 +3,8 @@
 const { chromium } = require('playwright-core'), fs = require('fs'), os = require('os'), path = require('path'), { spawn, execFileSync } = require('child_process');
 const RAC = path.join(__dirname, '..'), EXE = path.resolve(process.argv[2] || path.join(RAC, 'appli/target/release/echos-aubrume.exe')), CAP = path.join(RAC, 'captures'), P = 3700 + process.pid % 90, CDP = 9300 + process.pid % 90;
 const dort = ms => new Promise(r => setTimeout(r, ms)), vrai = (ok, t) => { if (!ok) throw new Error(t); console.log('  ok', t); };
-const DOS = path.join(process.env.APPDATA, 'fr.zero1fi.aubrume'), FIC = path.join(DOS, 'partie.json');
+// AUBRUME_ID : programme d'essai construit avec un autre identifiant, la vraie partie n'est alors jamais déplacée
+const DOS = path.join(process.env.APPDATA, process.env.AUBRUME_ID || 'fr.zero1fi.aubrume'), FIC = path.join(DOS, 'partie.json');
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aubrume-app-')), profil = path.join(tmp, 'profil'); for (const f of ['server.js', 'coop-serveur.js', 'sauvegardes-serveur.js', 'langue.js']) fs.copyFileSync(path.join(RAC, f), path.join(tmp, f)); fs.cpSync(path.join(RAC, 'lang'), path.join(tmp, 'lang'), { recursive: true }); fs.symlinkSync(path.join(RAC, 'public'), path.join(tmp, 'public'), 'junction');
   const serveur = () => spawn(process.execPath, ['server.js'], { cwd: tmp, env: { ...process.env, PORT: P }, stdio: 'ignore' }); let srv = serveur(), app, nav; await dort(700);
@@ -33,7 +34,7 @@ const DOS = path.join(process.env.APPDATA, 'fr.zero1fi.aubrume'), FIC = path.joi
     // plein écran, anglais, rechargement coupé
     await p.keyboard.press('F11'); await p.waitForFunction(() => innerHeight === screen.height, null, { timeout: 4000 }); vrai(true, 'plein écran avec F11'); await dort(300); await p.keyboard.press('Alt+Enter'); await p.waitForFunction(() => innerHeight < screen.height, null, { timeout: 4000 }); vrai(true, 'fenêtre avec Alt + Entrée');
     await p.evaluate(() => { window.temoin = 1; }); await p.keyboard.press('F5'); await dort(700); vrai(await p.evaluate(() => window.temoin === 1), 'F5 ne recharge pas la partie');
-    await p.evaluate(() => openSettings()); await dort(300); await p.screenshot({ path: path.join(CAP, 'appli-reglages.png') });
+    await p.evaluate(() => regOnglet('jeu')); await dort(300); await p.screenshot({ path: path.join(CAP, 'appli-reglages.png') });
     await Promise.all([p.waitForNavigation(), p.evaluate(() => { document.querySelector('[data-lang=en]').click(); })]); await p.waitForFunction(() => { try { return mode === 'title' && document.querySelector('#title [data-v]')?.offsetParent; } catch { return false; } }, null, { timeout: 15000 }); await dort(500);
     vrai(/\/en\//.test(p.url()) && /Continue/.test(await p.textContent('#title')), 'version anglaise'); vrai(await p.evaluate(() => JSON.parse(LS.lis(SAVE_KEY)).name) === 'Appli', 'même partie en anglais');
     vrai(!p.err.filter(e => !/ERR_CONNECTION|Failed to load resource/.test(e)).length, 'aucune erreur ' + p.err.filter(e => !/ERR_CONNECTION|Failed to load/.test(e)).slice(0, 3)); await ferme(p);

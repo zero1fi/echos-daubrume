@@ -1,2 +1,5 @@
-Objets des villes redessinés au pixel comme le reste du jeu : caisses, Première Lanterne, souche à la petite porte.
-Puits, stèles, statues, barrières, bancs, filets, sources, bureau et porte de la maison gagnent ombres et relief.
+Accueil, HUD, combat, menus et réglages refaits, plus lisibles.
+Interface agrandie sur les grands écrans, tout se joue aussi au clavier.
+Équipe : PM et coût des attaques affichés. Quêtes : objectif toujours en haut.
+Carte : les flèches des sorties pointent du bon côté.
+Combat à deux : les boutons ne sont plus coupés.

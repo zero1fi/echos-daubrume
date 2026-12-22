@@ -12,10 +12,10 @@ const loin = (p, a, b) => p.evaluate(([a, b]) => { const X = P.x, Y = P.y, v = (
 const L = {
   combat: { partie: { niveau: 24, best: 20 }, async avant(p) { await auto(p); await p.evaluate(() => { const D = __aubrumeDebug; D.graine(7); D.etage(8); D.combat('sauvage'); }); await attends(2500); await pret(p); },
     async joue(p) { await attends(700); await clic(p, /^en/.test(process.env.LANGUE || '') ? 'Attack' : 'Attaque'); await attends(900); await p.evaluate(() => [...document.querySelectorAll('#bact .btn')].filter(b => !b.disabled && b.offsetParent)[1]?.click()); await attends(7500); }, hud: 1 },
-  etage: { partie: { niveau: 60, best: 60, deuil: false }, async avant(p) { await p.evaluate(() => { const D = __aubrumeDebug; D.etage(5, 1005); DG.mobs.forEach(o => o.px = o.px); }); await attends(3500); },
-    async joue(p) { console.log('etage', await loin(p, 11, 22)); await attends(8000); } },
+  etage: { partie: { niveau: 60, best: 60, deuil: false }, async avant(p) { await p.evaluate(() => { const D = __aubrumeDebug; Object.values(HAPS).forEach(h => hapSet(h[0])); D.etage(2, 1002); }); await attends(3500); },
+    async joue(p) { console.log('etage', await loin(p, 11, 22)); await attends(8000); if (await p.evaluate(() => document.body.classList.contains('cine') || !!B)) throw Error('une scène ou un combat a coupé la vidéo : ' + await p.evaluate(() => [!!B, document.querySelector('#caption')?.textContent, document.querySelector('#dialog .text')?.textContent].join(' | ').slice(0, 200))); } },
   velo: { partie: { niveau: 34, best: 30, deuil: false }, async avant(p) { await p.evaluate(() => { __aubrumeDebug.lieu('v_valombre'); save.v.velo = { e: 2, p: [0, 1, 2] }; VELO.on = 1; }); await attends(3500); },
-    async joue(p) { console.log('velo', await loin(p, 14, 30)); await attends(6500); } },
+    async joue(p) { for (let i = 0; i < 3; i++) { console.log('velo', await loin(p, 14, 30)); await attends(300); await p.waitForFunction(() => !P.path?.length, null, { timeout: 6000 }).catch(() => {}); } await attends(400); } },
 };
 (async () => {
   fs.mkdirSync(OUT, { recursive: true }); const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aubrume-'));

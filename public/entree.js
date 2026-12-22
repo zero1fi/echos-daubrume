@@ -1,7 +1,7 @@
 // Échos d'Aubrume : entrée du jeu. Cartes avant le menu (casque, avertissement, auteur, crédits), logo, écran titre, musique du titre.
 // Le décor est dans entree-scene.js. Les cartes ne passent qu'une fois, sauf réglage « Au lancement ».
 
-const VERSION = '0.9.4', VU_KEY = 'echos_accueil_vu2'; // changer la fin quand l'avertissement change : tout le monde le revoit une fois
+const VERSION = '0.9.5', VU_KEY = 'echos_accueil_vu2'; // changer la fin quand l'avertissement change : tout le monde le revoit une fois
 const attendsE = ms => new Promise(r => setTimeout(r, ms));
 const aGeste = () => navigator.userActivation?.hasBeenActive !== false; // avant le premier geste, le navigateur refuse le son
 

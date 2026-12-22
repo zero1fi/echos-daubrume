@@ -39,8 +39,8 @@ ${p("Ces données servent seulement à faire marcher le jeu que tu lances : le m
 <li>${L('https://opengameart.org/content/jrpg-collection', 'JRPG Collection')} ${f('et', 'and')} ${L('https://opengameart.org/content/jrpg-collection-2', 'JRPG Collection 2')}, Yubatake, ${L(CC3, 'CC BY 3.0')}.</li>
 <li>${T(f('Bruitages :', 'Sound effects:'))} Kelvin Shadewing (CC BY 3.0), wubitog (CC0), broumbroum (CC BY 3.0), Mike Koenig (CC BY 3.0).</li></ul>
 <h2>${f('Polices', 'Fonts')}</h2><ul>
-<li>${T(f('Ce site :', 'This site:'))} Jersey 15, The Soft Type Project Authors, ${L(r + 'polices/jersey-15-OFL.txt', 'SIL OFL 1.1')}. Aleo, The Aleo Project Authors, ${L(r + 'polices/aleo-OFL.txt', 'SIL OFL 1.1')}.</li>
-<li>${T(f('Dans le jeu, donc dans les captures : PKMN RBYGSC, David Fens, licence FontStruct non commerciale.', 'In the game, and so in the screenshots: PKMN RBYGSC, David Fens, FontStruct non-commercial licence.'))}</li></ul>`],
+<li>${T(f("Aubrume Titre et Aubrume Texte, sur le site et dans le jeu : dessinées pour Échos d'Aubrume.", "Aubrume Titre and Aubrume Texte, on the site and in the game: drawn for Échos d'Aubrume."))}</li>
+<li>Aleo, The Aleo Project Authors, ${L(r + 'polices/aleo-OFL.txt', 'SIL OFL 1.1')}.</li></ul>`],
   };
   return Object.fromEntries(Object.entries(P).map(([nom, [titre, corps]]) => [nom, tete({ t, lang, cfg, r, page: nom, titre: `${t.titre}, ${titre[0].toLowerCase() + titre.slice(1)}` }) + `</head>
 <body class="legal"><a class="evite" href="#contenu">${T(t.aller)}</a>

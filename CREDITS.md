@@ -58,9 +58,8 @@ Tuxemon n'a pas de vue de dos pour 13 espèces (famille Proto, Xéon, Xéon Prim
 
 ## Site officiel
 
-`site/` : captures et vidéos du jeu, matières de `tools/ui.py`, Échos et habitants de Tuxemon (mêmes licences). Les captures du site montrent encore l'ancienne police du jeu, PKMN RBYGSC (David Fens, FontStruct, usage non commercial), jusqu'à ce qu'elles soient refaites.
+`site/` : captures et vidéos du jeu, matières de `tools/ui.py`, Échos et habitants de Tuxemon (mêmes licences). Titres et boutons : polices du jeu, dessinées par `tools/polices.py`.
 
 | Police | Auteur | Licence | Lien |
 |---|---|---|---|
-| Jersey 15 | The Soft Type Project Authors | SIL OFL 1.1 | https://github.com/scfried/soft-type-jersey |
 | Aleo | The Aleo Project Authors | SIL OFL 1.1 | https://github.com/AlessioLaiso/aleo |

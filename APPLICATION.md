@@ -27,8 +27,8 @@ Côté joueur : le jeu prévient sur l'écran titre, un clic installe et relance
 
 Côté zero, pour sortir une version :
 
-1. Mettre le même numéro dans `appli/tauri.conf.json`, `appli/Cargo.toml`, `appli/package.json` et `VERSION` dans `public/entree.js` (`0.9` vaut `0.9.0`).
-2. Écrire les nouveautés dans `appli/nouveautes.txt`.
+1. Mettre le même numéro dans `appli/tauri.conf.json`, `appli/Cargo.toml`, `appli/package.json`, `appli/package-lock.json`, `VERSION` dans `public/entree.js` et `site/config.mjs`, puis `node site/construire.mjs`.
+2. Écrire les nouveautés dans `appli/nouveautes.txt`, 400 signes au plus.
 3. Commit et push.
 4. Dans `appli/` : `npm install` la première fois, puis `npm run publier`. Ça construit, signe et crée la version sur GitHub.
 
@@ -89,4 +89,11 @@ node lancer.js liaison        copies, deux PC, coupure, retour
 node ensemble.js              un joueur sur le site, un dans l'application
 node appli.js                 le vrai programme, avec un serveur jetable
 PC=faible node mesure.js nom  images par seconde, mémoire, lancement
+```
+
+`node appli.js` met de côté la partie de ce PC pendant l'essai. Pour ne pas y toucher, construire un programme d'essai avec un autre identifiant, dans `appli/` :
+
+```
+node node_modules/@tauri-apps/cli/tauri.js build --no-bundle --config essai.json   {"identifier":"fr.zero1fi.aubrume.essai","bundle":{"createUpdaterArtifacts":false}}
+AUBRUME_ID=fr.zero1fi.aubrume.essai node ../tests/appli.js
 ```

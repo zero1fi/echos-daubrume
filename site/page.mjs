@@ -37,7 +37,7 @@ export function tete({ t, lang, cfg, r, page = '', titre = t.titre, desc = t.des
 <link rel="icon" href="${r}favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" href="${r}icone-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="${r}icone-192.png">
-<link rel="preload" href="${r}polices/jersey-15-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${r}polices/aubrume-titre.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="${r}polices/aleo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${r}style.css">
 ${suivi && m ? `<script src="${r}mesure.js" defer data-src="${e(m.script)}" data-attributs="${e(JSON.stringify(m.attributs || {}))}"></script>\n` : ''}`;
@@ -149,7 +149,7 @@ export function accueil({ t, lang, cfg }) {
 
 <section class="deux" id="deux" data-ciel="ville">
   <div class="large">
-    <figure data-a="voile"><img src="${r}img/a-deux.webp" srcset="${r}img/a-deux-p.webp 640w, ${r}img/a-deux.webp 1280w" sizes="(max-width: 900px) 94vw, 760px" width="1280" height="720" alt="${T(t.deux.alt)}" loading="lazy"></figure>
+    <figure data-a="voile"><img src="${r}img/a-deux${en}.webp" srcset="${r}img/a-deux${en}-p.webp 640w, ${r}img/a-deux${en}.webp 1280w" sizes="(max-width: 900px) 94vw, 760px" width="1280" height="720" alt="${T(t.deux.alt)}" loading="lazy"></figure>
     <div class="dit"><h2 data-a="mots">${T(t.deux.h)}</h2>${[...t.deux.p, t.deux.p2].map(p => `<p data-a="monte">${T(p)}</p>`).join('')}</div>
   </div>
 </section>

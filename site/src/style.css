@@ -1,11 +1,13 @@
 /* Échos d'Aubrume, le site : papier et encre pour ce qu'on lit, bois pour ce qu'on tient, pierre pour la Tour, luciole pour ce qui est actif. */
-@font-face { font-family: "Jersey 15"; src: url(polices/jersey-15-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+/* polices du jeu, tools/polices.py : Titre à 24, 48, 72 px, Texte à 16 ou 32 px, pour garder des pixels nets */
+@font-face { font-family: "Aubrume Titre"; src: url(polices/aubrume-titre.ttf); font-display: swap; }
+@font-face { font-family: "Aubrume Texte"; src: url(polices/aubrume-texte.ttf); font-display: swap; }
 @font-face { font-family: "Aleo"; src: url(polices/aleo-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
 @property --v { syntax: "<percentage>"; inherits: false; initial-value: 130%; }
 :root {
   --nuit: #091318; --creme: #efe4c8; --gris: #b5c5c3; --encre: #2a2018; --encre2: #5a4932;
   --bois: #5f3f2a; --luciole: #7fe7d2; --luciole2: #aef3e4; --lu-bas: #2b7d71; --lu-encre: #14594f;
-  --px: "Jersey 15", "Trebuchet MS", sans-serif; --tx: "Aleo", Georgia, serif;
+  --px: "Aubrume Titre", Georgia, serif; --pt: "Aubrume Texte", "Trebuchet MS", sans-serif; --tx: "Aleo", Georgia, serif;
   --net: cubic-bezier(.16, 1, .3, 1); --doux: cubic-bezier(.22, 1, .36, 1);
   --c: 6px; /* coin coupé, deux pixels de jeu */
   --coins: polygon(0 var(--c), var(--c) var(--c), var(--c) 0, calc(100% - var(--c)) 0, calc(100% - var(--c)) var(--c), 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, var(--c) calc(100% - var(--c)), 0 calc(100% - var(--c)));
@@ -18,8 +20,8 @@ html.fige { scroll-behavior: auto; }
 body { font: 400 18px/1.6 var(--tx); color: var(--creme); overflow-x: clip; }
 img, video, canvas { display: block; max-width: 100%; height: auto; }
 h1, h2, h3, dt, summary, .bt, .marque, nav, b { font-family: var(--px); font-weight: 400; }
-h2 { font-size: clamp(40px, 5.2vw, 72px); line-height: 1; letter-spacing: .01em; text-wrap: balance; max-width: 20ch; }
-h3 { font-size: 32px; line-height: 1.1; }
+h2 { font-size: 48px; line-height: 1.1; text-wrap: balance; max-width: 20ch; }
+h3 { font-size: 24px; line-height: 1.2; }
 p { text-wrap: pretty; }
 a { color: var(--luciole); text-underline-offset: 4px; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -39,7 +41,7 @@ section { position: relative; padding-block: calc(var(--section) / 2); }
 .bt { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 8px 24px 14px; font-size: 24px; line-height: 1.1; text-decoration: none; text-align: center; clip-path: var(--coins); transition: transform .16s var(--net), background-color .16s var(--net), box-shadow .16s var(--net); }
 .bt-l { color: #0b2320; background-color: var(--luciole); box-shadow: inset 0 -6px 0 var(--lu-bas); }
 .bt-b { color: var(--creme); background-color: var(--bois); box-shadow: inset 0 -6px 0 #38241a; }
-.bt-p { color: var(--encre); background-color: #dccb9f; box-shadow: inset 0 -6px 0 #b59a62; min-height: 48px; font-size: 22px; }
+.bt-p { color: var(--encre); background-color: #dccb9f; box-shadow: inset 0 -6px 0 #b59a62; min-height: 48px; font-size: 24px; }
 .bt:hover { transform: translateY(-3px); }
 .bt-l:hover { background-color: #c8fff3; }
 .bt-b:hover { background-color: #7a5238; }
@@ -52,16 +54,16 @@ section { position: relative; padding-block: calc(var(--section) / 2); }
 /* ---------- la poutre du haut */
 .poutre { position: sticky; top: 0; z-index: 20; background: var(--bois) url(img/t-bois.png) 0 -4px / 512px; image-rendering: pixelated; box-shadow: inset 0 -4px 0 #38241a, 0 8px 0 #0004; }
 .poutre .large { display: flex; align-items: center; gap: 24px; height: 64px; padding-bottom: 4px; }
-.marque { display: flex; align-items: center; gap: 12px; color: var(--creme); text-decoration: none; font-size: 28px; line-height: 1; min-height: 44px; }
+.marque { display: flex; align-items: center; gap: 12px; color: var(--creme); text-decoration: none; font-size: 24px; line-height: 1; min-height: 44px; }
 .marque img { image-rendering: auto; transition: transform .5s var(--net); transform-origin: 50% 0; }
 .marque:hover img { transform: rotate(-10deg); }
 .poutre nav { margin-left: auto; }
 .poutre ul { display: flex; gap: 4px; list-style: none; padding: 0; }
-.poutre nav a { display: flex; align-items: center; min-height: 44px; padding: 0 14px; font-size: 22px; color: var(--creme); text-decoration: none; position: relative; }
+.poutre nav a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 24px; color: var(--creme); text-decoration: none; position: relative; }
 .poutre nav a::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 6px; height: 4px; background: var(--luciole); transform: scaleX(0); transform-origin: 0 50%; transition: transform .25s var(--net); }
 .poutre nav a:is(:hover, [data-ici])::after { transform: scaleX(1); }
-.poutre .petit { min-height: 44px; font-size: 22px; padding: 4px 18px 9px; box-shadow: inset 0 -4px 0 var(--lu-bas); }
-.poutre .lien { margin-left: auto; color: var(--creme); font-family: var(--px); font-size: 22px; }
+.poutre .petit { min-height: 44px; font-size: 24px; padding: 4px 18px 9px; box-shadow: inset 0 -4px 0 var(--lu-bas); }
+.poutre .lien { margin-left: auto; color: var(--creme); font-family: var(--px); font-size: 24px; }
 .menu-b { display: none; font: 24px var(--px); min-height: 44px; padding: 0 12px; margin-left: auto; }
 
 /* ---------- le seuil de la Tour */
@@ -70,14 +72,14 @@ section { position: relative; padding-block: calc(var(--section) / 2); }
 .seuil .large { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: clamp(8px, 2.2vh, 28px); padding-bottom: 5vh; }
 .seuil h1 { margin-left: -36px; }
 .seuil h1 img { width: min(500px, 62vh, 92vw); image-rendering: pixelated; animation: pose 1s .05s var(--net) backwards; }
-.mot { width: min(600px, 100%); padding: 24px 28px 22px; animation: monte .9s .2s var(--net) backwards; }
+.mot { width: min(716px, 100%); padding: 24px 28px 22px; animation: monte .9s .2s var(--net) backwards; }
 .mot > p:first-child { font-size: 20px; line-height: 1.5; }
 .choix { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 20px; }
 .choix > div { flex: 1 1 220px; }
 .choix .bt { width: 100%; padding-inline: 8px; white-space: nowrap; }
 .choix small { display: block; font-size: 16px; line-height: 1.4; margin-top: 8px; color: var(--encre2); }
 .mot .note { margin-top: 14px; font-size: 16px; color: var(--encre2); }
-.pause { position: absolute; right: clamp(16px, 3.5vw, 56px); bottom: 28px; min-height: 44px; padding: 4px 16px; font: 20px var(--px); background: #091318d9; clip-path: var(--coins); transition: background-color .2s var(--net), color .2s var(--net); }
+.pause { position: absolute; right: clamp(16px, 3.5vw, 56px); bottom: 28px; min-height: 44px; padding: 4px 16px; font: 16px var(--pt); background: #091318d9; clip-path: var(--coins); transition: background-color .2s var(--net), color .2s var(--net); }
 .pause:hover { background: var(--luciole); color: #0b2320; }
 .pause:focus-visible { outline-offset: -6px; }
 @keyframes pose { from { transform: translateY(-28px); opacity: 0; } 60% { transform: translateY(5px); } }
@@ -101,7 +103,7 @@ section { position: relative; padding-block: calc(var(--section) / 2); }
 .carnet { position: relative; perspective: 1400px; padding: 0 0 84px 28px; }
 .dos { position: absolute; inset: -12px -14px 72px 0; background: #3b2618 url(img/t-bois.png) 0 0 / 512px; image-rendering: pixelated; clip-path: var(--coins); }
 .feuille { position: relative; min-height: 400px; padding: 40px 44px 32px 60px; color: var(--encre); background: linear-gradient(90deg, #2a201840, #0000 36px), repeating-linear-gradient(#0000 0 38px, #66543a33 38px 40px) 0 88px no-repeat, #e2cd95 url(img/t-parchemin.png) 0 0 / 128px; image-rendering: pixelated; transform-origin: 0 50%; }
-.feuille h3 { font-size: 28px; color: var(--encre2); }
+.feuille h3 { font-size: 24px; color: var(--encre2); }
 .feuille h3 b { color: var(--encre); }
 .feuille p { font-size: 24px; line-height: 40px; margin-top: 20px; font-weight: 500; }
 .feuille.tourne { position: absolute; inset: 0 0 84px 28px; animation: tourne .85s var(--doux) forwards; }
@@ -121,12 +123,12 @@ section { position: relative; padding-block: calc(var(--section) / 2); }
 .combat { padding-bottom: 0; }
 .combat > .large { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); gap: 48px clamp(32px, 5vw, 80px); align-items: center; }
 dl { grid-column: 1 / -1; display: grid; grid-template-columns: 5fr 4fr 5fr; gap: 32px clamp(32px, 5vw, 80px); }
-dt { font-size: 30px; line-height: 1.1; color: var(--luciole2); }
+dt { font-size: 24px; line-height: 1.2; color: var(--luciole2); }
 dd { margin: 8px 0 0; color: var(--gris); }
 .niche { --x: 50%; --y: 50%; position: relative; margin-top: calc(var(--section) / 1.6); padding-block: 72px 80px; background: radial-gradient(circle 260px at var(--x) var(--y), #7fe7d22e, #7fe7d214 45%, #0000 70%), linear-gradient(#0a1216b8, #0a1216b8), #43535a url(img/t-pierre.png) 0 0 / 192px; image-rendering: pixelated; }
 .niche::before { content: ""; position: absolute; left: -9px; top: -12px; width: 18px; height: 24px; translate: var(--x) var(--y); background: linear-gradient(#e6fff8, #7fe7d2) 50% 50% / 8px 12px no-repeat, #2a515a; pointer-events: none; z-index: 2; }
 .niche-t { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 64px; align-items: end; }
-.niche h3 { font-size: clamp(32px, 3.4vw, 48px); max-width: 18ch; }
+.niche h3 { font-size: 48px; line-height: 1.1; max-width: 18ch; }
 .niche-t p { color: var(--gris); max-width: 46ch; }
 .etagere { display: grid; grid-template-columns: repeat(10, 1fr); margin-top: 40px; row-gap: 20px; }
 .etagere button { --l: 0; position: relative; display: grid; place-items: end center; min-height: 112px; padding-bottom: 12px; background: url(img/t-bois.png) 0 100% / 512px repeat-x; background-size: 512px; clip-path: none; background: none; }
@@ -135,7 +137,7 @@ dd { margin: 8px 0 0; color: var(--gris); }
 .etagere .la span { transform: scale(1.12); }
 .etagere button:active span { transform: scale(1.06, .94); }
 .nom { display: grid; grid-template-columns: auto auto 1fr; gap: 4px 24px; align-items: baseline; margin-top: 32px; padding: 16px 24px; min-height: 64px; width: min(1000px, 100%); }
-.nom b { font-size: 30px; line-height: 1; }
+.nom b { font-size: 24px; line-height: 1; }
 .nom span { color: var(--encre2); }
 .nom em { font-style: normal; }
 
@@ -149,7 +151,7 @@ dd { margin: 8px 0 0; color: var(--gris); }
 .fut button:hover { filter: brightness(1.35); }
 .fut button:hover i::before { background-color: var(--lu-bas); }
 .fut [aria-checked=true] i::before { background: linear-gradient(90deg, #0000 42%, #257a74 42% 58%, #0000 58%), linear-gradient(#0000 45%, #257a74 45% 55%, #0000 55%), var(--luciole); animation: vacille 5s var(--doux) infinite; }
-.fut span { position: absolute; right: 18px; top: 50%; translate: 0 -30%; font: 22px var(--px); color: #d5e2df; }
+.fut span { position: absolute; right: 18px; top: 50%; translate: 0 -30%; font: 24px var(--px); color: #d5e2df; }
 .fut [aria-checked=true] span { color: var(--luciole2); }
 .fut button:focus-visible { outline-offset: -4px; z-index: 1; }
 @keyframes vacille { 0%, 91%, 95%, 100% { filter: none; } 93%, 97% { filter: brightness(.55); } }
@@ -161,7 +163,7 @@ dd { margin: 8px 0 0; color: var(--gris); }
 .close { display: grid; place-items: center; background: linear-gradient(#050d11bf, #050d1159), #43535a url(img/t-pierre.png) 0 0 / 192px; image-rendering: pixelated; }
 .close i { width: 22%; height: 62%; align-self: end; background: linear-gradient(90deg, #0000 48%, #050d11 48% 52%, #0000 52%), var(--bois) url(img/t-bois.png) 0 0 / 512px; box-shadow: 0 0 0 14px #1d3d47, 0 0 0 20px #050d11; }
 .vue figcaption { position: relative; margin: -56px 0 0 32px; width: min(640px, 100% - 48px); padding: 20px 28px 22px; display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; align-items: baseline; }
-.vue b { font-size: 32px; line-height: 1; }
+.vue b { font-size: 24px; line-height: 1; }
 .vue small { font-size: 17px; color: var(--encre2); }
 .vue p { grid-column: 1 / -1; min-height: 3.2em; }
 
@@ -174,7 +176,7 @@ dd { margin: 8px 0 0; color: var(--gris); }
 .cartes figure:hover { rotate: 0deg; translate: 0 -8px; }
 .cartes img { width: 100%; image-rendering: auto; }
 .cartes figcaption { padding: 14px 8px 0; font-size: 17px; line-height: 1.45; }
-.cartes b { display: block; font-size: 28px; line-height: 1.1; margin-bottom: 4px; }
+.cartes b { display: block; font-size: 24px; line-height: 1.1; margin-bottom: 4px; }
 .fleches { display: flex; gap: 12px; }
 .fleches .bt { width: 64px; padding-inline: 0; }
 .fleches i { width: 18px; height: 20px; background: currentColor; clip-path: var(--fleche); }
@@ -190,7 +192,7 @@ dd { margin: 8px 0 0; color: var(--gris); }
 .gens img { image-rendering: pixelated; width: 112px; height: 224px; max-width: none; margin-top: -56px; }
 .gens button:focus-visible { outline-offset: -4px; }
 .bulle { position: relative; padding: 28px 32px 96px; }
-.bulle b { font-size: 28px; color: var(--lu-encre); }
+.bulle b { font-size: 24px; color: var(--lu-encre); }
 .bulle p { font-size: clamp(20px, 2.1vw, 26px); line-height: 1.5; margin-top: 8px; min-height: 4.5em; }
 .pas-dit { opacity: 0; }
 .bulle .bt { position: absolute; right: 28px; bottom: 24px; }
@@ -203,7 +205,7 @@ dd { margin: 8px 0 0; color: var(--gris); }
 .portes { display: grid; grid-template-columns: 5fr 6fr; gap: 28px; margin-top: 48px; align-items: start; }
 .porte { padding: 36px 36px 32px; clip-path: var(--coins); background: linear-gradient(#10232bd9, #10232bd9), #43535a url(img/t-pierre.png) 0 0 / 192px; image-rendering: pixelated; }
 .porte.bois { background: linear-gradient(#0003, #0003), var(--bois) url(img/t-bois.png) 0 0 / 512px; }
-.porte h3 { font-size: 40px; }
+.porte h3 { font-size: 48px; }
 .porte ul { list-style: none; padding: 0; margin: 20px 0 28px; display: grid; gap: 10px; }
 .porte li { padding-left: 24px; position: relative; }
 .porte li::before { content: ""; position: absolute; left: 2px; top: .65em; width: 6px; height: 6px; background: var(--luciole); }
@@ -217,7 +219,7 @@ dd { margin: 8px 0 0; color: var(--gris); }
 /* ---------- questions */
 .questions .large { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 40px var(--entre); align-items: start; }
 details { border-bottom: 2px solid #efe4c833; }
-summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 24px; min-height: 72px; padding-block: 16px; font-size: 26px; line-height: 1.15; transition: color .2s var(--net); }
+summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 24px; min-height: 72px; padding-block: 16px; font-size: 24px; line-height: 1.15; transition: color .2s var(--net); }
 summary::-webkit-details-marker { display: none; }
 summary:hover, [open] > summary { color: var(--luciole); }
 summary::after { content: ""; flex: none; width: 18px; height: 18px; background: linear-gradient(currentColor 0 0) 50% / 100% 4px no-repeat, linear-gradient(currentColor 0 0) 50% / 4px 100% no-repeat; transition: rotate .35s var(--net); }
@@ -233,14 +235,14 @@ details[open] p { animation: monte .45s var(--net); }
 .pied ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0 24px; justify-content: flex-end; }
 .pied li a { display: inline-flex; align-items: center; min-height: 44px; color: var(--creme); text-decoration: none; }
 .pied li a:hover { color: var(--luciole); text-decoration: underline; }
-.pied .geant { font: 400 clamp(120px, 31vw, 560px)/.72 var(--px); color: #7fe7d20d; text-align: center; margin: 32px 0 -.12em; user-select: none; pointer-events: none; position: relative; z-index: 0; white-space: nowrap; }
+.pied .geant { font: 400 clamp(56px, 18.5vw, 360px)/.72 var(--px); color: #7fe7d20d; text-align: center; margin: 32px 0 -.12em; user-select: none; pointer-events: none; position: relative; z-index: 0; white-space: nowrap; }
 
 /* ---------- pages légales */
 .legal main { padding: 72px 0; }
 .legal article { width: min(800px, 100% - 32px); margin-inline: auto; padding: clamp(28px, 6vw, 64px); }
-.legal h1 { font-size: clamp(40px, 6vw, 60px); line-height: 1; margin-bottom: 24px; }
+.legal h1 { font-size: 48px; line-height: 1; margin-bottom: 24px; }
 .legal .maj { margin-top: 40px; font-size: 14px; opacity: .75; }
-.legal h2 { font-size: 30px; margin: 36px 0 8px; max-width: none; }
+.legal h2 { font-size: 24px; margin: 36px 0 8px; max-width: none; }
 .legal article p + p, .legal li + li { margin-top: 10px; }
 .legal article ul { padding-left: 22px; margin-block: 10px; }
 .legal article a { color: var(--lu-encre); }
@@ -250,7 +252,7 @@ details[open] p { animation: monte .45s var(--net); }
   .poutre nav { position: absolute; left: 0; right: 0; top: 64px; margin: 0; background: #3b2618 url(img/t-bois.png) 0 0 / 512px; visibility: hidden; translate: 0 -12px; opacity: 0; transition: translate .25s var(--net), opacity .2s var(--net), visibility 0s .2s; }
   .poutre nav.ouvert { visibility: visible; translate: 0 0; opacity: 1; transition-delay: 0s; }
   .poutre nav ul { flex-direction: column; padding: 8px 16px 20px; }
-  .poutre nav a { min-height: 52px; font-size: 26px; }
+  .poutre nav a { min-height: 52px; font-size: 24px; }
   .poutre nav a::after { right: auto; width: 48px; }
 }
 @media (max-width: 900px) {
@@ -265,7 +267,7 @@ details[open] p { animation: monte .45s var(--net); }
   .fut { order: 3; display: grid; grid-template-columns: repeat(5, 1fr); -webkit-mask: none; mask: none; padding: 0; }
   .fut button { width: 100%; height: 88px; order: var(--n); align-items: flex-start; }
   .fut i { height: 40px; margin-top: 16px; }
-  .fut span { right: auto; top: auto; bottom: 2px; left: 50%; translate: -50% 0; font-size: 20px; }
+  .fut span { right: auto; top: auto; bottom: 2px; left: 50%; translate: -50% 0; font: 16px var(--pt); }
   .etagere { grid-template-columns: repeat(5, 1fr); }
   .etagere button { min-height: 92px; }
   .etagere span { width: min(80px, 100%); }
@@ -274,15 +276,15 @@ details[open] p { animation: monte .45s var(--net); }
 }
 @media (max-width: 560px) {
   body { font-size: 17px; }
-  .marque { font-size: 22px; gap: 8px; }
+  .marque { gap: 8px; font: 16px/1.2 var(--pt); white-space: nowrap; }
   .poutre .large { gap: 8px; }
   .poutre .petit { padding-inline: 14px; }
-  .menu-b { padding: 0 8px; }
+  .menu-b { padding: 0 8px; font: 16px var(--pt); }
   #tcv { bottom: auto; height: 500px; }
   .mot { margin-top: 284px; }
   .seuil h1 { margin-left: -16px; }
   .seuil h1 img { width: 190px; }
-  .mot { padding: 20px 20px 18px; }
+  .mot { padding: 20px 16px 18px; } .choix .bt { white-space: normal; text-wrap: balance; padding-inline: 0; }
   .mot > p:first-child { font-size: 18px; }
   .pause { bottom: 24px; left: 16px; right: auto; }
   .carnet { padding-left: 14px; }

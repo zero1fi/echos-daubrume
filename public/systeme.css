@@ -88,3 +88,5 @@ body.calme .gn { animation: none; } body.calme .gn.out { transform: none; }
 
 /* infobulle */
 #bulle { position: fixed; z-index: 70; left: 0; top: 0; width: max-content; max-width: 260px; padding: 0 8px; font: 16px/1.4 var(--f); color: var(--papier); background: url(img/ui/t-brume.png) padding-box; border-image-source: url(img/ui/nuit.png); pointer-events: none; } #bulle:empty { display: none; }
+/* pendant un combat, le cadre coupait en deux les panneaux et les textes restés derrière */
+body:has(#battle:not(.hidden)) #hud, body:has(#duo) #hud { visibility: hidden; }

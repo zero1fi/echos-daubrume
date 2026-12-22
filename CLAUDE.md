@@ -12,6 +12,18 @@ Claude a très bien bossé sur ce projet : structure 100 étages, fake ending, i
 - Déploiement : Render, `render.yaml`
 - Avant commit : tester en PC paysage, console sans erreur, sauvegarde existante intacte, aucun softlock.
 
+## Chaque push est une nouvelle version
+
+Demande de zero (2026-12-22) : le jeu vit sur le navigateur et dans l'application. Un push met à jour Render et le site, mais l'application ne propose la mise à jour que si une version est publiée. Donc « commit et push » veut toujours dire, dans l'ordre :
+
+1. Monter le numéro (0.9.5 puis 0.9.6…), le même dans `appli/tauri.conf.json`, `appli/Cargo.toml`, `appli/package.json`, `appli/package-lock.json`, `VERSION` de `public/entree.js` et `site/config.mjs`.
+2. Écrire les nouveautés pour les joueurs dans `appli/nouveautes.txt` : 400 signes au plus, le jeu coupe après.
+3. `node site/construire.mjs`, puis regarder l'accueil du site : il reprend le décor de `entree-scene.js`. Si l'interface a changé, refaire ses images : `site/outils/captures.js`, `videos.js` et `deux.js`.
+4. Commit « Version 0.9.x : ce qui change », push.
+5. Dans `appli/` : `npm run publier` (construit, signe, crée la version sur GitHub). Vérifier que `latest.json` en ligne donne le nouveau numéro.
+
+Essayer le programme sans toucher à la vraie partie : le construire avec un autre identifiant, voir `APPLICATION.md`, partie Tester.
+
 ## Structure des fichiers
 
 - `public/index.html` : entrée du jeu
@@ -108,7 +120,7 @@ Ce fichier-ci reste la référence technique ; la vault dit ce que zero a vu en 
 - Combat dur, long, mais possible. Boss adaptatif au dresseur attaqué, environ 50/50 préparé, jamais one-shot sans annonce.
 - Aucun asset Pokémon officiel. Inspirations seulement.
 - Packs en ajout seulement, harmonisés au style existant, licences vérifiées et notées dans `CREDITS.md`.
-- Polices du jeu : dessinées pour lui (`public/fonts/LICENCE.txt`). L'ancienne PKMN RBYGSC ne se voit plus que sur les captures du site, à refaire avant toute version commerciale.
+- Polices du jeu : dessinées pour lui (`public/fonts/LICENCE.txt`). Le site utilise les mêmes. L'ancienne PKMN RBYGSC n'est plus nulle part.
 - Tout nouveau texte français a sa ligne anglaise dans `lang/en.json`, partie `t` (texte français exact, trous notés `${0}`, `${1}`). Un mot sans accent ni espace va dans `mots`, un message de serveur dans `srv`, un remplacement de code dans `corr`, une expression régulière qui lit un texte affiché dans `rx`. `node lancer.js langue` dit ce qui manque ; `LANGUE=en-US` lance les autres tests en anglais.
 - Tout dialogue ou texte narratif suit `DIALOGUES.md` : voix de chaque personnage, phrases interdites, faits à ne pas contredire. À lire avant d'écrire une réplique.
 - Glossaire anglais : Écho = Echo, Tour de Brume = Mist Tower, Halte = the Rest, Veilleur = Warden, PV/PM = HP/MP, étage = floor. Les noms inventés et le titre du jeu ne changent pas.

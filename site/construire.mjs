@@ -7,7 +7,7 @@ const ligne = (f, deb) => { const l = lit(f).split(/\r?\n/).find(l => l.startsWi
 const bloc = (f, deb, fin) => { const s = lit(f), a = s.indexOf(deb), b = s.indexOf(fin, a); if (a < 0 || b < 0) throw new Error(`${f} : « ${deb} » introuvable`); return s.slice(a, b); };
 const scene = `// Fabriqué par construire.mjs à partir des fichiers du jeu. Ne pas modifier ici.
 window.AUBRUME = (() => {
-  let innerWidth = 1280, innerHeight = 720; const $ = s => document.querySelector(s), GFX = { key: 'mid' }, CALM = { matches: false };
+  let innerWidth = 1280, innerHeight = 720; const $ = s => document.querySelector(s), GFX = { key: 'mid' }, CALM = { matches: false }, entDoux = () => matchMedia('(prefers-reduced-motion: reduce)').matches, ENT = { on: true }; // le décor du jeu lit ces deux-là
 ${[ligne('extra.js', 'function rng('), ligne('game.js', 'const mkCanvas ='), ligne('game.js', 'const hsh ='), bloc('decor.js', 'const NZ =', '\n// ---------- matières du sol'), ligne('cartes.js', 'const hx ='), ligne('cartes.js', 'const rc ='), ligne('cartes.js', 'const tr ='), bloc('cartes.js', 'function ctTrame(', 'function ctRond(')].join('\n')}
 ${bloc('entree-scene.js', 'const HXC =', 'const PIERRE_N')}
 ${(s => s.slice(s.indexOf('const PIERRE_N')))(lit('entree-scene.js'))}
