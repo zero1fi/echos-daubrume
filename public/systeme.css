@@ -61,7 +61,7 @@ body.calme #win .panel, body.calme #win::before, body.calme .sum .stage::after {
 :is(.stabs, .qtabs) { display: flex; flex-wrap: wrap; gap: 2px; align-items: flex-end; } .qtabs { margin-bottom: 0; padding: 0 6px; border-bottom: 4px solid #a58c5e; } .stabs { padding: 10px 6px 0; border-bottom: 4px solid #cdb88c; }
 :is(.stabs .btn.btn, .qtabs button) { flex: 0 1 auto; min-height: 40px; padding: 6px 16px; font: 16px/1.4 var(--f); color: #4a3a26; background: #cdb88c; border: 2px solid #140c08; border-bottom: 0; border-image: none; transform: none;
   clip-path: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% 100%, 0 100%, 0 4px, 2px 4px, 2px 2px, 4px 2px); }
-.setw .stabs .btn { flex: 1 1 auto; } :is(.stabs .btn.btn, .qtabs button):hover { background: #e6d5ac; color: var(--encre); }
+:is(.stabs .btn.btn, .qtabs button):hover { background: #e6d5ac; color: var(--encre); }
 :is(.stabs .btn.sel.sel, .qtabs button.on) { min-height: 46px; color: var(--encre); background: linear-gradient(#3fa596 0 4px, #0000 4px), #f4e8c8; } .stabs .btn.sel::after { content: none !important; }
 :is(.stabs .btn, .qtabs button):focus-visible { outline: 2px solid var(--luciole-encre); outline-offset: -6px; }
 
@@ -70,7 +70,6 @@ body.calme #win .panel, body.calme #win::before, body.calme .sum .stage::after {
 .btn.inter.sel::before { background: linear-gradient(#dcfff7, #dcfff7) 18px 2px / 8px 8px no-repeat, #2f9c88; } .btn.inter.sel::after { content: none !important; }
 
 /* réglages : les explications se lisent */
-.setw .hint, .spied span { font-size: 16px; line-height: 1.4; } .setw .srow { grid-template-columns: 178px minmax(0, 1fr) 64px; } .setw .srow b { white-space: nowrap; }
 
 /* textes longs, listes vides */
 

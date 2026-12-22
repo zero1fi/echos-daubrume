@@ -53,7 +53,7 @@ const MATS_WIN = [
   [/^Quêtes/, 'papier', 'quest'], [/^Équipe/, 'papier', 'team'], [/^Bestiaire|^Guide/, 'papier', 'quest'], [/^Crédits|^Ton dresseur|^Ton premier/, 'papier', ''],
   [/^Carte/, 'parchemin', 'map'], [/^Voyager|^Quitter la tour|^Sortir de la tour/, 'parchemin', 'voy'],
   [/^Classement/, 'pierre', 'rec'], [/gardien|^Tour|palier|^Et maintenant|^Le choix|Autel|runes/i, 'pierre', ''],
-  [/^Sac/, 'bois', 'bag'], [/^Réserve/, 'bois', 'box'], [/^Réglages/, 'bois', 'set'], [/^Boutique|^Marchand|^Vendre|^Garde-robe|^Tailleur|^Carnet de|repos|hutte|^Maison/i, 'bois', ''],
+  [/^Sac/, 'bois', 'bag'], [/^Réserve/, 'bois', 'box'], [/^Réglages/, 'brume', 'set'], [/^Boutique|^Marchand|^Vendre|^Garde-robe|^Tailleur|^Carnet de|repos|hutte|^Maison/i, 'bois', ''],
   [/^Bénédictions/, 'brume', 'bless'],
 ];
 const _openWinC = openWin;

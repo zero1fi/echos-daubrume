@@ -403,7 +403,7 @@ const _openSettingsFF = openSettings;
 openSettings = function () {
   const r = _openSettingsFF(), b = $('#win .wbody');
   if (b?.querySelector('.rejoue') && mode === 'world' && !battleOpen() && save?.story?.fake50 && !inRun() && save.map !== 'halte' && !b.querySelector('[data-fin50]')) {
-    const x = Object.assign(document.createElement('button'), { className: 'btn center', type: 'button', textContent: "Revoir la fête de l'étage 50" }); x.dataset.fin50 = 1;
+    const x = Object.assign(document.createElement('button'), { className: 'btn center', type: 'button', textContent: "La fête de l'étage 50" }); x.dataset.fin50 = 1;
     x.onclick = () => { closeWin(); if (!lock) script(() => fakeEnding(true, true)); }; b.querySelector('.rejoue').append(x);
   }
   return r;

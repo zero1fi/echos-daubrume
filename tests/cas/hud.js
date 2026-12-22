@@ -47,7 +47,7 @@ exports.essai = async ({ joueur, vrai, infos, photo, attends }) => {
   // l'aide « K.O. » attend que la fenêtre soit fermée ; un menu à croix se ferme d'un clic à côté ; un bouton de fenêtre répond à Entrée
   const regles = async () => {
     const p = await joueur({ niveau: 40, best: 47 }); await p.evaluate(async () => { await __aubrumeDebug.attends(500); await __aubrumeDebug.passer(2000); openTeam(); save.team[1].hp = 0; updateHUD(true); }); await attends(1500); if (await p.evaluate(() => !!msg)) maux.push('texte par-dessus une fenêtre');
-    await p.evaluate(() => { closeWin(); regOnglet('jeu'); document.querySelector('[data-txt=gros]').focus(); }); await p.keyboard.press('Enter'); await attends(100); if (await p.evaluate(() => SET.txt) !== 'gros') maux.push('Entrée ne répond pas dans les Réglages'); await p.keyboard.press('Escape');
+    await p.evaluate(() => { closeWin(); regOnglet('video'); document.querySelector('[data-txt=gros]').focus(); }); await p.keyboard.press('Enter'); await attends(100); if (await p.evaluate(() => SET.txt) !== 'gros') maux.push('Entrée ne répond pas dans les Réglages'); await p.keyboard.press('Escape');
     const z = await p.evaluate(() => +getComputedStyle(document.documentElement).getPropertyValue('--zt')); if (!(z > 1.2)) maux.push('taille Gros sans effet ' + z); await p.reload(); await p.waitForFunction(() => mode === 'title'); if (await p.evaluate(() => SET.txt) !== 'gros') maux.push('taille oubliée');
   };
   const N = Object.keys(FEN), T = (process.env.TXT || 'petit').split(','), G = process.env.GROUPE;

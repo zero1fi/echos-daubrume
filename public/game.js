@@ -22,7 +22,7 @@ const loadImg = src => new Promise(f => { CHARGE.n++; const r = () => { CHARGE.f
 const TYPES = { normal: ['Normal', '#8f8a6a'], feu: ['Feu', '#e0622a'], eau: ['Eau', '#3f74d8'], plante: ['Plante', '#4a9e3a'], foudre: ['Foudre', '#c9a012'], roche: ['Roche', '#8f7848'], vent: ['Vent', '#3f9fb0'], ombre: ['Ombre', '#6a4a98'], glace: ['Glace', '#5fb8d8'], metal: ['Métal', '#7c8894'], poison: ['Poison', '#9a4ab0'], astral: ['Astral', '#c058a0'] };
 const STRONG = { feu: ['plante', 'glace', 'metal'], eau: ['feu', 'roche'], plante: ['eau', 'roche'], foudre: ['eau', 'vent', 'metal'], roche: ['feu', 'foudre', 'glace'], vent: ['plante', 'ombre', 'poison'], ombre: ['foudre', 'normal', 'astral'], glace: ['plante', 'vent'], metal: ['glace', 'roche', 'astral'], poison: ['plante', 'eau'], astral: ['ombre', 'poison'], normal: [] };
 function eff(at, defs) { let m = 1; for (const d of defs) { if (STRONG[at].includes(d)) m *= 2; else if (STRONG[d].includes(at)) m *= .5; } return m; }
-const tags = types => types.map(t => `<span class="tag" style="background:${TYPES[t][1]}">${TYPES[t][0]}</span>`).join('');
+const tags = types => types.map(t => ecPuce(t)).join(''); // les mêmes étiquettes que dans l'Équipe et le Guide (ecrans.js)
 
 // ---------- attaques [nom, type, puissance, précision, effet]
 const MOVES = {

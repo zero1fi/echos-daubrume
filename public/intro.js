@@ -467,7 +467,7 @@ const _openSettingsI = openSettings;
 openSettings = function () {
   const r = _openSettingsI(); const b = $('#win .wbody');
   if (b?.querySelector('.rejoue') && save?.team?.length && mode === 'world' && !battleOpen() && !b.querySelector('[data-intro]')) {
-    const x = Object.assign(document.createElement('button'), { className: 'btn center', type: 'button', textContent: "Revoir l'intro" }); x.dataset.intro = 1;
+    const x = Object.assign(document.createElement('button'), { className: 'btn center', type: 'button', textContent: "L'intro" }); x.dataset.intro = 1;
     x.onclick = () => { closeWin(); if (lock) return; INTRO.replay = true; script(async () => { await introScene(); INTRO.replay = false; }); };
     b.querySelector('.rejoue').append(x);
   }

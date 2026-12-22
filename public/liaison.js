@@ -83,8 +83,12 @@ function svTelecharge() { const p = svPartie(); if (!p) return; const a = docume
 const _openSettingsL = openSettings; openSettings = function () {
   const r = _openSettingsL(), b = $('#win .wbody'), z = b?.querySelector('.svici'); if (!z || DEV) return r;
   const d = document.createElement('div'); d.className = 'svreg'; const p = !!svPartie();
-  d.innerHTML = (NATIF ? `<h3>Application</h3><div class="speeds"><button class="btn" data-sv="maj">Chercher une mise à jour</button>${mode === 'world' ? '<button class="btn" data-sv="quitte">Quitter le jeu</button>' : ''}</div>` : '')
-    + `<h3>Sauvegarde</h3><p class="hint svetat">${svEtat()}</p><div class="speeds">${SV.autre ? '<button class="btn" data-sv="choix">Choisir ma partie</button>' : ''}${p ? '<button class="btn" data-sv="cle">Voir ma clé</button>' : ''}<button class="btn" data-sv="entre">Entrer une clé</button>${NATIF ? '<button class="btn" data-sv="dossier">Dossier des copies</button>' : p ? '<button class="btn" data-sv="sort">Enregistrer un fichier</button>' : ''}<button class="btn" data-sv="lit">Ouvrir un fichier</button>${LS.lis('echos_avant') ? '<button class="btn" data-sv="avant">Partie mise de côté</button>' : ''}</div><div class="svz"></div><p class="hint svmsg" role="status">La clé retrouve ta partie sur un autre PC, sur le site comme dans l'application.</p>`;
+  const bt = (k, t) => `<button type="button" class="btn" data-sv="${k}">${t}</button>`, li = (nom, aide, ...l) => regLi(nom, `<span class="speeds">${l.filter(Boolean).join('')}</span>`, aide);
+  d.innerHTML = `<p class="svetat">${svEtat()}</p>${SV.autre ? li('Deux parties', 'Choisis celle à garder sur ce PC.', bt('choix', 'Choisir ma partie')) : ''}
+    ${li('Clé de la partie', "Elle retrouve ta partie sur un autre PC, sur le site comme dans l'application.", p && bt('cle', 'Voir ma clé'), bt('entre', 'Entrer une clé'))}<div class="svz"></div>
+    ${li('Fichier', 'Une copie à garder où tu veux.', NATIF ? bt('dossier', 'Dossier des copies') : p && bt('sort', 'Enregistrer un fichier'), bt('lit', 'Ouvrir un fichier'))}
+    ${LS.lis('echos_avant') ? li('Partie mise de côté', 'Celle que tu jouais avant de changer de partie ici.', bt('avant', 'La reprendre')) : ''}
+    ${NATIF ? li('Application', '', bt('maj', 'Chercher une mise à jour'), mode === 'world' && bt('quitte', 'Quitter le jeu')) : ''}<p class="hint svmsg" role="status"></p>`;
   z.prepend(d); const dit = t => d.querySelector('.svmsg').textContent = t, zone = d.querySelector('.svz');
   const A = {
     quitte: () => { store(); NATIF.quitte(); }, dossier: () => NATIF.dossier(), choix: () => svChoisir(), sort: () => svTelecharge(), maj: () => { dit('Recherche...'); majCherche(1).then(v => dit(v === null ? 'Impossible de vérifier pour le moment.' : v ? 'Une version est prête sur l\'écran titre.' : 'Tu as la dernière version.')); },
@@ -110,7 +114,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #svavis{position:absolute;right:28px;top:76px;width:auto;z-index:4}
 #majavis{position:absolute;right:28px;top:136px;width:300px;z-index:4;padding:14px 16px;background:var(--page);color:var(--encre);font-size:16px;line-height:1.35}
 #majavis p{margin:6px 0 10px;white-space:pre-line;font-size:16px;line-height:1.4;max-height:168px;overflow-y:auto}
-.svreg .svz{display:flex;gap:6px}.svreg .svz:not(:empty){margin:8px 0}
+.svreg .svz{display:flex;gap:6px}.svreg .svz:not(:empty){margin:10px 4px}
 .svreg .svcle{flex:1;min-width:0;font:inherit;font-size:16px;padding:6px 8px;letter-spacing:1px}
 .svdeux .duo2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
 .svdeux .btn{height:auto;padding:14px;text-align:left}.svdeux .btn small{display:block;margin-top:6px}
