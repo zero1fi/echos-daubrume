@@ -113,6 +113,19 @@ function cmDehors(m) {
   x.globalCompositeOperation = 'source-atop'; x.globalAlpha = .1; x.fillStyle = cmRgb(pap); x.fillRect(0, 0, W, H); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
   return { c, S, pap };
 }
+// autour du lieu : les bois et les chemins continuent au trait, de plus en plus pâles. Rend { c, g } : g cases de marge de chaque côté
+function cmAutour(m, sorties) {
+  const cle = cmCle(m) + sorties.map(l => l.x + ',' + l.y).join(); if (m.cmA?.cle === cle) return m.cmA;
+  const S = 8, g = 30, W = (m.w + 2 * g) * S, H = (m.h + 2 * g) * S, c = mkCanvas(W, H), x = c.getContext('2d'), arb = (curTheme()?.trees || TREES).filter(k => OBJ[k]), l = [], voies = [];
+  for (const s of sorties) { const d = [[s.x, -1, 0], [m.w - s.x, 1, 0], [s.y, 0, -1], [m.h - s.y, 0, 1]].sort((a, b) => a[0] - b[0])[0]; for (let i = Math.max(0, Math.round(d[0])) + 1, n = 0; n < g - 6; i++, n++) { const o = Math.sin(n / 3.2 + s.x) * Math.min(2.4, n / 5); voies.push([s.x + d[1] * i + d[2] * o, s.y + d[2] * i + d[1] * o, n]); } }
+  const pres = (X, Y) => voies.some(v => Math.abs(v[0] - X) < 1.9 && Math.abs(v[1] - Y) < 1.9), loin = (X, Y) => Math.max(-X, X - m.w + 1, -Y, Y - m.h + 1, 0);
+  for (let Y = -g; Y < m.h + g; Y++) for (let X = -g; X < m.w + g; X++) { const d = loin(X, Y); if (!d) continue; const h = hsh(X + 200, Y + 200), n = nAt(N32, (X + 90) * 5, (Y + 90) * 5); if (pres(X, Y) || h % 100 > (n - .22) * 150 * (1 - d / (g + 6)) + (d < 3 ? 26 : 0)) continue; l.push([Y * S + (h >> 5) % 6, X * S + 4 + (h >> 8) % 5 - 2, arb[h % arb.length], d]); }
+  l.sort((a, b) => a[0] - b[0]); x.translate(g * S, g * S);
+  for (const [X, Y, n] of voies) { if (n % 2) continue; x.globalAlpha = Math.max(0, .55 - n * .02); x.fillStyle = '#3a2a1e'; x.fillRect(Math.round(X * S) - 2, Math.round(Y * S) - 1, 4, 2); }
+  for (const [Y, X, k, d] of l) { const r = cmReduit(k, .34); if (!r) continue; x.globalAlpha = Math.max(.1, .62 - d * .03); x.drawImage(r, Math.round(X - r.width / 2), Math.round(Y - r.height + S)); }
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = .5; x.globalCompositeOperation = 'source-atop'; x.fillStyle = cmRgb(cmPlan(m).pap); x.fillRect(0, 0, W, H); // comme un crayon : moins de couleur que le lieu
+  return m.cmA = { c, g, cle };
+}
 // un intérieur : le vrai décor, posé sur la feuille comme un croquis en couleurs
 function cmInterieur(m) {
   const S = 16, W = m.w * S, H = m.h * S, c = mkCanvas(W, H), x = c.getContext('2d'); x.imageSmoothingEnabled = false;

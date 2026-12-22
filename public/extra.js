@@ -555,22 +555,25 @@ async function feedOne(k) { const i = await pickMon('Qui a faim ?', true, () => 
 
 // ---------- équipe
 let teamSel = 0;
+// une jauge : nom, barre, chiffres. La même partout (équipe, réserve)
+const jauge = (n, v, mx, c, t = `${v}/${mx}`) => `<div class="jau ${c}"><span>${n}</span><i><u style="width:${Math.max(0, Math.min(100, v / (mx || 1) * 100))}%"></u></i><b>${t}</b></div>`;
+const jaugePV = m => { const v = Math.max(0, Math.min(m.hp ?? stat(m, 'hp'), stat(m, 'hp'))), x = stat(m, 'hp'); return jauge('PV', v, x, v ? v / x < .25 ? 'pv bas' : v / x < .5 ? 'pv moy' : 'pv' : 'pv zero'); };
+const atq = k => { const [n, t, p] = MOVES[k], c = mpCost(k); return `<li style="--t:${ECTON[t][3]};--td:${ECTON[t][2]}">${ecType(t)}<span>${n}<small>${TYPES[t][0]}</small></span><b>${p ? `Puissance ${p}` : 'Effet'}<small>${c ? `${c} PM` : 'Gratuit'}</small></b></li>`; };
 function openTeam() {
-  const b = openWin('Équipe', true, true), t = save.team; teamSel = clamp(teamSel, 0, t.length - 1);
-  const m = t[teamSel], s = SP[m.id], nx = xpFor(m.lvl + 1), pv = xpFor(m.lvl), xr = m.lvl >= 100 ? 1 : (m.xp - pv) / (nx - pv);
-  const slot = (x, i) => { const r = x.hp / stat(x, 'hp'); return `<button class="slot ${i === teamSel ? 'on' : ''} ${x.hp ? '' : 'ko'}" data-i="${i}"><span class="ball"></span><img src="${icon(x.id)}" alt=""><span class="nm">${esc(nm(x))}<small>N.${x.lvl}</small></span><span class="hp"><i style="width:${r * 100}%;background:${hpCol(r)}"></i></span><span class="hpt">${x.hp}/${stat(x, 'hp')}</span></button>`; };
-  b.innerHTML = `<div class="team"><div class="slots">${t.map(slot).join('')}${Array.from({ length: 6 - t.length }, () => '<div class="slot empty"></div>').join('')}</div>
+  const b = openWin('Équipe', true, true), t = save.team; teamSel = clamp(teamSel, 0, t.length - 1); $('#win').dataset.mat = 'papier';
+  const m = t[teamSel], s = SP[m.id], nx = xpFor(m.lvl + 1), pv = xpFor(m.lvl), max = m.lvl >= 100, faible = weakTo(s.types), box = (save.box || []).length;
+  const slot = (x, i) => `<button type="button" class="slot ${i === teamSel ? 'on' : ''} ${x.hp ? '' : 'ko'}" data-i="${i}" aria-pressed="${i === teamSel}"><img src="${icon(x.id)}" alt=""><span class="nm"><b>${esc(nm(x))}</b><small>N.${x.lvl}</small></span>${x.hp ? jaugePV(x) : `<div class="jau pv zero"><span>K.O.</span><i></i><b>0/${stat(x, 'hp')}</b></div>`}</button>`;
+  const barre = k => { const v = stat(m, k), bo = m.bon?.[k] || 0; return `<div class="sbar"><span>${STATN[k]}</span><i><em style="width:${Math.min(100, (v - bo) / (m.lvl * 2.4 + 20) * 100)}%"></em><em class="bo" style="width:${Math.min(40, bo / (m.lvl * 2.4 + 20) * 100)}%"></em></i><b>${v}${bo ? ` <small>+${bo}</small>` : ''}</b></div>`; };
+  b.innerHTML = `<div class="eqp"><div class="gau"><div class="slots">${t.map(slot).join('')}${Array.from({ length: 6 - t.length }, () => '<div class="slot empty">Place libre</div>').join('')}</div>${box ? `<button type="button" class="btn papier center" data-res>${ico('box')}<span>Échanger avec la réserve, ${box}</span></button>` : ''}</div>
   <div class="sum"><div class="stage" data-t="${s.types[0]}"><img src="${icon(m.id)}" alt=""></div>
-  <h3>${esc(nm(m))} <small>N.${m.lvl}</small></h3><div>${tags(s.types)}</div>${m.hp ? '' : `<p class="st" style="color:#8f2a1a">K.O. Pour le ranimer : une Plume d'aube, ou les soins gratuits (Ysolde au village, le Veilleur au pied de la tour, les Soins d'une halte). Une potion ne suffit pas.</p>`}
-  <div class="xp"><span>Expérience</span><i><em style="width:${xr * 100}%"></em></i></div>
-  ${['hp', 'atk', 'def', 'spd'].map(k => { const v = stat(m, k), bo = m.bon?.[k] || 0; return `<div class="sbar"><span>${STATN[k]}</span><i><em style="width:${Math.min(100, (v - bo) / (m.lvl * 2.4 + 20) * 100)}%"></em><em class="bo" style="width:${Math.min(40, bo / (m.lvl * 2.4 + 20) * 100)}%"></em></i><b>${v}${bo ? ` <small>+${bo}</small>` : ''}</b></div>`; }).join('')}
-  <div class="moves">${m.moves.map(k => `<span style="background:${TYPES[MOVES[k][1]][1]}">${MOVES[k][0]}<small>${MOVES[k][2] || 'effet'}</small></span>`).join('')}</div>
-  <div class="kv"><b>Faible contre</b><span>${tags(weakTo(s.types)) || 'rien'}</span></div>
-  ${teamSel ? '<button class="btnp" data-lead>Mettre en tête</button>' : '<p class="st">En tête de l\'équipe</p>'}</div></div>
-  ${save.box.length ? `<div class="box"><b>Réserve</b> <small>clique pour échanger avec ${esc(nm(m))}</small><div>${save.box.map((x, i) => `<button data-bx="${i}"><img src="${icon(x.id)}" alt="">${esc(nm(x))} N.${x.lvl}</button>`).join('')}</div></div>` : ''}`;
-  b.querySelectorAll('[data-i]').forEach(x => x.onclick = () => { teamSel = +x.dataset.i; sfx('menu.ogg', .3); openTeam(); });
+  <div class="ident"><h3>${esc(nm(m))}</h3><p>Niveau ${m.lvl}</p><div class="pu">${s.types.map(x => ecPuce(x)).join('')}</div>${teamSel ? '<button type="button" class="btn gold center" data-lead>Mettre en tête</button>' : `<p class="tetiere">${ico('lamp')}En tête de l'équipe</p>`}</div>
+  ${m.hp ? '' : `<p class="kos"><b>K.O.</b> Une Plume d'aube le ranime. Les soins aussi, gratuits : Ysolde au village, le Veilleur au pied de la tour, les haltes.</p>`}
+  <div class="jauges">${jaugePV(m)}${jauge('PM', curMp(m), maxMp(m), 'pm')}${jauge('XP', max ? 1 : m.xp - pv, max ? 1 : nx - pv, 'xpj', max ? 'Niveau max' : `${nx - m.xp} avant N.${m.lvl + 1}`)}</div>
+  <section><h4>Attaques</h4><ul class="atqs">${m.moves.map(atq).join('')}</ul></section>
+  <section><h4>Forces</h4>${['atk', 'def', 'spd'].map(barre).join('')}<h4>Craint</h4><div class="pu">${faible.map(x => ecPuce(x)).join('') || 'Aucun type'}</div></section></div></div>`;
+  b.querySelectorAll('[data-i]').forEach(x => x.onclick = () => { teamSel = +x.dataset.i; sfx('menu.ogg', .3); openTeam(); $(`#win [data-i="${teamSel}"]`)?.focus({ preventScroll: true }); });
   b.querySelector('[data-lead]')?.addEventListener('click', () => { t.unshift(t.splice(teamSel, 1)[0]); teamSel = 0; store(); updateHUD(true); openTeam(); });
-  b.querySelectorAll('[data-bx]').forEach(x => x.onclick = () => { if (mode !== 'world' || lock) return; const i = +x.dataset.bx, a = save.box[i]; save.box[i] = t[teamSel]; t[teamSel] = a; store(); updateHUD(true); openTeam(); });
+  b.querySelector('[data-res]')?.addEventListener('click', () => { sfx('menu.ogg', .3); openReserve(teamSel); });
 }
 
 // ---------- multijoueur : bulles, dons, échanges. Se battre à deux se fait seulement en guilde (coop.js)

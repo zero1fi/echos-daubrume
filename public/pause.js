@@ -30,9 +30,9 @@ function paOuvre(av = null) {
   document.body.append(d); document.body.classList.add('enpause');
   const etat = combat ? 'Le combat attend ton retour.' : paDuo() ? 'À deux, la Tour continue pendant ta pause.' : Q.play ? "Ce souvenir n'est pas encore sauvegardé." : (garde ? 'Ta partie est en pause et sauvegardée.' : 'Ta partie est en pause.') + (net.on && Object.keys(net.others).length ? ' Les autres joueurs continuent la leur.' : '');
   const perte = combat ? 'Quitter maintenant arrête le combat. Tes Échos gardent leurs blessures.' : paDuo() ? 'Ton partenaire continue sans toi. Ta partie est sauvegardée.' : Q.play ? "Ce souvenir n'est pas sauvegardé, il recommencera au début." : 'Ta partie est sauvegardée. Tu reprendras ici même.';
-  const pam = d.querySelector('.pam'), bt = (v, t, s = '', c = '') => `<button type="button" class="btn pierre ${c}" data-v="${v}"><span>${t}${s ? `<small>${s}</small>` : ''}</span></button>`;
+  const pam = d.querySelector('.pam'), lig = (v, t, i) => `<button type="button" class="btn lig" data-v="${v}">${ico(i)}<span>${t}</span></button>`, bt = (v, t, s = '', c = 'pierre') => `<button type="button" class="btn ${c}" data-v="${v}"><span>${t}${s ? `<small>${s}</small>` : ''}</span></button>`;
   let R = [], B2 = [], luc, vue = 'menu', but2 = '';
-  const pose = (n, son) => { if (n === PA.i && son) return; PA.i = n; B2.forEach((b, j) => b.classList.toggle('sel', j === n)); const b = B2[n]; luc.style.top = b.offsetTop + b.offsetHeight / 2 + 'px'; luc.style.opacity = b.closest('.parac') ? 0 : ''; if (son) { sonT('va'); if (pam.contains(document.activeElement)) b.focus({ preventScroll: true }); } };
+  const pose = (n, son) => { if (n === PA.i && son) return; PA.i = n; B2.forEach((b, j) => b.classList.toggle('sel', j === n)); const b = B2[n]; luc.style.top = b.offsetTop + b.offsetHeight / 2 + 'px'; luc.style.opacity = b.matches('.repr') ? '' : 0; if (son) { sonT('va'); if (pam.contains(document.activeElement)) b.focus({ preventScroll: true }); } };
   const prend = b => {
     if (PA.fin || infoOpen() || performance.now() - PA.win < 350) return; const v = b.dataset.v; sonT('ok');
     if (v === 'va') paFerme(); else if (v === 'set') openSettings(); else if (v === 'titre' || v === 'fin') { but2 = v; montre('sur'); } else if (v === 'non') montre('menu', but2); else if (v === 'oui') paQuitte(but2, d, () => montre('menu', but2));
@@ -41,16 +41,16 @@ function paOuvre(av = null) {
   // deux vues : le menu, et la question avant de partir
   const montre = (v, sur) => {
     vue = v; const quitte = but2 === 'fin' ? 'Quitter le jeu' : 'Retour au menu';
-    pam.innerHTML = v === 'sur' ? `<h2>Partir ?</h2><p class="pasur">${perte}</p>${bt('non', 'Rester')}${bt('oui', quitte)}<i class="luc"></i>`
-      : `<h2>Pause</h2>${bt('va', 'Reprendre')}${combat ? '' : `<div class="parac">${[['team', 'Équipe'], ['bag', 'Sac'], ['map', 'Carte'], ['quest', 'Quêtes']].map(([k, n]) => `<button type="button" class="btn pierre" data-v="${k}">${ico(k)}<span>${n}</span></button>`).join('')}</div>`}${bt('set', 'Réglages')}${bt('titre', 'Retour au menu')}${NATIF ? bt('fin', 'Quitter le jeu') : ''}<i class="luc"></i><p class="paetat" role="status">${etat}</p>`;
-    B2 = [...pam.querySelectorAll('.btn')]; luc = pam.querySelector('.luc'); R = []; for (const b of B2) { const p = b.closest('.parac'); if (p && R.at(-1)?.p === p) R.at(-1).push(B2.indexOf(b)); else R.push(Object.assign([B2.indexOf(b)], { p })); }
+    pam.innerHTML = v === 'sur' ? `<h2>Partir ?</h2><p class="pasur">${perte}</p>${bt('non', 'Rester', '', 'papier repr')}<div class="lignes">${lig('oui', quitte, 'porte')}</div><i class="luc"></i>`
+      : `<h2>Pause</h2>${bt('va', 'Reprendre', '', 'papier repr')}${combat ? '' : `<div class="parac">${[['team', 'Équipe'], ['bag', 'Sac'], ['quest', 'Quêtes'], ['map', 'Carte'], ['box', 'Réserve'], ['bless', 'Bénédictions'], ['rec', 'Classement'], SIDE.find(s => s[0] === 'guilde') || ['guide', 'Guide']].map(([k, n]) => `<button type="button" class="btn tui" data-v="${k}">${ico(k)}<span>${n}</span></button>`).join('')}</div>`}<div class="lignes">${lig('set', 'Réglages', 'set')}${lig('titre', 'Retour au menu', 'porte')}${NATIF ? lig('fin', 'Quitter le jeu', 'porte') : ''}</div><i class="luc"></i><p class="paetat" role="status">${etat}</p>`;
+    B2 = [...pam.querySelectorAll('.btn')]; luc = pam.querySelector('.luc'); R = []; for (const b of B2) { const p = b.closest('.parac'), h = b.offsetTop; if (p && R.at(-1)?.p === p && R.at(-1).h === h) R.at(-1).push(B2.indexOf(b)); else R.push(Object.assign([B2.indexOf(b)], { p, h })); }
     B2.forEach((b, j) => { b.onpointermove = e => { if (e.movementX || e.movementY) pose(j, 1); }; b.onfocus = () => pose(j, 1); b.onclick = () => { pose(j); prend(b); }; });
     pose(Math.max(0, B2.findIndex(b => b.dataset.v === sur)));
   };
   PA.on = true; PA.av = av; PA.key = curMenu = { key: k => {
     if (infoOpen() || PA.fin) return; if (k === 'w_son') return toggleSound();
     const y = R.findIndex(r => r.includes(PA.i)), r = R[y], x = r.indexOf(PA.i);
-    if (k === 'up' || k === 'down') pose(R[(y + (k === 'up' ? R.length - 1 : 1)) % R.length][0], 1); else if (k === 'left' || k === 'right') pose(r[(x + (k === 'left' ? r.length - 1 : 1)) % r.length], 1);
+    if (k === 'up' || k === 'down') { const n = R[(y + (k === 'up' ? R.length - 1 : 1)) % R.length]; pose(n[Math.min(x, n.length - 1)], 1); } else if (k === 'left' || k === 'right') pose(r[(x + (k === 'left' ? r.length - 1 : 1)) % r.length], 1);
     else if (k === 'a') prend(B2[PA.i]); else if (k === 'b') { sonT('va'); if (vue === 'sur') montre('menu', but2); else paFerme(); }
   } };
   montre('menu'); document.activeElement?.blur?.();

@@ -1,0 +1,83 @@
+/* Menus en jeu : pause, équipe, réserve, quêtes, bénédictions. Couleurs et jetons dans carnet.css, pièces communes dans systeme.css */
+
+/* ---------- jauge : nom, barre, chiffres */
+.jau { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 16px; line-height: 1.2; }
+.jau span { color: var(--encre2); } .jau b { font-weight: 400; min-width: 52px; text-align: right; white-space: nowrap; }
+.jau i { display: block; height: 12px; background: #bda97c; box-shadow: 0 0 0 2px var(--encre); } .jau u { display: block; height: 100%; background: #2f9c84; box-shadow: inset 0 3px 0 #ffffff47; }
+.jau.moy u { background: #b98a2e; } .jau.bas u { background: #b23a26; } .jau.bas b { color: #8f2a1a; } .jau.zero :is(span, b) { color: #8f2a1a; } .jau.pm u { background: #3f7fa6; } .jau.xpj u { background: #6d7f86; } .jau.xpj i { height: 8px; }
+
+/* ---------- équipe : la liste à gauche, la fiche à droite */
+.eqp { display: grid; grid-template-columns: 324px minmax(0, 1fr); gap: 0 20px; align-items: start; }
+.eqp .gau { display: grid; gap: 10px; } .eqp .slots { display: grid; gap: 8px; padding: 2px; }
+#win .slot.slot { display: grid; grid-template-columns: 56px minmax(0, 1fr); grid-template-rows: auto auto; gap: 0 10px; align-content: center; min-height: 60px; padding: 2px 10px 4px 0; font: 16px/1.3 var(--f); text-align: left; color: var(--encre); background: #e4d5ad; border: 0; border-radius: 0; box-shadow: var(--biseau), inset 0 -4px 0 #c9b687; cursor: var(--c-main); }
+#win .slot img { grid-row: 1 / 3; align-self: stretch; width: 56px; height: 56px; padding: 2px 4px; box-sizing: border-box; margin: 0; background: #d3c194; animation: none; }
+.slot .nm small { color: var(--encre2); } #win .slot .nm { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; } .slot .nm b { font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .slot .nm small { flex: none; }
+#win .slot:hover { background: #f1e4c1; } #win .slot:active { transform: translateY(2px); }
+#win .slot.on { background: #fffaf0; box-shadow: var(--biseau), inset 6px 0 0 #2f9c84, inset 0 -4px 0 #d8c89c; padding-left: 6px; } #win .slot.on img { width: 50px; background: #e9dcb8; }
+#win .slot.ko { filter: none; } #win .slot.ko img { filter: grayscale(1); opacity: .55; }
+#win .slot.empty { display: grid; grid-template-columns: 1fr; place-items: center; color: #7a6848; background: none; box-shadow: none; border: 2px dashed #b9a578; cursor: inherit; }
+.eqp .gau .btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 2px 10px; } .eqp .btn svg { width: 24px; height: 24px; flex: none; }
+
+.sum { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 20px; padding: 2px; color: var(--encre); background: none; border: 0; border-radius: 0; line-height: 1.35; }
+.sum .stage { position: relative; display: grid; place-items: end center; height: 160px; margin: 0; border: 0; border-radius: 0; background: linear-gradient(#0d1b22 0 22%, #13323c 22% 42%, #1b444d 42% 58%, #275a60 58% 66%, #1c3f38 66% 70%, #234f43 70%); box-shadow: 0 0 0 2px var(--encre), 0 0 0 4px var(--fil); }
+.sum .stage::before { content: ''; position: absolute; left: 50%; bottom: 14px; width: 104px; height: 12px; margin-left: -52px; background: #0b1c1c80; clip-path: polygon(12% 0, 88% 0, 88% 33%, 100% 33%, 100% 67%, 88% 67%, 88% 100%, 12% 100%, 12% 67%, 0 67%, 0 33%, 12% 33%); }
+.sum .stage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#a9f3e4, #a9f3e4) 14% 30% / 2px 2px, linear-gradient(#7fe7d2, #7fe7d2) 26% 58% / 4px 4px, linear-gradient(#a9f3e4, #a9f3e4) 78% 26% / 4px 4px, linear-gradient(#7fe7d2, #7fe7d2) 88% 62% / 2px 2px; background-repeat: no-repeat; animation: lueur 3.4s steps(8) infinite; }
+.sum .stage img { position: relative; width: 128px; height: 128px; margin-bottom: 14px; image-rendering: pixelated; }
+.sum .ident { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; } .sum .ident h3 { margin: 0; font: 400 24px/1.15 var(--ft); overflow-wrap: anywhere; } .sum .ident p { margin: 0; color: var(--encre2); }
+.sum .ident > :last-child { margin-top: auto; } .sum .ident .btn { min-height: 48px; padding: 2px 18px; } .sum .ident .tetiere { display: flex; align-items: center; gap: 8px; min-height: 40px; color: var(--luciole-encre); } .tetiere svg { width: 24px; height: 24px; }
+.sum .kos { grid-column: 1 / -1; margin: 0; padding: 8px 12px; color: #6b2114; background: #f0d3c0; box-shadow: inset 4px 0 0 #b23a26; } .sum .kos b { font-weight: 400; color: #8f2a1a; }
+.sum .jauges { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; } .sum .xpj { grid-column: 1 / -1; }
+.sum section { min-width: 0; } .sum h4 { margin: 0 0 6px; font: 400 16px/1.3 var(--f); color: var(--luciole-encre); } .sum .pu + h4, .sum .sbar + h4 { margin-top: 12px; }
+.pu { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.atqs { display: grid; gap: 6px; margin: 0; padding: 2px; list-style: none; } .atqs li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 42px; padding: 0 10px 0 8px; background: var(--t); box-shadow: 0 0 0 2px var(--td); } .atqs svg { width: 24px; height: 24px; }
+.atqs small { display: block; font-size: 16px; line-height: 1.15; color: #4a3a26; } .atqs b { font-weight: 400; text-align: right; } .atqs li span { line-height: 1.2; }
+.sum .sbar { display: grid; grid-template-columns: 72px minmax(0, 1fr) 72px; gap: 8px; align-items: center; margin: 0 0 6px; font-size: 16px; } .sum .sbar i { display: flex; height: 10px; border: 0; background: #bda97c; box-shadow: 0 0 0 2px var(--encre); } .sum .sbar em { display: block; height: 100%; background: #6d8f98; } .sum .sbar em.bo { background: #2f9c84; } .sum .sbar b { font-weight: 400; text-align: right; white-space: nowrap; } .sum .sbar b small { font-size: 16px; color: var(--luciole-encre); }
+
+/* ---------- réserve : les lanternes rangées sur l'étagère de la maison */
+.ress .res1 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin: 0 0 10px; padding: 8px 12px; color: var(--encre); background: var(--page); } .ress .res1 b { font-weight: 400; color: var(--luciole-encre); }
+.resv { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); gap: 10px; margin: 0; padding: 2px; }
+#win .resv .rm { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 4px 12px; align-content: start; padding: 8px 12px 10px 8px; font: 16px/1.3 var(--f); text-align: left; color: var(--encre); background: var(--page); border: 0; box-shadow: var(--biseau), inset 0 -4px 0 #c9b687; cursor: var(--c-main); }
+.resv .rm img { grid-row: 1 / 4; width: 72px; height: 72px; background: #d8c79c; } .resv .rm .nmx { display: flex; justify-content: space-between; gap: 8px; } .resv .rm .nmx b { font-weight: 400; } .resv .rm small { font-size: 16px; color: var(--encre2); } .resv .rm .mvs { grid-column: 1 / -1; padding-top: 6px; line-height: 1.3; border-top: 2px dotted #c5b184; }
+#win .resv .rm:is(:hover, :focus-visible) { background: #fffaf0; box-shadow: var(--biseau), inset 0 -4px 0 #2f9c84; } #win .resv .rm:active { transform: translateY(2px); }
+
+/* ---------- quêtes : l'objectif du moment en grand, puis les pages */
+.qtop { display: grid; grid-template-columns: 344px minmax(0, 1fr) auto; gap: 18px; align-items: center; margin: 2px 4px 14px 6px; }
+.qtop canvas { display: block; width: 344px; height: 112px; image-rendering: pixelated; box-shadow: 0 0 0 2px var(--encre), 0 0 0 4px var(--fil); }
+.qtop .qnow small { display: block; font-size: 16px; color: var(--luciole-encre); } .qtop .qnow p { margin: 2px 0 0; font: 400 24px/1.25 var(--ft); text-wrap: balance; color: var(--encre); }
+.qtop .btn { display: grid; justify-items: center; gap: 2px; min-height: 80px; padding: 4px 12px; } .qtop .btn svg { width: 32px; height: 32px; }
+.quests { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; align-content: start; height: min(336px, calc(46 * var(--vh))); padding: 14px 10px 6px; overflow-y: auto; font-size: 16px; line-height: 1.4; }
+.quests :is(h3, .qvide, .qfini) { grid-column: 1 / -1; } .quests h3 { margin: 4px 0 0; font: 400 16px/1.4 var(--f); color: var(--luciole-encre); } .quests h3:first-child { margin-top: 0; }
+.quests .qrow { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; padding: 0 0 10px; color: var(--encre); border-bottom: 2px dotted #c5b184; } .quests .qrow i.qi { width: 24px; height: 24px; margin: 0; } .quests .qrow small { display: block; margin-top: 2px; font-size: 16px; color: var(--encre2); }
+.quests .qrow:is(.ok, .todo) { color: #5f5038; } .quests .qrow.todo i { opacity: .7; }
+.quests .qvide { margin: 0; max-width: 620px; text-wrap: pretty; color: var(--encre2); } .quests .qfini { margin: 0; padding-top: 10px; border-top: 2px dotted #c5b184; } .quests .qfini summary { min-height: 32px; line-height: 32px; color: var(--encre2); cursor: var(--c-main); } .quests .qfini summary:is(:hover, :focus-visible) { color: var(--luciole-encre); } .quests .qfini[open] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; } .quests .qfini summary { grid-column: 1 / -1; } .quests .qfini::details-content { display: contents; } .quests .qfini .qrow { padding: 6px 0; border: 0; }
+.hist p { margin: 2px 0 12px; } .hist h3 { margin: 0; }
+.chemin { display: flex; margin: 0; padding: 2px 0 0; list-style: none; } .chemin li { position: relative; flex: 1; min-width: 0; padding-top: 24px; text-align: center; color: #7a6848; } .chemin li::before { content: ''; position: absolute; left: 0; right: 0; top: 7px; height: 4px; background: #c5b184; } .chemin li:first-child::before { left: 50%; } .chemin li:last-child::before { right: 50%; }
+.chemin li::after { content: ''; position: absolute; left: 50%; top: 2px; width: 10px; height: 10px; margin-left: -7px; background: var(--papier); border: 2px solid #8a7650; } .chemin .ok { color: var(--encre); } .chemin .ok::before { background: #2f9c84; } .chemin .ok::after { background: #2f9c84; border-color: var(--encre); } .chemin .cur { color: var(--luciole-encre); } .chemin .cur::after { top: 0; width: 14px; height: 14px; margin-left: -9px; background: var(--luciole); border-color: var(--encre); box-shadow: 0 0 0 4px #7fe7d280; animation: lueur 2.4s steps(6) infinite; }
+.traces { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px; } .traces i { width: 12px; height: 16px; background: #e0d0a4; box-shadow: 0 0 0 2px #b9a578; } .traces .ok { background: #2f9c84; box-shadow: 0 0 0 2px var(--encre); }
+
+/* ---------- bénédictions : trois niches dans la pierre de nuit */
+.bless { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; padding: 2px; }
+.bless section { display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #0b181e; box-shadow: inset 0 0 0 2px #20424c; } .bless .plein { grid-column: 1 / -1; }
+.bless h3 { display: flex; align-items: center; gap: 10px; margin: 0; font: 400 16px/1.3 var(--f); color: var(--luciole); } .bless h3 svg { flex: none; width: 32px; height: 32px; } .bless .rien { margin: 0; color: #c3d3d0; line-height: 1.45; } .bless section > .btn { margin-top: auto; min-height: 48px; }
+.tarots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 10px; } .bless .tarot { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 12px; text-align: left; color: var(--encre); background: var(--page); box-shadow: var(--biseau); line-height: 1.3; } .tarot .ci, .tarot .ci > * { display: block; width: 48px; height: 48px; } .tarot b { font-weight: 400; } .tarot small { display: block; margin-top: 2px; font-size: 16px; color: var(--encre2); }
+.bless .bt { display: flex; flex-wrap: wrap; gap: 8px; } .bless .bt .btn { width: auto; min-height: 44px; padding: 2px 14px; }
+
+/* ---------- pause : reprendre, ouvrir une page, partir */
+#pause { grid-template-columns: minmax(0, 468px) minmax(0, 460px); gap: 56px; }
+.pam .repr { min-height: 60px; font: 400 24px/1.2 var(--ft); padding-left: 18px; } .pam .repr.sel.sel { translate: 0 0; } .pam .luc { left: -28px; }
+.pam .parac { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 12px 0 8px; padding: 2px; }
+.pam .parac .tui.tui { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 80px; padding: 6px 0; font-size: 16px; line-height: 1.2; text-align: center; color: #dfe9e2; background: #14303a; border: 0; box-shadow: var(--biseau), var(--reflet); }
+.pam .parac .tui svg { width: 32px; height: 32px; } .pam .parac .tui.sel { color: #dcfff7; background: #1b4a50; box-shadow: var(--biseau), var(--cerne); } .pam .parac .tui:active { translate: 0 2px; }
+.pam .lignes { display: grid; } .pam .lig.lig { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 14px 0 10px; font: 400 24px/1.2 var(--ft); color: #dfe9e2; background: none; border: 0; text-shadow: 0 2px 0 #050d11; } .pam .lig svg { width: 32px; height: 32px; } .pam .lig.sel { translate: 0 0; color: #dcfff7; background: linear-gradient(var(--luciole), var(--luciole)) 0 50% / 4px 24px no-repeat, linear-gradient(90deg, #14414aff 60%, #14414a90 76%, #14414a00); } .pam .lig:active { color: var(--luciole); }
+.pam .btn:focus-visible { outline: 0; }
+
+/* ---------- crédits : le métier à gauche, les noms à droite */
+#win .panel:has(.cred) { width: min(860px, 100%); } .cred { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 14px 24px; padding: 6px 8px 8px; line-height: 1.5; } .cred h3 { margin: 0; font: 400 16px/1.5 var(--f); text-align: right; text-wrap: balance; color: var(--luciole-encre); } .cred p { margin: 0; text-wrap: pretty; } .cred p:last-child { grid-column: 2; padding: 0; border: 0; }
+
+/* ---------- dialogues : on regarde celui qui parle. La barre du bas et le chat s'effacent le temps de la phrase */
+#side, #chat, #emobar { transition: opacity var(--pose) steps(4), visibility var(--pose); } body:not(:has(#chat :focus)):has(#dialog:not(.hidden)) :is(#side, #chat, #emobar) { opacity: 0; visibility: hidden; }
+#dialog { bottom: 28px; width: min(840px, calc(calc(100 * var(--vw)) - 24px)); min-height: 136px; padding: 14px 20px 14px 14px; gap: 18px; } #dialog .face { width: 104px; height: 104px; } #dialog .text { max-width: 660px; text-wrap: pretty; } #dialog .who { left: 130px; }
+#dialog .next { right: 14px; bottom: 12px; width: 8px; height: 8px; }
+
+@media (max-width: 900px) { .eqp { grid-template-columns: minmax(0, 1fr); } .eqp .slots { grid-template-columns: 1fr 1fr; } .eqp .gau { margin-bottom: 14px; } .qtop { grid-template-columns: minmax(0, 1fr) auto; } .qtop canvas { display: none; } .quests { grid-template-columns: minmax(0, 1fr); } } @media (max-width: 760px) { .cred { grid-template-columns: minmax(0, 1fr); gap: 2px; } .cred h3 { margin-top: 10px; text-align: left; } .cred p:last-child { grid-column: 1; } #dialog { bottom: 16px; min-height: 100px; } #dialog .face { width: 64px; height: 64px; } #dialog .who { left: 84px; } }
+@media (max-height: 640px) { .sum .stage { height: 112px; } .sum .stage img { width: 96px; height: 96px; margin-bottom: 8px; } .sum .stage::before { bottom: 6px; } #win .slot.slot { min-height: 52px; } #win .slot img { height: 48px; } .eqp .slots { gap: 6px; } .qtop { margin-bottom: 8px; } .qtop canvas { width: 258px; height: 84px; } .qtop { grid-template-columns: 258px minmax(0, 1fr) auto; } .pam .parac .tui.tui { min-height: 64px; } .pam .repr { min-height: 48px; } .pam .lig.lig { min-height: 34px; } }

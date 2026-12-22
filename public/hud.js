@@ -76,13 +76,14 @@ function changeLangue(l) { if (l === langue()) return; SET.lang = l; const b = S
 
 // ---------- taille du texte et HUD serré
 const TAILLES = { petit: 1, moyen: 1.25, gros: 1.5 }, HT = { z: 1, cle: '', mq: null };
+// L'interface suit l'écran comme le monde : la mise en page de 1280 par 720 grandit d'un bloc, par quarts. Le réglage du joueur s'y ajoute,
 // jamais au point de sortir de l'écran : il reste toujours au moins 960 par 540 pour la mise en page
 function hudTaille(force) {
-  const z = Math.max(1, Math.min(TAILLES[SET.txt] || 1, innerWidth / 960, innerHeight / 540));
+  const ecran = Math.max(1, Math.min(3, Math.floor(Math.min(innerWidth / 1280, innerHeight / 720) * 4) / 4)), z = Math.max(1, Math.min((TAILLES[SET.txt] || 1) * ecran, innerWidth / 960, innerHeight / 540));
   if (z !== HT.z) {
     HT.z = z; document.documentElement.style.setProperty('--zt', z);
     // les paliers de mise en page suivent la taille du texte, comme avec le zoom du navigateur
-    HT.mq ||= [...document.styleSheets].filter(s => /\/(style|carnet|cartes|ecrans|villes|coop|carte-monde|pause|reglages)\.css/.test(s.href || '')).flatMap(s => [...s.cssRules].filter(r => r.media && /px/.test(r.media.mediaText)).map(r => [r, r.media.mediaText]));
+    HT.mq ||= [...document.styleSheets].filter(s => /\/(style|carnet|cartes|ecrans|villes|coop|carte-monde|pause|reglages|menus)\.css/.test(s.href || '')).flatMap(s => [...s.cssRules].filter(r => r.media && /px/.test(r.media.mediaText)).map(r => [r, r.media.mediaText]));
     for (const [r, t] of HT.mq) r.media.mediaText = t.replace(/([\d.]+)px/g, (_, n) => n * z + 'px');
   }
   const L = $('#lcol'), R = $('#rcol'), C = $('#chat'), S = $('#side .prim'), b = document.body.classList; if (!L?.offsetHeight) return;
@@ -114,11 +115,13 @@ function questList() {
   return { main, found, total: tr.length };
 }
 function openQuests() {
-  const b = openWin('Quêtes', true, true), q = questList(), cur = q.main.findIndex(x => !x[1]);
-  b.innerHTML = `<div class="quests"><div class="qnow"><small>En cours</small><p>${esc(goalText() || 'Rien pour l\'instant.')}</p></div>
-    ${cur < 0 ? '' : `<h3>L'histoire</h3><div class="qrow cur"><i class="qi">${ico('lamp')}</i><span>${esc(q.main[cur][0])}</span></div>`}
-    ${(save.best || 0) < 1 ? '' : `<h3>Les traces de ton père</h3><div class="qrow ${q.found === q.total ? 'ok' : 'cur'}"><i class="qi">${ico('lamp')}</i><span>${q.found} trouvée${q.found > 1 ? 's' : ''} sur ${q.total}, cachées dans les étages</span></div>`}
-    ${q.main.some(x => x[1]) ? `<details class="qfini"><summary>Déjà fait, ${q.main.filter(x => x[1]).length}</summary>${q.main.filter(x => x[1]).map(([t]) => `<div class="qrow ok"><i class="qi">${ico('ok')}</i><span>${esc(t)}</span></div>`).join('')}</details>` : ''}</div>`;
+  const b = openWin('Quêtes', true, true), q = questList(), but = goalText() || "Rien pour l'instant.", cur = q.main.find(x => !x[1]), fait = q.main.filter(x => x[1]), [, ou, quoi] = /^([^:]{3,40}?)\s?:\s(.+)$/s.exec(but) || [0, '', but];
+  const pas = q.main.map(([t, ok]) => [/étage (\d+)$/.exec(t)?.[1], ok, t]).filter(x => x[0]);
+  $('#win').dataset.mat = 'papier'; b.innerHTML = `<div class="qtop"><canvas width="172" height="56" aria-hidden="true"></canvas><div class="qnow"><small>${ou ? esc(ou) : 'À faire maintenant'}</small><p>${esc(quoi.replace(/^./, c => c.toUpperCase()))}</p></div><button type="button" class="btn papier center" data-carte>${ico('map')}<span>Voir la carte</span></button></div>
+    <div class="quests"><section class="hist"><h3>L'histoire</h3><p>${cur ? esc(cur[0]) : 'Tout ce qui est ouvert est fait.'}</p>${(save.best || 0) < 1 ? '' : `<ol class="chemin">${pas.map(([n, ok, t]) => `<li class="${ok ? 'ok' : cur && cur[0] === t ? 'cur' : ''}" title="${esc(t)}">${n}</li>`).join('')}</ol>`}</section>
+    ${(save.best || 0) < 1 ? '' : `<section class="hist"><h3>Les traces de ton père</h3><p>${q.found} trouvée${q.found > 1 ? 's' : ''} sur ${q.total}, cachées dans les étages</p><div class="traces" aria-hidden="true">${Array.from({ length: q.total }, (_, i) => `<i class="${i < q.found ? 'ok' : ''}"></i>`).join('')}</div></section>`}
+    ${fait.length ? `<details class="qfini" open><summary>Déjà fait, ${fait.length}</summary>${fait.map(([t]) => `<div class="qrow ok"><i class="qi">${ico('ok')}</i><span>${esc(t)}</span></div>`).join('')}</details>` : ''}</div>`;
+  const c = b.querySelector('.qtop canvas'), S = ctPeint('quetes', {}, 172); if (S) ctAnime(S, c); b.querySelector('[data-carte]').onclick = () => { sfx('menu.ogg', .3); openInfo('map'); };
 }
 
 // ---------- barre du bas : quatre fenêtres toujours là avec leur nom et leur touche, le reste sous « Plus »

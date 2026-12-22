@@ -213,7 +213,7 @@ function cmDessine(t) {
   const { c, m, z } = CM, x = c.getContext('2d'), W = c.width, H = c.height, p = cmPlan(m), u = CM.ui, v1 = Math.max(1, Math.round(u / 2)), [ox, oy] = cmEcran(0, 0).map(Math.round), net_ = z === CM.zt && Number.isInteger(z / p.S), bl = t % 900 < 450;
   x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1;
   const ks = Math.max(CM.u, Math.round(z / p.S)); x.imageSmoothingEnabled = false; x.fillStyle = x.createPattern(cmPapier(p.pap), 'repeat'); x.setTransform(ks, 0, 0, ks, ox, oy); x.fillRect(-ox / ks, -oy / ks, W / ks + 1, H / ks + 1); x.setTransform(1, 0, 0, 1, 0, 0);
-  x.imageSmoothingEnabled = !net_; x.imageSmoothingQuality = 'high'; x.drawImage(p.c, ox, oy, Math.round(m.w * z), Math.round(m.h * z)); cmBrume(x, t, W, H);
+  x.imageSmoothingEnabled = !net_; x.imageSmoothingQuality = 'high'; if (!m.inside && save.map !== 'donjon') { const a = cmAutour(m, CM.lieux.filter(l => l.cat === 'sortie')); x.drawImage(a.c, Math.round(ox - a.g * z), Math.round(oy - a.g * z), Math.round((m.w + 2 * a.g) * z), Math.round((m.h + 2 * a.g) * z)); } x.drawImage(p.c, ox, oy, Math.round(m.w * z), Math.round(m.h * z)); cmBrume(x, t, W, H);
   // double filet et rose des vents, tracés sur la feuille
   const f = 5 * CM.u; x.fillStyle = 'rgba(58,42,30,.6)'; for (const [a, b] of [[f, 2 * CM.u], [f + 4 * CM.u, CM.u]]) { x.fillRect(a, a, W - 2 * a, b); x.fillRect(a, H - a - b, W - 2 * a, b); x.fillRect(a, a + b, b, H - 2 * a - 2 * b); x.fillRect(W - a - b, a + b, b, H - 2 * a - 2 * b); }
   cmRose(x, W - 20 * u - f, 30 * u + f, u);

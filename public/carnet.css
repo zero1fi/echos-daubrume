@@ -50,7 +50,7 @@ a { color: var(--hi); }
 @supports not selector(::-webkit-scrollbar) { * { scrollbar-color: var(--hi) #0006; scrollbar-width: thin; } }
 
 /* ---------- 1. matières : un cadre = une image découpée en neuf, coins biseautés, double filet, ombre dure */
-.frame, #bmsg, #goal, #guide, #cafebar, #runes .rbox, #arena .cd, .tarots > div, .gn, #bulle, #floortitle, #ihint {
+.frame, #bmsg, #goal, #guide, #cafebar, #runes .rbox, #arena .cd, .gn, #bulle, #floortitle, #ihint {
   border: 8px solid transparent; border-bottom-width: 12px; border-radius: 0; box-shadow: none; text-shadow: none; border-image: url(img/ui/papier.png) 8 8 12 8; }
 .frame { color: var(--fg); position: relative; border-image-source: url(img/ui/nuit.png); background: url(img/ui/t-brume.png) padding-box; }
 .frame::before, .frame::after { content: none; }
@@ -63,16 +63,16 @@ a { color: var(--hi); }
 #win[data-mat=pierre] .panel { --mut: #c8d5d6; --trait: #2b393f; --case: #27343a; background: url(img/ui/t-pierre.png) padding-box; border-image-source: url(img/ui/pierre.png); }
 
 /* ---------- 2. boutons : repos, luciole, enfoncé */
-.btn, #chat form button, .btnp, .bagl .tabs button, .box button, .bless button, .skins button, #cafebar button, #arena button {
+.btn, #chat form button, .btnp, .bagl .tabs button, .skins button, #cafebar button, #arena button {
   font-family: var(--f); color: var(--bf); text-shadow: none; border-radius: 0; box-shadow: none; line-height: 1.4; cursor: var(--c-main);
   border: 6px solid transparent; border-bottom-width: 10px; border-image: var(--b0) 6 6 10 6; background: var(--bb0) padding-box; position: relative; }
 .btn { padding: 6px 12px; min-height: 48px; gap: 10px; }
 .btn small { display: block; color: var(--bm); font-size: 16px; line-height: 1.4; }
-.btn:is(.sel, :hover):not(:disabled), #chat form button:hover, .btnp:hover, .bagl .tabs button:is(.on, :hover), .box button:hover, .bless button:is(.on, :hover), .skins button:is(.on, :hover), #cafebar button:hover, #arena button:hover:not(:disabled) {
+.btn:is(.sel, :hover):not(:disabled), #chat form button:hover, .btnp:hover, .bagl .tabs button:is(.on, :hover), .skins button:is(.on, :hover), #cafebar button:hover, #arena button:hover:not(:disabled) {
   border-color: transparent; border-image-source: var(--b1); background: var(--bb1) padding-box; color: var(--bf); }
 .btn.sel:not(:disabled)::after { content: ''; position: absolute; right: 4px; top: 4px; width: 4px; height: 4px; background: var(--hi); animation: lueur 1.6s steps(4) infinite; }
 @keyframes lueur { 50% { opacity: .15; } }
-.btn:active:not(:disabled), #chat form button:active, .btnp:active, .bagl .tabs button:active, .box button:active, .bless button:active, .skins button:active, #cafebar button:active, #arena button:active:not(:disabled) {
+.btn:active:not(:disabled), #chat form button:active, .btnp:active, .bagl .tabs button:active, .skins button:active, #cafebar button:active, #arena button:active:not(:disabled) {
   border-image-source: var(--b2); transform: translateY(4px); }
 :is(.btn, .btnp, .slot, .x, #cafebar button, #chat form button, #arena button, #win .wbody button):focus-visible { outline: 2px solid var(--hi); outline-offset: 0; }
 .btn:disabled, #arena button:disabled { border-image-source: url(img/ui/b-mort.png); background: #1b2b32 padding-box; color: #8a9da2; opacity: 1; cursor: var(--c-fleche); }
@@ -96,10 +96,10 @@ kbd:empty { display: none; }
   clip-path: polygon(2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px), 0 2px, 2px 2px); }
 
 /* ---------- 3. barres */
-.bar, .plate .hp, .slot .hp, .plate .mp, .plate .xp, .xp i, .sbar i, .restbar, .resv .rm i { background: var(--noir); border: 2px solid var(--noir); border-radius: 0; box-shadow: none; overflow: hidden; }
+.bar, .plate .hp, .plate .mp, .plate .xp, .sbar i, .restbar { background: var(--noir); border: 2px solid var(--noir); border-radius: 0; box-shadow: none; overflow: hidden; }
 .bar { height: 8px; margin: 0; }
 .plate .mp i { background: #6ea0d8; }
-.plate .xp i, .xp em { background: #3fa596; }
+.plate .xp i { background: #3fa596; }
 .sbar em, .pcinfo .sbar em { background: #5b9aa8; } .sbar em.bo { background: var(--luciole); }
 
 /* ---------- 4. dialogue : une page posée en bas */
@@ -261,51 +261,11 @@ body:has(#chat:not(.min)) #cafebar { bottom: 260px; }
 .bagr .desc { min-height: 92px; display: flex; align-items: center; gap: 12px; padding: 8px 10px; background: url(img/ui/t-papier.png); color: var(--encre); border: 2px solid #24160d; line-height: 1.4; }
 .bagr .desc p { color: var(--encre2); } .bagr .empty { margin: 0; color: var(--encre2); text-align: left; }
 
-/* équipe : cartes de papier */
-.slots { gap: 4px; }
-.slot, .slot:first-child { min-height: 64px; grid-template-columns: 48px 1fr 120px; padding: 2px 8px; color: var(--encre); border: 6px solid transparent; border-bottom-width: 10px; border-radius: 0; box-shadow: none; border-image: url(img/ui/b-papier.png) 6 6 10 6; background: #e3d3ab padding-box; }
-.slot:hover { background: #fff6de padding-box; }
-.slot.on { outline: 0; border-image-source: url(img/ui/b-papier-on.png); background: #fff6de padding-box; }
-.slot.empty { border: 2px dashed var(--trait); border-image: none; background: none; }
-.slot .nm small, .slot .hpt { color: var(--encre2); font-size: 16px; } .slot .ball { display: none; } .slot .hp { height: 12px; }
-.sum { padding: 4px 8px; color: var(--fg); background: none; border: 0; border-radius: 0; }
-.sum .stage { height: 128px; margin-bottom: 8px; border-radius: 0; border: 2px solid var(--noir); background: linear-gradient(#24505a 60%, #1d3d3a 60%); } .sum .stage img { width: 112px; height: 112px; }
-.sum h3 { font-family: var(--ft); font-size: 24px; } .sum h3 small, .sum .st { color: var(--mut); font-size: 16px; }
-.sbar { grid-template-columns: 132px 1fr 96px; font-size: 16px; } .sbar b { text-align: right; white-space: nowrap; } .sbar b small { color: var(--hi); font-size: 16px; } .sbar i { height: 12px; }
-.xp { grid-template-columns: 132px 1fr; font-size: 16px; } .xp i { height: 12px; }
-.moves { gap: 4px; } .moves span { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-width: 0; border: 2px solid var(--noir); border-radius: 0; padding: 4px 8px; text-shadow: 1px 1px 0 #000b; } .moves small { float: none; flex: none; font-size: 16px; opacity: 1; }
-.kv b { min-width: 132px; color: var(--mut); }
-.box { border-top: 2px dotted var(--trait); padding-top: 10px; } .box button { display: flex; align-items: center; gap: 4px; padding: 0 8px 0 0; } .box small { color: var(--mut); font-size: 16px; }
-
-/* réserve : les lanternes rangées sur l'étagère de la maison */
-.resv { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); gap: 8px; margin-top: 8px; }
-.resv .rm { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px; font: inherit; text-align: left; color: var(--papier); background: #3b2618; border: 0; border-bottom: 6px solid #a9764e; box-shadow: inset 0 4px 0 #24160d; cursor: var(--c-main); }
-.resv .rm:hover { background: #4d3322; border-bottom-color: var(--luciole); } .resv .rm:active { transform: translateY(2px); }
-.resv .rm img { width: 56px; height: 56px; } .resv .rm small { display: block; font-size: 16px; line-height: 1.2; color: #dcc9a8; } .resv .rm .nmx { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; } .resv .rm .nmx b { font-size: 16px; white-space: nowrap; }
-.resv .rm i { display: block; height: 8px; margin: 3px 0; } .resv .rm i em { display: block; height: 100%; }
-
-/* bénédictions : un jeu de cartes */
-.bless h3, .quests h3, .setw h3, .guide h4 { font-size: 16px; line-height: 1.4; color: var(--hi); margin: 14px 0 6px; }
-.bless h3:first-child, .setw h3:first-child { margin-top: 0; }
-.tarots { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; }
-.tarots > div { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 6px; text-align: center; color: var(--encre); line-height: 1.4; background: var(--page); }
-.tarots .ci, .tarots .ci > * { display: block; width: 32px; height: 32px; } .tarots small { display: block; font-size: 16px; line-height: 1.2; color: var(--encre2); }
-.bless .bt { display: flex; flex-wrap: wrap; gap: 4px; } .bless button { padding: 4px 10px; }
-
 /* carnet : quêtes, bestiaire, guide */
-.quests { position: relative; padding-left: 26px; background: repeating-linear-gradient(transparent 0 34px, #cdb88c 34px 36px); }
-.quests::before { content: ''; position: absolute; left: 10px; top: 0; bottom: 0; width: 2px; background: repeating-linear-gradient(var(--fil) 0 10px, transparent 10px 16px); }
-.quests h3, .quests .qrow, .quests .qnow small, .quests .qnow p { line-height: 36px; margin: 0; padding: 0; font-size: 16px; }
-.quests .qnow { background: none; border: 0; padding: 0; } .quests .qnow small { display: block; color: var(--hi); }
-.quests .qrow { display: flex; gap: 10px; align-items: flex-start; } .quests .qrow i.qi { flex: none; width: 16px; height: 16px; margin-top: 10px; border: 0; }
-.quests .qrow span small { display: block; font-size: 16px; line-height: 36px; color: var(--encre2); }
-.quests .qvide { margin: 0; line-height: 36px; font-size: 16px; color: #7a6848; }
-.qtabs { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 4px; margin-bottom: 8px; }
 .qtabs button { font: inherit; font-size: 16px; line-height: 1.5; padding: 6px 12px; color: var(--encre2); background: #cdb88c; border: 0; border-bottom: 4px solid #a58c5e; cursor: var(--c-main); }
 .qtabs button:hover { background: #dccb9f; } .qtabs button.on { color: var(--encre); background: #f9f1dc; border-bottom-color: #3fa596; } .qtabs button:focus-visible { outline: 2px solid #3fa596; }
 .qtabs b { color: #24705f; }
 @media (max-width: 700px) { .qtabs { grid-template-columns: 1fr 1fr; } }
-.quests .qrow.ok { color: #6f5e43; } .quests .qrow.todo { color: #7a6848; }
 .pcgrid { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 0; gap: 4px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .pcgrid button { background: var(--case); border: 2px solid var(--trait); border-radius: 0; color: var(--fg); } .pcgrid button:hover { background: #f9f1dc; } .pcgrid button.on { border-color: var(--hi); background: #f9f1dc; }
 .pcgrid .q { font-family: var(--ft); font-size: 24px; } .pcgrid .q, .pcinfo .big.q { color: #a08a60; } .pcinfo .big.q { border: 2px dashed var(--trait); border-radius: 0; }
@@ -369,7 +329,7 @@ body #arena { background: url(img/ui/t-pierre.png); color: var(--papier); paddin
   #win { padding: 6px; align-items: flex-start; } #win .panel { max-height: calc(calc(100 * var(--vh)) - 12px); padding: 4px 4px 6px; } .wtitle { font-size: 16px; }
   .wbody .grid { grid-template-columns: 1fr !important; } .btn.big { flex-direction: row; text-align: left; } .btn.big img { width: 64px; height: 64px; }
   .bag, .team, .pc, .setw { grid-template-columns: minmax(0, 1fr); } .bagl, .bagr { min-width: 0; } .poche i:nth-child(n+13), .bagl .pack { display: none; } .bagl .tabs { flex-direction: row; flex-wrap: wrap; } .bagl .tabs button { flex: 1 1 30%; text-align: center; padding: 4px 2px; min-height: 40px; } .bagr { min-height: 0; } .bagr .desc { flex-wrap: wrap; } .pcinfo { position: static; order: -1; } .pcgrid { grid-template-columns: repeat(5, minmax(0, 1fr)); } .zooms .btn { padding: 4px 8px; }
-  .sbar { grid-template-columns: 100px 1fr 88px; } .xp { grid-template-columns: 136px 1fr; } .moves { grid-template-columns: 1fr; }
+  .sbar { grid-template-columns: 100px 1fr 88px; }
   .bbottom:has(.move) { grid-template-columns: 1fr; } .bbottom:has(.move) #bmsg { margin: 0; } #bact:has(.move) .back { position: static; width: auto; }
   .bframe { width: 100%; padding: 2px; } .bbottom { height: auto; grid-template-columns: 1fr; } #bmsg { min-height: 96px; } .plate { min-width: 47%; width: auto; padding: 4px 8px; } .plate .nm { font-size: 16px; font-family: var(--f); } .plate.foe { left: 6px; top: 6px; } .plate.me { right: 6px; bottom: 6px; } .floor { display: none; } .scene { min-height: 230px; background: #060d10; display: flex; align-items: center; }
   body #arena .fld { gap: 6px; width: 100%; } body #arena .cd { width: auto; flex: 1; min-width: 0; } body #arena .cd > img { width: 80px; height: 80px; } body #arena .act { grid-template-columns: 1fr 1fr; } body #arena .ah { flex-wrap: wrap; justify-content: center; gap: 4px 12px; } #bact .btn .ef { float: none; display: table; margin: 2px 0 0; }
@@ -378,4 +338,3 @@ body #arena { background: url(img/ui/t-pierre.png); color: var(--papier); paddin
 @media (max-height: 800px) and (min-width: 761px) { body #arena { gap: 6px; } body #arena .cd > img { width: 96px; height: 96px; } body #arena .chat { height: 60px; } }
 @media (max-height: 700px) and (min-width: 761px) { body.indun #mini .legend { display: none; } #mini canvas { height: 102px; width: 144px; } .bbottom { grid-template-columns: 3fr 5fr; } #bact .btn.center:not(.move, .back):has(> .mic) { min-height: 68px; padding: 2px 8px; gap: 10px; } .plate { min-width: 280px; } .plate .types { margin-bottom: 2px; } #dialog { min-height: 100px; } .bbottom { --c1: 26%; } .bagr { min-height: 240px; } }
 
-.quests .qfini { margin: 8px 0 0; } .quests .qfini summary { cursor: var(--c-main); line-height: 36px; font-size: 16px; color: var(--encre2); } .quests .qfini summary:hover, .quests .qfini summary:focus-visible { color: var(--luciole-encre); }

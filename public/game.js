@@ -4,7 +4,7 @@ const $ = s => document.querySelector(s);
 const cv = $('#cv'); let g = cv.getContext('2d'); // l'aperçu des vélos dessine un instant ailleurs
 const bcv = $('#bcv'), bg = bcv.getContext('2d');
 const FONT = '"Aubrume Texte", monospace', FONTT = '"Aubrume Titre", "Aubrume Texte", serif'; // textes à 16 ou 32, titres à 24, 48 ou 72
-const pxT = v => 16 * Math.max(1, Math.round(v / 16)); // la taille nette la plus proche
+const pxT = v => v < 20 ? 16 : 8 * Math.round(v / 8); // 16 au plus petit, puis par demi-tailles : le texte du monde grandit avec l'écran
 
 // ---------- outils
 const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));

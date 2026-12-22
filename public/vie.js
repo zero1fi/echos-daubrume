@@ -84,33 +84,33 @@ function skinBuild() {
 }
 
 // ---------- réserve visible
-function openReserve() {
-  const b = openWin('Réserve', true, true), box = save.box || [];
+function openReserve(avec) {
+  const b = openWin('Réserve', true, true), box = save.box || [], qui = save.team[avec];
   if (!box.length) { b.innerHTML = ''; mountScene(b, { kind: 'home', line: 'Ta réserve est vide. Quand ton équipe est pleine, les Échos que tu attrapes arrivent ici.' }); return; }
-  b.innerHTML = `<p>${box.length} Écho${box.length > 1 ? 's' : ''} sur ${boxCap()} places. Clique sur un Écho pour l'échanger avec un membre de ton équipe.</p>
-  <div class="resv">${box.map((m, i) => { const mx = stat(m, 'hp'), hp = Math.min(m.hp ?? mx, mx); return `<button class="rm" data-r="${i}"><img src="${icon(m.id)}" alt=""><span><span class="nmx"><span>${esc(nm(m))}</span><b>N.${m.lvl}</b></span>${tags(SP[m.id].types)}<i><em style="width:${hp / mx * 100}%;background:${hpCol(hp / mx)}"></em></i><small>PV ${hp}/${mx}. ${m.moves.map(k => MOVES[k][0]).join(', ')}</small></span></button>`; }).join('')}</div>`;
+  b.innerHTML = `<div class="ress"><p class="res1"><b>${box.length} sur ${boxCap()} places</b><span>${qui ? `Choisis l'Écho qui prend la place de ${esc(nm(qui))}.` : "Choisis un Écho pour le faire entrer dans l'équipe."}</span></p>
+  <div class="resv">${box.map((m, i) => `<button type="button" class="rm" data-r="${i}"><img src="${icon(m.id)}" alt=""><span class="nmx"><b>${esc(nm(m))}</b><small>N.${m.lvl}</small></span><span class="pu">${SP[m.id].types.map(x => ecPuce(x)).join('')}</span>${jaugePV(m)}<small class="mvs">${m.moves.map(k => MOVES[k][0]).join(', ')}</small></button>`).join('')}</div></div>`;
   b.querySelectorAll('[data-r]').forEach(x => x.onclick = async () => {
-    if (mode !== 'world' || lock) return; const i = +x.dataset.r; closeWin();
-    const j = await menu(save.team.map((m, k) => monOpt(m, k + 1)).concat(save.team.length < 6 ? [{ label: "Ajouter à l'équipe", value: 9 }] : [], { label: 'Annuler', value: 0, cls: 'center' }), { title: `Échanger ${nm(box[i])} avec` });
-    if (!j) return openReserve();
+    if (mode !== 'world' || lock) return; const i = +x.dataset.r; let j = qui ? avec + 1 : 0;
+    if (!j) { closeWin(); j = await menu(save.team.map((m, k) => monOpt(m, k + 1)).concat(save.team.length < 6 ? [{ label: "Ajouter à l'équipe", value: 9 }] : [], { label: 'Annuler', value: 0, cls: 'center' }), { title: `Échanger ${nm(box[i])} avec` }); if (!j) return openReserve(); }
     if (j === 9) save.team.push(box.splice(i, 1)[0]); else { const a = save.team[j - 1]; save.team[j - 1] = box[i]; box[i] = a; }
-    sfx('menu.ogg', .3); store(); updateHUD(true); openReserve();
+    sfx('menu.ogg', .3); store(); updateHUD(true); if (qui) openTeam(); else openReserve();
   });
 }
 
 // ---------- bénédictions visibles
 function openBless() {
   const b = openWin('Bénédictions', true, true), run = save.run || {}, h = save.home || {}, st = vst();
-  const perks = Object.keys(PERKS).filter(k => run[k]).map(k => `<div><i class="ci">${ico('star', { c: '#3fa596' })}</i><span>${PERKS[k][0]}${run[k] > 1 ? ` x${run[k]}` : ''}<small>${PERKS[k][1]}${k === 'xp' ? ` (+${25 * run[k]} %)` : ''}. Jusqu'à ta sortie de la tour.</small></span></div>`).join('');
-  const bon = allMons().filter(m => m.bon && Object.values(m.bon).some(v => v)).map(m => `<div><i class="ci"><img src="${icon(m.id)}" alt=""></i><span>${esc(nm(m))}<small>${Object.entries(m.bon).filter(([, v]) => v).map(([k, v]) => `+${v} ${STATN[k] || k.toUpperCase()}`).join(', ')}</small></span></div>`).join('');
-  const home = [h.lit && 'Lit douillet : +5 PM pour tous tes Échos', h.garde && 'Garde-manger : 3 Potions et 2 Éthers au début de chaque ascension', save.nextPerk && `Prochaine ascension : ${PERKS[save.nextPerk]?.[0]}`].filter(Boolean).map(t => { const [n, d] = t.split(' : '); return `<div><i class="ci">${ico('box')}</i><span>${n}<small>${d}</small></span></div>`; }).join('');
-  const pal = Object.keys(VIE.palier).filter(n => gParch(n) > 0);
-  const titres = [...new Set([...(save.titres || []), st.titre].filter(Boolean))];
-  b.innerHTML = `<div class="bless"><h3>Pour cette ascension</h3>${perks ? `<div class="tarots">${perks}</div>` : '<p>Aucune pour l\'instant. Les autels, les runes et les coffres en donnent.</p>'}
-  <h3>Bonus de stats permanents</h3>${bon ? `<div class="tarots">${bon}</div>` : '<p>Aucun. Fruits, cristaux, baies et entraînement en donnent.</p>'}
-  ${home ? `<h3>Ta maison</h3><div class="tarots">${home}</div>` : ''}
-  <h3>Capacités de palier</h3><p>${pal.length ? `Parchemins : ${pal.map(n => `palier ${n}, ${gParch(n)}`).join(' ; ')}.` : "Elles se gagnent à la guilde de Valombre, auprès de Maître Oriane. Celles déjà apprises restent."}</p>${pal.length ? '<div class="bt"><button data-pal>Apprendre une capacité de palier</button></div>' : ''}
-  ${titres.length ? `<h3>Titres</h3><div class="bt">${titres.map(t => `<button data-t="${esc(t)}" class="${t === st.titre ? 'on' : ''}">${esc(t)}${t === st.titre ? ', porté' : ''}</button>`).join('')}</div>` : ''}</div>`;
+  const carte = (im, n, d) => `<div class="tarot"><i class="ci">${im}</i><span><b>${n}</b><small>${d}</small></span></div>`;
+  const perks = Object.keys(PERKS).filter(k => run[k]).map(k => carte(ico('star', { c: '#3fa596' }), PERKS[k][0] + (run[k] > 1 ? ` x${run[k]}` : ''), `${PERKS[k][1]}${k === 'xp' ? ` (+${25 * run[k]} %)` : ''}. Jusqu'à ta sortie de la tour.`));
+  const bon = allMons().filter(m => m.bon && Object.values(m.bon).some(v => v)).map(m => carte(`<img src="${icon(m.id)}" alt="">`, esc(nm(m)), Object.entries(m.bon).filter(([, v]) => v).map(([k, v]) => `+${v} ${STATN[k] || k.toUpperCase()}`).join(', ')));
+  const home = [h.lit && 'Lit douillet : +5 PM pour tous tes Échos', h.garde && 'Garde-manger : 3 Potions et 2 Éthers au début de chaque ascension', save.nextPerk && `Prochaine ascension : ${PERKS[save.nextPerk]?.[0]}`].filter(Boolean).map(t => { const [n, d] = t.split(' : '); return carte(ico('box'), n, d); });
+  const pal = Object.keys(VIE.palier).filter(n => gParch(n) > 0), titres = [...new Set([...(save.titres || []), st.titre].filter(Boolean))];
+  const part = (ic, t, l, vide, plus = '') => `<section class="${l.length > 1 ? 'plein' : ''}"><h3>${ico(ic)}${t}</h3>${l.length ? `<div class="tarots">${l.join('')}</div>` : `<p class="rien">${vide}</p>`}${plus}</section>`;
+  b.innerHTML = `<div class="bless">${part('star', 'Pour cette ascension', perks, "Aucune pour l'instant. Les autels, les runes et les coffres en donnent.")}
+  ${part('team', 'Bonus de stats permanents', bon, 'Aucun. Fruits, cristaux, baies et entraînement en donnent.')}
+  ${part('page', 'Capacités de palier', [], pal.length ? `Parchemins : ${pal.map(n => `palier ${n}, ${gParch(n)}`).join(' ; ')}.` : 'Elles se gagnent à la guilde de Valombre, auprès de Maître Oriane. Celles déjà apprises restent.', pal.length ? '<button type="button" class="btn gold center" data-pal>Apprendre une capacité de palier</button>' : '')}
+  ${home.length ? part('box', 'Ta maison', home, '') : ''}
+  ${titres.length ? `<section class="plein"><h3>${ico('rec')}Titres</h3><div class="bt">${titres.map(t => `<button type="button" data-t="${esc(t)}" aria-pressed="${t === st.titre}" class="btn center ${t === st.titre ? 'on' : ''}">${esc(t)}${t === st.titre ? ', porté' : ''}</button>`).join('')}</div></section>` : ''}</div>`;
   b.querySelector('[data-pal]')?.addEventListener('click', () => { if (mode !== 'world' || lock) return; closeWin(); script(() => palierMenu(+pal[pal.length - 1], true)); });
   b.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { st.titre = x.dataset.t; store(); updateHUD(true); openBless(); });
 }

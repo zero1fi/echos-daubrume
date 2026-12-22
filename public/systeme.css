@@ -73,16 +73,8 @@ body.calme #win .panel, body.calme #win::before, body.calme .sum .stage::after {
 .setw .hint, .spied span { font-size: 16px; line-height: 1.4; } .setw .srow { grid-template-columns: 178px minmax(0, 1fr) 64px; } .setw .srow b { white-space: nowrap; }
 
 /* textes longs, listes vides */
-.cred h3 { margin: 14px 0 2px; font-size: 16px; line-height: 1.4; color: var(--hi); } .cred h3:first-child { margin-top: 0; } .cred p { margin: 0; line-height: 1.5; text-wrap: pretty; } .cred p:last-child { margin-top: 14px; padding-top: 10px; border-top: 2px dotted var(--trait); }
-.bless > h3 { display: flex; align-items: center; gap: 12px; } .bless > h3::after { content: ''; flex: 1; border-top: 2px dotted var(--trait); }
-.bless > p { margin: 0; padding: 12px 14px; line-height: 1.5; color: #cfdcda; background: #0b181e; box-shadow: inset 4px 0 0 #2f4a53; }
 
 /* équipe : l'Écho se tient dans la clairière, la nuit */
-.sum .stage { position: relative; background: radial-gradient(60px 10px at 50% 104px, #0009 98%, #0000), linear-gradient(#0d1b22 0 22%, #13323c 22% 42%, #1b444d 42% 58%, #275a60 58% 66%, #1c3f38 66% 70%, #234f43 70%); box-shadow: inset 0 0 0 2px #0a1216; }
-.sum .stage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#a9f3e4, #a9f3e4) 14% 30% / 2px 2px, linear-gradient(#7fe7d2, #7fe7d2) 26% 58% / 4px 4px, linear-gradient(#a9f3e4, #a9f3e4) 78% 26% / 4px 4px, linear-gradient(#7fe7d2, #7fe7d2) 88% 62% / 2px 2px; background-repeat: no-repeat; animation: lueur 3.4s steps(8) infinite; } .sum .stage img { position: relative; z-index: 1; }
-#win :is(.sum, .pcinfo) .tag { font-size: 16px; padding: 3px 8px; } .sum .moves small { font-size: 16px; }
-#win:is([data-mat=papier], [data-mat=parchemin]) :is(.sbar i, .xp i) { background: #cbb98f; border-color: var(--encre); }
-#win .slot, #win .slot:first-child { min-height: 58px; }
 
 /* ---------- notifications : une seule pile, à côté de la minicarte. Rien ne bloque les clics, sauf la petite croix */
 #gains { position: fixed; z-index: 8; width: 344px; max-width: calc(94 * var(--vw)); display: flex; flex-direction: column; gap: 4px; pointer-events: none; }

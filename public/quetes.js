@@ -490,7 +490,7 @@ openQuests = function () {
   const tabs = document.createElement('div'); tabs.className = 'qtabs'; tabs.setAttribute('role', 'tablist');
   const pers = ARCS.filter(a => !a.cat && qStarted(a) && !qDone(a)), old = Q_OLD.filter(o => o.on() && !o.fin()), done = ARCS.filter(qDone), oldD = Q_OLD.filter(o => o.on() && o.fin());
   tabs.innerHTML = [['main', 'Principal', 0], ['gens', 'Personnes', pers.length + old.length], ['sec', 'Secrets', 0], ['fin', 'Terminé', done.length + oldD.length]].map(([k, l, n]) => `<button type="button" role="tab" aria-selected="${k === qTab}" data-q="${k}" class="${k === qTab ? 'on' : ''}">${l}${n ? ` <b>${n}</b>` : ''}</button>`).join('');
-  b.prepend(tabs); tabs.querySelectorAll('button').forEach(x => x.onclick = () => { qTab = x.dataset.q; sfx('menu.ogg', .2); openQuests(); });
+  box.before(tabs); box.dataset.on = qTab; tabs.querySelectorAll('button').forEach(x => x.onclick = () => { qTab = x.dataset.q; sfx('menu.ogg', .2); openQuests(); $(`#win .qtabs [data-q="${qTab}"]`)?.focus({ preventScroll: true }); });
   if (qTab === 'gens') {
     box.innerHTML = (pers.length || old.length ? '' : `<p class="qvide">Tu ne suis personne pour l'instant. Dans la tour, parle à ceux qui ont une luciole au-dessus de la tête.</p>`)
       + pers.map(a => { const st = a.etapes[qNext(a)]; return row('lamp', a.nom, (st.ind || 'Son histoire continue plus haut.') + qWhere(st)); }).join('') + old.map(o => row('lamp', o.nom, o.t())).join('');

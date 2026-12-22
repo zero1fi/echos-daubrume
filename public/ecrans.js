@@ -206,7 +206,7 @@ function ecClasse() {
   b.innerHTML = `<aside><div class="tour"><canvas width="120" height="300" aria-hidden="true"></canvas><span class="rep" style="top:${ecHaut(best) / 3}%" ${best ? '' : 'hidden'}>${best}</span></div><p>${net.on ? `${os.length + 1} ${os.length ? 'grimpeurs' : 'grimpeur'} en ligne` : 'Classement en ligne indisponible : lance le serveur.'}</p></aside><section>
     <div class="tien"><canvas class="tete" width="16" height="16"></canvas><div><small>Ton record</small><b>étage ${best}</b></div><div><small>Ta place</small><b>${i < 0 ? 'Aucune' : `${i + 1} sur ${R.length}`}</b></div><p>${mot}</p></div>
     <div class="podium">${[1, 0, 2].map(k => { const r = R[k]; return r ? `<div class="p${k + 1} ${r.name === moi ? 'moi' : ''}" data-f="${r.floor}" data-n="${esc(r.name)}"><span class="cour">${ecCour(k)}</span><canvas class="pied" width="16" height="32"></canvas><div class="socle"><b>${esc(r.name)}</b><div class="duo"><span class="et">étage <b>${r.floor}</b></span>${ecEtat(r, 1)}</div><small>${ecSous(r)}</small></div></div>` : `<div class="p${k + 1} libre"><span class="cour">${ico('crown', { c: '#4e6168', C: '#3a4b52', w: '#3a4b52' })}</span><div class="socle"><b>${k + 1}</b><small>Place libre</small></div></div>`; }).join('')}</div>
-    <div class="dalles">${R.slice(3, 15).map((r, j) => ecLigne(r, j + 3)).join('')}${Array.from({ length: libres }, (_, j) => `<div class="dal libre"><b class="rg">${Math.max(3, R.length) + j + 1}</b><small>${j ? '' : 'Pierre encore lisse'}</small></div>`).join('')}${hors.length ? `<h4>Au pied de la Tour</h4>${hors.map(o => `<div class="dal"><b class="rg"></b><canvas class="tete" width="16" height="16" data-o="${esc(o.name)}"></canvas><div class="qui"><b>${esc(o.name)}</b><small>${ecSous(o)}</small></div>${ecEtat(o)}<span class="et">Sans record</span></div>`).join('')}<p>Clique sur un joueur près de toi pour échanger ou lui donner un objet. Pour battre un gardien à deux, il faut être de la même guilde et monter ensemble.</p>` : ''}</div>
+    <div class="dalles">${R.slice(3, 15).map((r, j) => ecLigne(r, j + 3)).join('')}${libres ? `<div class="lisse"><p>Ici, la pierre est encore lisse.</p><small>${best ? `Ton prochain gardien : étage ${Math.min(CFG.histoire, (Math.floor(best / 10) + 1) * 10)}` : 'Les prochains noms gravés iront là.'}</small></div>` : ''}${hors.length ? `<h4>Au pied de la Tour</h4>${hors.map(o => `<div class="dal"><b class="rg"></b><canvas class="tete" width="16" height="16" data-o="${esc(o.name)}"></canvas><div class="qui"><b>${esc(o.name)}</b><small>${ecSous(o)}</small></div>${ecEtat(o)}<span class="et">Sans record</span></div>`).join('')}<p>Clique sur un joueur près de toi pour échanger ou lui donner un objet. Pour battre un gardien à deux, il faut être de la même guilde et monter ensemble.</p>` : ''}</div>
     ${i >= 15 ? `<div class="bas">${ecLigne(R[i], i)}</div>` : ''}</section>`;
   ecPerso({ name: moi }, b.querySelector('.tien .tete')); b.querySelectorAll('[data-n]').forEach(d => { const r = R.find(q => q.name === d.dataset.n); ecPerso(r, d.querySelector('.tete, .pied')); d.onpointerenter = () => EC.vise = r.name; d.onpointerleave = () => EC.vise = ''; });
   b.querySelectorAll('[data-o]').forEach(x => ecPerso(hors.find(o => o.name === x.dataset.o), x)); b.querySelectorAll('[data-b]').forEach(x => { const [e, c] = x.dataset.b.split(','); gBlason(x.getContext('2d'), 0, 0, 1, +e, +c); });
@@ -256,7 +256,7 @@ function ecTypes() {
 
 // ---------- branchement et clavier
 const _openInfoE = openInfo;
-openInfo = w => w === 'rec' ? openRank() : _openInfoE(w);
+openInfo = w => w === 'rec' ? openRank() : w === 'guide' ? typeGuide() : _openInfoE(w); ICONS.guide ||= ICONS.page;
 addEventListener('keydown', e => {
   const s = ecWin('sac'), r = ecWin('cla'), u = ecWin('gui'); if (!s && !r && !u || e.ctrlKey || e.altKey || e.metaKey) return; const k = keyOf(e), fin = () => { e.preventDefault(); e.stopImmediatePropagation(); };
   if (e.target.tagName === 'INPUT') { if (!e.target.closest('#win')) return; if (e.key === 'Escape' || e.key === 'ArrowDown' || e.key === 'Enter') { if (e.key === 'Escape' && !e.target.value) { fin(); return closeWin(); } if (e.key === 'Escape') { e.target.value = ''; e.target.oninput(); } e.target.blur(); return fin(); } return e.stopImmediatePropagation(); }
@@ -270,4 +270,14 @@ addEventListener('keydown', e => {
     if (u && n && n < 5) { EC.va(n - 1); return fin(); } if (u && dir?.[0]) { EC.va((EC.ch || 0) + dir[0]); return fin(); }
     if (dir || e.key === 'PageDown' || e.key === 'PageUp') { z.scrollBy({ top: dir ? dir[1] * 90 : (e.key === 'PageDown' ? 1 : -1) * z.clientHeight * .85, behavior: SET.calme ? 'auto' : 'smooth' }); return fin(); }
   }
+}, true);
+
+// ---------- fenêtres sans clavier à elles (équipe, réserve, quêtes, bénédictions, guilde, crédits) : les flèches vont au bouton le plus proche, sinon la page défile
+const ecBoutons = () => [...document.querySelectorAll('#win .panel :is(button, a[href], summary)')].filter(b => b.offsetParent && !b.disabled);
+addEventListener('keydown', e => {
+  const w = $('#win'); if (w.classList.contains('hidden') || w.dataset.kind !== 'info' || e.ctrlKey || e.altKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || w.querySelector('.sac, .cla, .gui, .cm, .setw, .bib')) return;
+  const d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[keyOf(e)]; if (!d) return; e.preventDefault(); e.stopImmediatePropagation();
+  const l = ecBoutons(), a = l.includes(document.activeElement) ? document.activeElement : null, r = a?.getBoundingClientRect(), b0 = w.querySelector('.wbody'); let v = null, m = 1e9;
+  if (!a) v = l.find(b => b.matches('.on, [aria-selected=true]')) || l.find(b => !b.matches('.x')); else for (const b of l) { if (b === a) continue; const q = b.getBoundingClientRect(), dx = (q.left + q.right - r.left - r.right) / 2, dy = (q.top + q.bottom - r.top - r.bottom) / 2, av = dx * d[0] + dy * d[1], c = d[0] ? Math.max(0, Math.max(q.top - r.bottom, r.top - q.bottom)) + Math.abs(dy) * .3 : Math.max(0, Math.max(q.left - r.right, r.left - q.right)) + Math.abs(dx) * .3; if (av < 8 || d[0] && c > 60 + Math.abs(dy) * .3) continue; if (av + c * 2 < m) { m = av + c * 2; v = b; } }
+  if (v) { v.focus(); v.scrollIntoView({ block: 'nearest' }); sfx('menu.ogg', .15); } else if (d[1]) { const z = [...w.querySelectorAll('.quests, .wbody')].find(x => x.scrollHeight > x.clientHeight + 2) || b0; z.scrollBy({ top: d[1] * 90, behavior: SET.calme ? 'auto' : 'smooth' }); }
 }, true);

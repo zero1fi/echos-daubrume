@@ -273,5 +273,5 @@ const CARTES = [
   [/^Partir à deux/, 'papier', 'seuil', { ligne: '' }],
 ];
 // fenêtres d'information qui gardent une image en bandeau
-const BANDEAUX = [[/^Quêtes/, 'quetes'], [/^Bénédictions/, 'benedictions'], [/^Guilde/, 'guilde'], [/^Fonder une guilde/, 'guilde'], [/^Partir à deux/, 'seuil'], [/^Salle de repos/, 'repos', { dodo: 1, ligne: 'Ils se sont couchés les uns contre les autres.' }, 104]];
+const BANDEAUX = [[/^Bénédictions/, 'benedictions', {}, 80], [/^Fonder une guilde/, 'guilde'], [/^Partir à deux/, 'seuil'], [/^Salle de repos/, 'repos', { dodo: 1, ligne: 'Ils se sont couchés les uns contre les autres.' }, 104]];
 const SOIGNE = /^(Se faire soigner)/, ctCherche = t => CARTES.find(([r]) => r.test(t));
