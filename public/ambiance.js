@@ -275,7 +275,7 @@ const _drawMobA = drawMob;
 drawMob = (o, l, T) => { if (!o.lost || o.calm) return _drawMobA(o, l, T); g.save(); g.translate(Math.round(Math.sin(tick * 1.1 + o.x)) * Math.max(1, Math.round(Z / 3)), 0); _drawMobA(o, l, T); g.restore(); };
 function lostDraw() {
   if (!DG || save.map !== 'donjon') return;
-  for (const o of DG.mobs) if (o.lost && !o.calm && o.txt && Date.now() < o.txt.until) { const [x, y] = mobPos(o); drawBubble(o.txt, x * Z - cam.x + 8 * Z, (y - 22) * Z - cam.y, 8 * Math.max(1, Math.round(4 * Z / 8))); }
+  for (const o of DG.mobs) if (o.lost && !o.calm && o.txt && Date.now() < o.txt.until) { const [x, y] = mobPos(o); drawBubble(o.txt, x * Z - cam.x + 8 * Z, (y - 22) * Z - cam.y, pxT(4 * Z)); }
 }
 function bioTick() {
   if (!DG || save?.map !== 'donjon' || INTRO.on || mode !== 'world') return;

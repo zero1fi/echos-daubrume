@@ -1,6 +1,6 @@
 # Crédits des packs graphiques ajoutés
 
-Le jeu est non commercial. Les sprites Tuxemon, la police et les sons ont leurs propres crédits dans le jeu (Réglages, Crédits) et dans `public/CREDITS-Tuxemon.md`.
+Le jeu est non commercial. Les sprites Tuxemon et les sons ont leurs propres crédits dans le jeu (Réglages, Crédits) et dans `public/CREDITS-Tuxemon.md`.
 
 ## Utilisés
 
@@ -36,7 +36,7 @@ Packs regardés pour l'inspiration, aucun fichier repris :
 Inspiration de lumière : Until Then (Polychroma Games), aucune ressource reprise.
 
 ## Interface (cadres, boutons, icônes, écran titre)
-Cadres, boutons et textures de papier, parchemin, bois, pierre et brume : générés par `tools/ui.py` dans `public/img/ui`. Chiffres fins de l'entrée (`public/fonts/echos-chiffres.ttf`) : dessinés pour le jeu par le même outil, aucune police reprise.
+Cadres, boutons et textures de papier, parchemin, bois, pierre et brume : générés par `tools/ui.py` dans `public/img/ui`. Polices « Aubrume Texte » et « Aubrume Titre » (`public/fonts/aubrume-*.ttf`) : dessinées pour le jeu, pixel par pixel, dans `tools/polices.py`, aucune police reprise.
 
 Icônes `page.png`, `bottes.png` et `cloche.png` (`public/img/items`) : dessinées pour le jeu par `tools/objets.py`, sans ressource extérieure.
 Icônes 16x16 : dessinées en code dans `public/carnet.js`. Écran titre, logo, cartes d'entrée et musique du titre : faits en code dans `public/entree.js` et `public/entree-scene.js`. Aucun fichier de pack ajouté.
@@ -58,7 +58,7 @@ Tuxemon n'a pas de vue de dos pour 13 espèces (famille Proto, Xéon, Xéon Prim
 
 ## Site officiel
 
-`site/` : captures et vidéos du jeu, matières de `tools/ui.py`, Échos et habitants de Tuxemon (mêmes licences). La police du jeu n'est pas utilisée sur le site, elle apparaît seulement dans les captures.
+`site/` : captures et vidéos du jeu, matières de `tools/ui.py`, Échos et habitants de Tuxemon (mêmes licences). Les captures du site montrent encore l'ancienne police du jeu, PKMN RBYGSC (David Fens, FontStruct, usage non commercial), jusqu'à ce qu'elles soient refaites.
 
 | Police | Auteur | Licence | Lien |
 |---|---|---|---|

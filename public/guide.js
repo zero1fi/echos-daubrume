@@ -65,8 +65,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #guide{position:fixed;left:50%;top:12px;translate:-50% 0;width:min(440px,calc(100vw - 540px));min-width:280px;z-index:3;padding:10px 14px 12px;color:var(--encre);background:var(--page);display:none}
 #guide.on{display:block;animation:guide .3s steps(5)}
 @keyframes guide{from{opacity:0;transform:translateY(-8px)}}
-#guide small{display:block;font-size:8px;line-height:1.5;color:var(--encre2)}
+#guide small{display:block;font-size: 16px;line-height: 1.2;color:var(--encre2)}
 #guide b{display:block;font-size:16px;line-height:1.5}
 #guide p{margin:2px 0 8px;font-size:16px;line-height:1.35}
-#guide .btn{font-size:8px;padding:4px 8px;min-height:0;width:auto}
+#guide .btn{font-size: 16px;padding:4px 8px;min-height:0;width:auto}
 </style>`);

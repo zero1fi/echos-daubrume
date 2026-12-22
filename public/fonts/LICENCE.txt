@@ -1,8 +1,4 @@
-PKMN RBYGSC, police de David Fens (2013), publiée sur FontStruct / dafont.
-Licence : FontStruct Non-Commercial License. Gratuite pour un usage personnel et non commercial.
+Aubrume Texte et Aubrume Titre : dessinées pour Échos d'Aubrume, pixel par pixel, par tools/polices.py.
+Aucune police extérieure dans le jeu.
 
-Le fichier pkmn-rbygsc-fr.ttf est la police d'origine à laquelle on a ajouté, sur la même grille de pixels,
-les caractères qui manquaient pour le français : è à ù ê â ô û ë î ï È Ê À Â Î Ô Ù Û ç Ç œ « » % + – … puis ° — " # @ Œ æ ö.
-Les espaces et les chiffres ont aussi été élargis (chiffres tous de la même largeur). Script : tools/ui.py.
-
-À remplacer par une police sous licence libre (OFL ou CC0) si le jeu devient commercial.
+Avant le 22 décembre 2026, le jeu utilisait PKMN RBYGSC de David Fens (licence non commerciale). Elle a été retirée.

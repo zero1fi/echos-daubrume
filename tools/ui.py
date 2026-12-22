@@ -93,55 +93,5 @@ def mist(p, S, R):  # longues traînées de brume, très discrètes
                 if k == 0 or 4 < i < w - 8: p[(x + i + k * 2) % S, (y + k) % S] = hx('#142932')
 tile('t-brume', '#10222a', mist, 128)
 
-# ---------- police : avances sur la grille de 128, vraie espace, chiffres tabulaires, caractères manquants
-from fontTools.ttLib import TTFont
-from fontTools.pens.ttGlyphPen import TTGlyphPen
-P = 'public/fonts/pkmn-rbygsc-fr.ttf'; f = TTFont(P); c = f.getBestCmap(); h = f['hmtx']
-for g, (a, l) in list(h.metrics.items()): h[g] = (round(a / 128) * 128, l)
-for s in (0x20, 0xa0):
-    if s in c: h[c[s]] = (512, 0)
-for d in '0123456789': h[c[ord(d)]] = (1024, h[c[ord(d)]][1])
-G = {'°': ['.##.', '#..#', '.##.', '....', '....', '....', '....'], '—': ['.......'] * 3 + ['#######'] + ['.......'] * 3,
-     '"': ['#.#', '#.#'] + ['...'] * 5, '#': ['.......', '.#.#...', '#####..', '.#.#...', '#####..', '.#.#...', '.......'],
-     '@': ['.#####.', '#.....#', '#.###.#', '#.#.#.#', '#.####.', '#......', '.#####.'],
-     'Œ': ['.######', '##.#...', '##.#...', '##.####', '##.#...', '##.#...', '.######'],
-     'æ': ['.......', '.......', '##.##..', '..#..#.', '.#####.', '#.#....', '.##.##.'],
-     'ö': ['.#..#..', '.......', '.####..', '##..##.', '##..##.', '##..##.', '.####..']}
-for ch, rows in G.items():
-    if ord(ch) in c: continue
-    pen = TTGlyphPen(None)
-    for y, r in enumerate(rows):
-        for x, k in enumerate(r):
-            if k == '#':
-                X, Y = x * 128, (6 - y) * 128
-                for i, q in enumerate([(X, Y), (X, Y + 128), (X + 128, Y + 128), (X + 128, Y)]): (pen.moveTo if i == 0 else pen.lineTo)(q)
-                pen.closePath()
-    n = 'uni%04X' % ord(ch); f.setGlyphOrder(f.getGlyphOrder() + [n]) if n not in f.getGlyphOrder() else None
-    f['glyf'][n] = pen.glyph(); h[n] = ((len(rows[0]) + 1) * 128, 0)
-    for t in f['cmap'].tables:
-        if t.isUnicode(): t.cmap[ord(ch)] = n
-f.save(P)
-
-# ---------- chiffres fins, dessinés pour le jeu : ceux de la police sont deux fois plus gras que ses lettres.
-# Police à part (Echos Chiffres), utilisée par l'entrée du jeu à travers --f. Voir public/systeme.css
-from fontTools.fontBuilder import FontBuilder
-D = {'0': ['.####.', '#....#', '#....#', '#....#', '#....#', '#....#', '.####.'], '1': ['..##..', '.#.#..', '...#..', '...#..', '...#..', '...#..', '.#####'],
-     '2': ['.####.', '#....#', '.....#', '..###.', '.#....', '#.....', '######'], '3': ['.####.', '#....#', '.....#', '..###.', '.....#', '#....#', '.####.'],
-     '4': ['...##.', '..#.#.', '.#..#.', '#...#.', '######', '....#.', '....#.'], '5': ['######', '#.....', '#####.', '.....#', '.....#', '#....#', '.####.'],
-     '6': ['.####.', '#.....', '#.....', '#####.', '#....#', '#....#', '.####.'], '7': ['######', '.....#', '....#.', '...#..', '..#...', '..#...', '..#...'],
-     '8': ['.####.', '#....#', '#....#', '.####.', '#....#', '#....#', '.####.'], '9': ['.####.', '#....#', '#....#', '.#####', '.....#', '.....#', '.####.']}
-def trace(rows):
-    pen = TTGlyphPen(None)
-    for y, r in enumerate(rows):
-        for x, k in enumerate(r):
-            if k == '#':
-                X, Y = x * 128, (6 - y) * 128
-                for i, q in enumerate([(X, Y), (X, Y + 128), (X + 128, Y + 128), (X + 128, Y)]): (pen.moveTo if i == 0 else pen.lineTo)(q)
-                pen.closePath()
-    return pen.glyph()
-b = FontBuilder(f['head'].unitsPerEm, isTTF=True); noms = {d: 'n' + d for d in D}; ordre = ['.notdef', *noms.values()]
-b.setupGlyphOrder(ordre); b.setupCharacterMap({ord(d): n for d, n in noms.items()}); b.setupGlyf({'.notdef': trace([]), **{noms[d]: trace(r) for d, r in D.items()}})
-b.setupHorizontalMetrics({n: (896, 0) for n in ordre}); b.setupHorizontalHeader(ascent=f['hhea'].ascent, descent=f['hhea'].descent)
-b.setupNameTable({'familyName': 'Echos Chiffres', 'styleName': 'Regular'}); b.setupOS2(sTypoAscender=f['hhea'].ascent, sTypoDescender=f['hhea'].descent, usWinAscent=max(0, f['hhea'].ascent), usWinDescent=abs(f['hhea'].descent)); b.setupPost()
-b.font['head'].created = b.font['head'].modified = 0; b.font.recalcTimestamp = False
-b.save('public/fonts/echos-chiffres.ttf'); print('ok')
+# Les polices du jeu sont dans tools/polices.py
+print('ok')

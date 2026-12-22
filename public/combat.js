@@ -111,7 +111,7 @@ function battleFx(c) {
   if (B.help) { const m = B.help.m, s = 96; c.globalAlpha = .9; c.drawImage(monSheet(m.id), 0, 0, 64, 64, 640, 92 + Math.round(Math.sin(tick / 20) * 2), s, s); c.globalAlpha = 1; }
   if (B.charged && !B.hideFoe) { c.strokeStyle = B.charged === 'combo' ? '#ff5a4a' : '#ffb03a'; c.lineWidth = 4; for (let i = 0; i < 2; i++) { const k = (tick / 40 + i / 2) % 1; c.globalAlpha = k; c.beginPath(); c.ellipse(560, 130, 130 * (1 - k) + 20, 90 * (1 - k) + 14, 0, 0, 7); c.stroke(); } c.globalAlpha = 1; }
   if (!B.nums) return;
-  B.nums = B.nums.filter(n => tick - n.t < 55); c.font = '24px "Press Start 2P", monospace'; c.textAlign = 'center'; c.lineJoin = 'round';
+  B.nums = B.nums.filter(n => tick - n.t < 55); c.font = `24px ${FONTT}`; c.textAlign = 'center'; c.lineJoin = 'round';
   for (const n of B.nums) { const k = (tick - n.t) / 55, x = n.side === 'foe' ? 560 : 200, y = (n.side === 'foe' ? 70 : 150) - 34 * Math.min(1, k * 2); c.globalAlpha = k > .7 ? (1 - k) / .3 : 1; c.lineWidth = 7; c.strokeStyle = '#1c1428'; c.strokeText(n.txt, x, y); c.fillStyle = n.col; c.fillText(n.txt, x, y); }
   c.globalAlpha = 1; c.textAlign = 'left';
 }

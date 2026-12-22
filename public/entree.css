@@ -1,38 +1,56 @@
-/* Entrée du jeu : cartes avant le menu, puis écran titre. --lk = taille d'un pixel du logo, posée par entree.js */
-#entree { position: fixed; inset: 0; z-index: 60; background: #050b0f; cursor: var(--c-main); transition: opacity .5s steps(6), visibility 0s .5s; }
-#entree.fini { opacity: 0; visibility: hidden; pointer-events: none; }
+/* Entrée du jeu : l'auteur, l'avertissement, « une touche », puis le menu. Le décor est toujours derrière. --lk = un pixel du logo, posé par entree.js */
+#entree { position: fixed; inset: 0; z-index: 60; background: #050b0f; cursor: var(--c-main); transition: opacity .6s steps(8), visibility 0s .6s; }
+#entree.cartes { background: #050b0fc7; transition: background .8s steps(10); }
+#entree.attend { background: #050b0fc7; } body.charge #entree.attend { background: #050b0f; } #entree.fini { background: #050b0fc7; opacity: 0; visibility: hidden; pointer-events: none; }
 #entree canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-#entree:not(.cartes) :is(.epas, .epts, .esui) { display: none; }
-#entree:not(.cartes) canvas { opacity: 0; }
-.etxt { position: absolute; left: 24px; right: 24px; top: 42%; text-align: center; color: var(--papier); font-size: 24px; line-height: 1.5; opacity: 0; transition: opacity .45s steps(6); }
-.etxt.la { opacity: 1; transition: opacity 1.2s steps(10) .5s; }
-.etxt:is(.brume, .lumiere) { top: 25%; } .etxt ul { list-style: none; margin: 16px auto 0; padding: 0; width: fit-content; display: grid; grid-template-columns: auto auto; gap: 6px 40px; text-align: left; font-size: 16px; line-height: 1.5; color: #cfe6dd; } .etxt li::before { content: ''; display: inline-block; width: 4px; height: 4px; margin: 0 12px 5px 0; background: var(--luciole); } .etxt small { line-height: 1.6; text-wrap: balance; }
-.etxt p { margin: 0; text-wrap: balance; } .etxt small { display: block; margin-top: 16px; font-size: 16px; color: #9fb9b6; }
-.etxt .av { position: absolute; left: 0; right: 0; bottom: calc(21 * var(--ek) + 24px); } .etxt .ap { position: absolute; left: 0; right: 0; top: calc(21 * var(--ek) + 30px); }
-#entree { --ek: clamp(2px, round(down, min(100vw / 300, 100vh / 180), 1px), 12px); }
-.etxt.carnet p { font-size: 16px; line-height: 1.7; }
-#entree .btn { min-height: 44px; padding: 3px 14px; font-size: 16px; justify-content: center; }
-#entree .ecalme { display: inline-flex; margin-top: 18px; } #entree .ecalme::before { content: ''; width: 8px; height: 8px; border: 2px solid #9fb9b6; } #entree .ecalme[aria-pressed=true]::before { background: var(--luciole); border-color: #dcfff7; }
-.esui { position: absolute; left: 160px; right: 160px; bottom: 30px; margin: 0; text-align: center; font-size: 16px; line-height: 1.4; color: #7f9a98; } body.charge .esui { visibility: hidden; }
-.epas { position: absolute; right: 28px; bottom: 24px; } .epts { position: absolute; left: 50%; bottom: 68px; translate: -50% 0; display: flex; gap: 12px; } .epts i { width: 4px; height: 4px; background: #2a515a; } .epts i.on { background: var(--luciole); box-shadow: 0 0 0 4px #7fe7d222; }
+#entree:not(.cartes) :is(.epas, canvas) { display: none; }
+.etxt { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; color: var(--papier); opacity: 0; transition: opacity .3s steps(5); overflow-y: auto; }
+.etxt.la { opacity: 1; transition: opacity .6s steps(8) .15s; }
+.etxt.zero p { margin: 0; translate: 0 calc(-26 * max(2px, 100vh / 180)); font-family: var(--ft); font-size: 24px; line-height: 1.2; }
+.avant { width: min(660px, 100%); box-sizing: border-box; padding: 18px 24px 20px; display: grid; gap: 12px; } .avant h2 { margin: 0; font-family: var(--ft); font-size: 48px; line-height: 1; } .avant p { text-wrap: pretty; }
+.avant ul { list-style: none; margin: 0; padding: 10px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; border-block: 2px dotted #b79f74; } .avant li { display: flex; align-items: center; gap: 10px; } .avant li::before { content: ''; flex: none; width: 6px; height: 6px; background: var(--luciole-encre); }
+.avant .doux { color: #5a4a32; } .avant .lum { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center; padding: 12px 14px; background: #e3d3ab; box-shadow: inset 4px 0 0 var(--luciole-encre); } .avant .lum b { display: block; color: var(--encre); }
+.avant .ecalme { --b0: url(img/ui/b-papier.png); --b1: url(img/ui/b-papier-on.png); --b2: url(img/ui/b-papier-bas.png); --bb0: #efe4c8; --bb1: #fbf4e2; --bf: var(--encre); --hi: #1c6b60; white-space: nowrap; }
+.avant .eva { justify-self: end; min-width: 220px; justify-content: center; font-family: var(--ft); font-size: 24px; line-height: 1.2; min-height: 52px; }
+#entree .btn:focus-visible { outline: 2px solid var(--luciole); outline-offset: 2px; } .avant .btn:focus-visible { outline-color: var(--luciole-encre); }
+.epas { position: absolute; right: 28px; bottom: 24px; } #entree[data-carte=avis] .epas { display: none; }
+@media (max-width: 560px), (max-height: 620px) { .etxt { padding: 6px; } .avant { gap: 6px; padding: 4px 12px 6px; line-height: 1.3; } .avant h2 { font-size: 24px; line-height: 1.2; } .avant ul { padding: 6px 0; gap: 0 24px; } .avant .lum { padding: 6px 10px; } .avant .eva { min-height: 44px; margin-top: 2px; } }
 
 /* ---------- écran titre */
 #title { --x: calc(max(24px, 6vw)); }
 #tcv { position: absolute; inset: 0; width: 100%; height: 100%; }
 #title::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 #logo { position: absolute; left: calc(var(--x) - 14 * var(--lk)); top: calc(2.5vh - 8 * var(--lk) + 10px); width: calc(166 * var(--lk)); height: calc(114 * var(--lk)); pointer-events: none; }
-#title > .tbody { left: var(--x); bottom: 52px; width: min(500px, calc(100vw - 48px)); display: flex; flex-direction: column; gap: 5px; }
+#title > .tbody { left: var(--x); bottom: 46px; width: min(500px, calc(100vw - 48px)); display: flex; flex-direction: column; gap: 5px; }
 #title .tbody .btn { width: 100%; min-height: 44px; padding: 0 12px; text-align: left; justify-content: flex-start; transition: translate .12s steps(3); } #title .tbody .btn.sel { translate: 8px 0; outline: 0; }
 #title .tbody .btn > * { min-width: 0; overflow-wrap: anywhere; } #title .tbody .btn.sel::after { content: none; } #title .tbody .ic { flex: none; width: 24px; height: 24px; } #title :is(.ic, .por, .credit i) svg { display: block; width: 100%; height: 100%; }
 /* l'action principale : une page du carnet, avec la partie retrouvée ou la lanterne du départ */
 #title .tbody .cont { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 8px; align-items: center; padding: 6px 8px; background: var(--page); }
 #title .tbody .cont:is(.sel, :hover) { background: linear-gradient(#fffaf0a0, #fffaf0a0) padding-box, var(--page); }
 #title .cont .por { width: 64px; height: 64px; box-sizing: border-box; padding: 8px; background: var(--nuit); box-shadow: 0 0 0 2px var(--encre), 0 0 0 4px var(--fil); margin: 4px; } #title .cont i.por { padding: 0; }
-#title .tbody .cont b { display: block; font-size: 24px; line-height: 1.2; color: var(--encre); } #title .tbody .cont small { font-size: 16px; line-height: 1.3; color: #5a4a32; } #title .cont .rec { color: var(--luciole-encre); }
+#title .tbody .cont b { display: block; font-family: var(--ft); font-size: 48px; line-height: 1.05; color: var(--encre); } #title .tbody .cont small { font-size: 16px; line-height: 1.3; color: #5a4a32; } #title .cont .rec { color: var(--luciole-encre); }
 #title .cont .eq { display: grid; grid-template-columns: repeat(3, 32px); gap: 6px 4px; padding-left: 12px; border-left: 2px dotted #b79f74; } #title .cont .eq img { width: 32px; height: 32px; } #title .cont .eq:empty { display: none; }
 #title .neuf .por { filter: none; animation: lanterne 3.2s steps(8) infinite; } @keyframes lanterne { 50% { box-shadow: 0 0 0 2px var(--encre), 0 0 0 4px var(--fil), 0 0 0 8px #7fe7d255; } }
-#title .tuiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; position: relative; } #title .tbody:has(.tuiles > :nth-child(4)) { width: min(580px, calc(100vw - 48px)); }
-#title .tbody .tuiles .btn { flex-direction: column; justify-content: center; gap: 2px; min-height: 60px; padding: 4px 0 0; text-align: center; } #title .tbody .tuiles .btn.sel { translate: 0 -2px; }
+/* le reste du menu : des lignes posées sur le décor, sans boîte. La luciole et le soulignement montrent le choix */
+#title .lignes { display: grid; margin-top: 4px; }
+#title .tbody .lig { width: fit-content; min-width: 300px; min-height: 36px; padding: 0 14px 0 10px; gap: 10px; border: 0; background: none; font-family: var(--ft); font-size: 24px; line-height: 1.2; color: #dfe9e2; text-shadow: 0 2px 0 #050d11, 2px 0 0 #050d11, -2px 0 0 #050d11, 0 -2px 0 #050d11, 0 4px 0 #050d11; }
+#title .tbody .lig .ic { width: 32px; height: 32px; margin: -2px 0; }
+#title .tbody .lig.sel { translate: 0; color: #dcfff7; background: linear-gradient(var(--luciole), var(--luciole)) 0 50% / 4px 24px no-repeat, linear-gradient(90deg, #0d2b30e0 70%, #0d2b30a0 70% 80%, #0d2b3060 80% 90%, #0d2b3024 90%); } #title .tbody .lig:active { transform: translateY(2px); color: var(--luciole); }
+#title .tbody .lig:focus-visible { outline: 0; }
+/* « une touche » : la Tour, le nom du jeu, et rien d'autre */
+#logo { transition: translate 1.3s cubic-bezier(.6, 0, .2, 1); } #title.seuil #logo { translate: 0 calc(17 * 1vh); } #title.seuil > .tbody { bottom: 13vh; }
+.appel { display: flex; align-items: center; gap: 16px; margin: 0; padding-left: 4px; font-family: var(--ft); font-size: 24px; line-height: 1.2; color: var(--papier); text-shadow: 0 2px 0 #050d11, 2px 0 0 #050d11, -2px 0 0 #050d11, 0 -2px 0 #050d11; animation: entred .8s steps(8) 1.6s both; } .appel span { animation: respire 2.6s steps(10) 2.6s infinite; } @keyframes respire { 50% { opacity: .6; } }
+.appel i { flex: none; width: 6px; height: 6px; background: #fff; box-shadow: 0 0 0 2px var(--luciole), 0 0 0 6px #7fe7d233, 0 0 0 12px #7fe7d21a; }
+#title.fond > :not(#tcv) { visibility: hidden; }
+#title.va > :not(#tcv) { opacity: 0; transition: opacity .35s steps(5); pointer-events: none; }
+/* du titre au jeu */
+#passage { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; text-align: center; padding: 24px; background: url(img/ui/t-brume.png) 0 0 / 256px, var(--nuit); color: var(--papier); cursor: var(--c-main); image-rendering: pixelated; animation: entred .25s steps(4); transition: opacity .55s steps(8); } #passage.part { opacity: 0; pointer-events: none; }
+#passage div { display: grid; justify-items: center; gap: 14px; } #passage img { width: 64px; height: 64px; animation: lucvol 1.4s steps(2) infinite; } #passage b { font-family: var(--ft); font-size: 48px; line-height: 1.1; text-shadow: 0 4px 0 #050d11; } #passage p { margin: 0; max-width: 46ch; font-size: 16px; line-height: 1.5; color: #c4d6d0; text-wrap: balance; }
+#passage span { display: flex; gap: 14px; margin-top: 8px; } #passage i { width: 6px; height: 6px; background: var(--luciole); animation: respire 1.2s steps(6) infinite; } #passage i:nth-child(2) { animation-delay: .2s; } #passage i:nth-child(3) { animation-delay: .4s; }
+body.arrive #lcol { animation: deG .6s steps(12) .25s both; } body.arrive #rcol { animation: deD .6s steps(12) .25s both; } body.arrive :is(#chat, #emobar) { animation: deB .5s steps(10) .45s both; }
+@keyframes deG { from { opacity: 0; transform: translateX(-32px); } } @keyframes deD { from { opacity: 0; transform: translateX(32px); } } @keyframes deB { from { opacity: 0; transform: translateY(24px); } }
+body.calme :is(#passage, #passage *, #lcol, #rcol, #chat, #emobar), .doux .appel, .doux .appel span { animation: none !important; }
+
 /* la luciole qui montre le choix */
 .luc { position: absolute; left: -22px; width: 16px; height: 16px; margin-top: -10px; pointer-events: none; transition: top .16s steps(5), left .16s steps(5); background: linear-gradient(#fff, #fff) 6px 6px / 4px 4px no-repeat, linear-gradient(var(--luciole), var(--luciole)) 4px 6px / 8px 4px no-repeat, linear-gradient(var(--luciole), var(--luciole)) 6px 4px / 4px 8px no-repeat; animation: lucvol 1.8s steps(6) infinite; scale: 1.25; }
 .luc::before { content: ''; position: absolute; inset: -4px; background: #7fe7d22e; clip-path: polygon(25% 0, 75% 0, 75% 12%, 88% 12%, 88% 25%, 100% 25%, 100% 75%, 88% 75%, 88% 88%, 75% 88%, 75% 100%, 25% 100%, 25% 88%, 12% 88%, 12% 75%, 0 75%, 0 25%, 12% 25%, 12% 12%, 25% 12%); }
@@ -48,10 +66,9 @@
 #title.grand > :is(.tbody, .credit, #tbas, #tlang) { zoom: 1.5; } #title.geant > :is(.tbody, .credit, #tbas, #tlang) { zoom: 2; }
 #title.grand > :is(.tbody, .credit) { left: calc(var(--x) / 1.5); } #title.geant > :is(.tbody, .credit) { left: calc(var(--x) / 2); }
 /* arrivée : le menu glisse après les lettres */
-#title.la > :is(.tbody, .credit, #tbas, #tlang) { animation: entre .7s steps(9) both; } #title.la > .tbody { animation-delay: .9s; } #title.la > :is(.credit, #tbas, #tlang) { animation-delay: 1.4s; }
+#title.la > :is(.tbody, .credit, #tbas, #tlang) { animation: entre .7s steps(9) var(--ret, 2s) both; } #title > .tbody { --ret: 1.6s; } #title.suite > .tbody { --ret: 1.1s; } #title.suite > :is(.credit, #tbas, #tlang) { animation: none !important; }
 @keyframes entre { from { opacity: 0; transform: translateX(-28px); } } #title.la > :is(#tbas, #tlang) { animation-name: entred; } @keyframes entred { from { opacity: 0; } }
 body.calme .luc, .doux .luc, .doux .por, body.calme .por { animation: none !important; } #title.doux > *, #title.doux .btn, #title.doux .luc { animation: none !important; transition: none; } #entree.doux .etxt { transition-delay: 0s; } body:has(#win:not(.hidden)) #title > :is(#logo, .tbody) { opacity: .25; animation: none; }
-@media (max-width: 760px) { .etxt { font-size: 16px; } .etxt ul { grid-template-columns: auto; } #tbas { display: none; } #title { --x: 34px; } #title .cont .eq { display: none; } }
+@media (max-width: 760px) { #tbas { display: none; } #title { --x: 34px; } #title .cont .eq { display: none; } }
 @media (max-height: 690px) { #title > .tbody { bottom: 46px; gap: 3px; } #title > :is(.credit, #tbas) { bottom: 10px; } #title .tbody .btn { min-height: 40px; } }
-@media (max-height: 600px) { #title .cont .ici { display: none; } #title .tbody .tuiles .btn { flex-direction: row; gap: 6px; min-height: 40px; padding: 0; } #title .tbody .tuiles .ic { display: none; } #title .tbody .cont { padding-block: 2px; } }
-@media (max-height: 619.9px) { .etxt:is(.brume, .lumiere) { top: 20%; } .etxt small { margin-top: 8px; line-height: 1.35; } .etxt ul { margin-top: 8px; gap: 0 40px; line-height: 1.4; } .epts { bottom: 60px; } .esui { bottom: 26px; } #entree .ecalme { margin-top: 10px; } }
+@media (max-height: 640px) { #title .cont .ici { display: none; } #title .lignes { grid-template-columns: 1fr 1fr; } #title .tbody .lig { min-width: 0; width: 100%; } #title .tbody .cont { padding-block: 2px; } #title .tbody .cont b { font-size: 24px; line-height: 1.2; } }

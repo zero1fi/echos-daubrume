@@ -395,6 +395,6 @@ function coDessin() {
     if (a?.k === 'stat' && t < 36) { c.fillStyle = a.up ? '#f0998a99' : '#6ea0d899'; for (let i = 0; i < 5; i++) c.fillRect(x - S / 3 + i * S / 7, y - 20 - ((t * 3 + i * 25) % 110), 6, 16); }
     if (p) { c.font = `16px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; const w = c.measureText(p.name).width + 12; c.fillStyle = '#0d1b22d0'; c.fillRect(Math.round(x - w / 2), y - S - 14, w, 20); c.fillStyle = p.id === net.id ? '#7fe7d2' : '#efe4c8'; c.fillText(p.name, x, y - S + 2); }
   }
-  c.textAlign = 'center'; c.font = `24px ${FONT}`; D.num = D.num.filter(n => tick - n.t < 60); for (const n of D.num) { const [x, y, s] = pos[n.k], t = tick - n.t, Y = y - 64 * s * .6 - t * .8; c.fillStyle = '#0d1b22'; for (const [a, b] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) c.fillText(n.s, x + a, Y + b); c.fillStyle = n.c || '#fff1de'; c.fillText(n.s, x, Y); }
+  c.textAlign = 'center'; c.font = `24px ${FONTT}`; D.num = D.num.filter(n => tick - n.t < 60); for (const n of D.num) { const [x, y, s] = pos[n.k], t = tick - n.t, Y = y - 64 * s * .6 - t * .8; c.fillStyle = '#0d1b22'; for (const [a, b] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) c.fillText(n.s, x + a, Y + b); c.fillStyle = n.c || '#fff1de'; c.fillText(n.s, x, Y); }
 }
 const _drawK = draw; draw = function () { _drawK(); if (CO.duo) coDessin(); };

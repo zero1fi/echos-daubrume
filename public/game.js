@@ -3,7 +3,8 @@
 const $ = s => document.querySelector(s);
 const cv = $('#cv'); let g = cv.getContext('2d'); // l'aperçu des vélos dessine un instant ailleurs
 const bcv = $('#bcv'), bg = bcv.getContext('2d');
-const FONT = '"Echos Chiffres", "Echos Pixel", monospace';
+const FONT = '"Aubrume Texte", monospace', FONTT = '"Aubrume Titre", "Aubrume Texte", serif'; // textes à 16 ou 32, titres à 24, 48 ou 72
+const pxT = v => 16 * Math.max(1, Math.round(v / 16)); // la taille nette la plus proche
 
 // ---------- outils
 const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -767,7 +768,7 @@ function openInfo(w) {
       <h3>Monstres et personnages</h3><p>Sprites des monstres, des personnages et fonds de combat : projet libre <a href="https://github.com/Tuxemon/Tuxemon" target="_blank" rel="noopener">Tuxemon</a>, sous licences CC BY-SA 4.0 et CC BY. Auteurs : Mike Bramson, Sanglorian, Leo et la communauté Tuxemon.</p>
       <h3>Musiques et bruitages</h3><p>Musiques : JRPG Collection 1 et 2 de Yubatake (CC BY 3.0, OpenGameArt). Bruitages : Kelvin Shadewing (CC BY 3.0), wubitog (CC0), broumbroum (CC BY 3.0), Mike Koenig (CC BY 3.0).</p>
       <h3>Meubles et bâtiments</h3><p>Meubles et objets : ArMM1998 et la communauté Tuxemon. Meubles des scènes de bâtiments : RPG Town &amp; World Tileset d'Arslan Eren (Pixemith, CC0).</p>
-      <h3>Lettres et icônes</h3><p>Police : PKMN RBYGSC de David Fens (FontStruct, licence non commerciale), complétée des accents français. Interface, cadres et icônes : dessinés pour le jeu.</p>
+      <h3>Lettres et icônes</h3><p>Polices, interface, cadres et icônes : dessinés pour le jeu.</p>
       <p><a href="CREDITS-Tuxemon.md" target="_blank">Liste complète des auteurs</a></p></div>`;
   }
 }
@@ -971,7 +972,7 @@ function drawWorld() {
   if (curTheme()) drawMood(curTheme()); else window.ATMO?.out();
   storyDraw();
   g.textAlign = 'center'; g.textBaseline = 'bottom';
-  const fs = 8 * Math.max(1, Math.round(4 * Z / 8)), placed = [];
+  const fs = pxT(4 * Z), placed = [];
   for (const [e, x, y0] of labels.sort((a, b) => (b[0].me ? 1 : 0) - (a[0].me ? 1 : 0))) {
     if (!e.name) continue;
     if (e.npc && !e.alert && Math.abs(e.x / 16 - P.x) + Math.abs(e.y / 16 - P.y) > 6) continue; // noms des PNJ lointains masqués
@@ -1101,7 +1102,7 @@ async function intro() {
 
 (async () => {
   await new Promise(r => document.readyState === 'loading' ? addEventListener('DOMContentLoaded', r) : r());
-  try { await Promise.all([document.fonts.load('16px "Echos Pixel"', 'Aéèàùç'), document.fonts.load('16px "Echos Chiffres"', '0123456789')]); } catch {}
+  try { await Promise.all([document.fonts.load('16px "Aubrume Texte"', 'Aé'), document.fonts.load('24px "Aubrume Titre"', 'Aé')]); } catch {}
   const all = Object.values(NPCS).flat().map(n => n.skin).filter(s => !SKBASE[s]); // aieule et sage sont fabriquées en code
   await Promise.all([...new Set(CORE_SP.map(id => SP[id].art))].map(a => loadImg('mon/' + a)).concat(
     [...SKINS, ...all].map(s => loadImg('walk/' + s)), ['adventurer', 'heroine', ...all.filter(s => !s.includes('_'))].map(s => loadImg('face/' + s)), ['grass', 'forest', 'night_forest', 'cavern'].map(b => loadImg('bg/' + b)), ['outdoor', 'nature', 'houses', 'houses2', 'big', 'signs', 'objects', 'interior'].map(t => loadImg('tiles/' + t)), ['snow', 'night_snow', 'sunset', 'night_valley', 'night_plain', 'night_desert', 'cave'].map(b => loadImg('bg/' + b)), Object.values(ITEM_ICON).concat(['good_penny', 'yellow-key']).map(i => loadImg('items/' + i)), ['miner', 'postboy'].map(s => loadImg('walk/' + s).then(() => loadImg('face/' + s))), loadImg('walk/rogue'), loadImg('face/rogue')));

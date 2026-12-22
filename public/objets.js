@@ -92,7 +92,7 @@ function qmSigne(cx, y, k = 1) {
   R(-4, -4, 8, 5, INK); R(-3, -3, 6, 3, '#ffd75e'); R(-3, -3, 2, 2, '#fff6c8'); if (tick % 60 < 30) { R(5, -15, 1, 3, '#d8fff2'); R(4, -14, 3, 1, '#d8fff2'); } else { R(-7, -6, 1, 3, '#d8fff2'); R(-8, -5, 3, 1, '#d8fff2'); }
 }
 function qmDessine(T) {
-  if (mode !== 'world' || INTRO.on || P.hide || document.body.classList.contains('cine')) return; const fs = 8 * Math.max(1, Math.round(4 * Z / 8));
+  if (mode !== 'world' || INTRO.on || P.hide || document.body.classList.contains('cine')) return; const fs = pxT(4 * Z);
   if (tick - QM.t > 20 || QM.m !== save.map) { QM.t = tick; QM.m = save.map; QM.l = npcs().filter(n => n.quete && !n.dedans && n.quete()); const k = cv.width / innerWidth, r = s => { const e = $(s); return e && e.offsetParent !== null ? e.getBoundingClientRect() : null; }, a = r('#lcol'), b = r('#rcol'), c = r('#chat'); QM.bord = [(a ? a.right : 0) * k + T * .6, T * 1.2, (b ? b.left : innerWidth) * k - T * .6, (c ? c.top : innerHeight) * k - T * .3]; }
   const [x0, y0, x1, y1] = QM.bord, hors = [];
   for (const n of QM.l) { const x = (n.px ?? n.x * 16) * Z - cam.x + T / 2, y = (n.py ?? n.y * 16) * Z - cam.y; if (x > -T / 2 && x < cv.width + T / 2 && y > 0 && y < cv.height + T) qmSigne(x, y - T - fs * 1.7); else hors.push([Math.hypot(x - cv.width / 2, y - cv.height / 2), x, y]); }

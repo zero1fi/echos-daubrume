@@ -41,10 +41,13 @@ function tsPix(w, h, f) { // une couleur par pixel, ou rien
 }
 const PIERRE_N = ['#081419', '#0d1f27', '#142d36', '#1d3d47', '#2a515a', '#3f6b72', '#5f8e90', '#8fb9b4', '#c3ddd2'];
 
-const TS = { W: 0, H: 0, pluie: Math.random() < .34, mx: 0, px: 0, t0: 0, p: null };
+const TS = { W: 0, H: 0, pluie: Math.random() < .34, mx: 0, px: 0, t0: 0, p: null, cam: { de: 0, a: 0, t: 0, d: 1 } };
+// la caméra : 0 devant la porte, 1 la tête levée vers les nuages. Chaque plan descend à sa vitesse
+function tsCam(a, d = 0) { const n = performance.now(); TS.cam = { de: tsHaut(n), a, t: n, d: d || 1 }; if (!d) TS.cam.de = a; }
+function tsHaut(n) { const c = TS.cam, k = Math.max(0, Math.min(1, (n - c.t) / c.d)); return c.de + (c.a - c.de) * (k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2); }
 function tsPeint() {
   const S = Math.max(2, Math.round(Math.min(innerWidth / 427, innerHeight / 225))), W = Math.ceil(innerWidth / S), H = Math.ceil(innerHeight / S); if (W === TS.W && H === TS.H) return;
-  const M = 10, L = W + M * 2, k = H / 240, gy = Math.round(H * .785), wy = gy + 9, cx = Math.round(W * (W < H ? .66 : .735)), rnd = rng(77), p = { gy, wy, cx, k, M };
+  const M = 10, L = W + M * 2, k = H / 240, gy = Math.round(H * .785), wy = gy + 9, cx = Math.round(W * (W < H ? .66 : .735)), rnd = rng(77), p = { gy, wy, cx, k, M, ex: Math.round(H * .27) };
   Object.assign(TS, { W, H, p }); $('#tcv').width = W; $('#tcv').height = H; p.im = mkCanvas(W, H); p.c = p.im.getContext('2d');
   // ciel : nuit en haut, brume éclairée à l'horizon
   p.ciel = mkCanvas(W, H); const c0 = p.ciel.getContext('2d'); ctTrame(c0, 0, 0, W, gy + 4, ['#071118', '#0a1922', '#0e242e', '#13323c', '#1b444d', '#275a60', '#3b7573', '#5d938b', '#8bb3a2']);
@@ -73,8 +76,8 @@ function tsPeint() {
 function tsTour(p, L, H) {
   const { gy, k, M } = p, cx = p.cx + M, E = Math.round(44 * k), hw = y => (45 + 17 * Math.max(0, y / gy) ** 1.3) * k, arc = y => Math.max(0, (gy - y) / gy) * 11 * k, N = PIERRE_N.length - 1;
   const ton = (l, x, y) => PIERRE_N[Math.max(0, Math.min(N, Math.round(l * N + tr(x, y) * .9)))], jour = u => .13 + .5 * Math.max(0, Math.cos(Math.asin(u) - 1)) ** 2.4 + (u < -.94 ? .12 : 0) + (u > .93 ? .16 : 0);
-  p.tour = tsPix(L, H, (x, y) => {
-    if (y > gy) return; const dx = x - cx + .5, w = hw(y), u2 = dx / (w + 4 * k), brume = Math.max(0, 1 - y / (H * .55)) * .1; if (Math.abs(u2) >= 1) return;
+  p.tour = tsPix(L, H + p.ex, (x, y) => { // plus haute que l'écran : la caméra peut lever la tête
+    y -= p.ex; if (y > gy) return; const dx = x - cx + .5, w = hw(y), u2 = dx / (w + 4 * k), brume = Math.max(0, 1 - y / (H * .55)) * .1; if (Math.abs(u2) >= 1) return;
     const h2 = gy - y - arc(y) * Math.sqrt(1 - u2 * u2), z2 = (h2 % E + E) % E; if (h2 > 0 && z2 >= E - 5) return ton(jour(u2) + (z2 >= E - 1.2 ? .2 : z2 < E - 4 ? -.14 : .07) + (Math.floor(Math.asin(u2) * 9) & 1 ? .02 : 0) + brume, x, y); // corniche
     const u = dx / w; if (Math.abs(u) >= 1) return; const an = Math.asin(u), h = gy - y - arc(y) * Math.sqrt(1 - u * u), z = (h % E + E) % E, r = Math.floor(h / 5), q = h - r * 5, b = (an / Math.PI + .5) * 24 + (r & 1) * .5, fb = b - Math.floor(b), t = (hsh(Math.floor(b) + 3, r + 91) % 100) / 100;
     if (z > E - 10 && z < E - 5) return ton(jour(u) - .13 + ((b * 2) % 1 < .5 ? .12 : 0) + brume, x, y); // corbeaux sous la corniche
@@ -82,9 +85,9 @@ function tsTour(p, L, H) {
     let l = jour(u) + (t - .5) * .13 + brume; if (q < 1 || fb < .09) l -= .13; else if (q >= 4) l += .05; if (t > .955) l -= .17; if (z < 6) l += .03; return ton(l, x, y);
   });
   p.voile = tsPix(Math.round(170 * k), Math.round(66 * k), (x, y) => { const e = Math.abs(x / (85 * k) - 1), d = 1.1 - y / (58 * k) - e ** 3 + (nAt(N32, x * 2 + 60, y * 5) - .5) * .7 + tr(x, y) * .3; return d > .75 ? '#3a6b6e' : d > .5 ? '#2c565d' : d > .3 ? '#1f454e' : 0; });
-  const c = p.tour.getContext('2d'); p.fen = [];
-  for (let s = 1; s < 7; s++) for (const a of s % 2 ? [-.62, .3] : [-.2, .78]) { // fenêtres
-    const y0 = gy - s * E - E * .66, h = Math.round(13 * k), w = Math.max(3, Math.round(6 * k * Math.cos(a))), y = Math.round(y0 - arc(y0) * Math.cos(a)), x = Math.round(cx + Math.sin(a) * hw(y0) - w / 2); if (y < 22 * k) continue;
+  const c = p.tour.getContext('2d'); c.translate(0, p.ex); p.fen = [];
+  for (let s = 1; s < 9; s++) for (const a of s % 2 ? [-.62, .3] : [-.2, .78]) { // fenêtres
+    const y0 = gy - s * E - E * .66, h = Math.round(13 * k), w = Math.max(3, Math.round(6 * k * Math.cos(a))), y = Math.round(y0 - arc(y0) * Math.cos(a)), x = Math.round(cx + Math.sin(a) * hw(y0) - w / 2); if (y < 14 * k - p.ex) continue;
     rc(c, x - 2, y - 1, w + 4, h + 3, '#081419'); rc(c, x - 1, y - 3, w + 2, 3, '#081419'); rc(c, x - 2, y + h + 1, w + 4, 2, '#5f8e90'); rc(c, x + w + 1, y - 1, 1, h + 2, '#3f6b72'); rc(c, x - 1, y - 4, w + 2, 1, '#3f6b72'); rc(c, x, y, w, h, '#0d1f27');
     p.fen.push({ x: x - M, y, w, h, on: hsh(s * 5, Math.round(a * 50)) % 7 > 1, r: hsh(s, Math.round(a * 90)) % 100 / 100, fin: 0 });
   }
@@ -125,45 +128,46 @@ function tsRive(p, L, rnd) {
 // ---------- une image
 function tsLueur(q, col, r, x, y, a) { const m = ctLueur(col, r); q.globalCompositeOperation = 'lighter'; q.globalAlpha = Math.max(0, Math.min(1, a)); q.drawImage(m, Math.round(x - r), Math.round(y - r)); q.globalAlpha = 1; q.globalCompositeOperation = 'source-over'; }
 function tsDessine(now) {
-  const { W, H, p } = TS, X = $('#tcv').getContext('2d'), c = p.c, doux = entDoux(), t = now / 1000 * (doux ? .3 : 1), e = (now - TS.t0) / 1000, bas = GFX.key === 'low', fort = GFX.key === 'high'; TS.px += ((doux ? 0 : TS.mx) - TS.px) * .06;
-  const dec = f => Math.round(-TS.px * f), pose = (m, f) => c.drawImage(m, dec(f) - p.M, 0), file = (q, m, y, v, a, f) => { const w = m.width; q.globalAlpha = a; for (let x = Math.round((t * v + f * 90) % w) - w; x < W; x += w) q.drawImage(m, x, Math.round(y)); q.globalAlpha = 1; };
-  c.globalAlpha = 1; c.drawImage(p.ciel, 0, 0);
+  const { W, H, p } = TS, X = $('#tcv').getContext('2d'), c = p.c, doux = entDoux(), t = now / 1000 * (doux ? .3 : 1), e = (now - TS.t0) / 1000, bas = GFX.key === 'low', fort = GFX.key === 'high'; D = doux ? 0 : Math.round(tsHaut(now) * p.ex); TS.px += ((doux ? 0 : TS.mx) - TS.px) * .06;
+  const dec = f => Math.round(-TS.px * f), pose = (m, f, y = 0) => c.drawImage(m, dec(f) - p.M, Math.round(y)), file = (q, m, y, v, a, f) => { const w = m.width; q.globalAlpha = a; for (let x = Math.round((t * v + f * 90) % w) - w; x < W; x += w) q.drawImage(m, x, Math.round(y)); q.globalAlpha = 1; };
+  const Dc = Math.round(D * .3), Dn = Math.round(D * .5); c.globalAlpha = 1; if (D) rc(c, 0, 0, W, Dc + 1, '#071118'); c.drawImage(p.ciel, 0, Dc); c.save(); c.translate(0, Dc);
   for (const [x, y, r, o] of p.et) if (r > .7) { const k = Math.sin(t * (.6 + r) + o); if (k > -.3) { rc(c, x, y, 1, 1, k > .5 ? '#e6f3e4' : '#9cc3c0'); if (r > .96 && k > .7) { c.globalAlpha = .5; rc(c, x - 1, y, 3, 1, '#9cc3c0'); rc(c, x, y - 1, 1, 3, '#9cc3c0'); c.globalAlpha = 1; } } }
-  if (!doux && !bas) { const f = (t + 8) % 19; if (f < .7) for (let i = 0; i < 12; i++) { c.globalAlpha = (1 - i / 12) * (1 - f / .7); rc(c, W * .4 + f * 150 - i * 2, H * .04 + f * 60 - i * .8, 2, 1, '#dcfff7'); } c.globalAlpha = 1; } // une étoile filante, toutes les 19 s
-  for (const n of p.nu.slice(0, 2)) file(c, n.m, n.y, n.v, n.a, n.f); pose(p.mont, 1.2); file(c, p.nu[2].m, p.nu[2].y, 3.2, .7, .35); pose(p.bois, 2);
+  if (!doux && !bas) { const f = (t + 8) % 19; if (f < .7) for (let i = 0; i < 12; i++) { c.globalAlpha = (1 - i / 12) * (1 - f / .7); rc(c, W * .4 + f * 150 - i * 2, H * .04 + f * 60 - i * .8, 2, 1, '#dcfff7'); } c.globalAlpha = 1; } c.restore(); // une étoile filante, toutes les 19 s
+  for (const n of p.nu.slice(0, 2)) file(c, n.m, n.y + Dn, n.v, n.a, n.f); pose(p.mont, 1.2, D * .82); file(c, p.nu[2].m, p.nu[2].y + D * .7, 3.2, .7, .35); pose(p.bois, 2, D * .92);
+  c.save(); c.translate(0, D);
   if (!bas) file(c, p.brume, p.gy - 30 * p.k, 3.8, .16, .2);
-  pose(p.tour, 3); const ox = dec(3), P = p.porte, vif = TS.vif = (TS.vif || 0) + ((TS.appel ? 1 : 0) - (TS.vif || 0)) * .08, souffle = .72 + vif * .24 + Math.sin(t * 1.1) * .2; // la porte s'éveille quand le choix est de partir
+  pose(p.tour, 3, -p.ex); const ox = dec(3), P = p.porte, vif = TS.vif = (TS.vif || 0) + ((TS.appel ? 1 : 0) - (TS.vif || 0)) * .08, souffle = .72 + vif * .24 + Math.sin(t * 1.1) * .2; // la porte s'éveille quand le choix est de partir
   for (const f of p.fen) { // une fenêtre vacille de temps en temps, jamais toutes
     if (!doux && now > f.fin + 200 && Math.random() < .0007) f.fin = now + 900 + Math.random() * 900; const v = now < f.fin && Math.sin(now / 110 + f.r * 9) > .1 ? !f.on : f.on; if (!v) continue;
     rc(c, f.x + ox, f.y, f.w, f.h, '#7fe7d2'); rc(c, f.x + ox, f.y, 1, f.h, '#46b3a3'); rc(c, f.x + ox + (f.w >> 1), f.y + 1, 1, f.h - 3, '#e6fff8'); rc(c, f.x + ox, f.y + Math.round(f.h * .45), f.w, 1, '#257a74'); if (!bas) tsLueur(c, '#3fa596', 11, f.x + ox + f.w / 2, f.y + f.h / 2, .5);
   }
   tsLueur(c, '#3fa596', Math.round(46 * p.k), P.x + ox, P.y, .75 * souffle); tsLueur(c, '#7fe7d2', Math.round(24 * p.k), P.x + ox, P.y, .4 * souffle);
   for (let i = 0; i < 9; i++) { const a = (t * .3 + i / 9) % 1; c.globalAlpha = 1 - a; rc(c, P.x + Math.sin(i * 2.4 + t * .8) * P.w * .7 + ox, p.gy - 3 - a * P.h * .8, 1, 2, '#ffffff'); } c.globalAlpha = 1;
-  c.globalAlpha = .9; c.drawImage(p.voile, Math.round(p.cx - p.voile.width / 2 + ox + Math.sin(t * .13) * 6), -4); c.globalAlpha = 1; file(c, p.haut, -24 * p.k, 5, .8, .6); // le haut de la Tour reste dans les nuages
+  c.globalAlpha = .9; c.drawImage(p.voile, Math.round(p.cx - p.voile.width / 2 + ox + Math.sin(t * .13) * 6), -4 - D); c.globalAlpha = 1; file(c, p.haut, -24 * p.k - D, 5, .8, .6); // le haut de la Tour reste dans les nuages
   const or = dec(4); pose(p.rive, 4);
   for (const [x, y, o] of p.mais) tsLueur(c, '#8a6a3c', 8, x + or, y, .55 + Math.sin(t * 2 + o) * .08); for (const [x, y, d] of p.lan) tsLueur(c, '#3fa596', 15, x + or, y, .7 + Math.sin(t * 1.7 + d) * .12);
   for (const [x, y, o] of p.fum) for (let i = 0; i < 7; i++) { const a = (t * .14 + i / 7 + o) % 1, r = 1 + a * 4; c.globalAlpha = .3 * (1 - a); rc(c, x + or + a * 12 + Math.sin(a * 7 + o) * 2, y - a * 26, r, r, '#8fb9b4'); } c.globalAlpha = 1;
   file(c, p.brume, p.gy - 14 * p.k, 7, .3, .7);
   { const [x, y] = p.hp, lx = x + or - 2, ly = y + 10 + (Math.sin(t * 1.6) > 0 ? 1 : 0); c.drawImage(p.heros, x + or, y); c.drawImage(p.echo, x + or + 11, p.gy - 5 - (Math.sin(t * 2.3) > .6 ? 1 : 0)); tsLueur(c, '#7fe7d2', 17, lx, ly, .75); rc(c, lx - 2, ly - 3, 4, 5, '#081419'); rc(c, lx - 1, ly - 2, 2, 3, '#e6fff8'); }
-  const n = Math.round(p.lum.length * (bas ? .4 : fort ? 1 : .7) * (doux ? .5 : 1)), luciole = (q, l, y0) => { const k = Math.sin(t * .6 * l.v + l.r * 3); if (k < -.35) return; const x = l.x + Math.sin(t * .16 * l.v + l.r) * 17 + Math.sin(t * .4 + l.r * 2) * 4 - TS.px * (l.g ? 7 : 4), y = y0 + Math.cos(t * .23 * l.v + l.r * 2) * 8; tsLueur(q, '#4fc4b2', l.g ? 9 : 5, x, y, .35 + k * .45); rc(q, x, y, l.g ? 2 : 1, l.g ? 2 : 1, k > .4 ? '#f0fff9' : '#a9f3e4'); };
+  c.restore(); const n = Math.round(p.lum.length * (bas ? .4 : fort ? 1 : .7) * (doux ? .5 : 1)), luciole = (q, l, y0) => { const k = Math.sin(t * .6 * l.v + l.r * 3); if (k < -.35) return; const x = l.x + Math.sin(t * .16 * l.v + l.r) * 17 + Math.sin(t * .4 + l.r * 2) * 4 - TS.px * (l.g ? 7 : 4), y = y0 + Math.cos(t * .23 * l.v + l.r * 2) * 8; tsLueur(q, '#4fc4b2', l.g ? 9 : 5, x, y, .35 + k * .45); rc(q, x, y, l.g ? 2 : 1, l.g ? 2 : 1, k > .4 ? '#f0fff9' : '#a9f3e4'); };
   for (let i = 0; i < n; i++) if (!p.lum[i].g) luciole(c, p.lum[i], p.lum[i].y);
   // le lac : l'image retournée, ligne par ligne, qui ondule
-  X.globalAlpha = 1; X.drawImage(p.im, 0, 0); const hl = H - p.wy; rc(X, 0, p.wy, W, hl, '#0a1d24');
-  for (let j = 0; j < hl; j++) { const s = p.wy - 1 - Math.floor(j * 1.7) - (bas ? 0 : Math.round(Math.sin(j * .7 - t * 2.2) * (.4 + j * .03))), dx = bas ? 0 : Math.round(Math.sin(j * .85 + t * 1.7) * (.5 + j * .05) + Math.sin(j * .31 - t) * .8); X.globalAlpha = .72 - j / hl * .34; X.drawImage(p.im, 0, Math.max(0, Math.min(p.wy - 1, s)), W, 1, dx, p.wy + j, W, 1); }
-  X.globalAlpha = 1; X.globalCompositeOperation = 'multiply'; rc(X, 0, p.wy, W, hl, '#9fe0da'); X.globalCompositeOperation = 'source-over';
-  for (let i = 0; i < 46; i++) { const a = Math.sin(t * .9 + i * 2.1); if (a < .2) continue; X.globalAlpha = a * .3; rc(X, (i * 97 + t * 3) % (W + 20) - 10, p.wy + 1 + i * 37 % hl, 4 + i % 9, 1, i % 4 ? '#5d938b' : '#c3ddd2'); } X.globalAlpha = 1; rc(X, 0, p.wy, W, 1, '#1c474a');
-  for (let i = 0; i < 13; i++) { const x = (i * 71 + 13) % W + or, w = 3 + i % 5; rc(X, x, p.wy, w, 2, '#081419'); rc(X, x, p.wy - 1, w - 1, 1, '#2a515a'); }
-  { const bx = p.cx - Math.round(112 * p.k) + or, by = p.wy + 7 + (Math.sin(t * .9) > 0 ? 1 : 0); X.globalAlpha = .55; rc(X, bx + 3, by + 8, 28, 3, '#050d11'); X.globalAlpha = 1; X.drawImage(p.barque, bx, by); }
-  for (const o of p.ro.slice(0, TS.pluie && !bas ? 22 : 4)) { const a = (t * (TS.pluie ? 1.1 : .3) + o[2]) % 1, y = p.wy + 5 + o[1] * (hl - 8), r = 1 + a * 6; X.globalAlpha = .4 * (1 - a); rc(X, o[0] - r, y, r * .7, 1, '#a9d8cc'); rc(X, o[0] + r * .3, y, r * .7, 1, '#a9d8cc'); rc(X, o[0] - r * .4, y + 1 + a, r * .8, 1, '#5d938b'); } X.globalAlpha = 1;
-  file(X, p.brume, p.wy - 6, 10, .2, .4); if (!bas) file(X, p.brume, H - 24, 14, .13, .1);
+  X.globalAlpha = 1; X.drawImage(p.im, 0, 0); const wy = p.wy + D, hl = H - wy; if (hl > 0) { rc(X, 0, wy, W, hl, '#0a1d24');
+  for (let j = 0; j < hl; j++) { const s = wy - 1 - Math.floor(j * 1.7) - (bas ? 0 : Math.round(Math.sin(j * .7 - t * 2.2) * (.4 + j * .03))), dx = bas ? 0 : Math.round(Math.sin(j * .85 + t * 1.7) * (.5 + j * .05) + Math.sin(j * .31 - t) * .8); X.globalAlpha = .72 - j / hl * .34; X.drawImage(p.im, 0, Math.max(0, Math.min(wy - 1, s)), W, 1, dx, wy + j, W, 1); }
+  X.globalAlpha = 1; X.globalCompositeOperation = 'multiply'; rc(X, 0, wy, W, hl, '#9fe0da'); X.globalCompositeOperation = 'source-over';
+  for (let i = 0; i < 46; i++) { const a = Math.sin(t * .9 + i * 2.1); if (a < .2) continue; X.globalAlpha = a * .3; rc(X, (i * 97 + t * 3) % (W + 20) - 10, wy + 1 + i * 37 % hl, 4 + i % 9, 1, i % 4 ? '#5d938b' : '#c3ddd2'); } X.globalAlpha = 1; rc(X, 0, wy, W, 1, '#1c474a');
+  for (let i = 0; i < 13; i++) { const x = (i * 71 + 13) % W + or, w = 3 + i % 5; rc(X, x, wy, w, 2, '#081419'); rc(X, x, wy - 1, w - 1, 1, '#2a515a'); }
+  { const bx = p.cx - Math.round(112 * p.k) + or, by = wy + 7 + (Math.sin(t * .9) > 0 ? 1 : 0); X.globalAlpha = .55; rc(X, bx + 3, by + 8, 28, 3, '#050d11'); X.globalAlpha = 1; X.drawImage(p.barque, bx, by); }
+  for (const o of p.ro.slice(0, TS.pluie && !bas ? 22 : 4)) { const a = (t * (TS.pluie ? 1.1 : .3) + o[2]) % 1, y = wy + 5 + o[1] * (hl - 8), r = 1 + a * 6; X.globalAlpha = .4 * (1 - a); rc(X, o[0] - r, y, r * .7, 1, '#a9d8cc'); rc(X, o[0] + r * .3, y, r * .7, 1, '#a9d8cc'); rc(X, o[0] - r * .4, y + 1 + a, r * .8, 1, '#5d938b'); } X.globalAlpha = 1; }
+  file(X, p.brume, p.wy - 6 + D, 10, .2, .4); if (!bas) file(X, p.brume, H - 24, 14, .13, .1);
   for (let i = 0; i < n; i++) if (p.lum[i].g) luciole(X, p.lum[i], p.lum[i].y + H * .1);
   if (TS.pluie && !doux) { X.globalAlpha = .26; for (let i = 0; i < (bas ? 40 : 120); i++) { const [x, y, l, v] = p.pl[i], Y = (y + t * 250 * v) % (H + 12) - 12, Xx = (x - Y * .18 + 60) % (W + 60) - 20; for (let j = 0; j < l; j += 3) rc(X, Xx - j * .18, Y + j, 1, 3, '#a9d8cc'); } X.globalAlpha = 1; }
-  for (const [x, h, o, epi] of p.jonc) { const s = doux ? 0 : Math.sin(t * .8 + o) * 2.2; for (let j = 0; j < h; j += 2) { const r = j / h; rc(X, x + s * r * r - TS.px * 8, H - j - 1, r < .5 ? 2 : 1, 2, '#040a0d'); } if (epi) rc(X, x + s - TS.px * 8, H - h - 5, 2, 6, '#081419'); }
-  X.globalAlpha = .5; X.drawImage(p.ombre, 0, 0); X.globalAlpha = 1;
+  for (const [x, h, o, epi] of p.jonc) { const s = doux ? 0 : Math.sin(t * .8 + o) * 2.2; for (let j = 0; j < h; j += 2) { const r = j / h; rc(X, x + s * r * r - TS.px * 8, H - j - 1 + D * 1.5, r < .5 ? 2 : 1, 2, '#040a0d'); } if (epi) rc(X, x + s - TS.px * 8, H - h - 5 + D * 1.5, 2, 6, '#081419'); }
+  X.globalAlpha = .62; X.drawImage(p.ombre, 0, 0); X.globalAlpha = 1;
   if (TS.part) { const k = Math.min(1, (now - TS.part) / 520), m = p.haut; X.globalAlpha = k; for (let i = 0; i < 9; i++) { const d = i & 1 ? 1 : -1; X.drawImage(m, Math.round(d * (1 - k) * W * .9 - 40 - i * 11), Math.round(i * H / 8 - 34), m.width * 1.4, 72 * p.k); } X.globalAlpha = 1; } // départ : la brume se referme
   if (e < 3.2 && !doux) { // entrée : la brume s'écarte
     const k = Math.max(0, 1 - e / 3.2), o = 1 - k * k * (3 - 2 * k), m = p.haut; X.globalAlpha = Math.min(1, k * 1.5);
     for (let i = 0; i < 9; i++) { const d = i & 1 ? 1 : -1; X.drawImage(m, Math.round(d * o * W * 1.1 - (d < 0 ? 40 + i * 13 : 90 + i * 9)), Math.round(i * H / 8 - 34), m.width * 1.4, 72 * p.k); }
-    X.globalAlpha = Math.max(0, 1 - e / 1.1); rc(X, 0, 0, W, H, '#050b0f'); X.globalAlpha = 1;
+    X.globalAlpha = Math.max(0, 1 - e / 1.1); if (!ENT.on) rc(X, 0, 0, W, H, '#050b0f'); X.globalAlpha = 1;
   }
 }

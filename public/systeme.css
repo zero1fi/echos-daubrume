@@ -11,9 +11,6 @@
      .gn           notification (notifs.js)
    Trois états partout : repos, luciole (souris ou clavier), enfoncé. Désactivé : b-mort, dans carnet.css. */
 
-/* chiffres fins : ceux de la police sont deux fois plus gras que ses lettres. Fabriqués par tools/ui.py */
-@font-face { font-family: "Echos Chiffres"; src: url(fonts/echos-chiffres.ttf) format("truetype"); font-display: block; unicode-range: U+30-39; }
-
 /* taille du texte (Réglages) : --zt agrandit le HUD et les fenêtres d'un bloc, comme le zoom du navigateur. hudTaille() dans hud.js.
    Dans ces blocs, écrire les tailles d'écran avec var(--vh) et var(--vw), jamais vh ou vw */
 :root { --zt: 1; --vh: 1vh; --vw: 1vw; }
@@ -40,7 +37,7 @@ body.rserre #side { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2
 body.rserre.sidefold #side > button:not(.fold) { display: none; } body.rserre #mini .zone { font-size: 16px; padding-bottom: 2px; line-height: 1.15; }
 
 /* combat : attaque et défense montées ou baissées */
-.plate .etats { display: flex; flex-wrap: wrap; gap: 4px; } .plate .etats b { margin: 3px 0 2px; padding: 3px 5px; font-size: 8px; line-height: 1; color: #dcfff7; background: #1c6b60; } .plate .etats .bas { color: #ffe3d8; background: #8f2a1a; } .plate.me .etats { justify-content: flex-end; }
+.plate .etats { display: flex; flex-wrap: wrap; gap: 4px; } .plate .etats b { margin: 3px 0 2px; padding: 3px 5px; font-size: 16px; line-height: 1; color: #dcfff7; background: #1c6b60; } .plate .etats .bas { color: #ffe3d8; background: #8f2a1a; } .plate.me .etats { justify-content: flex-end; }
 #bmsg .t { text-wrap: pretty; } #bact .back { margin-top: 0; } #bact .btn.move { padding-block: 2px; } #bact .btn.move small { clear: both; line-height: 1.4; } #bact:has(.move) .back { padding-block: 0; line-height: 1.2; }
 
 /* passer l'intro : la scène reste visible derrière */
@@ -52,9 +49,9 @@ body.calme #ipasse .boite { animation: none; }
 @media (max-width: 480px) { #ipasse .duo { grid-template-columns: 1fr; } }
 
 /* chargement : les images arrivent une par une, une luciole s'allume à chaque douzième */
-#echarge { position: fixed; left: 28px; bottom: 28px; z-index: 100; display: flex; align-items: center; gap: 14px; color: #9fb9b6; font-size: 16px; line-height: 1.4; pointer-events: none; opacity: 0; transition: opacity .3s steps(4); }
-#echarge.la { opacity: 1; } #echarge span { display: flex; gap: 4px; } #echarge i { width: 6px; height: 6px; background: #1d3d47; } #echarge i.on { background: var(--luciole); }
-#chat input::placeholder { font-size: 8px; }
+#echarge { position: fixed; left: 0; right: 0; bottom: 48px; z-index: 100; display: grid; justify-items: center; gap: 12px; color: #9fb9b6; font-size: 16px; line-height: 1.4; pointer-events: none; opacity: 0; transition: opacity .3s steps(4); }
+#echarge.la { opacity: 1; } #echarge span { display: flex; gap: 6px; } #echarge i { width: 6px; height: 6px; background: #1d3d47; } #echarge i.on { background: var(--luciole); }
+#chat input::placeholder { font-size: 16px; }
 
 /* ---------- fenêtres : la brume derrière, l'arrivée, le titre et la croix, pareils partout */
 #win::before { content: ''; position: absolute; inset: 0; background: url(img/ui/t-brume.png) 0 0 / 128px; opacity: .3; pointer-events: none; animation: pavoile .16s steps(4); }

@@ -3,11 +3,11 @@
 .cm { display: grid; grid-template-columns: minmax(0, 1fr) 226px; gap: 10px; height: min(1240px, calc(calc(95 * var(--vh)) - 104px)); }
 .cmc { position: relative; min-width: 0; min-height: 0; border: 8px solid #5f3f2a; border-bottom-width: 12px; border-image: url(img/ui/bois.png) 8 8 12 8; overflow: hidden; background: #e2d1aa; }
 .cmc .bigmap { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: none; cursor: var(--c-prend); touch-action: none; outline: 0; }
-.cmz { position: absolute; left: 18px; bottom: 18px; display: grid; gap: 4px; } .cmz .btn { width: 40px; min-height: 40px; padding: 0; justify-content: center; text-align: center; font-size: 24px; }
+.cmz { position: absolute; left: 18px; bottom: 18px; display: grid; gap: 4px; } .cmz .btn { width: 40px; min-height: 40px; padding: 0; justify-content: center; text-align: center; font-family: var(--ft); font-size: 24px; }
 .cml { display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; }
 .cml h3 { margin: 0; padding-bottom: 4px; font-size: 16px; border-bottom: 2px dotted var(--trait); }
 .cml > .btn { flex: none; justify-content: center; text-align: center; padding: 4px 6px; }
-.cml .hint { margin: 2px 0 0; font-size: 8px; line-height: 1.8; text-align: left; }
+.cml .hint { margin: 2px 0 0; font-size: 16px; line-height: 1.2; text-align: left; }
 .cmf { display: grid; gap: 1px; flex: 1 0 auto; align-content: start; }
 .cmf button, .cmm { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 28px; padding: 2px 4px; border: 0; background: none; color: var(--fg); font: 16px/1 var(--f); text-align: left; }
 .cmf button { cursor: var(--c-main); } .cmf button:hover { background: #fff5d666; }

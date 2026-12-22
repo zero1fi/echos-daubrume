@@ -1,6 +1,6 @@
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; overflow: hidden; background: #0e0c16; }
-body { font-family: var(--f); color: #efe9ff; font-size: 17px; user-select: none; -webkit-user-select: none; }
+body { font-family: var(--f); color: #efe9ff; font-size: 16px; user-select: none; -webkit-user-select: none; }
 #cv { position: fixed; inset: 0; width: calc(100 * var(--vw)); height: calc(100 * var(--vh)); display: block; cursor: var(--c-main); }
 img, canvas { image-rendering: pixelated; }
 button { font: inherit; color: inherit; cursor: var(--c-main); }
@@ -140,7 +140,7 @@ a { color: #f3c64a; }
 #chest.charge canvas { animation: wob .11s linear infinite alternate; }
 @keyframes wob { from { transform: rotate(calc(var(--amp) * -1deg)) translateY(calc(var(--amp) * -.6px)); } to { transform: rotate(calc(var(--amp) * 1deg)); } }
 #chest.flash::after { content: ''; position: absolute; inset: 0; background: var(--c); opacity: .35; pointer-events: none; }
-#chest .tier { position: relative; z-index: 2; min-height: 44px; font-size: 34px; font-weight: 700; color: var(--c); letter-spacing: .14em; text-transform: uppercase; text-shadow: 0 0 18px var(--c), 0 4px 0 #000a; }
+#chest .tier { position: relative; z-index: 2; min-height: 44px; font-family: var(--ft); font-size: 24px; font-weight: 700; color: var(--c); letter-spacing: .14em; text-transform: uppercase; text-shadow: 0 0 18px var(--c), 0 4px 0 #000a; }
 #chest .tier.pop { animation: tpop .35s cubic-bezier(.2, 1.6, .5, 1); }
 @keyframes tpop { 0% { transform: scale(2.2); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 #chest[data-t="4"] .tier, #chest.r4 .tier { animation: rainbow 1.2s linear infinite; }
@@ -161,15 +161,15 @@ a { color: #f3c64a; }
 @keyframes legend { 0% { background-color: #fff8; } 100% { background-color: transparent; } }
 #chest .loot { text-align: center; min-height: 120px; position: relative; z-index: 2; }
 #chest.open .loot { animation: pop .4s ease-out; }
-#chest .loot b { display: block; color: #fff; font-size: 34px; margin: 4px 0 8px; text-shadow: 0 3px 0 #0008; }
-#chest .loot span { color: #ddd5f2; font-size: 19px; }
-#chest .loot small { display: block; margin-top: 18px; color: #a99cd6; font-size: 15px; }
+#chest .loot b { display: block; color: #fff; font-family: var(--ft); font-size: 24px; margin: 4px 0 8px; text-shadow: 0 3px 0 #0008; }
+#chest .loot span { color: #ddd5f2; font-size: 16px; }
+#chest .loot small { display: block; margin-top: 18px; color: #a99cd6; font-size: 16px; }
 
 /* titre d'étage */
 #floortitle { position: fixed; left: 50%; top: 22%; translate: -50% 0; z-index: 7; text-align: center; pointer-events: none; opacity: 0; }
 #floortitle.show { animation: ftitle 3.2s ease forwards; }
-#floortitle small { display: block; color: #f3c64a; font-size: 20px; letter-spacing: .3em; text-transform: uppercase; }
-#floortitle b { display: block; color: #fff; font-size: 52px; text-shadow: 0 4px 0 #000a, 0 0 30px #000; }
+#floortitle small { display: block; color: #f3c64a; font-size: 16px; letter-spacing: .3em; text-transform: uppercase; }
+#floortitle b { display: block; color: #fff; font-family: var(--ft); font-size: 48px; text-shadow: 0 4px 0 #000a, 0 0 30px #000; }
 @keyframes ftitle { 0% { opacity: 0; transform: translateY(16px); } 15%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 
 .ico { width: 32px !important; height: 32px !important; image-rendering: pixelated; }
@@ -330,7 +330,7 @@ a { color: var(--blue); }
 
 /* bestiaire : Échos jamais vus */
 .pcgrid .q { display: grid; place-items: center; height: 100%; color: #2a4a6a; font-size: 1.6em; font-weight: 700; }
-.pcinfo .big.q { display: grid; place-items: center; width: 128px; height: 128px; margin: 0 auto; font-size: 64px; color: #2a4a6a; border: 3px dashed #2a4a6a; border-radius: 8px; }
+.pcinfo .big.q { display: grid; place-items: center; width: 128px; height: 128px; margin: 0 auto; font-family: var(--ft); font-size: 72px; color: #2a4a6a; border: 3px dashed #2a4a6a; border-radius: 8px; }
 #introcv { position: fixed; inset: 0; width: calc(100 * var(--vw)); height: calc(100 * var(--vh)); z-index: 20; image-rendering: pixelated; background: #000; object-fit: contain; cursor: var(--c-main); }
 
 /* scènes : bandes de cinéma, narration nette dans la police du jeu */
@@ -384,7 +384,7 @@ body.indun #mini .legend { display: flex; }
 
 /* écrans étroits (portrait) */
 @media (max-width: 620px) {
-  body { font-size: 14px; }
+  body { font-size: 16px; }
   #party { width: calc(calc(56 * var(--vw)) - 18px); padding: 8px; top: 8px; left: 8px; }
   #mini { top: 8px; right: 8px; padding: 6px; width: calc(calc(44 * var(--vw)) - 18px); }
   #mini .zone { font-size: .9em; padding: 1px 4px; }

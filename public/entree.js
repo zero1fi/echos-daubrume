@@ -5,27 +5,9 @@ const VERSION = '0.9.4', VU_KEY = 'echos_accueil_vu2'; // changer la fin quand l
 const attendsE = ms => new Promise(r => setTimeout(r, ms));
 const aGeste = () => navigator.userActivation?.hasBeenActive !== false; // avant le premier geste, le navigateur refuse le son
 
-// ---------- dessins des cartes : chaque pixel est une luciole qui vient se poser
+// ---------- le nom de l'auteur : chaque pixel est une luciole qui vient se poser
 const CARTON = {
-  casque: () => tsPix(52, 42, (x, y) => {
-    const dx = x - 25.5, dy = y - 22, r = Math.hypot(dx, dy), ax = Math.abs(dx); // arceau, coussin, puis les deux oreillettes
-    if (ax > 14 && ax < 23 && y > 20 && y < 39 && !(ax > 21 && (y < 23 || y > 36))) return ax > 20 ? '#8fb9b4' : ax > 17 ? (y > 26 && y < 33 && ax < 20 ? '#7fe7d2' : y < 23 || y > 36 ? '#8a7d60' : '#efe4c8') : y < 23 || y > 36 ? '#1d3d47' : '#3f6b72';
-    if (y <= 22 && r < 21 && r > 17.6) return r > 20 ? '#fffaf0' : r > 18.6 ? '#efe4c8' : '#a99a78'; if (y < 14 && r <= 17.6 && r > 15.4) return '#3f6b72';
-  }),
-  brume: () => tsPix(52, 42, (x, y) => { // la lanterne du père dans la brume
-    const dx = x - 25.5, ax = Math.abs(dx), v = 1.1 - Math.hypot(dx / 27, (y - 36) / 6) + (nAt(N16, x, y * 6) - .5) * .9 + tr(x, y) * .2; if (y > 28 && v > .42) return v > .95 ? '#c3ddd2' : v > .68 ? '#8fb9b4' : '#5f8e90';
-    if (y < 7) { const r = Math.hypot(dx, y - 6); return r < 6.5 && r > 4.6 ? '#c9a45c' : 0; } if (y < 11) return ax < 3 + (y - 7) * 2 ? (y === 7 || dx > 5 ? '#f1d9a0' : '#a97f45') : 0;
-    if (y < 30) { if (ax > 9) return; if (ax > 7.6) return dx > 0 ? '#c9a45c' : '#7d5c34'; const e = Math.hypot(dx / 6.4, (y - 21) / 8.5); return e < .3 ? '#ffffff' : e < .55 ? '#dcfff7' : e < .85 ? '#7fe7d2' : '#257a74'; } if (y < 33) return ax < 11 ? (y === 30 ? '#f1d9a0' : '#a97f45') : 0;
-  }),
-  lumiere: () => tsPix(52, 42, (x, y) => { // une luciole, grande ouverte
-    const dx = Math.abs(x - 25.5), dy = Math.abs(y - 20.5), r = Math.hypot(dx, dy); if (r < 4) return '#ffffff'; if (r < 7) return '#dcfff7'; if (r < 10) return '#7fe7d2'; if (r < 12) return '#257a74';
-    const a = Math.min(dx, dy), b = Math.max(dx, dy); if (a < 1 && b > 14 && b < 20 || Math.abs(dx - dy) < 1 && r > 15 && r < 20) return b > 17 ? '#3fa596' : '#aef3e4';
-  }),
   zero: () => { const { g } = motGrille('zero', true), w = g[0].length; return tsPix(w, 42, (x, y) => g[y - 1]?.[x] ? (g[y - 2]?.[x] ? (tr(x, y) + (y - 14) / 26 > .62 ? '#3fa596' : '#7fe7d2') : '#dcfff7') : 0); },
-  carnet: () => tsPix(56, 42, (x, y) => { // le carnet ouvert, une luciole au-dessus
-    const ax = Math.abs(x - 27.5), h = 9 + Math.round(Math.sin(Math.min(1, ax / 26) * Math.PI) * -3), b = 36 + h - 9; if (Math.abs(x - 41) < 2 && y < 5) return y === 2 ? '#ffffff' : '#7fe7d2'; if (ax > 26.5 || y < h || y > b) return; if (y > b - 3 || ax > 25) return y > b - 2 ? '#5f3f2a' : '#8a6344'; if (ax < 1) return '#8a7d60'; if (y === h) return '#fffaf0';
-    const l = y - h; if (l > 4 && l < 22 && l % 4 === 1 && ax > 4 && ax < 22 - hsh(y, x > 27 ? 1 : 2) % 9) return x > 27 && l > 12 ? 0 || '#1c6b60' : '#66543a'; return ax < 4 ? '#cdbd94' : '#efe4c8';
-  }),
 };
 
 // ---------- les cartes
@@ -41,56 +23,55 @@ function entDoux() { return SET.calme ?? RMOUV.matches; }
 }
 const THEMES_DURS = ['Mort d\'un proche, deuil', 'Disparition d\'un parent', 'Abandon, solitude', 'Maladie, adieux', 'Enfants en détresse', 'Mémoire qui s\'efface', 'Culpabilité, regrets', 'Angoisse, scènes troublantes'];
 function entSuite() {
-  const l = [
-    { k: 'casque', dur: 4300, txt: '<p>Ce jeu est mieux avec un casque.</p>' },
-    { k: 'brume', dur: 11000, txt: `<p>Cette histoire est triste, et parfois dure.</p><ul>${THEMES_DURS.map(t => `<li>${t}</li>`).join('')}</ul><small>Fais une pause quand tu en as besoin.<br>Si un sujet te touche de trop près, parles-en à quelqu'un de confiance.</small>` },
-    { k: 'lumiere', dur: 5000, txt: `<p>Des lumières clignotent dans la brume.<br>L'image peut trembler et glisser.</p><button type="button" class="ecalme btn pierre" aria-pressed="${entDoux()}">${entDoux() ? 'Effets réduits' : 'Réduire les effets'}</button><small>À activer en cas d'épilepsie photosensible, de migraine ou de nausée. Se change dans les Réglages, partie Confort.</small>` },
-    { k: 'zero', dur: 4000, av: '<p>Un jeu de</p>', txt: '' },
-    { k: 'carnet', dur: 4500, txt: `<p>Monstres et personnages : Tuxemon, CC BY-SA 4.0 et CC BY.<br>Musiques : Yubatake, CC BY 3.0. Meubles : Arslan Eren, CC0.</p><small>Version ${VERSION}. Tous les noms sont dans les crédits.</small>` }];
-  return l;
+  return [
+    { k: 'zero', dur: 2500, txt: '<p>Un jeu de</p>' },
+    { k: 'avis', dur: 24000, txt: `<div class="avant boite"><h2>Avant d'entrer</h2><p>Cette histoire est triste, et parfois dure.</p><ul>${THEMES_DURS.map(t => `<li>${t}</li>`).join('')}</ul><p class="doux">Si un sujet te touche de trop près, fais une pause et parles-en à quelqu'un de confiance.</p><div class="lum"><p><b>Lumières et mouvements</b>Des lumières clignotent, l'image peut trembler. À réduire en cas d'épilepsie photosensible, de migraine ou de nausée.</p><button type="button" class="ecalme btn inter ${entDoux() ? 'sel' : ''}" aria-pressed="${!!entDoux()}">${entDoux() ? 'Effets réduits' : 'Réduire les effets'}</button></div><button type="button" class="eva btn gold">Continuer</button></div>` }];
 }
-const entY = k => k === 'brume' || k === 'lumiere' ? innerHeight < 620 ? .2 : .25 : .42; // les mêmes hauteurs sont dans entree.css
+const entY = () => .46;
 function entTaille() { const S = Math.max(2, Math.round(Math.min(innerWidth / 300, innerHeight / 180))); ENT.W = Math.ceil(innerWidth / S); ENT.H = Math.ceil(innerHeight / S); const c = $('#entree canvas'); if (c.width === ENT.W && c.height === ENT.H) return; c.width = ENT.W; c.height = ENT.H; if (ENT.forme) entForme(ENT.forme.k); }
 function entForme(k) { // les pixels du dessin, et les lucioles qui partent les remplir
   const m = CARTON[k](), d = m.getContext('2d').getImageData(0, 0, m.width, m.height).data, W = ENT.W, H = ENT.H, ox = Math.round((W - m.width) / 2), oy = Math.round(H * entY(k) - m.height / 2), px = [], now = ENT.h;
   for (let i = 0; i < d.length; i += 4) if (d[i + 3]) px.push([ox + (i / 4) % m.width, oy + Math.floor(i / 4 / m.width), `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`]);
-  ENT.forme = { k, t: now, fin: 0, px: px.map(([x, y, c]) => { const a = Math.random() * 6.28, r = 26 + Math.random() * 60; return [x, y, c, x + Math.cos(a) * r, y + Math.sin(a) * r * .7, Math.random() * 1100, Math.random()]; }) };
+  ENT.forme = { k, t: now, fin: 0, px: px.map(([x, y, c]) => { const a = Math.random() * 6.28, r = 26 + Math.random() * 60; return [x, y, c, x + Math.cos(a) * r, y + Math.sin(a) * r * .7, Math.random() * 520, Math.random()]; }) };
 }
 function entDessine() {
   if (!ENT.on) return; requestAnimationFrame(entDessine); const reel = performance.now(), dt = reel - ENT.t; if (dt < 15) return; ENT.t = reel; const now = ENT.h += Math.min(dt, 40); entTaille(); const doux = entDoux(), { W, H } = ENT, x = $('#entree canvas').getContext('2d'), t = doux ? 40 : now / 1000;
   x.clearRect(0, 0, W, H);
   for (let i = 0; i < 26; i++) { const a = (i * 7919 % 997) / 997, b = (i * 6151 % 991) / 991, k = Math.sin(t * (.35 + a * .4) + i * 1.9); if (k < -.1) continue; const X = a * W + Math.sin(t * .13 + i) * 16, Y = b * H + Math.cos(t * .16 + i * 2) * 10; x.globalAlpha = k * .35; x.drawImage(ctLueur('#3fa596', 6), Math.round(X - 6), Math.round(Y - 6)); x.globalAlpha = Math.min(1, k + .1); rc(x, X, Y, 1, 1, '#a9f3e4'); } x.globalAlpha = 1;
-  const f = ENT.forme; if (!f) return; const fin = f.fin ? (now - f.fin) / (f.vite ? 450 : 1300) : 0; if (fin >= 1) return void (ENT.forme = null);
-  if (f.k !== 'carnet') { x.globalAlpha = Math.max(0, Math.min(1, (now - f.t - 900) / 1400) * (1 - fin)) * .5; const m = ctLueur('#1f6a66', 62, 40); x.drawImage(m, Math.round(W / 2 - 62), Math.round(H * entY(f.k) - 40)); x.globalAlpha = 1; }
+  const f = ENT.forme; if (!f) return; const fin = f.fin ? (now - f.fin) / (f.vite ? 320 : 700) : 0; if (fin >= 1) return void (ENT.forme = null);
+  { x.globalAlpha = Math.max(0, Math.min(1, (now - f.t - 900) / 1400) * (1 - fin)) * .5; const m = ctLueur('#1f6a66', 62, 40); x.drawImage(m, Math.round(W / 2 - 62), Math.round(H * entY(f.k) - 40)); x.globalAlpha = 1; }
   if (doux) { x.globalAlpha = Math.min(1, (now - f.t) / 500) * (1 - fin); for (const [a, b, c] of f.px) rc(x, a, b, 1, 1, c); x.globalAlpha = 1; return; } // le dessin apparaît sur place
   for (const [a, b, c, u, v, ret, r] of f.px) {
-    const k = Math.max(0, Math.min(1, (now - f.t - ret) / 1700)), e = k * k * (3 - 2 * k); if (!k) continue;
+    const k = Math.max(0, Math.min(1, (now - f.t - ret) / 950)), e = k * k * (3 - 2 * k); if (!k) continue;
     if (fin) { if (r < fin) continue; rc(x, a + Math.sin(r * 40 + fin * 2) * fin * 6, b - fin * (4 + r * 15), 1, 1, r < fin + .3 ? '#7fe7d2' : c); continue; }
     rc(x, u + (a - u) * e, v + (b - v) * e, 1, 1, k < 1 ? '#7fe7d2' : c);
   }
-  if (f.k === 'casque' && !fin && now - f.t > 2400) for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { // le son qui sort
-    const a = ((now - f.t) / 3000 + i / 3) % 1; x.globalAlpha = 1 - a; const r = 5 + a * 15; for (let q = -7; q <= 7; q++) { const g = q / 10; rc(x, W / 2 + s * (23 + Math.cos(g) * r), H * .42 + 9 + Math.sin(g) * r, 1, 1, '#7fe7d2'); } } x.globalAlpha = 1;
+  x.globalAlpha = 1;
 }
 async function motifDoux() { // les 4 notes d'Aldric, dès que le navigateur laisse passer le son
   const A = introAudio(); if (!A) return; await Promise.race([A.resume().catch(() => {}), attendsE(200)]); if (A.state === 'running' && !ENT.joue) { ENT.joue = 1; aldricMotif(.85, .12); }
 }
-async function cartesEntree(revoir) { // clic ou touche : carte suivante. Échap ou « Passer » : tout de suite au menu
-  const E = $('#entree'), z = E.querySelector('.etxt'), ps = E.querySelector('.epas'), L = entSuite(); let tout = false, avance = null, pause = 0; ENT.joue = 0; ENT.on = true; E.className = 'cartes'; E.classList.toggle('doux', entDoux()); ps.textContent = 'Passer'; E.querySelector('.esui').textContent = 'Une touche ou un clic pour continuer'; requestAnimationFrame(entDessine);
-  const touche = e => { if (e.ctrlKey || e.altKey || e.metaKey || /^(F\d+|Shift|Control|Alt|Meta|CapsLock|AudioVolume.*|Dead|Unidentified)$/.test(e.key)) return; e.stopImmediatePropagation(); if (e.key === 'Tab' || (e.key === 'Enter' || e.key === ' ') && document.activeElement?.closest?.('#entree button')) return; e.preventDefault(); if (e.repeat) return; if (e.key === 'Escape') tout = true; motifSiCasque(); avance?.(); };
-  const clic = e => { if (!e.target.closest('#entree')) return; motifSiCasque(); if (e.target.closest('.ecalme')) { SET.calme = !entDoux(); applySettings(); E.classList.toggle('doux', SET.calme); const b = e.target.closest('.ecalme'); b.textContent = SET.calme ? 'Effets réduits' : 'Réduire les effets'; b.setAttribute('aria-pressed', !!SET.calme); pause = performance.now() + 1500; return; } if (e.target.closest('.epas')) tout = true; avance?.(); };
-  const motifSiCasque = () => { if (ENT.forme?.k === 'casque' && !ENT.joue) setTimeout(motifDoux, 0); };
+// derrière les cartes, le vrai décor, la tête levée vers les nuages : le jeu est déjà là
+function fondEntree() { const T = $('#title'); titreTaille(); tsPeint(); TS.t0 = performance.now() - 2400; tsCam(1); T.classList.remove('hidden', 'la'); T.classList.add('fond'); if (!TS.on) { TS.on = true; requestAnimationFrame(titreBoucle); } }
+const TOUCHE_MUETTE = /^(F\d+|Shift|Control|Alt|Meta|CapsLock|AudioVolume.*|Dead|Unidentified)$/;
+async function cartesEntree(revoir) { // l'auteur, puis l'avertissement. Clic ou touche : suite. Échap ou « Passer » : tout de suite au menu
+  const E = $('#entree'), z = E.querySelector('.etxt'), ps = E.querySelector('.epas'), L = entSuite(); let tout = false, avance = null; ENT.joue = 0; ps.textContent = 'Passer';
+  const touche = e => { if (e.ctrlKey || e.altKey || e.metaKey || TOUCHE_MUETTE.test(e.key)) return; e.stopImmediatePropagation(); const b = document.activeElement?.closest?.('#entree button'); if (e.key === 'Tab' || (e.key === 'Enter' || e.key === ' ') && b) return; e.preventDefault(); if (e.repeat) return; motif(); if (e.key === 'Escape') tout = true; else if (ENT.carte === 'avis' && e.key !== 'Enter' && e.key !== ' ') return; avance?.(); };
+  const clic = e => { if (!e.target.closest('#entree')) return; motif(); const b = e.target.closest('.ecalme'); if (b) { SET.calme = !entDoux(); applySettings(); E.classList.toggle('doux', SET.calme); b.textContent = SET.calme ? 'Effets réduits' : 'Réduire les effets'; b.classList.toggle('sel', !!SET.calme); b.setAttribute('aria-pressed', !!SET.calme); return; } if (e.target.closest('.epas')) tout = true; else if (ENT.carte === 'avis' && !e.target.closest('.eva')) return; avance?.(); };
+  const motif = () => { ENT.geste = 1; if (!ENT.joue) setTimeout(motifDoux, 0); };
   addEventListener('keydown', touche, true); E.addEventListener('click', clic);
   try {
-    await Promise.race([Promise.all([ENT.charge, attendsE(400)]), attendsE(1200)]); ENT.ouvre(); await new Promise(r => requestAnimationFrame(() => setTimeout(r, revoir ? 0 : 250))); entTaille(); // les images d'abord : pendant le chargement, l'écran se figeait sur la première carte
-    for (const [i, c] of L.entries()) {
-      if (tout) break; entForme(c.k); ENT.carte = c.k; z.innerHTML = `<div class="av">${c.av || ''}</div><div class="ap">${c.txt}</div>`; z.className = 'etxt ' + c.k; void z.offsetWidth; z.classList.add('la'); E.querySelector('.epts').innerHTML = L.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join(''); if (c.k === 'casque') motifDoux();
-      const t0 = performance.now(); let va = false; avance = () => { va = true; }; while (!va && (performance.now() - t0 < c.dur + 400 || performance.now() < pause)) await attendsE(40); avance = null; z.classList.remove('la'); if (ENT.forme) Object.assign(ENT.forme, { fin: ENT.h, vite: va || tout }); await attendsE(tout ? 120 : va ? 480 : 1350);
+    await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); fondEntree(); ENT.on = true; E.className = 'cartes'; E.classList.toggle('doux', entDoux()); requestAnimationFrame(entDessine);
+    await Promise.race([Promise.all([ENT.charge, attendsE(300)]), attendsE(900)]); ENT.ouvre(); await new Promise(r => requestAnimationFrame(() => setTimeout(r, revoir ? 0 : 150))); entTaille(); // les images d'abord : pendant le chargement, l'écran se figeait sur la première carte
+    for (const c of L) {
+      if (tout) break; if (CARTON[c.k]) entForme(c.k); ENT.carte = c.k; z.innerHTML = c.txt; z.className = 'etxt ' + c.k; E.dataset.carte = c.k; void z.offsetWidth; z.classList.add('la'); if (c.k === 'zero') motifDoux(); z.querySelector('.eva')?.focus({ preventScroll: true });
+      const t0 = performance.now(); let va = false; avance = () => { va = true; }; while (!va && performance.now() - t0 < c.dur + 400) await attendsE(40); avance = null; z.classList.remove('la'); if (ENT.forme) Object.assign(ENT.forme, { fin: ENT.h, vite: va || tout }); await attendsE(tout ? 120 : va || !ENT.forme ? 340 : 700);
     }
-  } finally { removeEventListener('keydown', touche, true); E.removeEventListener('click', clic); try { localStorage.setItem(VU_KEY, VERSION); } catch {} ENT.forme = null; ENT.carte = ''; z.innerHTML = ''; E.className = 'attend'; }
+  } finally { removeEventListener('keydown', touche, true); E.removeEventListener('click', clic); try { localStorage.setItem(VU_KEY, VERSION); } catch {} ENT.forme = null; ENT.carte = ''; ENT.vues = 1; z.innerHTML = ''; E.className = 'attend'; }
 }
-async function revoirEntree() { closeWin(); if (mode === 'title') tmStop(.3); await cartesEntree(true); $('#entree').className = 'fini'; ENT.on = false; if (mode === 'title') tmStart(); }
+async function revoirEntree() { closeWin(); if (mode === 'title') tmStop(.3); const dedans = mode !== 'title'; await cartesEntree(true); $('#entree').className = 'fini'; ENT.on = false; $('#title').classList.remove('fond'); if (dedans) $('#title').classList.add('hidden'); else { tsCam(0, 1600); tmStart(); } }
 // première fois seulement ; pendant ce temps les images se chargent derrière
-const ENTREE = (async () => { try { const retour = sessionStorage.getItem('echos_retour'); sessionStorage.removeItem('echos_retour'); if (!localStorage.getItem(VU_KEY) || SET.accueil && !retour) { try { await document.fonts.load('16px "Echos Pixel"', 'Aé'); } catch {} await cartesEntree(); } } catch (e) { console.error(e); } })();
+const ENTREE = (async () => { try { const retour = ENT.retour = sessionStorage.getItem('echos_retour'); sessionStorage.removeItem('echos_retour'); if (!localStorage.getItem(VU_KEY) || SET.accueil && !retour) { try { await Promise.all([document.fonts.load('16px "Aubrume Texte"', 'Aé'), document.fonts.load('24px "Aubrume Titre"', 'Aé')]); } catch {} await cartesEntree(); } } catch (e) { console.error(e); } })();
 
 // ---------- logo : Échos en papier crème, d'Aubrume en luciole, ombre dure. Les lettres se posent une par une
 const LOGO = { t0: 0, im: null, bord: [], px: [] };
@@ -110,7 +91,7 @@ function logoPeint() {
   const L = $('#logo'); L.width = W; L.height = H; LOGO.vol = LOGO.px.map(([x, y]) => [x, y, x + (Math.random() - .5) * 130, y + 20 + Math.random() * 70, Math.random()]); LOGO.net = 0;
 }
 function logoDessine(now) {
-  const L = $('#logo'), x = L.getContext('2d'), e = now - LOGO.t0 - 1000, n = LOGO.b.length, pas = 170, doux = entDoux(); if (doux) { x.clearRect(0, 0, L.width, L.height); x.drawImage(LOGO.im, 0, 0); return; } if (e > n * pas + 1500 && now - (LOGO.ec || 0) > 1500) LOGO.ec = now, LOGO.pt = LOGO.bord[Math.floor(Math.random() * LOGO.bord.length)];
+  const L = $('#logo'), x = L.getContext('2d'), e = now - LOGO.t0 - 450, n = LOGO.b.length, pas = 95, doux = entDoux(); if (doux) { x.clearRect(0, 0, L.width, L.height); x.drawImage(LOGO.im, 0, 0); return; } if (e > n * pas + 1500 && now - (LOGO.ec || 0) > 1500) LOGO.ec = now, LOGO.pt = LOGO.bord[Math.floor(Math.random() * LOGO.bord.length)];
   x.clearRect(0, 0, L.width, L.height);
   LOGO.b.forEach(([x0, x1, y0, y1], i) => { const k = Math.floor(Math.max(0, Math.min(1, (e - i * pas) / 420)) * 5) / 5; if (!k) return; x.globalAlpha = k; x.drawImage(LOGO.im, x0 - 1, y0, x1 - x0 + 2, y1 - y0, x0 - 1, y0 + Math.round((1 - k) * 3), x1 - x0 + 2, y1 - y0); }); x.globalAlpha = 1;
   if (e < n * pas + 900) for (const [a, b, u, v, r] of LOGO.vol) { const i = LOGO.b.findIndex(([x0, x1, y0, y1]) => a >= x0 && a < x1 && b >= y0 && b < y1), k = (e - i * pas + 900 - r * 300) / 900; if (k < 0 || k > 1.5) continue; const q = 1 - (1 - Math.min(1, k)) ** 3; x.globalAlpha = k > 1 ? 1 - (k - 1) * 2 : 1; rc(x, u + (a - u) * q, v + (b - v) * q, 1, 1, k > .8 ? '#ffffff' : '#7fe7d2'); } x.globalAlpha = 1;
@@ -141,22 +122,25 @@ for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { if (mode
 // ---------- l'écran titre
 const APPLI = !!(window.__TAURI__ || window.__TAURI_INTERNALS__ || /Electron/i.test(navigator.userAgent) || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
 const sonT = k => { if (!aGeste() || !uiLibre(k === 'va' ? 90 : 0)) return; canal('vi', () => { if (k === 'va') an(523, 0, .09, .035, 'sine', 587); else { an(659, 0, .25, .05); an(988, .07, .5, .04); } }); };
-function titreTaille() { const k = Math.max(2, Math.floor(Math.min(innerWidth / (innerWidth < 760 ? 172 : 300), innerHeight / 180))); document.documentElement.style.setProperty('--lk', k + 'px'); $('#title').classList.toggle('grand', innerHeight >= 940 && innerWidth >= 1500); $('#title').classList.toggle('geant', innerHeight >= 1300 && innerWidth >= 2100); menuTitre.pose?.(); }
-const tRangs = L => { const r = []; for (const [j, b] of L.entries()) { const y = b.closest('.tuiles') || b; (r.at(-1)?.y === y ? r.at(-1) : r[r.push({ y, l: [] }) - 1]).l.push(j); } return r.map(x => x.l); }; // boutons posés côte à côte : une rangée
+function titreTaille() { // le nom du jeu le plus grand possible, sans jamais toucher le menu
+  const T = $('#title'), max = Math.max(2, Math.floor(Math.min(innerWidth / (innerWidth < 760 ? 172 : 300), innerHeight / 180))); T.classList.toggle('grand', innerHeight >= 940 && innerWidth >= 1500); T.classList.toggle('geant', innerHeight >= 1300 && innerWidth >= 2100);
+  let k = max; if (T.querySelector('.lignes')) { const y = T.querySelector('.tbody').getBoundingClientRect().top; while (k > 2 && innerHeight * .025 + 10 + 92 * k > y - 6) k--; TS.lk = [max, k]; } else if (TS.lk?.[0] === max) k = TS.lk[1]; document.documentElement.style.setProperty('--lk', k + 'px'); menuTitre.pose?.();
+}
+const tRangs = L => { const r = []; for (const [j, b] of L.entries()) { const y = b.offsetTop; (r.at(-1)?.y === y ? r.at(-1) : r[r.push({ y, l: [] }) - 1]).l.push(j); } return r.map(x => x.l); }; // boutons posés côte à côte : une rangée
 function titreBoucle(now) {
-  if ($('#title').classList.contains('hidden')) { TS.on = false; return; } requestAnimationFrame(titreBoucle); titreFocus(); if (document.hidden || ENT.carte || now - (TS.der || 0) < 1000 / 30 - 4) return; TS.der = now;
-  tsPeint(); tsDessine(now); if (now - LOGO.t0 < 6500 || now - (LOGO.l || 0) > 60) { LOGO.l = now; logoDessine(now); }
+  if ($('#title').classList.contains('hidden')) { TS.on = false; return; } requestAnimationFrame(titreBoucle); titreFocus(); if (document.hidden || now - (TS.der || 0) < 1000 / 30 - 4) return; TS.der = now;
+  tsPeint(); tsDessine(now); if (LOGO.im && !$('#title').classList.contains('fond')) if (now - LOGO.t0 < 6500 || now - (LOGO.l || 0) > 60) { LOGO.l = now; logoDessine(now); }
 }
 addEventListener('pointermove', e => { TS.mx = e.clientX / innerWidth * 2 - 1; }); addEventListener('resize', titreTaille);
 // un menu du titre : flèches ou ZQSD, Entrée, souris. La luciole suit le choix. Rend la valeur du bouton
 function menuTitre(html, { def = 0, suite = {}, retour } = {}) {
   const tb = $('#title .tbody'); tb.innerHTML = html; const L = [...tb.querySelectorAll('button')], luc = document.createElement('i'); luc.className = 'luc'; tb.append(luc); let i = def;
-  const pose = (n, son) => { if (n === i && son) return; i = n; L.forEach((b, j) => b.classList.toggle('sel', j === i)); if (son && L.includes(document.activeElement)) L[i].focus({ preventScroll: true }); luc.classList.toggle('haut', !!L[i].closest('.tuiles')); { const z = tb.currentCSSZoom || 1, T = tb.getBoundingClientRect(), b = L[i], h = b.closest('.tuiles') || b, r = h.getBoundingClientRect(); luc.style.top = (r.top - T.top) / z + (h === b ? b.offsetHeight / 2 : -2) + 'px'; luc.style.left = h === b ? '' : (r.left - T.left) / z + b.offsetLeft + b.offsetWidth / 2 - 8 + 'px'; } TS.appel = /^(cont|new|1)$/.test(L[i].dataset.v); if (son) sonT('va'); };
+  const pose = (n, son) => { if (n === i && son) return; i = n; L.forEach((b, j) => b.classList.toggle('sel', j === i)); if (son && L.includes(document.activeElement)) L[i].focus({ preventScroll: true }); { const b = L[i]; luc.style.top = b.offsetTop + b.offsetHeight / 2 + 'px'; luc.style.left = b.offsetLeft - 22 + 'px'; } TS.appel = /^(cont|new|1)$/.test(L[i].dataset.v); if (son) sonT('va'); };
   return new Promise(res => {
     const prend = b => { sonT('ok'); const v = b.dataset.v; if (suite[v]) { suite[v](); if (ENT.clavier && infoOpen()) $('#win .x').focus(); return; } curMenu = null; res(v); };
     L.forEach((b, j) => { b.onmouseenter = () => pose(j, 1); b.onfocus = () => pose(j, 1); b.onclick = () => { pose(j); prend(b); }; });
     curMenu = { key: k => { if (infoOpen() || ENT.carte) return; if (k === 'w_son') return toggleSound(); const R = tRangs(L), q = R.findIndex(l => l.includes(i)), va = d => { const l = R[(q + d + R.length) % R.length]; return l[Math.min(l.length - 1, R[q].indexOf(i))]; }, n = { up: va(-1), left: i + L.length - 1, down: va(1), right: i + 1, debut: 0, fin: L.length - 1 }[k]; if (n !== undefined) { pose(n % L.length, 1); L[i].focus({ preventScroll: true }); } if (k === 'a') prend(L[i]); if (k === 'b' && retour !== undefined) { sonT('va'); curMenu = null; res(retour); } } };
-    pose(def); document.fonts?.ready.then(() => L[i].isConnected && pose(i)); menuTitre.pose = () => L[i].isConnected && pose(i); menuTitre.focus = () => L[i].isConnected && L[i].focus({ preventScroll: true }); if (ENT.clavier) menuTitre.focus();
+    pose(def); document.fonts?.ready.then(() => L[i].isConnected && pose(i)); menuTitre.pose = () => L[i].isConnected && pose(i); menuTitre.focus = () => L[i].isConnected && L[i].focus({ preventScroll: true }); if (ENT.clavier) menuTitre.focus(); titreTaille();
   });
 }
 // clavier : le focus suit la luciole, entre dans la fenêtre ouverte et revient au menu quand elle se ferme
@@ -171,22 +155,39 @@ addEventListener('keydown', e => {
 // les Réglages se redessinent à chaque choix : le focus reste sur le même bouton
 $('#win').addEventListener('click', e => { const b = e.target.closest('.setw button'); if (!b || !ENT.clavier || mode !== 'title') return; const n = [...document.querySelectorAll('#win .setw button')].indexOf(b); setTimeout(() => { if (!$('#win').contains(document.activeElement)) document.querySelectorAll('#win .setw button')[n]?.focus(); }, 0); }, true);
 function titreEnLigne() { const n = net.on ? Object.keys(net.others).length : 0, e = $('#tligne'); e.textContent = n ? n > 1 ? `${n} joueurs en ligne` : '1 joueur en ligne' : lienTexte(); }
+// « une touche » : le navigateur refuse le son avant le premier geste, et l'écran laisse voir la Tour. Une fois par visite, jamais au retour d'une partie
+function seuilTitre(T) {
+  T.classList.add('seuil'); $('#title .tbody').innerHTML = '<p class="appel"><i></i><span>Appuie sur une touche</span></p>';
+  return new Promise(res => {
+    const fin = e => { if (e.type === 'keydown') { if (e.ctrlKey || e.altKey || e.metaKey || e.key === 'Tab' || TOUCHE_MUETTE.test(e.key) || document.activeElement?.id === 'tlang') return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; } else if (e.target.closest?.('#tlang, #svavis, #majavis')) return; removeEventListener('keydown', fin, true); removeEventListener('click', fin, true); setTimeout(() => { sonT('ok'); tmStart(); }, 0); T.classList.remove('seuil'); $('#title .tbody').innerHTML = ''; res(); };
+    addEventListener('keydown', fin, true); addEventListener('click', fin, true);
+  });
+}
+// entre le titre et le jeu : le nom du lieu et un conseil vrai, le temps que le sol se peigne. Une touche ou un clic passe
+const CONSEILS = ["Clique une case : ton dresseur y va tout seul.", "Sur la petite carte, le violet est un portail et le jaune un coffre.", "Un Écho K.O. se relève chez Ysolde, dans une Halte ou avec une Plume d'aube.", "Fuir peut rater. Après un échec, il faut finir le combat.", "Un point d'exclamation au-dessus de quelqu'un : il a une quête pour toi.", "Tous les dix étages, un gardien ferme le passage.", "Regarde d'abord ce qu'il craint. Ensuite seulement, lève ta lanterne."];
+function passage(lieu, tete) {
+  const e = document.createElement('div'); e.id = 'passage'; e.innerHTML = `<div>${tete ? `<img src="${icon(tete)}" alt="">` : ''}<b>${esc(lieu)}</b><p>${CONSEILS[Math.floor(Math.random() * CONSEILS.length)]}</p><span>${'<i></i>'.repeat(3)}</span></div>`; document.body.append(e); const t0 = performance.now(); let vite; const v = new Promise(r => vite = r);
+  const touche = x => { if (x.ctrlKey || x.altKey || x.metaKey || TOUCHE_MUETTE.test(x.key)) return; x.preventDefault(); x.stopImmediatePropagation(); if (!x.repeat) vite(); }; addEventListener('keydown', touche, true); e.onclick = () => vite();
+  return async () => { await Promise.race([v, attendsE(Math.max(0, 2200 - (performance.now() - t0)))]); removeEventListener('keydown', touche, true); document.body.classList.add('arrive'); e.classList.add('part'); setTimeout(() => e.remove(), 600); setTimeout(() => document.body.classList.remove('arrive'), 1400); };
+}
 async function title() {
   mode = 'title'; save = { map: 'bourg', team: [], flags: {} }; $('#hud').classList.add('hidden'); titreTaille(); tsPeint(); ENT.pret(); await ENTREE;
-  const T = $('#title'), premier = !LOGO.im; T.classList.remove('hidden'); tsPeint(); if (premier) logoPeint(); TS.t0 = LOGO.t0 = performance.now(); T.classList.toggle('doux', entDoux()); T.classList.remove('la'); void T.offsetWidth; T.classList.add('la'); clearTimeout(title.fl); title.fl = setTimeout(() => T.classList.remove('la'), 2300); // arrivée finie : le menu est repeint net, sans calque resté de l'animation
-  $('#entree').className = 'fini'; ENT.on = false; $('#tver').textContent = `Version ${VERSION}`; T.querySelector('.credit').innerHTML = `<i>${ico('casque')}</i><span>Mieux avec un casque</span>`; titreEnLigne(); clearInterval(title.iv); title.iv = setInterval(titreEnLigne, 1500); if (!TS.on) { TS.on = true; requestAnimationFrame(titreBoucle); } tmStart();
-  const B = (v, t, c = 'pierre', ic = '') => `<button type="button" class="btn ${c}" data-v="${v}">${ic ? `<i class="ic">${ico(ic)}</i>` : ''}<span>${t}</span></button>`, fin = () => { clearInterval(title.iv); tmStop(); };
-  const part0 = async suite => { fin(); if (!entDoux()) { TS.part = performance.now(); await attendsE(520); } await fade(() => { T.classList.add('hidden'); TS.part = 0; suite?.(); }); }; // la brume se referme, puis le jeu
+  const T = $('#title'), premier = !LOGO.im, arrive = premier && !ENT.retour; let vu; try { vu = localStorage.getItem(VU_KEY); } catch {} T.classList.remove('hidden', 'fond'); tsPeint(); if (premier) logoPeint(); LOGO.t0 = performance.now(); if (!ENT.vues) TS.t0 = LOGO.t0; tsCam(arrive ? 1 : 0); $('#title .tbody').innerHTML = '';
+  const attend = arrive && !ENT.geste && !aGeste() && !DEV && vu !== 'test'; /* 'test' : posé par tests/lancer.js */ T.classList.toggle('doux', entDoux()); const entre = () => { T.classList.remove('la'); void T.offsetWidth; T.classList.add('la'); clearTimeout(title.fl); title.fl = setTimeout(() => T.classList.remove('la'), 2900); }; // arrivée finie : le menu est repeint net, sans calque resté de l'animation
+  $('#entree').className = 'fini'; ENT.on = false; $('#tver').textContent = `Version ${VERSION}`; T.querySelector('.credit').innerHTML = `<i>${ico('casque')}</i><span>Mieux avec un casque</span>`; titreEnLigne(); clearInterval(title.iv); title.iv = setInterval(titreEnLigne, 1500); if (!TS.on) { TS.on = true; requestAnimationFrame(titreBoucle); }
+  if (attend) await seuilTitre(T); else tmStart(); T.classList.toggle('suite', attend); entre(); if (arrive) tsCam(0, attend ? 1500 : 2100);
+  const M = (v, t, ic) => `<button type="button" class="btn lig" data-v="${v}"><i class="ic">${ico(ic)}</i><span>${t}</span></button>`, B = (v, t, c = 'pierre', ic = '') => `<button type="button" class="btn ${c}" data-v="${v}">${ic ? `<i class="ic">${ico(ic)}</i>` : ''}<span>${t}</span></button>`, fin = () => { clearInterval(title.iv); tmStop(); };
+  const part0 = async (suite, lieu, tete) => { fin(); T.classList.add('va'); if (!entDoux()) { TS.part = performance.now(); await attendsE(520); } const p = lieu && passage(lieu, tete); await fade(() => { T.classList.add('hidden'); T.classList.remove('va'); TS.part = 0; suite?.(); }); await p?.(); }; // la brume se referme, puis le jeu
   const ou = s => s.map === 'donjon' && s.dun?.fl ? `Étage ${s.dun.fl}` : MAPS[s.map]?.name || 'Cendrebourg', quand = () => { try { return SV.m.t ? svJour(SV.m.t) : ''; } catch { return ''; } };
   const resume = s => `<small class="ou">${esc(s.name)}, ${esc(ou(s))}</small><small class="rec">Record étage ${s.best || 0}</small>`;
   let choix, def = 0;
   while (true) {
     const old = loadSave(), tete = old && headURL(old.skin);
-    choix = await menuTitre((old ? `<button type="button" class="btn papier cont" data-v="cont">${tete ? `<img class="por" src="${tete}" alt="">` : ''}<span class="cinf"><b>Continuer</b>${resume(old)}${quand() ? `<small class="ici">${quand()}</small>` : ''}</span><span class="eq">${(old.team || []).slice(0, 6).filter(m => SP[m.id]).map(m => `<img src="${icon(m.id)}" alt="">`).join('')}</span></button>` + B('new', 'Nouvelle partie', 'pierre', 'lamp')
+    choix = await menuTitre((old ? `<button type="button" class="btn papier cont" data-v="cont">${tete ? `<img class="por" src="${tete}" alt="">` : ''}<span class="cinf"><b>Continuer</b>${resume(old)}${quand() ? `<small class="ici">${quand()}</small>` : ''}</span><span class="eq">${(old.team || []).slice(0, 6).filter(m => SP[m.id]).map(m => `<img src="${icon(m.id)}" alt="">`).join('')}</span></button>` 
       : `<button type="button" class="btn papier cont neuf" data-v="new"><i class="por">${ico('lamp')}</i><span class="cinf"><b>Nouvelle partie</b><small>L'histoire commence avec ton père.</small></span></button>`)
-      + `<div class="tuiles">${B('rec', 'Classement', 'pierre', 'rec')}${B('set', 'Réglages', 'pierre', 'set')}${B('cre', 'Crédits', 'pierre', 'plume')}${APPLI ? B('quit', 'Quitter', 'pierre', 'porte') : ''}</div>`,
+      + `<div class="lignes">${old ? M('new', 'Nouvelle partie', 'lamp') : ''}${M('rec', 'Classement', 'rec')}${M('set', 'Réglages', 'set')}${M('cre', 'Crédits', 'plume')}${APPLI ? M('quit', 'Quitter', 'porte') : ''}</div>`,
       { def, suite: { rec: () => openInfo('rec'), set: () => openSettings(), cre: () => openInfo('credits'), quit: () => NATIF ? NATIF.quitte() : window.close() } });
-    if (choix === 'cont') { await part0(() => { save = old; save.box ||= []; startWorld(); }); return; }
+    if (choix === 'cont') { await part0(() => { save = old; save.box ||= []; startWorld(); }, ou(old), old.team?.find(m => SP[m.id])?.id); return; }
     if (!old) break;
     const ok = await menuTitre(`<div class="garde boite" role="alertdialog" aria-label="Nouvelle partie">${tete ? `<img src="${tete}" alt="">` : ''}<p>${resume(old)}</p><p>Recommencer efface cette partie. On ne peut pas revenir en arrière.</p></div>` + B('0', 'Garder ma partie', 'papier') + B('1', 'Effacer et recommencer', 'c-red'), { retour: '0' });
     if (ok === '1') { window.svEfface?.(); localStorage.removeItem(SAVE_KEY); break; } def = 1;

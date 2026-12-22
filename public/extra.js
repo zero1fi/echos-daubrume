@@ -301,7 +301,7 @@ function drawMob(o, labels, T) {
   g.fillStyle = '#0008'; g.beginPath(); g.ellipse(bx, by, sw * .3 * (1 - hop * .25), sw * .09, 0, 0, 7); g.fill();
   g.save(); g.translate(bx, by - lift); if (o.face === 'right') g.scale(-1, 1);
   g.drawImage(o.img || monSheet(o.sp), 0, 0, 64, 64, -sw / 2, -sh * .94, sw, sh); g.restore();
-  if (o.alert && tick - o.alert < 40) { g.fillStyle = '#e84838'; g.font = `${8 * Math.round(9 * Z / 8)}px ${FONT}`; g.textAlign = 'center'; g.fillText('!', bx, by - sh - lift - 2 * Z); }
+  if (o.alert && tick - o.alert < 40) { g.fillStyle = '#e84838'; g.font = `${pxT(9 * Z)}px ${FONT}`; g.textAlign = 'center'; g.fillText('!', bx, by - sh - lift - 2 * Z); }
   if (!o.nolabel) labels.push([{ name: (o.boss ? 'Gardien ' : '') + SP[o.sp].name + ' N.' + o.lvl, foe: true }, bx - T / 2, by - lift - sh * .62 + T]);
 }
 async function mobFight(o) {

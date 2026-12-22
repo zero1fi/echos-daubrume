@@ -33,9 +33,10 @@
 <link rel="stylesheet" href="systeme.css">
 </head>
 <body>
-<div id="seuil" style="position:fixed;inset:0;z-index:99;background:#071118;display:grid;place-items:center;transition:opacity .4s;pointer-events:none"><img src="/icones/icone-128.png" width="128" height="128" alt="" style="image-rendering:pixelated"></div>
+<style>#seuil{position:fixed;inset:0;z-index:99;background:#050b0f;display:grid;place-items:center;transition:opacity .4s;pointer-events:none}#seuil i{width:4px;height:4px;background:#fff;box-shadow:0 0 0 4px #7fe7d2,0 0 0 12px #7fe7d22e,0 0 0 24px #7fe7d214;animation:seuil 1.8s steps(12) infinite}@keyframes seuil{50%{opacity:.35;transform:translateY(-4px)}}</style>
+<div id="seuil"><i></i></div>
 <canvas id="cv"></canvas>
-<div id="entree"><canvas></canvas><div class="etxt" aria-live="polite"></div><div class="epts"></div><p class="esui"></p><button type="button" class="epas btn pierre"></button></div>
+<div id="entree"><canvas></canvas><div class="etxt" aria-live="polite"></div><button type="button" class="epas btn pierre"></button></div>
 <div id="echarge" role="status"></div>
 
 <div id="hud" class="hidden">

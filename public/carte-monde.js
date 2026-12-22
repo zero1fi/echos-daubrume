@@ -159,7 +159,7 @@ function cmLegende(b) {
 }
 
 // ---------- la place de chaque nom, calculée une fois par cran de zoom : rien ne bouge quand on glisse la carte
-const cmPolice = () => 8 * CM.ui;
+const cmPolice = () => pxT(8 * CM.ui);
 function cmRange(x) {
   const z = CM.zt, u = CM.ui, cle = [z, CM.c.width, CM.c.height, SET.carteOff, CM.map].join('|'); if (CM.cle === cle) return; CM.cle = cle;
   const fs = cmPolice(), e = 8 * u, pos = [], pr = [], W = CM.c.width, H = CM.c.height, b = CM.bb, bd = 12 * CM.u, gx = ((b.x0 + b.x1) * z - W) / 2, gy = ((b.y0 + b.y1) * z - H) / 2, x0 = Math.min((b.x0 - CMARGE) * z, gx) + bd, x1 = (b.x0 + b.x1) * z - x0, y0 = Math.min((b.y0 - CMARGE) * z, gy) + bd, y1 = (b.y0 + b.y1) * z - y0;

@@ -400,7 +400,7 @@ function worldDraw() {
   // brillants : luciole dorée
   for (const o of DG.mobs) if (o.shiny && !o.amb) { const [px, py] = mobPos(o); for (let i = 0; i < 3; i++) { const a = tick / 20 + i * 2.1; g.fillStyle = 'rgba(255,215,90,.9)'; g.fillRect(sx(px + 8 + Math.cos(a) * 12), sy(py - 6 + Math.sin(a) * 8), 2 * Z, 2 * Z); } }
   // textes flottants
-  g.textAlign = 'center'; g.font = `${8 * Math.max(1, Math.round(6 * Z / 8))}px ${FONT}`;
+  g.textAlign = 'center'; g.font = `${pxT(6 * Z)}px ${FONT}`;
   for (let i = FLOATS.length; i--;) { const f = FLOATS[i], e = tick - f.at; if (e > 70) { FLOATS.splice(i, 1); continue; } g.fillStyle = `rgba(255,120,110,${1 - e / 70})`; g.fillText(f.t, ppx, ppy - T * 1.2 - e * .6); }
 }
 const _groundW = drawGroundFast;

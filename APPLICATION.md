@@ -80,7 +80,6 @@ Le programme Windows : installateur 16 Mo, 19 Mo une fois installé, fenêtre pr
 - L'offre gratuite de Render efface son disque à chaque redémarrage : classement, guildes et copies en ligne. Pour les parties, l'application et le site renvoient leur copie tout seuls. Le classement et les guildes, eux, sont perdus. Seul un disque payant règle ça.
 - La clé ouvre la partie à qui la possède.
 - Windows 64 bits seulement.
-- La police PKMN RBYGSC est dans l'installateur : à remplacer avant toute vente.
 
 ## Tester
 

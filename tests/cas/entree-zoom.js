@@ -13,7 +13,7 @@ exports.essai = async ({ joueur, vrai, infos, photo, attends }) => {
     for (const [a, x] of l) for (const [b, y] of l) if (a !== b && !a.contains(b) && !b.contains(a) && a.compareDocumentPosition(b) & 4 && x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1) o.push(`${a.id || a.className} sur ${b.id || b.className}`);
     return o;
   }, quoi);
-  const TITRE = '#title > :is(.tbody, .credit, #tbas, #tlang), #title .btn, #title .btn span, #title .garde', CARTE = '#entree :is(.av, .ap, .epas, .ecalme, li, .etxt p, .etxt small)';
+  const TITRE = '#title > :is(.tbody, .credit, #tbas, #tlang), #title .btn, #title .btn span, #title .garde', CARTE = '#entree :is(.avant, .epas, .ecalme, .eva, li, .etxt p, h2)';
   const tailles = [[1366, 768], [1280, 720], [1920, 1080]].flatMap(([w, h]) => [1, 1.25, 1.5].map(z => [Math.round(w / z), Math.round((h - (h > 1000 ? 120 : 0)) / z), `${w} à ${z * 100} %`]));
 
   const zoom = async () => {
@@ -26,11 +26,11 @@ exports.essai = async ({ joueur, vrai, infos, photo, attends }) => {
   };
   const cartes = async () => {
     const p = await joueur(null, { accueil: true, debug: false }), maux = [];
-    for (const k of ['casque', 'brume', 'lumiere', 'zero', 'carnet']) {
+    for (const k of ['zero', 'avis']) {
       await p.waitForFunction(k => ENT.carte === k, k, { timeout: 12000, polling: 20 });
       for (const [width, height, nom] of tailles.slice(0, 6)) { await p.setViewportSize({ width, height }); await attends(60); maux.push(...(await deborde(p, CARTE)).map(x => `${nom} carte ${k} : ${x}`)); if (/150/.test(nom) && /^1366/.test(nom)) { await attends(1500); await photo(p, 'zoom-carte-' + k); } }
-      if (k === 'lumiere') vrai(await p.evaluate(() => getComputedStyle(document.querySelector('.ecalme')).borderImageSource.includes('b-pierre')), 'bouton des effets sans style');
-      await p.keyboard.press('ArrowRight');
+      if (k === 'avis') vrai(await p.evaluate(() => getComputedStyle(document.querySelector('.ecalme')).borderImageSource.includes('b-papier')), 'bouton des effets sans style');
+      await p.keyboard.press('Enter');
     }
     await menu(p); return maux;
   };
@@ -40,7 +40,7 @@ exports.essai = async ({ joueur, vrai, infos, photo, attends }) => {
     await p.keyboard.press('Tab'); const a = await p.evaluate(() => document.activeElement.dataset?.v); await p.keyboard.press('ArrowDown'); const b = await sel(p), c = await p.evaluate(() => document.activeElement.dataset?.v); vrai(b === c, `Tab puis flèche : montré ${b}, focus ${c}, avant ${a}`);
     await p.keyboard.press('End'); vrai(await sel(p) === 'cre', 'Fin va au dernier'); await p.keyboard.press('Home'); vrai(await sel(p) === 'new', 'Début va au premier');
     await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); await p.waitForFunction(() => infoOpen()); vrai(await p.evaluate(() => /Classement|Rankings/.test(document.querySelector('#win').textContent)), 'Classement ouvert au clavier'); await p.keyboard.press('Escape'); vrai(await p.evaluate(() => !infoOpen()), 'fermé'); await p.waitForFunction(() => !document.querySelector('#title').inert); vrai(await p.evaluate(() => document.activeElement.dataset?.v === 'rec'), 'le focus ne revient pas au menu');
-    await p.hover('[data-v=new]'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowRight'); const al = () => p.evaluate(() => { const l = [...document.querySelectorAll('#title .tbody .btn')], r = l.find(b => b.dataset.v === 'cre'); return [l.filter(b => getComputedStyle(b).borderImageSource.includes('-on')).map(b => b.dataset.v).join(), document.activeElement.dataset?.v].join('|'); }); vrai(await al() === 'set|set', 'un seul choix allumé, clavier : ' + await al()); await p.hover('[data-v=rec]'); vrai(await al() === 'rec|rec', 'un seul choix allumé, souris : ' + await al());
+    await p.hover('[data-v=new]'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown'); const al = () => p.evaluate(() => { const l = [...document.querySelectorAll('#title .tbody .btn')], r = l.find(b => b.dataset.v === 'cre'); return [l.filter(b => /-on|linear/.test(getComputedStyle(b).borderImageSource + getComputedStyle(b).backgroundImage)).map(b => b.dataset.v).join(), document.activeElement.dataset?.v].join('|'); }); vrai(await al() === 'set|set', 'un seul choix allumé, clavier : ' + await al()); await p.hover('[data-v=rec]'); vrai(await al() === 'rec|rec', 'un seul choix allumé, souris : ' + await al());
     // le bouton de langue a le focus : Entrée ne lance pas aussi le menu
     const r = await p.evaluate(() => { const l = document.querySelector('#tlang'); let n = 0; l.onclick = () => n++; l.focus(); window.__n = () => n; return document.activeElement === l; }); vrai(r, 'langue atteignable'); await p.keyboard.press('Enter'); await attends(150); vrai(await p.evaluate(() => __n() === 1 && !infoOpen() && mode === 'title'), 'Entrée sur la langue lance aussi le menu');
     const contour = await p.evaluate(() => getComputedStyle(document.activeElement).outlineStyle); vrai(contour !== 'none', 'focus invisible sur la langue');
@@ -60,8 +60,8 @@ exports.essai = async ({ joueur, vrai, infos, photo, attends }) => {
   // connexion lente : les cartes n'attendent pas les images, la barre avance, passer reste possible, puis le menu arrive
   const lent = async () => {
     const p = await joueur(null, { accueil: true, debug: false }); let retenues = []; await p.route('**/img/mon/*.png', r => retenues ? void retenues.push(r) : r.continue()); await p.reload({ waitUntil: 'commit' });
-    await p.waitForFunction(() => window.ENT === undefined && typeof ENT !== 'undefined' && ENT.carte === 'casque', null, { timeout: 8000, polling: 20 }); const t = await p.evaluate(() => Math.round(performance.now())); infos.push('chargement bloqué : première carte à ' + t + ' ms'); vrai(t < 4000, 'première carte à ' + t);
-    await attends(600); await photo(p, 'entree-chargement'); vrai(await p.evaluate(() => { const e = document.querySelector('#echarge.la'), n = e?.querySelectorAll('i.on').length; return n > 0 && n < 12; }), 'barre de chargement'); await p.keyboard.press('Escape'); await attends(700); vrai(await p.evaluate(() => document.querySelector('#echarge.la') && document.querySelector('#title').classList.contains('hidden')), 'passé trop tôt : la barre reste');
+    await p.waitForFunction(() => window.ENT === undefined && typeof ENT !== 'undefined' && ENT.carte === 'zero', null, { timeout: 8000, polling: 20 }); const t = await p.evaluate(() => Math.round(performance.now())); infos.push('chargement bloqué : première carte à ' + t + ' ms'); vrai(t < 4000, 'première carte à ' + t);
+    await attends(600); await photo(p, 'entree-chargement'); vrai(await p.evaluate(() => { const e = document.querySelector('#echarge.la'), n = e?.querySelectorAll('i.on').length; return n > 0 && n < 12; }), 'barre de chargement'); await p.keyboard.press('Escape'); await attends(700); vrai(await p.evaluate(() => document.querySelector('#echarge.la') && document.querySelector('#title').matches('.hidden, .fond') && !document.querySelector('#title [data-v]')), 'passé trop tôt : la barre reste');
     const l = retenues; retenues = null; l.forEach(r => r.continue()); await menu(p); await attends(600); vrai(await p.evaluate(() => !document.querySelector('#echarge')), 'barre encore là');
   };
   const r = await Promise.allSettled([zoom(), cartes(), clavier(), passer(), doux(), lent()]), maux = r.flatMap((x, i) => x.status === 'rejected' ? [['zoom', 'cartes', 'clavier', 'intro', 'mouvement', 'chargement'][i] + ' : ' + String(x.reason.message).split('\n')[0]] : x.value || []);

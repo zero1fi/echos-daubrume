@@ -931,7 +931,7 @@ function compassDraw() {
   const ax = cx + Math.cos(ang) * k, ay = cy + Math.sin(ang) * k, s = 14 * Math.max(1, Z / 2.5) * (1 + Math.sin(tick / 9) * .12);
   g.save(); g.translate(ax, ay); g.rotate(ang); g.fillStyle = '#0d1b22'; g.beginPath(); g.moveTo(s * 1.5, 0); g.lineTo(-s, -s * 1.1); g.lineTo(-s * .4, 0); g.lineTo(-s, s * 1.1); g.fill();
   g.fillStyle = '#c4a8ff'; g.beginPath(); g.moveTo(s * 1.1, 0); g.lineTo(-s * .7, -s * .75); g.lineTo(-s * .2, 0); g.lineTo(-s * .7, s * .75); g.fill(); g.restore();
-  const fs = 8 * Math.max(1, Math.round(4 * Z / 8)); g.font = `${fs}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#0d1b22'; g.fillText('Portail', ax - Math.cos(ang) * s * 2.4 + 1, ay - Math.sin(ang) * s * 2.4 + 1); g.fillStyle = '#e4d6ff'; g.fillText('Portail', ax - Math.cos(ang) * s * 2.4, ay - Math.sin(ang) * s * 2.4); g.textBaseline = 'bottom';
+  const fs = pxT(4 * Z); g.font = `${fs}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#0d1b22'; g.fillText('Portail', ax - Math.cos(ang) * s * 2.4 + 1, ay - Math.sin(ang) * s * 2.4 + 1); g.fillStyle = '#e4d6ff'; g.fillText('Portail', ax - Math.cos(ang) * s * 2.4, ay - Math.sin(ang) * s * 2.4); g.textBaseline = 'bottom';
 }
 const _storyDrawC = storyDraw;
 storyDraw = function () { _storyDrawC(); compassDraw(); };
