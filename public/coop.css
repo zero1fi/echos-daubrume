@@ -15,8 +15,8 @@
 .cobi .tps { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--encre); } .cobi .tps u { display: block; height: 4px; margin-top: 1px; background: var(--luciole); transform-origin: left; animation: cotps linear forwards; }
 @keyframes cotps { to { transform: scaleX(0); } }
 
-#cogrp { display: grid; grid-template-columns: 24px 1fr; gap: 6px 10px; align-items: center; padding: 6px 8px 8px; border: 2px solid var(--encre); background: var(--page); color: var(--encre); pointer-events: auto; }
-#cogrp > img { width: 24px; height: 48px; } #cogrp b { display: block; font-weight: 400; font-size: 16px; line-height: 20px; overflow-wrap: anywhere; } #cogrp small { display: block; font-size: 16px; line-height: 20px; color: var(--encre2); } #cogrp.mal small { color: #8f3324; }
+#cogrp { display: grid; grid-template-columns: 24px 1fr; gap: 6px 10px; align-items: center; padding: 6px 10px 8px; pointer-events: auto; }
+#cogrp > img { width: 24px; height: 48px; } #cogrp b { display: block; font-weight: 400; font-size: 16px; line-height: 20px; overflow-wrap: anywhere; } #cogrp small { display: block; font-size: 16px; line-height: 20px; color: #a9c2be; } #cogrp.mal small { color: #ffb7a3; }
 :is(#cogrp, .dcon) .pv { display: block; height: 8px; padding: 2px; background: var(--noir); } :is(#cogrp, .dcon) .pv u { display: block; height: 4px; background: #4fbf8c; }
 #cogrp .cb { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; } #cogrp .btn { min-height: 28px; min-width: 0; padding: 0; font-size: 16px; white-space: nowrap; }
 #lcol:has(#cogrp) #gbar { display: none; }

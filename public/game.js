@@ -552,7 +552,7 @@ async function sendOut(i) {
 }
 async function chooseAction() {
   $('#bmsg').innerHTML = `<div class="t">Que doit faire ${esc(nm(B.me))} ?</div>`;
-  const c = await menu([{ label: 'Attaque', value: 'fight', cls: 'c-red center' }, { label: 'Sac', value: 'bag', cls: 'c-yel center' }, { label: 'Échos', value: 'mons', cls: 'c-grn center' }, { ...(B.fuiteKo ? { html: iconFor('Fuite') + '<span>Fuite<small>Déjà ratée dans ce combat</small></span>', disabled: true } : { label: fuiteTexte() }), value: 'run', cls: 'c-blu center' }]);
+  const c = await menu([{ label: 'Attaque', value: 'fight', cls: 'c-red center' }, { label: 'Sac', value: 'bag', cls: 'c-yel center' }, { label: 'Échos', value: 'mons', cls: 'c-grn center' }, { html: iconFor('Fuite') + `<span>Fuite<small>${B.fuiteKo ? 'Déjà ratée dans ce combat' : fuiteTexte()}</small></span>`, disabled: !!B.fuiteKo, value: 'run', cls: 'c-blu center' }]);
   if (c === 'fight') {
     const mp = curMp(B.me), list = B.me.moves.map(k => { const [n, t, p] = MOVES[k], c = mpCost(k), ef = p ? eff(t, SP[B.foe.id].types) : 1, et = ef > 1 ? '<em class="ef up">Super efficace</em>' : ef < 1 ? '<em class="ef down">Peu efficace</em>' : ''; const est = p ? Math.max(1, Math.round(hitDmg(rawHit(B.me, B.foe, k, B.st.me.atk, B.st.foe.def) * .925, 'me', t) / stat(B.foe, 'hp') * 100)) : 0;
       return { html: `<span class="mv"><i class="ty" style="background:${TYPES[t][1]}"></i>${esc(n)}${p && t === B.weak ? '<em class="ef up">Fissure</em>' : et}<small>${TYPES[t][0]}, ${p ? 'puiss. ' + p : 'effet'}, ${c ? c + ' PM' : 'gratuit'}${est ? `, ~${Math.min(100, est)} % de ses PV` : ''}</small></span>`, value: k, disabled: c > mp, cls: 'move' }; });
@@ -578,7 +578,7 @@ async function chooseAction() {
     return { kind: 'run' };
   }
 }
-const fuiteTexte = () => { if (INTRO.on || B.tr || B.noRun || typeof fuiteChance !== 'function') return 'Fuite'; const p = Math.round(fuiteChance() * 100); return p < 100 ? `Fuite (${p} %)` : 'Fuite'; };
+const fuiteTexte = () => { if (INTRO.on || typeof fuiteChance !== 'function') return ''; if (B.tr || B.noRun) return 'Impossible ici'; return `${Math.round(fuiteChance() * 100)} % de chances`; };
 const sm = s => s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
 const speed = s => stat(s === 'me' ? B.me : B.foe, 'spd');
 // dégâts d'une attaque avant hasard, plafonds et adaptation
@@ -779,7 +779,7 @@ function renderChat() {
   if (!net.on) { const d = document.createElement('div'); d.className = 'sys'; d.textContent = 'Hors ligne : tu joues en solo. Les autres reviendront avec le serveur.'; log.append(d); }
   for (const m of net.chat.slice(-40)) { const d = document.createElement('div'), b = document.createElement('b'); b.textContent = m.name + ' : '; d.append(b, m.text); log.append(d); }
   log.scrollTop = 1e6;
-  $('#mini .online').textContent = net.on ? `${Object.keys(net.others).length + 1} dresseur(s) en ligne` : 'Hors ligne';
+  $('#mini .online').textContent = net.on ? (n => n > 1 ? `${n} dresseurs en ligne` : '1 dresseur en ligne')(Object.keys(net.others).length + 1) : 'Hors ligne';
 }
 // minicarte et grande carte : voir carte-monde.js, qui remplace drawMini
 const MINI = { s: 4, ox: 0, oy: 0 };
@@ -1036,10 +1036,10 @@ function plates() {
   for (const s of ['foe', 'me']) {
     const m = s === 'me' ? B.me : B.foe, el = plateEl[s], mx = stat(m, 'hp'), r = clamp(B.dh[s] / mx, 0, 1);
     el.style.visibility = show && !(s === 'me' ? B.hideMe : B.hideFoe && !B.lant) ? 'visible' : 'hidden';
-    el.querySelector('.nm span').textContent = nm(m); el.querySelector('.nm em').textContent = 'N.' + m.lvl;
+    if (s === 'foe') el.classList.toggle('chef', !!B.boss); el.querySelector('.nm span').textContent = nm(m); el.querySelector('.nm em').textContent = 'N.' + m.lvl;
     const i = el.querySelector('.hp i'); i.style.width = r * 100 + '%'; i.style.background = hpCol(r);
     el.querySelector('.mp i').style.width = clamp(curMp(m) / maxMp(m), 0, 1) * 100 + '%'; el.querySelector('.mp b').textContent = curMp(m) + ' PM';
-    if (s === 'me') { el.querySelector('.num').textContent = `${curMp(m)}/${maxMp(m)}\u00a0PM  ${Math.ceil(B.dh.me)}/${mx}\u00a0PV`; el.querySelector('.xp i').style.width = clamp((m.xp - xpFor(m.lvl)) / (xpFor(m.lvl + 1) - xpFor(m.lvl)), 0, 1) * 100 + '%'; }
+    if (s === 'me') { el.querySelector('.npv').textContent = `${Math.ceil(B.dh.me)}/${mx}`; el.querySelector('.npm').textContent = `${curMp(m)}/${maxMp(m)}`; el.querySelector('.xp i').style.width = clamp((m.xp - xpFor(m.lvl)) / (xpFor(m.lvl + 1) - xpFor(m.lvl)), 0, 1) * 100 + '%'; }
     else {
       const t = SP[m.id].types.join(); if (el.dataset.t !== t) { el.dataset.t = t; el.querySelector('.types').innerHTML = tags(SP[m.id].types); }
       const d = B.tr && B.foeTeam.length > 1 ? B.foeTeam.map(x => `<i class="${x.hp > 0 ? '' : 'ko'}"></i>`).join('') : ''; if (el.dataset.d !== d) { el.dataset.d = d; el.querySelector('.dots').innerHTML = d; }

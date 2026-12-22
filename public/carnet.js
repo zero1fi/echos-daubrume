@@ -33,6 +33,7 @@ const ICO = {
   stop: ['..rrrrrr..', '.rrrrrrrr.', 'rrwwrrwwrr', 'rrwwwwwwrr', 'rrrwwwwrrr', 'rrrwwwwrrr', 'rrwwwwwwrr', 'rrwwrrwwrr', '.rrrrrrrr.', '..RRRRRR..'],
   alerte: ['.....rr.....', '....rrrr....', '....rwwr....', '...rrwwrr...', '...rrwwrr...', '..rrrwwrrr..', '..rrrrrrrr..', '.rrrrwwrrrr.', '.rrrrrrrrrr.', 'RRRRRRRRRRRR'],
   gens: ['..pp........', '.pppp..ss...', '.pppp.ssss..', '..pp..ssss..', '.cccc..ss...', 'cccccc.SSS..', 'cccccc.SSSS.', 'cccccc.SSSS.', 'CCCCCC.SSSS.'],
+  plus: ['.CCC..CCC..CCC.', '.ccc..ccc..ccc.', '.ccc..ccc..ccc.', '.ccc..ccc..ccc.'].map(r => r.slice(1, 14)),
   lamp: ['....ss....', '...s..s...', '..gggggg..', '..gccccg..', '..gcwwcg..', '..gcwwcg..', '..gccccg..', '..gggggg..', '...GGGG...'],
 };
 const ICOX = ['ff....ff', 'fff..fff', '.ffffff.', '..ffff..', '..ffff..', '.ffffff.', 'fff..fff', 'ff....ff'];

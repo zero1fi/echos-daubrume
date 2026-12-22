@@ -899,17 +899,6 @@ openInfo = function (w) { return w === 'map' ? openBigMap() : _openInfoM(w); };
 function openBigMap() {} // remplacée par carte-monde.js
 $('#mini canvas').style.cursor = 'var(--c-loupe)'; $('#mini canvas').title = 'Grande carte (C)';
 $('#mini canvas').addEventListener('click', () => { if (mode === 'world' && !lock) openBigMap(); });
-// panneau de droite repliable : on garde la minicarte, les boutons se rangent
-const _renderSideV = renderSide;
-renderSide = function () {
-  _renderSideV(); const n = $('#side'); if (!n) return;
-  const f = document.createElement('button'); f.className = 'btn fold'; f.type = 'button'; f.textContent = document.body.classList.contains('sidefold') ? 'Ouvrir le menu' : 'Replier le menu';
-  f.onclick = () => { f.blur(); document.body.classList.toggle('sidefold'); localStorage.setItem('echos_fold', document.body.classList.contains('sidefold') ? '1' : '0'); renderSide(); };
-  n.prepend(f);
-};
-document.head.insertAdjacentHTML('beforeend', '<style>body.sidefold #side>button:not(.fold){display:none}</style>');
-if (localStorage.getItem('echos_fold') === '1') document.body.classList.add('sidefold');
-renderSide();
 // boussole : après 5 minutes de marche sans découvrir de nouvel endroit, une flèche au bord de l'écran montre le portail
 let FLOORT = { key: '', t: 0, tip: 0, seen: new Set(), at: 0, mv: 0, pos: '' };
 setInterval(() => {

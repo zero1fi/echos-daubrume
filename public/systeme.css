@@ -28,17 +28,13 @@
 .boite { padding: 8px 10px; color: var(--encre); border: 8px solid transparent; border-bottom-width: 12px; border-image: url(img/ui/papier.png) 8 8 12 8; background: var(--page); font-size: 16px; line-height: 1.5; }
 .boite p { margin: 0; overflow-wrap: anywhere; text-wrap: balance; } .boite b { color: var(--luciole-encre); }
 
-/* HUD serré : posé par hudTaille() quand une colonne toucherait le bas de l'écran ou le chat */
-body.lserre #lcol { gap: 4px; } body.lserre #party .mon { grid-template-columns: 24px 1fr; border-width: 4px 6px 8px; } body.lserre #party .mon img { width: 24px; height: 24px; }
-body.lserre #party .mon .g { display: grid; grid-template-columns: minmax(0, 1fr) 52px; gap: 4px; align-items: center; } body.lserre #party .mon .l span:last-child { display: none; } body.lserre #party .mon .pv { display: block; } body.lserre #party .mon .pv span { display: block; margin-top: 3px; }
-body.lserre #party .hcard .cb .face { width: 24px; height: 24px; } body.lserre #party .hcard .cn small { display: none; } body.lserre #party .hcard .cs { margin-top: 2px; padding-top: 3px; }
-body.lserre #chat:not(.min) { left: 268px; } body.lserre #chat .log { height: 84px; } body.lserre:has(#chat:not(.min)) #emobar { display: none; }
-body.rserre #side { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; } body.rserre #side .btn { display: grid; place-items: center; grid-template-columns: 1fr; min-height: 40px; padding: 2px 0; gap: 2px; } body.rserre #side .btn::before, body.rserre #side .lb { display: none !important; } body.rserre #side .fold { grid-column: 1 / -1; min-height: 20px; }
-body.rserre.sidefold #side > button:not(.fold) { display: none; } body.rserre #mini .zone { font-size: 16px; padding-bottom: 2px; line-height: 1.15; }
+/* HUD serré : posé par hudTaille() quand une colonne toucherait le chat ou la barre du bas */
+body.lserre #lcol { gap: 6px; } body.lserre #party :is(.hcard, .perk) { display: none; } body.lserre #chat .log { max-height: 84px; }
+body.rserre #mini :is(.legend, .online) { display: none !important; } body.rserre #mini canvas { width: 144px; height: 102px; }
 
 /* combat : attaque et défense montées ou baissées */
 .plate .etats { display: flex; flex-wrap: wrap; gap: 4px; } .plate .etats b { margin: 3px 0 2px; padding: 3px 5px; font-size: 16px; line-height: 1; color: #dcfff7; background: #1c6b60; } .plate .etats .bas { color: #ffe3d8; background: #8f2a1a; } .plate.me .etats { justify-content: flex-end; }
-#bmsg .t { text-wrap: pretty; } #bact .back { margin-top: 0; } #bact .btn.move { padding-block: 2px; } #bact .btn.move small { clear: both; line-height: 1.4; } #bact:has(.move) .back { padding-block: 0; line-height: 1.2; }
+#bmsg .t { text-wrap: pretty; } #bact .back { margin-top: 0; } #bact .btn.move { padding-block: 2px; } #bact .btn.move small { clear: both; line-height: 1.3; } #bact:has(.move) .back { padding-block: 0; line-height: 1.2; }
 
 /* passer l'intro : la scène reste visible derrière */
 #ipasse { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; padding: 16px; background: #060d11a6; }

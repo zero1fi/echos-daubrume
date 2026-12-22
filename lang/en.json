@@ -11,7 +11,7 @@
 "tower.js": {"+1 niveau":"+1 level","+3 niveaux":"+3 levels","la ferme":"the farm"},
 "story.js": {"Cœur":"Heart"},
 "reglages.js": {"sans carte graphique active": "no active graphics card", "Petit": "Small", "Gros": "Large", "carte graphique active": "graphics card active", "Son": "Sound", "Affichage": "Display", "Sauvegarde": "Save", "Musique": "Music", "Effets": "SFX", "Ambiance": "Ambience", "Menus": "Menus", "Moyen": "Medium", "Auto": "Auto", "Oui": "Yes", "Non": "No", "Confort": "Comfort", "Langue": "Language", "Tour": "Tower", "Revoir": "Watch again", "Souris": "Mouse", "Touches": "Keys", "Graphismes": "Graphics", "Entrer": "Go in", "Valider": "Confirm", "Annuler": "Cancel"},
-"hud.js": {"L'histoire":"The Story","sans carte graphique active":"no active graphics card","Petit":"Small","Gros":"Large","ATQ":"ATK","carte graphique active":"graphics card active"},
+"hud.js": {"Plus": "More", "L'histoire":"The Story","sans carte graphique active":"no active graphics card","Petit":"Small","Gros":"Large","ATQ":"ATK","carte graphique active":"graphics card active"},
 "vie.js": {", porté":", worn",", effet":", effect","effet":"effect","augmente":"rises","baisse":"falls","grimpeur rival":"rival climber","grimpeur perdu":"lost climber","et frappe plus fort":"and hits harder"},
 "ambiance.js": {"et":"and"},
 "guilde.js": {"J'arrive.":"On my way.","et":"and"},
@@ -47,7 +47,6 @@
 ["'Chez ' + save.name","save.name + \"'s House\""]
 ],
 "hud.js": [
-["n° ${cardNo","No. ${cardNo"],
 ["const DEFBINDS = { up: 'z', down: 's', left: 'q'","const DEFBINDS = { up: 'w', down: 's', left: 'a'"]
 ],
 "intro.js": [
@@ -266,6 +265,11 @@
 "Le gardien barre encore l'escalier.",
 "Pas de réponse."],
 "t": {
+"${0} % de chances": "${0}% chance",
+"Impossible ici": "Not possible here",
+"${0} dresseurs en ligne": "${0} trainers online",
+"1 dresseur en ligne": "1 trainer online",
+"Plume d'aube, ou soins au village et à la Halte": "Dawn Feather, or healing in the village and at the Rest",
 "Avant d'entrer": "Before you enter",
 "Si un sujet te touche de trop près, fais une pause et parles-en à quelqu'un de confiance.": "If something here is too close to home, take a break and talk to someone you trust.",
 "Lumières et mouvements": "Lights and motion",
@@ -558,7 +562,6 @@
 "Meubles des scènes de bâtiments : RPG Town &amp; World Tileset d'Arslan Eren (Pixemith, CC0).": "Furniture in building scenes: RPG Town &amp; World Tileset by Arslan Eren (Pixemith, CC0).",
 "Liste complète des auteurs": "Full list of authors",
 "Hors ligne : lance le serveur pour jouer avec les autres.": "Offline: start the server to play with others.",
-"${0} dresseur(s) en ligne": "${0} trainer(s) online",
 "Hors ligne": "Offline",
 "Tour, étage": "Tower, floor",
 "En ligne maintenant": "Online now",
@@ -2026,8 +2029,6 @@
 "Zoomer": "Zoom in",
 "Centrer sur moi": "Center on me",
 "Grande carte (C)": "World map (C)",
-"Ouvrir le menu": "Open the menu",
-"Replier le menu": "Collapse the menu",
 "Perdu ? La flèche violette au bord de l'écran montre le portail. Appuie sur C (ou clique la minicarte) pour la grande carte.": "Lost? The purple arrow at the edge of the screen points to the portal. Press C (or click the minimap) for the large map.",
 "La flèche turquoise montre la porte. Clique dessus, ou marche dedans, pour entrer. Le panneau dit ce que c'est : ici, « ${0} ».": "The turquoise arrow points to the door. Click it, or walk into it, to go in. The sign tells you what it is: here, “${0}”.",
 "rien : tu n'es pas dans une ascension.": "nothing: you're not on an ascent.",

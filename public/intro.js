@@ -480,7 +480,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 body:has(#dialog:not(.hidden)) #ihint{opacity:0;visibility:hidden}
 #ihint{width:max-content}
 body.imap #hud{display:block!important;opacity:1!important}
-body.imap #lcol,body.imap #side,body.imap #chat,body.imap #mini .online{display:none!important}
+body.imap #lcol,body.imap #goal,body.imap #side,body.imap #chat,body.imap #mini .online{display:none!important}
 body.imap #mini{pointer-events:auto}
 body.imap #rcol{top:calc(9vh + 62px)}
 #bact .btn.ituto{outline:2px solid #7fe7d2;outline-offset:2px;animation:ituto 1s steps(4) infinite}

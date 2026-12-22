@@ -9,7 +9,7 @@ exports.essai = async ({ joueur, vrai, infos, photo, attends }) => {
   const deborde = (p, q) => p.evaluate(q => {
     const o = [], vu = e => { const b = e.getBoundingClientRect(); return b.width && b.height && getComputedStyle(e).visibility !== 'hidden'; };
     for (const e of document.querySelectorAll(q)) if (vu(e)) { const b = e.getBoundingClientRect(), n = (e.id || e.className || e.tagName) + ' ' + e.textContent.trim().slice(0, 18); if (b.left < -1 || b.right > innerWidth + 1 || b.top < -1 || b.bottom > innerHeight + 1) o.push('sort ' + n); }
-    for (const z of document.querySelectorAll('#win:not(.hidden) .wbody, #lcol, #rcol, #chat, #dialog, #bact, #bmsg')) { if (!vu(z)) continue; const Z = z.getBoundingClientRect(); for (const e of z.querySelectorAll('button, span, small, b, p, h3, h4')) { if (!vu(e) || e.closest('.log')) continue; const b = e.getBoundingClientRect(); if (b.right > Z.right + 3 || b.left < Z.left - 3) o.push('dépasse ' + (e.className || e.tagName) + ' ' + e.textContent.trim().slice(0, 18)); else if (e.clientWidth && e.scrollWidth > e.clientWidth + 3 && getComputedStyle(e).overflowX !== 'visible') o.push('coupé ' + (e.className || e.tagName) + ' ' + e.textContent.trim().slice(0, 18)); } }
+    for (const z of document.querySelectorAll('#win:not(.hidden) .wbody, #lcol, #rcol, #chat, #dialog, #bact, #bmsg')) { if (!vu(z)) continue; const Z = z.getBoundingClientRect(); for (const e of z.querySelectorAll('button, span, small, b, p, h3, h4')) { if (!vu(e) || e.closest('.log') || e.matches('#bact .back, #bact .back *')) continue; /* Retour : posé sous le message */ const b = e.getBoundingClientRect(); if (b.right > Z.right + 3 || b.left < Z.left - 3) o.push('dépasse ' + (e.className || e.tagName) + ' ' + e.textContent.trim().slice(0, 18)); else if (e.clientWidth && e.scrollWidth > e.clientWidth + 3 && getComputedStyle(e).overflowX !== 'visible') o.push('coupé ' + (e.className || e.tagName) + ' ' + e.textContent.trim().slice(0, 18)); } }
     return [...new Set(o)].slice(0, 4);
   }, q);
   const fenetres = async (noms, tailles) => {
@@ -27,9 +27,9 @@ exports.essai = async ({ joueur, vrai, infos, photo, attends }) => {
       }
     }
   };
-  const HUD = '#lcol, #rcol, #chat, #emobar, #gains, #lcol .mon, #side .btn, #battle .bframe, #battle .plate, #bact .btn, #dialog';
+  const HUD = '#lcol, #rcol, #goal, #side, #chat, #emobar, #gains, #lcol .mon, #side .btn, #battle .bframe, #battle .plate, #bact .btn, #dialog';
   // rien du HUD n'en recouvre un autre morceau
-  const croise = p => p.evaluate(() => { const l = ['#lcol', '#rcol', '#chat', '#emobar'].map(q => [q, document.querySelector(q)?.getBoundingClientRect()]).filter(x => x[1]?.width), o = []; l.forEach(([a, x], i) => l.slice(i + 1).forEach(([b, y]) => { if (x.left < y.right - 2 && y.left < x.right - 2 && x.top < y.bottom - 2 && y.top < x.bottom - 2) o.push(a + ' sur ' + b); })); return o; });
+  const croise = p => p.evaluate(() => { const l = ['#lcol', '#rcol', '#chat', '#emobar', '#side'].map(q => [q, document.querySelector(q)?.getBoundingClientRect()]).filter(x => x[1]?.width), o = []; l.forEach(([a, x], i) => l.slice(i + 1).forEach(([b, y]) => { if (x.left < y.right - 2 && y.left < x.right - 2 && x.top < y.bottom - 2 && y.top < x.bottom - 2) o.push(a + ' sur ' + b); })); return o; });
   const jeu = async tailles => {
     const p = await joueur({ niveau: 40, best: 47 }); await p.evaluate(async () => { await __aubrumeDebug.attends(500); await __aubrumeDebug.passer(2500); save.team[1].hp = 0; save.team[2].hp = 3; updateHUD(true); await __aubrumeDebug.attends(900); await __aubrumeDebug.passer(1500); document.querySelector('#chat.min .ctog')?.click(); });
     for (const lieu of ['village', 'tour']) {

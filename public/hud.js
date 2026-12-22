@@ -85,9 +85,9 @@ function hudTaille(force) {
     HT.mq ||= [...document.styleSheets].filter(s => /\/(style|carnet|cartes|ecrans|villes|coop|carte-monde|pause|reglages)\.css/.test(s.href || '')).flatMap(s => [...s.cssRules].filter(r => r.media && /px/.test(r.media.mediaText)).map(r => [r, r.media.mediaText]));
     for (const [r, t] of HT.mq) r.media.mediaText = t.replace(/([\d.]+)px/g, (_, n) => n * z + 'px');
   }
-  const L = $('#lcol'), R = $('#rcol'), C = $('#chat'), b = document.body.classList; if (!L?.offsetHeight) return;
-  const cle = () => [innerWidth, innerHeight, z, L.offsetHeight, R.offsetHeight, C.offsetHeight, C.offsetTop].join(); if (!force && cle() === HT.cle) return;
-  b.remove('lserre', 'rserre'); if (innerWidth / z > 760) { const r = e => e.getBoundingClientRect(); b.toggle('lserre', r(L).bottom > r(C).top - 4); b.toggle('rserre', r(R).bottom > innerHeight - 6); } HT.cle = cle();
+  const L = $('#lcol'), R = $('#rcol'), C = $('#chat'), S = $('#side .prim'), b = document.body.classList; if (!L?.offsetHeight) return;
+  const cle = () => [innerWidth, innerHeight, z, L.offsetHeight, R.offsetHeight, C.offsetHeight, C.offsetTop, S?.offsetTop].join(); if (!force && cle() === HT.cle) return;
+  b.remove('lserre', 'rserre'); if (innerWidth / z > 760) { const r = e => e.getBoundingClientRect(); b.toggle('lserre', r(L).bottom > r(C).top - 4); b.toggle('rserre', r(R).bottom > r(S || C).top - 6); } HT.cle = cle();
 }
 addEventListener('resize', () => hudTaille()); setInterval(() => { if (mode === 'world') hudTaille(); }, 300);
 
@@ -121,14 +121,18 @@ function openQuests() {
     ${q.main.some(x => x[1]) ? `<details class="qfini"><summary>Déjà fait, ${q.main.filter(x => x[1]).length}</summary>${q.main.filter(x => x[1]).map(([t]) => `<div class="qrow ok"><i class="qi">${ico('ok')}</i><span>${esc(t)}</span></div>`).join('')}</details>` : ''}</div>`;
 }
 
-// ---------- menu latéral
-const SIDE = [['quest', 'Quêtes'], ['team', 'Équipe'], ['bag', 'Sac'], ['rec', 'Classement'], ['set', 'Réglages']];
+// ---------- barre du bas : quatre fenêtres toujours là avec leur nom et leur touche, le reste sous « Plus »
+const SIDE = [['quest', 'Quêtes'], ['team', 'Équipe'], ['bag', 'Sac'], ['map', 'Carte'], ['rec', 'Classement'], ['set', 'Réglages']], SIDE1 = ['quest', 'team', 'bag', 'map'];
+const sidePlus = on => { const c = document.body.classList; if (c.contains('sideplus') === !!on) return; c.toggle('sideplus', !!on); $('#side .plus')?.setAttribute('aria-expanded', !!on); };
 function renderSide() {
-  const n = $('#side'); if (!n) return;
-  n.innerHTML = SIDE.map(([w, l]) => `<button class="btn ${w === 'quest' ? 'sq' : ''}" data-w="${w}" type="button" title="${l}" aria-label="${l}"><i class="ic">${ico(w)}</i><span class="lb">${l}</span><kbd>${esc(keyName(SET.binds['w_' + w]))}</kbd></button>`).join('');
-  n.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { b.blur(); if (mode === 'world' && !lock) openInfo(b.dataset.w); });
+  const n = $('#side'); if (!n) return; const on = document.body.classList.contains('sideplus');
+  const bt = ([w, l]) => { const t = SET.binds['w_' + w], k = t ? keyName(t) : ''; return `<button class="btn" data-w="${w}" type="button" aria-label="${l}${k ? ', ' + esc(k) : ''}"><i class="ic">${ico(w)}</i><span class="lb">${l}</span><kbd>${esc(k)}</kbd></button>`; };
+  n.innerHTML = `<div class="tous" id="sidetous">${SIDE.filter(s => !SIDE1.includes(s[0])).map(bt).join('')}</div><div class="prim">${SIDE1.map(w => bt(SIDE.find(s => s[0] === w))).join('')}<button class="btn plus" type="button" aria-expanded="${on}" aria-controls="sidetous"><i class="ic">${ico('plus')}</i><span class="lb">Plus</span></button></div>`;
+  n.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { b.blur(); if (mode === 'world' && !lock) { sidePlus(false); openInfo(b.dataset.w); } });
+  n.querySelector('.plus').onclick = e => { e.currentTarget.blur(); sidePlus(!document.body.classList.contains('sideplus')); };
   lastGoal = '';
 }
+addEventListener('pointerdown', e => { if (!e.target.closest?.('#side')) sidePlus(false); }, true);
 let lastGoal = '';
 setInterval(() => { const q = $('#goal .t'), t = save?.team?.length ? goalText() : ''; if (q && t !== lastGoal) { lastGoal = t; q.textContent = t; } }, 500);
 
@@ -138,23 +142,19 @@ openInfo = w => w === 'quest' ? openQuests() : w === 'set' ? openSettings() : _o
 // ---------- carte de chasseur
 const RANKS = [[0, 'Recrue', '#7d7766'], [1, 'Éclaireur', '#5f9a64'], [10, 'Traqueur', '#4f7fc0'], [20, 'Pisteur de brume', '#9a6fe0'], [30, 'Veilleur', '#c4503f'], [40, "Chasseur d'aube", '#d9a84a'], [50, 'Légende', '#f3e2a0']];
 const rankOf = best => RANKS.filter(r => best >= r[0]).pop();
-const cardNo = name => String([...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7)).padStart(4, '0');
 updateHUD = function (force) {
   if (!save?.team.length) return;
-  const k = JSON.stringify([save.team.map(m => [m.id, m.lvl, m.hp]), save.name, save.best, save.dun?.fl, save.run, save.coins, save.map, Object.keys(save.dex || {}).length]);
+  const k = JSON.stringify([save.team.map(m => [m.id, m.lvl, m.hp, m.xp, m.nick]), save.name, save.best, save.run, save.coins, SET.gfx]);
   if (k === hudKey && !force) return; hudKey = k;
-  const best = save.best || 0, [, rank, col] = rankOf(best), caught = Object.values(save.dex || {}).filter(v => v >= 3).length;
-  const where = save.map === 'halte' ? 'Halte des Dresseurs' : save.dun ? `Étage ${save.dun.fl} : ${THEMES[save.dun.fl].name}` : '';
-  const perks = Object.entries(save.run || {}).map(([k, n]) => PERKS[k][0] + (n > 1 ? ' x' + n : '')).join(', ');
-  const p = $('#party');
-  p.innerHTML = `<div class="hcard" style="--rk:${col}">
-      <div class="cb"><canvas class="face" width="16" height="16"></canvas><div class="cn"><b>${esc(save.name)}</b><small>${rank}, n° ${cardNo(save.name)}</small></div></div>
-      <div class="cs"><div><small>Record</small><b>${best}</b></div><div><small>Capturés</small><b>${caught}</b></div><div><small>Pièces</small><b><img class="coin" src="img/items/good_penny.png" alt="">${save.coins || 0}</b></div></div>
-      ${where ? `<div class="cw">${esc(where)}</div>` : ''}${perks ? `<div class="cw perk">${esc(perks)}</div>` : ''}
-    </div>` +
-    save.team.map((m, i) => { const r = m.hp / stat(m, 'hp'); return `<div class="mon ${i ? '' : 'lead'} ${m.hp ? '' : 'ko'}" data-i="${i}" title="${m.hp ? 'Mettre en tête' : "K.O. : Plume d'aube, ou Soins (village, Veilleur, Halte)"}"><img src="${icon(m.id)}" alt=""><div class="g"><div class="l"><span>${esc(nm(m))}</span><span>N.${m.lvl}</span></div><div class="pv"><div class="bar"><i style="width:${r * 100}%;background:${hpCol(r)}"></i></div><span>${m.hp ? `${m.hp}/${stat(m, 'hp')}` : 'K.O.'}</span></div></div></div>`; }).join('');
+  const [, rank, col] = rankOf(save.best || 0), perks = Object.entries(save.run || {}).map(([k, n]) => PERKS[k][0] + (n > 1 ? ' x' + n : '')).join(', ');
+  const p = $('#party'), pv = (m, r) => `<div class="bar"><i style="width:${r * 100}%;background:${hpCol(r)}"></i></div>`;
+  // en tête : tout est écrit. Les autres : une vignette, une barre, « K.O. » en toutes lettres, le reste dans l'infobulle
+  const un = (m, i) => { const mx = stat(m, 'hp'), r = m.hp / mx, xp = m.lvl >= 100 ? 1 : clamp((m.xp - xpFor(m.lvl)) / (xpFor(m.lvl + 1) - xpFor(m.lvl)), 0, 1), et = m.hp ? `${m.hp}/${mx} PV` : 'K.O.';
+    return i ? `<button type="button" class="mon ${m.hp ? '' : 'ko'}" data-i="${i}" title="${esc(nm(m))}, N.${m.lvl}, ${et}. ${m.hp ? 'Mettre en tête' : "Plume d'aube, ou soins au village et à la Halte"}"><img src="${icon(m.id)}" alt="">${m.hp ? pv(m, r) : '<b>K.O.</b>'}</button>`
+      : `<div class="mon lead ${m.hp ? '' : 'ko'}" data-i="0"><img src="${icon(m.id)}" alt=""><div class="g"><div class="l"><b>${esc(nm(m))}</b><span>N.${m.lvl}</span></div>${pv(m, r)}<div class="l"><span>${et}</span></div><div class="xpb"><i style="width:${xp * 100}%"></i></div></div></div>`; };
+  p.innerHTML = `<div class="hcard" style="--rk:${col}"><canvas class="face" width="16" height="16"></canvas><div class="cn"><b>${esc(save.name)}</b><small>${rank}</small></div><span class="co"><img class="coin" src="img/items/good_penny.png" alt="Pièces">${save.coins || 0}</span></div>${un(save.team[0], 0)}${save.team.length > 1 ? `<div class="rang">${save.team.slice(1).map((m, i) => un(m, i + 1)).join('')}</div>` : ''}${perks ? `<div class="perk"><i>${ico('bless')}</i><span>${esc(perks)}</span></div>` : ''}`;
   const fc = p.querySelector('.face').getContext('2d'); fc.imageSmoothingEnabled = false; drawChar(fc, cosMoi(), 'down', 1, 0, -9, 1);
-  p.querySelectorAll('.mon').forEach(el => el.onclick = () => { const i = +el.dataset.i; if (i && !lock && mode === 'world') { save.team.unshift(save.team.splice(i, 1)[0]); store(); updateHUD(true); } });
+  p.querySelectorAll('.mon').forEach(el => el.onclick = () => { el.blur(); const i = +el.dataset.i; if (i && !lock && mode === 'world') { save.team.unshift(save.team.splice(i, 1)[0]); store(); updateHUD(true); } });
 };
 
 applySettings();

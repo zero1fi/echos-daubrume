@@ -40,10 +40,11 @@
 <div id="echarge" role="status"></div>
 
 <div id="hud" class="hidden">
-  <div id="lcol"><div id="party"></div><div id="goal"><b>À faire</b><span class="t"></span></div></div>
+  <div id="lcol"><div id="party"></div></div>
   <div id="rcol">
   <div id="mini" class="frame"><div class="zone"></div><canvas width="192" height="136"></canvas><div class="legend"><span><i style="background:#6fe3c1"></i>Toi</span><span><i style="background:#9a6fe0"></i>Portail</span><span><i style="background:#e6c25a"></i>Coffre</span><span><i style="background:#c4503f"></i>Écho</span></div><div class="online"></div></div>
-  <nav id="side" class="frame" aria-label="Menu"></nav></div>
+  <div id="goal"><b>À faire</b><span class="t"></span></div></div>
+  <nav id="side" aria-label="Menu"></nav>
   <div id="chat" class="frame"><button class="ctog" type="button">Chat</button><div class="log"></div><form><input maxlength="100" placeholder="Entrée pour écrire..."><button>Envoyer</button></form></div>
 </div>
 
@@ -55,8 +56,8 @@
   <div class="bframe frame">
     <div class="scene">
       <canvas id="bcv" width="768" height="324"></canvas>
-      <div class="plate foe"><div class="nm"><span></span><em></em></div><div class="types"></div><div class="hp"><i></i></div><div class="mp"><i></i><b></b></div><div class="dots"></div></div>
-      <div class="plate me"><div class="nm"><span></span><em></em></div><div class="hp"><i></i></div><div class="mp"><i></i><b></b></div><div class="num"></div><div class="xp"><i></i></div></div>
+      <div class="plate foe"><div class="nm"><span></span><em></em></div><div class="types"></div><div class="lg"><b>PV</b><div class="hp"><i></i></div></div><div class="lg"><b>PM</b><div class="mp"><i></i><b></b></div></div><div class="dots"></div></div>
+      <div class="plate me"><div class="nm"><span></span><em></em></div><div class="lg"><b>PV</b><div class="hp"><i></i></div><span class="num npv"></span></div><div class="lg"><b>PM</b><div class="mp"><i></i><b></b></div><span class="num npm"></span></div><div class="xp"><i></i></div></div>
       <div class="floor"></div>
     </div>
     <div class="bbottom"><div id="bmsg"></div><div id="bact"></div></div>
