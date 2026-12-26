@@ -86,6 +86,7 @@ function mursCoins(f, fl, seed) {
   const lis = (o, n) => { if (o == null || n > 5) return; if (typeof o === 'string') { const q = /^(\d+),(\d+)$/.exec(o); if (q) note(+q[1], +q[2]); return; } if (typeof o !== 'object' || vus.has(o)) return; vus.add(o); if (o instanceof Set || o instanceof Map) { for (const k of o.keys()) lis(k, n + 1); return; }
     if (Number.isFinite(o.x) && Number.isFinite(o.y)) for (let b = 0; b < (o.h || 1); b++) for (let a = 0; a < (o.w || 1); a++) note(o.x + a, o.y + b); if (Array.isArray(o) && o.length >= 2 && Number.isInteger(o[0]) && Number.isInteger(o[1])) note(o[0], o[1]); for (const k of Object.keys(o)) { lis(k, n + 1); lis(o[k], n + 1); } };
   for (const k of Object.keys(f)) if (k !== 'rows') lis(f[k], 0);
+  if (save?.map === 'donjon' && save.dun?.fl === fl && !save.dun.co) note(save.x, save.y); // partie rouverte en plein étage : jamais un mur sous les pieds
   const lib = (x, y) => G[y]?.[x] === '.', plein = (x, y) => (G[y]?.[x] ?? 'T') === 'T';
   for (let t = 0; t < 2; t++) { const L = []; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (lib(x, y) && !pris.has(x + ',' + y)) for (const [a, b] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
     if (!plein(x - a, y) || !plein(x, y - b) || !lib(x + a, y) || !lib(x, y + b) || !lib(x + a, y + b) || !lib(x + 2 * a, y) || !lib(x, y + 2 * b) || !lib(x + 2 * a, y + b) || !lib(x + a, y + 2 * b)) continue;

@@ -2,7 +2,7 @@
 const { FEN } = require('./hud');
 exports.essai = async ({ joueur, vrai, infos, attends }) => {
   const SEUIL = 4.5, GRAND = 3, maux = []; let vus = 0;
-  const mesure = async (p, nom, zone) => {
+  const mesure = async (p, nom, zone, confirme) => { // un défaut compte s'il est encore là sur une deuxième photo : une liste peut se recharger entre la photo et la mesure
     const png = (await p.screenshot()).toString('base64');
     const r = await p.evaluate(async ([png, zone, SEUIL, GRAND]) => {
       const im = await createImageBitmap(await (await fetch('data:image/png;base64,' + png)).blob()), c = Object.assign(document.createElement('canvas'), { width: im.width, height: im.height }), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
@@ -18,10 +18,10 @@ exports.essai = async ({ joueur, vrai, infos, attends }) => {
         if (v < (parseFloat(s.fontSize) >= 24 ? GRAND : SEUIL)) out.push(`${v.toFixed(1)} « ${txt.slice(0, 26)} » ${e.className || e.parentElement.className || e.tagName}`);
       } }
       return { n, out: [...new Set(out)] };
-    }, [png, zone, SEUIL, GRAND]); vus += r.n; for (const x of r.out) maux.push(`${nom} : ${x}`);
+    }, [png, zone, SEUIL, GRAND]); if (confirme) return r.out; vus += r.n; if (!r.out.length) return; await attends(600); const encore = await mesure(p, nom, zone, 1); for (const x of r.out) if (encore.some(y => y.split('«')[1] === x.split('«')[1])) maux.push(`${nom} : ${x}`);
   };
   const fen = async noms => { const p = await joueur({ niveau: 40, best: 47 }); await p.evaluate(async () => { await __aubrumeDebug.attends(500); await __aubrumeDebug.passer(2500); SET.calme = true; applySettings(); save.team[1].hp = 0; save.box = ['ondelin', 'braisille', 'nocturne'].map(i => mkMon(i, 12)); save.run = Object.fromEntries(Object.keys(PERKS).slice(0, 3).map(k => [k, 2])); updateHUD(true); });
-    for (const n of noms) { await p.evaluate(c => { (0, eval)(c); }, n === 'pause' ? 'paOuvre()' : FEN[n]); await attends(700); await mesure(p, n, n === 'pause' ? '#pause' : '#win'); await p.evaluate(() => { curMenu = null; closeWin(); if (typeof PA !== 'undefined' && PA.on) paFerme(); }); await attends(150); } };
+    for (const n of noms) { await p.evaluate(c => { (0, eval)(c); }, n === 'pause' ? 'paOuvre()' : FEN[n]); await attends(700); await p.waitForFunction(() => !document.getAnimations().some(a => a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Infinity), null, { timeout: 6000 }).catch(() => {}); await attends(250); await mesure(p, n, n === 'pause' ? '#pause' : '#win'); await p.evaluate(() => { curMenu = null; closeWin(); if (typeof PA !== 'undefined' && PA.on) paFerme(); }); await attends(150); } };
   const jeu = async () => { const p = await joueur({ niveau: 40, best: 47 }); await p.evaluate(async () => { await __aubrumeDebug.attends(500); await __aubrumeDebug.passer(2500); }); await attends(500); await mesure(p, 'HUD', '#lcol, #rcol, #side, #chat');
     await p.evaluate(() => { __aubrumeDebug.etage(12); void __aubrumeDebug.combat('sauvage'); }); await p.waitForFunction(() => { if (msg) { finishMsg(); return false; } return curMenu && document.querySelector('#bact .btn') && !document.querySelector('#bact.arming'); }, null, { timeout: 20000, polling: 60 }); await attends(300); await mesure(p, 'combat', '#battle'); };
   const n = [...Object.keys(FEN), 'pause'], mi = Math.ceil(n.length / 2); await Promise.all([fen(n.slice(0, mi)), fen(n.slice(mi)), jeu()]);

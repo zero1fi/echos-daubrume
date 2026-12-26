@@ -9,6 +9,9 @@ const RAC = path.join(__dirname, '..'), CAP = path.join(RAC, 'captures'), PORT =
   fs.symlinkSync(path.join(RAC, 'public'), path.join(tmp, 'public'), 'junction'); fs.mkdirSync(CAP, { recursive: true });
   const srv = spawn(process.execPath, ['server.js'], { cwd: tmp, env: { ...process.env, PORT }, stdio: ['ignore', 'ignore', 'pipe'] }); let errSrv = ''; srv.stderr.on('data', d => errSrv += d);
   for (let i = 0; i < 50; i++) { try { if ((await fetch(URL)).ok) break; } catch {} await new Promise(r => setTimeout(r, 100)); }
+  // le PC reste utilisable : un test à la fois (PARA=2 pour deux), priorité basse, et on attend si la mémoire manque
+  const os_ = require('os'); try { os_.setPriority(os_.constants.priority.PRIORITY_BELOW_NORMAL); } catch { }
+  const souffle = async () => { for (let i = 0; i < 60 && os_.freemem() < 3e9; i++) await new Promise(r => setTimeout(r, 1000)); };
   const nav = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required'] });
   const voulus = process.argv.slice(2), cas = fs.readdirSync(path.join(__dirname, 'cas')).map(f => f.slice(0, -3)).filter(n => !voulus.length || voulus.includes(n)); let rates = 0;
   const un = async nom => {
@@ -27,7 +30,7 @@ const RAC = path.join(__dirname, '..'), CAP = path.join(RAC, 'captures'), PORT =
     console.log(`${ko ? 'RATE' : 'ok  '} ${nom} (${((Date.now() - t0) / 1000).toFixed(1)} s)${ko ? '\n     ' + (ko.message || ko).slice(0, 900) : ''}${outils.infos.length ? '\n     ' + outils.infos.join('\n     ') : ''}`);
     await Promise.race([Promise.all(ctxs.map(c => c.close().catch(() => {}))), new Promise(r => setTimeout(r, 3000))]);
   };
-  const file = [...cas]; await Promise.all(Array.from({ length: Math.min(4, file.length) }, async () => { while (file.length) await un(file.shift()); }));
+  const SEULS = ['perf', 'contraste', 'bugs', 'ecrans', 'ascension'], seuls = cas.filter(n => SEULS.includes(n)), file = cas.filter(n => !SEULS.includes(n)); /* mesures et photos fines : sans rien d'autre à côté */ await Promise.all(Array.from({ length: Math.min(+process.env.PARA || 1, file.length) }, async () => { while (file.length) { await souffle(); await un(file.shift()); } })); for (const n of seuls) { await souffle(); await un(n); }
   await Promise.race([nav.close(), new Promise(r => setTimeout(r, 4000))]); srv.kill(); await new Promise(r => setTimeout(r, 300)); fs.rmdirSync(path.join(tmp, 'public')); fs.rmSync(tmp, { recursive: true, force: true });
   if (errSrv) console.log('serveur : ' + errSrv.slice(0, 600)); console.log(rates ? `${rates} test(s) raté(s)` : `${cas.length} test(s) réussi(s)`); process.exit(rates ? 1 : 0);
 })();

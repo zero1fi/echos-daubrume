@@ -1,5 +1,7 @@
-Dialogue rewritten from the first floor to the 89th: you know right away who is talking and what they want.
-Your father's letters and traces now clearly come from him.
-Bastien, Vorga, Iris, Côme, Sacha and others introduce themselves when you meet them.
-People under attack in the tower now each have their own words.
-English version updated with the new texts.
+Every place in the Tower has its own walls: books, ice, coral, ruins. Rooms are less square.
+A camera that follows walking, doors, dialogue and battles. Adjustable under Display.
+The ground reacts: footprints, flattened grass, scattered leaves, frozen pools you can walk on.
+Animated doors, and the roof opens onto the real room as you walk in.
+Umbrellas in the rain, reflections sliding on water, hair and scarves that move.
+You can see your character get on and off the bike.
+Screen shake can be off, light or normal.

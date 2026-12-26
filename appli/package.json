@@ -1,7 +1,7 @@
 {
   "name": "echos-aubrume-appli",
   "private": true,
-  "version": "0.9.7",
+  "version": "0.9.8",
   "description": "Application Windows d'Échos d'Aubrume",
   "type": "module",
   "scripts": {

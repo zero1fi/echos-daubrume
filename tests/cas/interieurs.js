@@ -1,5 +1,5 @@
 // Portes des cinq villes et vie dans les pièces : on entre, on ressort sur la même case, le toit montre la bonne pièce, le service et la clientèle ne bloquent personne.
-exports.limite = 60;
+exports.limite = 90;
 exports.essai = async ({ joueur, vrai, attends, infos, photo }) => {
   const maux = [], ko = (ok, t) => { if (!ok) maux.push(t); };
   const visite = async (p, ville, acts) => {
@@ -26,5 +26,8 @@ exports.essai = async ({ joueur, vrai, attends, infos, photo }) => {
     // comptoir : le cadre prend la personne qui sert, même de biais
     await p.evaluate(() => __aubrumeDebug.lieu('vi_auberge')); await p.evaluate(() => __aubrumeDebug.passer(3000)); ko(await p.evaluate(() => { const m = map(), o = m.objs.filter(o => /counter/.test(o.k)).pop(); P.x = P.tx = o.x; P.y = P.ty = o.y + 1; P.dir = 'up'; interact(); return !!CAM.npc && !CAM.npc.vis; }), 'comptoir sans personne'); await p.close();
   };
-  await Promise.all([a(), b(), c()]); vrai(!maux.length, maux.join('\n     '));
+  const passant = async () => { const p = await joueur({ niveau: 30, best: 20 }); await p.evaluate(() => __aubrumeDebug.lieu('v_valombre')); await p.evaluate(() => __aubrumeDebug.passer(2500)); // face à la porte, quelqu'un à côté : on entre quand même
+    await p.evaluate(() => { const o = map().all.find(o => o.act === 'v_cafe'); P.x = P.tx = o.x + o.door[0]; P.y = P.ty = o.y + o.h; P.path = null; P.moving = false; P.dir = 'up'; (NPCS[save.map] ||= []).push({ id: 'pas1', name: 'Passant', skin: 'miner', x: P.x - 1, y: P.y, dir: 'down', lines: ['Bonjour.'] }); window.VUP = npcAt(P.x - 1, P.y)?.id; interact(); });
+    ko(await p.evaluate(() => VUP === 'pas1'), 'passant absent'); await p.waitForFunction(() => map().inside, null, { timeout: 7000 }).catch(() => ko(0, 'un passant empêche d’entrer')); await p.close(); };
+  await Promise.all([a(), b(), c()]); await passant(); vrai(!maux.length, maux.join('\n     '));
 };

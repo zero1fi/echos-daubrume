@@ -86,7 +86,8 @@ Essayer le programme sans toucher à la vraie partie : le construire avec un aut
 - `public/skins.js` : une tenue par nom (`skNom`), silhouettes `aieule` et `sage` recolorées en code ; tout nouveau PNJ nommé passe par là
 - `public/objets.js` : objets redessinés au pixel (voilier, barque, bolet, bocal, tasse, assiette), comptoirs, points d'exclamation de quête, étiquette « Parler »
 - `public/debug.js` : outils `window.__aubrumeDebug`, en local seulement avec `?debug`, sauvegarde séparée
-- `tests/` : tests de régression. `cd tests && npm install`, puis `node lancer.js` ou `node lancer.js fuite village` (trois ou quatre à la fois)
+- `tests/` : tests de régression. `cd tests && npm install`, puis `node lancer.js` ou `node lancer.js fuite village` (un à la fois, en priorité basse ; jamais plus de deux avec `PARA=2`, quatre ont figé Windows le 2026-12-26)
+- `tests/cas/ascension.js` : un robot joue vraiment les étages (marche, combats, dresseurs, dialogues, portail). `node lancer.js ascension` en fait neuf ; `DE=31 A=45` ou `ETAGES=4,12` pour choisir. Compter 30 à 90 s par étage, trois à la fois
 - `public/audit.js` : contrôles automatiques des données, villes, fenêtres et dialogues, non chargé par le jeu
 - `public/dex.js` : échos, types, attaques
 - `public/sim.js` : simulations d'équilibrage
@@ -183,7 +184,7 @@ Règle : télécharger seulement utile, harmoniser/recolorer, atlas propre, `ima
 Style Until Then adapté top-down : pixel art moitié réaliste, lumière cinématique, belle pluie en couches avec éclaboussures, flaques et reflets, brume, parallaxe, particules, ombres, couleurs émotionnelles. La qualité vient du moteur procédural, pas de nouveaux sprites complexes.
 Chaque monde doit être reconnaissable en capture sans HUD.
 Avant/après biomes validé le 2026-12-18 : vrai saut de qualité, surtout Forêt de Cristal, Jardin Céleste, Marché des Ombres.
-Reste à corriger plus tard : salles trop carrées, murs d'arbres répétés, bords rectangulaires de certains effets, Banquise Noire trop violette/foudre, Bibliothèque des Noms sans livres, Désert de Verre trop lave.
+Corrigé en phase 5 (2026-12-26) : salles trop carrées, murs d'arbres répétés, Banquise Noire, Bibliothèque des Noms, Désert de Verre. Reste : bords rectangulaires de certains effets.
 
 ### HUD / UI
 Direction carnet du père + brume + lucioles : papier, encre, bois, pierre de la Tour, accent cyan luciole.

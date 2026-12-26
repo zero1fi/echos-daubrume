@@ -289,7 +289,7 @@ function renderMsg() {
     d.classList.remove('hidden');
     // le portrait vient du sprite de celui qui parle : le PNJ présent sur la carte d'abord, sinon son nom
     const sk = !msg.who ? '' : msg.who === save?.name ? save.skin : (npcs().find(n => n.name === msg.who)?.skin || FACES[msg.who]);
-    d.querySelector('.face').src = headURL(sk); d.querySelector('.who').textContent = msg.who;
+    { const im = d.querySelector('.face'), u = headURL(sk); if (u) im.src = u; else im.removeAttribute('src'); } d.querySelector('.who').textContent = msg.who;
     msg.el = d.querySelector('.text'); msg.el.textContent = ''; d.querySelector('.next').style.visibility = 'hidden';
   } else { msg.host.innerHTML = '<div class="t"></div><span class="next"></span>'; msg.el = msg.host.querySelector('.t'); msg.host.querySelector('.next').style.visibility = 'hidden'; }
 }
@@ -474,7 +474,7 @@ function spotted() {
   }
 }
 function interact() {
-  if (!npcAt(P.x + DIRS[P.dir][0], P.y + DIRS[P.dir][1]) && !dunAt(P.x + DIRS[P.dir][0], P.y + DIRS[P.dir][1])) { const d = Object.keys(DIRS).find(k => npcAt(P.x + DIRS[k][0], P.y + DIRS[k][1]) || dunAt(P.x + DIRS[k][0], P.y + DIRS[k][1])); if (d) P.dir = d; }
+  if (!map().doors?.[(P.x + DIRS[P.dir][0]) + ',' + (P.y + DIRS[P.dir][1])] /* face à une porte, un passant à côté ne détourne pas */ && !npcAt(P.x + DIRS[P.dir][0], P.y + DIRS[P.dir][1]) && !dunAt(P.x + DIRS[P.dir][0], P.y + DIRS[P.dir][1])) { const d = Object.keys(DIRS).find(k => npcAt(P.x + DIRS[k][0], P.y + DIRS[k][1]) || dunAt(P.x + DIRS[k][0], P.y + DIRS[k][1])); if (d) P.dir = d; }
   const fx = P.x + DIRS[P.dir][0], fy = P.y + DIRS[P.dir][1], n = npcAt(fx, fy), t = tileAt(fx, fy);
   if (n) return script(async () => {
     n.dir = OPP[P.dir];
