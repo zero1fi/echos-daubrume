@@ -242,6 +242,7 @@ const _placeA = place;
 place = (id, ...r) => {
   const old = save.map; _placeA(id, ...r);
   if (id === old || id === 'donjon' || INTRO.on || FF.on || mode === 'title' || !save.team?.length) return;
+  if (MAPS[old]?.inside && P.dir === 'down' && porteLa(P.x, P.y - 1)) return void ($('#floortitle').className = ''); // on ressort d'une maison : le nom du lieu cacherait la porte
   const el = $('#floortitle'); el.innerHTML = `<b>${esc(MAPS[id].name)}</b>`; el.className = ''; void el.offsetWidth; el.className = 'show';
 };
 

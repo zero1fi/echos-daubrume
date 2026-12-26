@@ -24,6 +24,7 @@ const SONS = {
   gagne: () => { for (const [i, f] of [523, 659, 784].entries()) an(f, i * .09, i === 2 ? .7 : .25, .05, 'triangle'); an(1568, .2, .5, .012); },
   bossin: () => { an(73, 0, 2.2, .16, 'sine', 55); an(110, 0, 1.6, .06, 'triangle', 98); nz(160, 0, 1.8, .22, 1, 70, 'lowpass'); an(311, .25, 1.4, .02, 'sine', 294); },
   bossfin: () => { for (const [i, f] of [220, 330, 440, 523, 659].entries()) { an(f, i * .14, 1.8 - i * .1, .05, 'triangle'); an(f * 2.01, i * .14, 1, .012); } an(110, 0, 2, .07); },
+  clochette: () => { for (const [d, v] of [[0, .05], [.11, .035], [.24, .02]]) { an(1865, d, .5, v, 'triangle'); an(3136, d, .35, v * .4); } },
   sonnette: () => { for (const d of [0, .13]) { an(2093, d, .5, .035, 'triangle'); an(2794, d, .4, .02); an(4186, d, .2, .008); } },
   roue: () => { nz(3400, 0, .03, .16, 3); },
 };

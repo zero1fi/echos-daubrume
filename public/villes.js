@@ -154,7 +154,7 @@ function vAtelier(id) {
     obj(k, x, y, o = {}) { const s = OBJ[k], b = { k, x, y, w: Math.ceil(s[3] / 16), h: Math.ceil(s[4] / 16), ...o }; m.all.push(b); if (!b.deco) { const n = o.sol ?? 1; for (let j = b.h - n; j < b.h; j++) for (let i = 0; i < b.w; i++) { m.block.add((x + i) + ',' + (y + j)); if (o.act) m.doors[(x + i) + ',' + (y + j)] = o.act; } } t.pris(x, y, b.w, b.h); return b; },
     // un bâtiment : seule la partie basse bloque, on peut passer derrière le toit
     bat(s, x, y, o = {}) {
-      const k = batK(s), dl = s.dl || 1, b = { k, x, y, w: s.w, h: s.h, bat: 1, chem: s.chem && (s.forme === 'pignon' ? [.24, .12] : [.77, .02]), col: s.toit, ...o, door: [s.d + (dl > 1 ? (dl - 1) / 2 | 0 : 0), s.h - 1] }; m.all.push(b);
+      const k = batK(s), dl = s.dl || 1, b = { k, x, y, w: s.w, h: s.h, bat: 1, chem: s.chem && (s.forme === 'pignon' ? [.24, .12] : [.77, .02]), col: s.toit, pte: [s.d, dl], ...o, door: [s.d + (dl > 1 ? (dl - 1) / 2 | 0 : 0), s.h - 1] }; m.all.push(b);
       const sol = o.sol ? Math.min(s.h, o.sol) : s.h - 1; // seule la première rangée du toit laisse passer, derrière la maison
       for (let j = s.h - sol; j < s.h; j++) for (let i = 0; i < s.w; i++) m.block.add((x + i) + ',' + (y + j));
       for (let q = 0; q < dl; q++) m.doors[(x + s.d + q) + ',' + (y + s.h - 1)] = o.act || 'v_toc';

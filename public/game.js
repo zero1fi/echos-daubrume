@@ -940,7 +940,7 @@ function drawWorld() {
     if (DG && save.map === 'donjon') { for (const c of DG.chests) ents.push({ y: c.y * 16, chest: c }); for (const o of DG.mobs) ents.push({ y: mobPos(o)[1], mob: o }); }
   }
   if (save.map === 'nuit') for (const p of LAMPS) ents.push({ y: p[1] * 16, lamp: p });
-  m.ents?.(ents, T); if (solZone()) solGrains(ents);
+  m.ents?.(ents, T); if (solZone()) { solGrains(ents); if (m.inside) intEnts(ents, m); else if (save.map !== 'donjon') portesEnts(ents); }
   for (const n of npcs()) if (!n.dedans && !(m.city && horsVue(n))) ents.push({ x: n.px ?? n.x * 16, y: n.py ?? n.y * 16, skin: n.skin, dir: n.dir, f: n.f ?? 1, name: n.nolabel ? '' : n.name + (n.role ? ', ' + n.role : ''), n0: n.name, bu: n.bu, npc: true, quete: n.quete && n.quete(), alert: n.alert && tick - n.alert < 70, foe: n.trainer && !save.flags?.[n.id] });
   for (const o of Object.values(net.others)) if (o.map === netMap()) ents.push({ x: o.px, y: o.py, skin: cosSkinOf(o), velo: o.bk, aura: cosAura(o.cs), titre: o.gt, dir: o.dir || 'down', f: o.mov ? [0, 1, 2, 1][Math.floor(o.step * 2) % 4] : 1, name: o.name, b: o.b, dr: o.dr });
   if (save.team.length && !P.hide) ents.push({ x: ppx / Z, y: ppy / Z, skin: cosMoi(), velo: veloOn() && cosDe('b'), aura: cosDe('a'), titre: gTitre(), dir: P.dir, f: P.pas ? [0, 1, 2, 1][(tick >> 2) % 4] : P.moving ? [0, 1, 2, 1][Math.floor((P.step * 16 + P.prog) / 8) % 4] : 1, name: save.name, me: true, dr: CAFE.drink && Date.now() < CAFE.drinkEnd ? CAFE.drink : '' });
@@ -957,7 +957,7 @@ function drawWorld() {
     if (e.lamp) { drawLamp(e.lamp); continue; }
     if (e.chest) { drawChest(e.chest, T); continue; }
     if (e.mob) { drawMob(e.mob, labels, T); continue; }
-    if (e.obj) { const o = e.obj, s = OBJ[o.k], hid = o.h > 2 && behind.some(([x, y]) => x > o.x * 16 - 12 && x < (o.x + o.w) * 16 - 4 && y < (o.y + o.h - 1) * 16 && y > o.y * 16 - 20); if (hid) g.globalAlpha = .45; blit(g, s[0], s[1], s[2], s[3], s[4], (o.x * 16 + (o.w * 16 - s[3]) / 2) * Z - cam.x, ((o.y + o.h) * 16 - s[4] - (o.deco === 2 ? 4 : 0) + (FLOT[o.k] ? flotDy(o) : 0)) * Z - cam.y, Z); g.globalAlpha = 1; if (FLOT[o.k]) flotEcume(o); if (o.label) drawSign(o); continue; }
+    if (e.obj) { const o = e.obj, s = OBJ[o.k], hid = o.h > 2 && behind.some(([x, y]) => x > o.x * 16 - 12 && x < (o.x + o.w) * 16 - 4 && y < (o.y + o.h - 1) * 16 && y > o.y * 16 - 20); if (o.h > 2) { o.al = CALM.matches ? (hid ? .45 : 1) : (o.al ?? 1) + ((hid ? .45 : 1) - (o.al ?? 1)) * .16; if (o.al < .99) g.globalAlpha = o.al; } blit(g, s[0], s[1], s[2], s[3], s[4], (o.x * 16 + (o.w * 16 - s[3]) / 2) * Z - cam.x, ((o.y + o.h) * 16 - s[4] - (o.deco === 2 ? 4 : 0) + (FLOT[o.k] ? flotDy(o) : 0)) * Z - cam.y, Z); g.globalAlpha = 1; if (FLOT[o.k]) flotEcume(o); if (o.label) drawSign(o); continue; }
     const x = Math.round(e.x * Z - cam.x), y = Math.round(e.y * Z - cam.y);
     if (e.velo) { veloDraw(e, x, y, T); labels.push([e, x, y - 2 * Z]); continue; }
     if (e.aura) auraDraw(e, x, y, T);

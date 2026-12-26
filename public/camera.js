@@ -69,10 +69,12 @@ const _drawCam = draw; draw = function () {
 };
 cv.addEventListener('pointermove', e => { CAM.souris = { clientX: e.clientX, clientY: e.clientY }; });
 
+// au comptoir, la personne qui sert n'est pas toujours pile en face : la plus proche, derrière le meuble
+const camComptoir = (dx, dy) => npcs().filter(n => !n.vis && Math.abs(n.x - P.x) + Math.abs(n.y - P.y) < 5 && (n.x - P.x) * dx + (n.y - P.y) * dy > 0).sort((a, b) => Math.abs(a.x - P.x) + Math.abs(a.y - P.y) - Math.abs(b.x - P.x) - Math.abs(b.y - P.y))[0];
 // à qui on parle : juste devant, ou de l'autre côté du comptoir
 const _interactCam = interact; interact = (...a) => {
   const l = lock, r = _interactCam(...a);
-  if (lock > l && camLibre()) { const [dx, dy] = DIRS[P.dir], n = npcAt(P.x + dx, P.y + dy) || (map().inside && npcAt(P.x + dx * 2, P.y + dy * 2)); if (n) { CAM.npc = n; let q = 0; try { q = n.quete?.(); } catch {} CAM.fort = q ? tick : 0; } }
+  if (lock > l && camLibre()) { const [dx, dy] = DIRS[P.dir], n = npcAt(P.x + dx, P.y + dy) || (map().inside && npcAt(P.x + dx * 2, P.y + dy * 2)) || (map().inside && map().block.has((P.x + dx) + ',' + (P.y + dy)) && camComptoir(dx, dy)); if (n) { CAM.npc = n; let q = 0; try { q = n.quete?.(); } catch {} CAM.fort = q ? tick : 0; } }
   return r;
 };
 // le fond baisse un peu autour des deux qui parlent
