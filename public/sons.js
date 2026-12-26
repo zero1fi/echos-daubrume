@@ -39,7 +39,7 @@ const PASSOL = { herbe: [900, .09, .14, .8, 600], hautes: [2600, .13, .11, .8, 1
 function solIci() {
   const m = map(), c = tileAt(P.x, P.y), B = ATMO.B;
   if (m.inside) return 'bois'; if (c === '~') return 'eau'; if (ATMO.rain && B && m.gc && puddle(m, P.x * 16 + 8, P.y * 16 + 14)) return 'eau';
-  if (c === ',') return 'hautes'; if (B?.snow) return 'neige'; if (c === '=') return cityOf(save.map) ? 'pierre' : 'terre';
+  if (c === ',') return 'hautes'; if (B?.snow) return 'neige'; if (c === '=') return cityOf(save.map) || m.pave?.has(P.x + ',' + P.y) ? 'pierre' : 'terre';
   return { pierre: 'pierre', dalle: 'pierre', pave: 'pierre', miroir: 'pierre', brise: 'pierre', sable: 'sable', vase: 'terre' }[B?.mat] || 'herbe';
 }
 let pasN = 0;

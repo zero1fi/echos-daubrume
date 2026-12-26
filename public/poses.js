@@ -157,7 +157,7 @@ veloDraw = function (e, x, y, T) {
   g.fillStyle = '#0006'; g.beginPath(); g.ellipse(x + T / 2, y + T * .97, T * (cote ? .85 : .36), T * .12, 0, 0, 7); g.fill();
   const pen = tick - (K.vd || -99) < 12 && K.vd ? K.vs : 0; // virage : le haut du corps penche, les roues restent au sol
   if (pen) for (const [h0, h1, k] of [[0, 14, 2], [14, 26, 1], [26, 40, 0]]) g.drawImage(S, f * 40, r * 40 + h0, 40, h1 - h0, X + pen * k * Z, Y + h0 * Z, 40 * Z, (h1 - h0) * Z); else g.drawImage(S, f * 40, r * 40, 40, 40, X, Y, 40 * Z, 40 * Z);
-  if (va && sid !== 'vessai' && f !== K.f && f % 2 === 0) { const s = { left: [14, 0], right: [-2, 0], up: [7, 2], down: [7, -4] }[e.dir]; PO.pous.push({ x: e.x + s[0], y: e.y + 13 + s[1], t: tick, p: typeof inDeuil === 'function' && inDeuil() }); if (PO.pous.length > 40) PO.pous.shift(); } K.f = f;
+  if (va && sid !== 'vessai' && f !== K.f && f % 2 === 0) { const s = { left: [14, 0], right: [-2, 0], up: [7, 2], down: [7, -4] }[e.dir]; PO.pous.push({ x: e.x + s[0], y: e.y + 13 + s[1], t: tick, p: inDeuil() || solFond(e.x, e.y) > .5 }); if (PO.pous.length > 40) PO.pous.shift(); } K.f = f;
   if (sid !== 'vessai') for (const p of PO.pous) { const a = tick - p.t; if (a < 0 || a > 22 || p.vu === tick) continue; p.vu = tick; g.fillStyle = p.p ? `rgba(170,214,232,${.7 - a / 36})` : `rgba(226,208,170,${.6 - a / 40})`; for (const s of [-1, 0, 1]) g.fillRect(Math.round((p.x + s * (1 + a / 5)) * Z - cam.x), Math.round((p.y - (p.p ? Math.sin(a / 22 * 3.1) * 4 : a / 6) - (s ? 0 : 1)) * Z - cam.y), a < 12 ? 2 * Z : Z, p.p ? Z : a < 12 ? 2 * Z : Z); }
 };
 // joueur assis au bord de cette fontaine : son nom et lui passent avant le panneau

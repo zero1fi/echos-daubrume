@@ -272,12 +272,7 @@ drawMob = (o, l, T) => {
   try { _drawMobD(o, l, T); } finally { g.restore(); }
 };
 
-// ---------- caméra : elle suit avec un léger retard. Pas de zoom pendant les dialogues : l'image bougeait à chaque fin de phrase
-ATMO.cam = T => {
-  const now = performance.now(), dt = Math.min(60, now - (ATMO.ct || now)); ATMO.ct = now;
-  if (!ATMO.B || CS.cam || !save.team.length || CALM.matches || Math.abs(cam.x - ATMO.cx) + Math.abs(cam.y - ATMO.cy) > T * 4) { ATMO.cx = cam.x; ATMO.cy = cam.y; return; }
-  const k = 1 - Math.exp(-dt / 110); ATMO.cx += (cam.x - ATMO.cx) * k; ATMO.cy += (cam.y - ATMO.cy) * k; cam.x = Math.round(ATMO.cx); cam.y = Math.round(ATMO.cy);
-};
+// ---------- caméra : voir camera.js
 
 // ---------- particules ancrées au monde : elles ne collent pas à l'écran quand on marche
 const PT = { // [quantité, vx, vy, balancement, parallaxe, dessin, couleurs, force]

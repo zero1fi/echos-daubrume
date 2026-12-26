@@ -84,6 +84,7 @@ function paintGround(m, c, B, first) {
   for (let ty = -1; ty <= m.h; ty++) for (let tx = -1; tx <= m.w; tx++) {
     const ch = at(tx, ty); if (ch === undefined) continue;
     const bx = (tx + GM) * 16, by = (ty + GM) * 16;
+    if (ch === '~' && m.eauP) { solMare(m, tx, ty, p, W, bx, by, av, wi, wf); continue; } // sols.js
     if (ch === '~') { // la berge occupe 14 pixels sur les cases du bord : seul le bleu reflète
       if ((B.mat !== 'herbe' && B.mat !== 'aube') || m.pave) { mareDraw(); continue; }
       const q = (a, b) => at(tx + a, ty + b) === '~' ? 0 : 14, l = q(-1, 0), r = 16 - q(1, 0), u = q(0, -1), d = 16 - q(0, 1); if (wi) for (let j = u; j < d; j++) for (let i = l; i < r; i++) wi.data[((by + j) * W + bx + i) * 4 + 3] = 190; continue; }

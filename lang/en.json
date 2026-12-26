@@ -1,5 +1,9 @@
 {
 "mots": {
+"Caméra": "Camera",
+"Fixe": "Fixed",
+"Douce": "Soft",
+"Vive": "Quick",
 "casino.js": {"Dés": "Dice", "Envol": "Takeoff", "Rouleaux": "Slots", "Sens": "Side", "Chance": "Chance", "Multiplicateur": "Multiplier", "Perdu.": "Lost.", "Calme": "Calm", "Moyen": "Medium", "Risqué": "Risky", "Risque": "Risk", "Rangées": "Rows", "Cases": "Slots", "Rien": "Nothing", "Gains": "Payouts", "Effacer": "Clear", "jamais": "never", "Encaisser": "Cash out", "Miser": "Bet", "Mise": "Bet", "Arrêter": "Stop", "Prendre": "Take", "Accueil": "Home", "Rang": "Rank", "Seuil": "Threshold", "Pair": "Even", "Impair": "Odd", "Rouge": "Red", "Noir": "Black", "Banque": "Dealer", "Toi": "You", "Tirer": "Hit", "Rester": "Stand", "Doubler": "Double", "V": "J", "D": "Q", "R": "K", "Étincelle": "Spark", "Lueur": "Glimmer", "Lanterne": "Lantern", "Fanal": "Beacon", "Phare": "Lighthouse", "Aube": "Dawn"},
 "pc.js": {"Bureau": "Desktop", "Bestiaire": "Bestiary", "Tous": "All", "Vus": "Seen", "Battus": "Beaten", "Capturés": "Caught", "Vu": "Seen", "Battu": "Beaten", "Capturé": "Caught", "PV": "HP", "Attaque": "Attack", "Défense": "Defense", "Vitesse": "Speed", "rien": "nothing", "Pièces": "Coins", "Bibliothèque": "Bookcase", "Améliorations": "Upgrades", "Amélioration": "Upgrade", "Construit": "Built", "Terminé": "Complete", "Construire": "Build", "Agrandir": "Expand", "Améliorer": "Upgrade"},
 "pause.js": {"Rester": "Stay", "Carte": "Map", "Sac": "Bag", "À faire":"To do","Reprendre":"Resume","Record":"Best"},
@@ -1581,6 +1585,10 @@
 "Choisis une ligne, puis appuie sur la nouvelle touche. Si elle sert déjà, les deux sont échangées. Échap annule.": "Pick a line, then press the new key. If it's already in use, the two are swapped. Esc cancels.",
 "Flashs à l'écran": "Screen flashes",
 "Secousses de l'écran": "Screen shake",
+"Fixe : elle reste centrée sur toi, sans glisser ni zoomer.": "Fixed: it stays centred on you, with no gliding or zooming.",
+"Zoom automatique": "Automatic zoom",
+"Un cran plus loin à vélo, un cran plus près dans les petites pièces et quand tu parles à quelqu'un.": "One step further out on the bike, one step closer in small rooms and when you talk to someone.",
+"Gros plans dans les dialogues": "Close-ups in dialogue",
 "Coupées": "Off",
 "Activées": "On",
 "Réinitialiser cet onglet": "Reset this tab",

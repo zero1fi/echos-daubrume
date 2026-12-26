@@ -364,7 +364,7 @@ const map = () => MAPS[save.map];
 const npcs = () => NPCS[save.map] || [];
 const npcAt = (x, y) => npcs().find(n => n.x === x && n.y === y);
 const tileAt = (x, y) => map().rows[y]?.[x] || 'T';
-const walkable = (x, y) => WALK.includes(tileAt(x, y)) && !map().block.has(x + ',' + y) && !npcs().some(n => n.x === x && n.y === y && !n.pas) && !dunAt(x, y) && !poPris(x, y); // n.pas : un citoyen qui marche ne barre jamais la route
+const walkable = (x, y) => (WALK.includes(tileAt(x, y)) || !!map().gue?.has(x + ',' + y)) && !map().block.has(x + ',' + y) && !npcs().some(n => n.x === x && n.y === y && !n.pas) && !dunAt(x, y) && !poPris(x, y); // n.pas : un citoyen qui marche ne barre jamais la route
 
 let scripts = 0; // scripts en cours : une scène qui se termine ne rend jamais un verrou dont le script est déjà fini
 async function script(fn) { lock++; scripts++; P.path = null; P.goal = null; try { await fn(); } finally { lock--; scripts--; store(); updateHUD(true); } }
@@ -381,10 +381,10 @@ function place(mapId, x, y, dir) {
 
 // ---------- déplacement (clavier + clic)
 function findPath(tx, ty, adj) { // une seule liste des cases occupées par recherche, au lieu de relire tous les habitants à chaque case
-  const m = map(), W = m.w + 2, key = (x, y) => (y + 1) * W + x + 1, prev = new Int32Array(W * (m.h + 2)).fill(-2), qx = [P.x], qy = [P.y], dirs = Object.values(DIRS), pris = new Set(), peut = new Set(), scene = INTRO.on || FF.on, autres = Object.values(net.others).some(o => o.map === netMap());
+  const m = map(), W = m.w + 2, key = (x, y) => (y + 1) * W + x + 1, prev = new Int32Array(W * (m.h + 2)).fill(-2), qx = [P.x], qy = [P.y], dirs = Object.values(DIRS), pris = new Set(), peut = new Set(), scene = INTRO.on || FF.on, eau = m.gue && (m.rows[ty]?.[tx] === '~' || m.gue.has(P.x + ',' + P.y)), autres = Object.values(net.others).some(o => o.map === netMap());
   if (P.x < -1 || P.y < -1 || P.x > m.w || P.y > m.h) return null; prev[key(P.x, P.y)] = -1;
   for (const n of npcs()) if (!n.pas) pris.add(key(n.x, n.y)); for (const l of [m.mons, ...(DG && save.map === 'donjon' ? [DG.mobs, DG.chests, DG.loin] : [])]) for (const o of l || []) peut.add(key(o.x, o.y));
-  const libre = (x, y, k) => WALK.includes(m.rows[y]?.[x] || 'T') && !pris.has(k) && !m.block.has(x + ',' + y) && !((scene || peut.has(k)) && dunAt(x, y)) && !(autres && poPris(x, y));
+  const libre = (x, y, k) => (WALK.includes(m.rows[y]?.[x] || 'T') || (eau && m.gue.has(x + ',' + y))) && /* on ne coupe par l'eau que si on y va */ !pris.has(k) && !m.block.has(x + ',' + y) && !((scene || peut.has(k)) && dunAt(x, y)) && !(autres && poPris(x, y));
   for (let i = 0; i < qx.length; i++) {
     const x = qx[i], y = qy[i];
     if (adj ? Math.abs(x - tx) + Math.abs(y - ty) === 1 : x === tx && y === ty) {
@@ -430,7 +430,7 @@ cv.addEventListener('pointerdown', e => {
 function worldUpdate() {
   if (DG && save.map === 'donjon' && mobTick()) return;
   if (P.moving) {
-    P.prog += veloOn() ? 1.45 * VELO.vit : keys.run ? 2.4 : 1.45;
+    P.prog += solAllure(veloOn() ? 1.45 * VELO.vit : keys.run ? 2.4 : 1.45);
     if (P.prog >= 16) { P.x = P.tx; P.y = P.ty; P.prog = 0; P.moving = false; save.x = P.x; save.y = P.y; arrived(); }
     return;
   }
@@ -908,7 +908,7 @@ function draw() {
 }
 function drawWorld() {
   const m = map(), T = 16 * Z;
-  const ppx = (P.x * 16 + (P.tx - P.x) * P.prog) * Z, ppy = (P.y * 16 + (P.ty - P.y) * P.prog) * Z;
+  const ppx = (P.x * 16 + (P.tx - P.x) * P.prog) * Z, ppy = (P.y * 16 + (P.ty - P.y) * P.prog + (P.dy || 0)) * Z;
   if (CS.cam) { cam.x = Math.round(CS.cam[0] * T + T / 2 - cv.width / 2); cam.y = Math.round(CS.cam[1] * T + T / 2 - cv.height / 2); }
   else if (!save.team.length) { cam.x = Math.round((m.w * T - cv.width) / 2 + Math.sin(tick / 400) * T * 3); cam.y = Math.round((m.h * T - cv.height) / 2); }
   else { cam.x = Math.round(ppx + T / 2 - cv.width / 2); cam.y = Math.round(ppy + T / 2 - cv.height / 2); }
@@ -943,7 +943,7 @@ function drawWorld() {
   m.ents?.(ents, T);
   for (const n of npcs()) if (!n.dedans && !(m.city && horsVue(n))) ents.push({ x: n.px ?? n.x * 16, y: n.py ?? n.y * 16, skin: n.skin, dir: n.dir, f: n.f ?? 1, name: n.nolabel ? '' : n.name + (n.role ? ', ' + n.role : ''), n0: n.name, bu: n.bu, npc: true, quete: n.quete && n.quete(), alert: n.alert && tick - n.alert < 70, foe: n.trainer && !save.flags?.[n.id] });
   for (const o of Object.values(net.others)) if (o.map === netMap()) ents.push({ x: o.px, y: o.py, skin: cosSkinOf(o), velo: o.bk, aura: cosAura(o.cs), titre: o.gt, dir: o.dir || 'down', f: o.mov ? [0, 1, 2, 1][Math.floor(o.step * 2) % 4] : 1, name: o.name, b: o.b, dr: o.dr });
-  if (save.team.length && !P.hide) ents.push({ x: ppx / Z, y: ppy / Z, skin: cosMoi(), velo: veloOn() && cosDe('b'), aura: cosDe('a'), titre: gTitre(), dir: P.dir, f: P.moving ? [0, 1, 2, 1][Math.floor((P.step * 16 + P.prog) / 8) % 4] : 1, name: save.name, me: true, dr: CAFE.drink && Date.now() < CAFE.drinkEnd ? CAFE.drink : '' });
+  if (save.team.length && !P.hide) ents.push({ x: ppx / Z, y: ppy / Z, skin: cosMoi(), velo: veloOn() && cosDe('b'), aura: cosDe('a'), titre: gTitre(), dir: P.dir, f: P.pas ? [0, 1, 2, 1][(tick >> 2) % 4] : P.moving ? [0, 1, 2, 1][Math.floor((P.step * 16 + P.prog) / 8) % 4] : 1, name: save.name, me: true, dr: CAFE.drink && Date.now() < CAFE.drinkEnd ? CAFE.drink : '' });
   if (typeof compEnts === 'function') compEnts(ents);
   ents.sort((a, b) => a.y - b.y);
   const behind = ents.filter(e => e.skin).map(e => [e.x, e.y]);
@@ -972,7 +972,7 @@ function drawWorld() {
   if (curTheme()) drawMood(curTheme()); else window.ATMO?.out();
   storyDraw();
   g.textAlign = 'center'; g.textBaseline = 'bottom';
-  const fs = pxT(4 * Z), placed = [];
+  const fs = pxT(4 * (cam.z0 || Z)), placed = []; // les noms gardent leur taille quand la caméra s'approche
   for (const [e, x, y0] of labels.sort((a, b) => (b[0].me ? 1 : 0) - (a[0].me ? 1 : 0))) {
     if (!e.name) continue;
     if (e.npc && !e.alert && Math.abs(e.x / 16 - P.x) + Math.abs(e.y / 16 - P.y) > 6) continue; // noms des PNJ lointains masqués

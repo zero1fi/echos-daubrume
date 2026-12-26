@@ -8,7 +8,7 @@ const regOnglet = t => { REG.tab = t; REG.dem = 0; openSettings(); };
 // valeurs d'origine de chaque onglet
 const REGDEF = {
   audio: () => { Object.assign(SET, { v0: 100, vm: 80, vs: 80, vi: 80, va: 80 }); if (!AUD.on) toggleSound(); },
-  video: () => { for (const k of ['calme', 'flash', 'secousse']) delete SET[k]; SET.txt = 'petit'; SET.part = 100; SET.gfx = 'auto'; GFX.down = null; setGfx('auto'); },
+  video: () => { for (const k of ['calme', 'flash', 'secousse', 'camera', 'zoom', 'plans']) delete SET[k]; SET.txt = 'petit'; SET.part = 100; SET.gfx = 'auto'; GFX.down = null; setGfx('auto'); },
   touches: () => { SET.binds = { w_box: '', w_bless: '', ...DEFBINDS }; }, // ZQSD, ou WASD dans la version anglaise
   jeu: () => { SET.speed = 1.4; for (const k of ['coop', 'accueil']) delete SET[k]; },
 };
@@ -25,6 +25,7 @@ const regGl = (id, nom, aide, min = 0) => regLi(nom, `<input type="range" min="$
 const regBt = (a, nom, txt, on, off, aide) => regLi(nom, `<button type="button" class="btn inter ${on ? 'sel' : ''}" data-a="${a}" aria-pressed="${!!on}" ${off ? 'disabled' : ''}>${txt}</button>`, aide);
 const regCh = (nom, att, l, v, aide) => regLi(nom, `<span class="speeds" role="group" aria-label="${nom}">${l.map(([k, n]) => `<button type="button" class="btn ${k === v ? 'sel' : ''}" aria-pressed="${k === v}" data-${att}="${k}">${n}</button>`).join('')}</span>`, aide);
 const regTouche = l => `<dl class="fixe">${l.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
+const regCam = () => !!SET.calme || SET.camera === 'fixe';
 const REGPAGE = {
   audio: () => `<section>${regBt('mute', 'Tout le son', AUD.on ? 'Activé' : 'Coupé', AUD.on, 0, `La touche ${esc(keyName(SET.binds.w_son))} fait la même chose en jeu.`)}${regGl('v0', 'Volume général')}${regGl('vm', 'Musique')}${regGl('vs', 'Effets', 'Coups, pas, objets, portes.')}${regGl('va', 'Ambiance', 'Pluie, vent, cloches, rires au loin.')}${regGl('vi', 'Menus')}</section>`,
   video: () => `<section>${pleinPeut() ? regBt('plein', 'Plein écran', pleinOn() ? 'Activé' : 'Désactivé', pleinOn(), 0, NATIF ? "F11 ou Alt + Entrée change aussi l'affichage." : 'Le navigateur revient en fenêtre quand la page se recharge.') : regLi('Plein écran', '<em>Non disponible dans ce navigateur</em>')}
@@ -33,7 +34,10 @@ const REGPAGE = {
     ${regGl('part', 'Lucioles et météo', "Moins de lucioles, de pluie et de feuilles : l'image est plus calme et le jeu plus léger.", 10)}
     ${regBt('calme', 'Animations réduites', SET.calme ? 'Oui' : 'Non', !!SET.calme, 0, 'Coupe les flashs, les secousses, la caméra qui glisse et les fenêtres animées.')}
     ${regBt('flash', "Flashs à l'écran", SET.calme || SET.flash === false ? 'Coupés' : 'Activés', !SET.calme && SET.flash !== false, SET.calme, SET.calme ? 'Déjà coupés par les animations réduites.' : 'Coupe-les si tu es sensible aux lumières qui clignotent.')}
-    ${regBt('secousse', "Secousses de l'écran", SET.calme || SET.secousse === false ? 'Coupées' : 'Activées', !SET.calme && SET.secousse !== false, SET.calme, SET.calme ? 'Déjà coupées par les animations réduites.' : 'Coupe-les si le mouvement te donne la nausée.')}</section>`,
+    ${regBt('secousse', "Secousses de l'écran", SET.calme || SET.secousse === false ? 'Coupées' : 'Activées', !SET.calme && SET.secousse !== false, SET.calme, SET.calme ? 'Déjà coupées par les animations réduites.' : 'Coupe-les si le mouvement te donne la nausée.')}
+    ${regCh('Caméra', 'camera', [['fixe', 'Fixe'], ['douce', 'Douce'], ['normale', 'Normale'], ['vive', 'Vive']], SET.camera || 'normale', 'Fixe : elle reste centrée sur toi, sans glisser ni zoomer.')}
+    ${regBt('zoom', 'Zoom automatique', regCam() ? 'Coupé' : SET.zoom === false ? 'Non' : 'Oui', !regCam() && SET.zoom !== false, regCam(), "Un cran plus loin à vélo, un cran plus près dans les petites pièces et quand tu parles à quelqu'un.")}
+    ${regBt('plans', 'Gros plans dans les dialogues', regCam() || SET.zoom === false ? 'Coupés' : SET.plans === false ? 'Non' : 'Oui', !regCam() && SET.zoom !== false && SET.plans !== false, regCam() || SET.zoom === false, '')}</section>`,
   touches: () => `<section class="deux"><div><h3>Souris</h3>${regTouche([['Clic sur le sol', 'Marcher jusque-là'], ['Clic sur une porte', 'Entrer'], ['Clic sur une personne', 'Aller lui parler'], ['Clic sur la minicarte', 'Ouvrir la grande carte'], ['Clic à côté', 'Fermer la fenêtre']])}</div>
     <div><h3>Toujours actives</h3>${regTouche([['<kbd>Flèches</kbd>', 'Marcher, choisir'], ['<kbd>Entrée</kbd>', 'Valider'], ['<kbd>Échap</kbd>', 'Fermer, revenir, pause']])}</div></section>
     <section><h3>Touches</h3><p class="hint">Choisis une ligne, puis appuie sur la nouvelle touche. Si elle sert déjà, les deux sont échangées. Échap annule.</p>
@@ -60,11 +64,12 @@ function openSettings() {
   clic('[data-t]', x => { sonT('va'); REG.tab = x.dataset.t; REG.dem = 0; REG.vise = '.stabs .sel'; openSettings(); });
   clic('[data-r]', x => { const r = x.dataset.r; REG.dem = r === 'dem' ? 1 : 0; REG.vise = r === 'dem' ? '[data-r=non]' : '[data-r=dem]'; if (r === 'oui') { def(); applySettings(); } sonT('va'); openSettings(); });
   b.querySelectorAll('input[type=range]').forEach(i => i.oninput = () => { const s = i.dataset.s; SET[s] = +i.value; i.style.setProperty('--p', (i.value - i.min) / (100 - i.min) * 100 + '%'); i.nextElementSibling.textContent = i.value + ' %'; applySettings(); regEssai(s); });
+  clic('[data-camera]', x => { SET.camera = x.dataset.camera; fait(); });
   clic('[data-txt]', x => { SET.txt = x.dataset.txt; fait(); });
   clic('[data-sp]', x => { SET.speed = +x.dataset.sp; fait(); });
   clic('[data-gfx]', x => { SET.gfx = x.dataset.gfx; GFX.down = null; setGfx(SET.gfx); fait(); });
   clic('[data-lang]', x => changeLangue(x.dataset.lang));
-  for (const k of ['flash', 'secousse', 'coop']) bas(k, () => { SET[k] = SET[k] === false; fait(); });
+  for (const k of ['flash', 'secousse', 'coop', 'zoom', 'plans']) bas(k, () => { SET[k] = SET[k] === false; fait(); });
   for (const k of ['calme', 'accueil']) bas(k, () => { SET[k] = !SET[k]; fait(); });
   bas('plein', () => { sonT('va'); pleinChange().then(() => NATIF && regVu() && openSettings()).catch(() => {}); });
   bas('mute', () => { toggleSound(); sonT('va'); if (regVu()) openSettings(); }); bas('revoir', () => revoirEntree()); bas('credits', () => openInfo('credits'));
