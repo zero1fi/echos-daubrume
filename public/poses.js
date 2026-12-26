@@ -148,6 +148,7 @@ function poVelo(skin, velo) {
   } });
   return IMG[key] = S;
 }
+const veloSeul = veloDraw; // le vélo sans personne dessus, pour monter et descendre (gestes.js)
 veloDraw = function (e, x, y, T) {
   const sid = 'v' + (e.me ? '@me' : e.name || 'essai'), K = PO.k[sid] ||= { n: 0, deb: tick }, S = poVelo(e.skin, e.velo); if (!S) return;
   if (tick - (K.vu ?? -99) > 12) { K.deb = tick; K.vd = 0; } K.vu = tick;

@@ -249,7 +249,7 @@ function reflections(m, B) {
 // ---------- arbres qui se balancent, ombres des personnages
 ATMO.hideTree = (m, x, y) => !!(ATMO.B && m.void && m.dep && isVoid(m, x, y));
 ATMO.tree = (s, dx, dy, tx, ty) => {
-  if (!ATMO.B || !LVQ() || s[4] < 40) return blit(g, s[0], s[1], s[2], s[3], s[4], dx, dy, Z);
+  if (!ATMO.B || !LVQ() || s[4] < 40 || s[5] || (s[0] === 'murs' && s[2] < 336)) return blit(g, s[0], s[1], s[2], s[3], s[4], dx, dy, Z);
   const a = Math.sin(tick / 46 + tx * .7 + ty * .45) * (.5 + Math.abs(ATMO.wind) * .7) + ATMO.wind * .4, h1 = 16, h2 = 14;
   blit(g, s[0], s[1], s[2] + h1 + h2, s[3], s[4] - h1 - h2, dx, dy + (h1 + h2) * Z, Z); blit(g, s[0], s[1], s[2] + h1, s[3], h2, dx + Math.round(a * .5 * Z), dy + h1 * Z, Z); blit(g, s[0], s[1], s[2], s[3], h1, dx + Math.round(a * Z), dy, Z);
 };

@@ -928,7 +928,7 @@ function drawWorld() {
       const c = tl(tx, ty); e = null;
       if ((c === 'T' || c === 'H') && !window.ATMO?.hideTree(m, tx, ty)) { // vide autour des îles : pas d'arbre
         const op = (x, y) => tl(x, y) !== 'T', l = op(tx - 1, ty), r = op(tx + 1, ty), u = op(tx, ty - 1), d = op(tx, ty + 1), mur = m.gwall?.has(tx + ',' + ty), tree = arb[hsh(tx, ty) % arb.length], s = OBJ[tree];
-        e = { y: ty * 16 - (mur ? 17 : 1), tree, tx, ty, mur, s, cache: c === 'H', bu: (l && r) || (u && d), ax: tx * 16 - (l && !r ? 0 : r && !l ? 16 : 8), ay: ty * 16 + (d ? 20 : u ? 48 : 22) - s[4] };
+        e = { y: ty * 16 - (mur ? 17 : 1), tree, tx, ty, mur, s, cache: c === 'H', bu: !s[5] && ((l && r) || (u && d)), ax: tx * 16 - (s[5] ? 8 : l && !r ? 0 : r && !l ? 16 : 8), ay: ty * 16 + (d ? 20 : u ? 48 : 22) - s[4] };
       } ab.l.set(k, e);
     } if (e) ents.push(e);
   }

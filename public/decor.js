@@ -80,7 +80,7 @@ function paintGround(m, c, B, first) {
   const wet = first ? (m.wetC = mkCanvas(W, c.height)) : null, wi = wet && wet.getContext('2d').createImageData(W, c.height), emi = first && ['chair', 'brise'].includes(B.mat) ? (m.emiC = mkCanvas(W, c.height)) : null, ei = emi && emi.getContext('2d').createImageData(W, c.height);
   // teinte moyenne du sol d'origine : chaque étage garde sa couleur à lui
   let av = [0, 0, 0], nb = 0; for (let y = 0; y < m.h && nb < 600; y++) for (let X = 0; X < m.w && nb < 600; X++) if (at(X, y) === '.') for (let k = 0; k < 4; k++) { const i = (((y + GM) * 16 + k * 4) * W + (X + GM) * 16 + k * 3) * 4; av[0] += src[i]; av[1] += src[i + 1]; av[2] += src[i + 2]; nb++; }
-  av = nb ? av.map(v => v / nb) : [90, 140, 100]; const lum = (av[0] + av[1] + av[2]) / 3 || 1, hue = av.map(v => .62 + .38 * v / lum);
+  av = nb ? av.map(v => v / nb) : [90, 140, 100]; const lum = (av[0] + av[1] + av[2]) / 3 || 1, hue = B.teinte || av.map(v => .62 + .38 * v / lum);
   for (let ty = -1; ty <= m.h; ty++) for (let tx = -1; tx <= m.w; tx++) {
     const ch = at(tx, ty); if (ch === undefined) continue;
     const bx = (tx + GM) * 16, by = (ty + GM) * 16;

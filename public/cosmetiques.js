@@ -126,7 +126,7 @@ function veloSonne() { if (!veloOn() || tick - (VELO.s || -99) < 40) return; VEL
 DEFBINDS.w_velo = 'b'; BINDNAMES.w_velo = 'Vélo'; SET.binds.w_velo ||= 'b'; DEFBINDS.w_sonne = 'n'; BINDNAMES.w_sonne = 'Sonnette'; SET.binds.w_sonne ||= 'n'; applySettings();
 const _openInfoVe = openInfo; openInfo = w => w === 'velo' ? script(async () => veloBascule()) : w === 'sonne' ? veloSonne() : _openInfoVe(w);
 function veloDraw(e, x, y, T) {
-  const c = COS[e.velo]?.[3] || COS.b1[3], d = e.dir, R = (X, Y, w, h, q) => { g.fillStyle = q; g.fillRect(Math.round(x + X * Z), Math.round(y + Y * Z), Math.round(w * Z), Math.round(h * Z)); }, a = (e.x + e.y) / 5 * (d === 'left' || d === 'up' ? -1 : 1), bob = Math.abs(Math.sin(a)) > .9 ? 1 : 0;
+  const c = COS[e.velo]?.[3] || COS.b1[3], d = e.dir, R = (X, Y, w, h, q) => { if (e.skin === '-' && (q === '#4a4268' || q === '#2a2438')) return; g.fillStyle = q; g.fillRect(Math.round(x + X * Z), Math.round(y + Y * Z), Math.round(w * Z), Math.round(h * Z)); }, a = (e.x + e.y) / 5 * (d === 'left' || d === 'up' ? -1 : 1), bob = Math.abs(Math.sin(a)) > .9 ? 1 : 0;
   const corps = (dx, dy, h) => { const im = IMG['walk/' + e.skin]; if (im) g.drawImage(im, 16, ROW[d] * 32, 16, h, Math.round(x + dx * Z), Math.round(y + (dy - 16) * Z), 16 * Z, h * Z); }, L = (x0, y0, x1, y1, q, w = 1) => { const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))); for (let i = 0; i <= n; i++) R(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), w, w, q); };
   g.fillStyle = '#0006'; g.beginPath(); g.ellipse(x + T / 2, y + T * .95, T * (d === 'left' || d === 'right' ? .72 : .3), T * .12, 0, 0, 7); g.fill();
   if (d === 'left' || d === 'right') {

@@ -18,7 +18,7 @@ const RAC = path.join(__dirname, '..'), CAP = path.join(RAC, 'captures'), PORT =
       // joueur : une page neuve avec sa partie de debug ; partie = null garde l'écran titre ; accueil = true garde les cartes d'avant le menu
       async joueur(partie = {}, { debug = true, taille = { width: 1280, height: 720 }, langue = process.env.LANGUE || 'fr-FR', accueil = false } = {}) {
         const c = await nav.newContext({ viewport: taille, locale: langue }); ctxs.push(c); if (!accueil) await c.addInitScript(() => localStorage.setItem('echos_accueil_vu2', 'test')); const p = await c.newPage(); p.setDefaultTimeout(8000);
-        p.on('pageerror', e => console_.push(e.stack || e.message)); p.on('console', m => m.type() === 'error' && console_.push(m.text() + ' ' + (m.location()?.url || ''))); p.on('response', r => r.status() >= 400 && console_.push(r.status() + ' ' + r.url()));
+        p.on('pageerror', e => console_.push(e.stack || e.message)); p.on('console', m => m.type() === 'error' && !/error from the audio device/.test(m.text()) && console_.push(m.text() + ' ' + (m.location()?.url || ''))); p.on('response', r => r.status() >= 400 && console_.push(r.status() + ' ' + r.url()));
         await p.goto(URL + (debug ? '?debug' : ''), { timeout: 25000 }); if (accueil) return p; await p.waitForFunction(() => mode === 'title' && save && document.querySelector('#title [data-v]')?.offsetParent, null, { timeout: 25000 }); if (partie) await p.evaluate(o => { return __aubrumeDebug.partie(o); }, partie); return p;
       },
     };

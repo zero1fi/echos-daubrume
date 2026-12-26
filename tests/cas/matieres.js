@@ -22,7 +22,7 @@ exports.essai = async ({ joueur, vrai, infos, photo }) => {
   };
   const reste = async () => {
     const p = await joueur({ niveau: 30, best: 20 });
-    for (const [f, veut] of [[3, 'herbe'], [14, 'boue'], [25, 'pierre'], [45, 'neige'], [55, 'cristal'], [65, 'sable'], [75, 'cendre']]) { await lieu(p, f); const n = await compte(p); ko(!n.inconnu && n[veut] > 50, `étage ${f} : ${JSON.stringify(n)}`); ko(await p.evaluate(() => solAllure(2.4) === 2.4), 'allure changée dans la Tour, étage ' + f); }
+    for (const [f, veut] of [[3, 'herbe'], [14, 'boue'], [25, 'pierre'], [45, 'neige'], [56, 'cristal'], [55, 'pierre'], [65, 'sable'], [75, 'cendre']]) { await lieu(p, f); const n = await compte(p); ko(!n.inconnu && n[veut] > 50, `étage ${f} : ${JSON.stringify(n)}`); ko(await p.evaluate(() => solAllure(2.4) === 2.4), 'allure changée dans la Tour, étage ' + f); }
     await lieu(p, 'maison', 5, 7); ko(await p.evaluate(() => solDe(P.x, P.y) === 'bois' && !map().lit), 'maison'); ko(await p.evaluate(() => { SOL.dir = 'left'; SOL.e = 1; const o = solAllure(1.45); return o > .9 && o < 1.7; }), 'allure en maison');
     // herbes couchées, puis relevées ; feuilles poussées sans partir loin ; réserves bornées après une longue course
     await lieu(p, 'route', 11, 7); const r = await p.evaluate(async () => {
