@@ -466,7 +466,7 @@ function battleAir(c, bi) {
 }
 const _drawBattleD = drawBattle;
 drawBattle = function () {
-  _drawBattleD(); const c = bg, el = c.canvas; if (!B || E || !B.me || !B.foe) { if (ATMO.bz) { el.style.transform = ''; ATMO.bz = false; } return; }
+  _drawBattleD(); const c = bg; if (!B || E || !B.me || !B.foe) return;
   const bi = biomeNow(); if (bi) { c.save(); try { battleAir(c, bi); } finally { c.restore(); } }
   // capture : anneau et étincelles quand la lanterne s'ouvre, plus fort quand c'est gagné
   ATMO.lt = B.lant ? ATMO.lt || tick : 0; ATMO.ld = B.lantDone ? ATMO.ld || tick : 0;
@@ -474,5 +474,4 @@ drawBattle = function () {
     const k = s ? (tick - s) / 44 : 1; if (k >= 1) continue; c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = `rgba(${col},${1 - k})`; c.lineWidth = 6 * (1 - k) + 1; c.beginPath(); c.ellipse(560, 168, (14 + k * 120) * big, (6 + k * 46) * big, 0, 0, 7); c.stroke();
     c.globalAlpha = (1 - k) * .6; c.drawImage(glowC(col), 560 - 110 * big, 160 - 110 * big, 220 * big, 220 * big); c.fillStyle = `rgb(${col})`; for (let i = 0; i < 12; i++) { const a = i * .523, d = k * 110 * big; c.fillRect(560 + Math.cos(a) * d, 158 + Math.sin(a) * d * .6 - k * 20, 4, 4); } c.restore();
   }
-  const h = B.boss && B.anim.hit ? tick - B.anim.hit.t : 99, sh = h < 10 && !SECOU.matches; if (sh || ATMO.bz) { el.style.transform = sh ? `translate(${h & 2 ? 2 : -2}px,${h & 1 ? 1 : -1}px)` : ''; ATMO.bz = sh; }
 };

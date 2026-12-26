@@ -34,7 +34,7 @@ const REGPAGE = {
     ${regGl('part', 'Lucioles et météo', "Moins de lucioles, de pluie et de feuilles : l'image est plus calme et le jeu plus léger.", 10)}
     ${regBt('calme', 'Animations réduites', SET.calme ? 'Oui' : 'Non', !!SET.calme, 0, 'Coupe les flashs, les secousses, la caméra qui glisse et les fenêtres animées.')}
     ${regBt('flash', "Flashs à l'écran", SET.calme || SET.flash === false ? 'Coupés' : 'Activés', !SET.calme && SET.flash !== false, SET.calme, SET.calme ? 'Déjà coupés par les animations réduites.' : 'Coupe-les si tu es sensible aux lumières qui clignotent.')}
-    ${regBt('secousse', "Secousses de l'écran", SET.calme || SET.secousse === false ? 'Coupées' : 'Activées', !SET.calme && SET.secousse !== false, SET.calme, SET.calme ? 'Déjà coupées par les animations réduites.' : 'Coupe-les si le mouvement te donne la nausée.')}
+    ${regCh("Secousses de l'écran", 'secousse', [['non', 'Coupées'], ['douce', 'Légères'], ['oui', 'Normales']], SET.calme || SET.secousse === false ? 'non' : SET.secousse === 'douce' ? 'douce' : 'oui', SET.calme ? 'Déjà coupées par les animations réduites.' : 'Coupe-les si le mouvement te donne la nausée.')}
     ${regCh('Caméra', 'camera', [['fixe', 'Fixe'], ['douce', 'Douce'], ['normale', 'Normale'], ['vive', 'Vive']], SET.camera || 'normale', 'Fixe : elle reste centrée sur toi, sans glisser ni zoomer.')}
     ${regBt('zoom', 'Zoom automatique', regCam() ? 'Coupé' : SET.zoom === false ? 'Non' : 'Oui', !regCam() && SET.zoom !== false, regCam(), "Un cran plus loin à vélo, un cran plus près dans les petites pièces et quand tu parles à quelqu'un.")}
     ${regBt('plans', 'Gros plans dans les dialogues', regCam() || SET.zoom === false ? 'Coupés' : SET.plans === false ? 'Non' : 'Oui', !regCam() && SET.zoom !== false && SET.plans !== false, regCam() || SET.zoom === false, '')}</section>`,
@@ -69,7 +69,8 @@ function openSettings() {
   clic('[data-sp]', x => { SET.speed = +x.dataset.sp; fait(); });
   clic('[data-gfx]', x => { SET.gfx = x.dataset.gfx; GFX.down = null; setGfx(SET.gfx); fait(); });
   clic('[data-lang]', x => changeLangue(x.dataset.lang));
-  for (const k of ['flash', 'secousse', 'coop', 'zoom', 'plans']) bas(k, () => { SET[k] = SET[k] === false; fait(); });
+  clic('[data-secousse]', x => { if (SET.calme) return; const v = x.dataset.secousse; if (v === 'oui') delete SET.secousse; else SET.secousse = v === 'douce' ? v : false; fait(); });
+  for (const k of ['flash', 'coop', 'zoom', 'plans']) bas(k, () => { SET[k] = SET[k] === false; fait(); });
   for (const k of ['calme', 'accueil']) bas(k, () => { SET[k] = !SET[k]; fait(); });
   bas('plein', () => { sonT('va'); pleinChange().then(() => NATIF && regVu() && openSettings()).catch(() => {}); });
   bas('mute', () => { toggleSound(); sonT('va'); if (regVu()) openSettings(); }); bas('revoir', () => revoirEntree()); bas('credits', () => openInfo('credits'));

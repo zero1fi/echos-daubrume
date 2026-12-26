@@ -7,7 +7,7 @@ exports.essai = async ({ joueur, vrai, attends, infos, photo }) => {
   const pose = async p => { await p.waitForFunction(() => { const k = [cam.x, cam.y, CAM.ze].join(); if (window.camK !== k) { window.camK = k; window.camT = performance.now(); } return performance.now() - window.camT > 350; }, null, { timeout: 9000 }); return cam_(p); };
   const net = (c, t) => ko(Number.isInteger(c.ze) && !c.css, `${t} : zoom pas net au repos (${c.ze} ${c.css})`), meme = (a, b, t) => ko(Math.abs(a.x - b.x) < 2 && Math.abs(a.y - b.y) < 2 && a.ze === b.ze, `${t} : ${[a.x, a.y, a.ze]} puis ${[b.x, b.y, b.ze]}`);
 
-    const p = await joueur({ niveau: 30, best: 20 }, { taille: { width: 1600, height: 900 } }); await pret(p, 'bourg', 13, 28, 'up'); const a = await pose(p); net(a, 'exploration');
+    const p = await joueur({ niveau: 30, best: 20 }, { taille: { width: 1600, height: 900 } }); await p.evaluate(() => { vueIci = () => null; }); /* les points de vue ont leur test : camera-scenes */ await pret(p, 'bourg', 13, 28, 'up'); const a = await pose(p); net(a, 'exploration');
     for (let i = 0; i < 10; i++) { await p.evaluate(() => openInfo('bag')); await attends(90); await p.evaluate(() => closeWin()); await attends(40); } meme(a, await pose(p), 'sac ouvert dix fois');
     await p.evaluate(() => openInfo('carte') ?? 0).catch(() => {}); await attends(300); await p.evaluate(() => closeWin()); meme(a, await pose(p), 'carte');
     // dialogue : plus près, les deux visibles, puis retour

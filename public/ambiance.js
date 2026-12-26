@@ -92,7 +92,7 @@ const HOR = { t: 0, dg: null, bpm: 58, next: 0, beat: 0, stat: 0, blink: 0, refl
 // les animations jouent toujours à fond, même coupées dans le système ou le navigateur. Seul le réglage du jeu (Réglages, Confort) coupe flashs, secousses et glissements de caméra
 const CALM = { get matches() { return SET.calme === true; } };
 // flashs et secousses se coupent aussi à part (Réglages, Jeu et confort)
-const FLASHS = { get matches() { return CALM.matches || SET.flash === false; } }, SECOU = { get matches() { return CALM.matches || SET.secousse === false; } };
+const FLASHS = { get matches() { return CALM.matches || SET.flash === false; } }, SECOU = { get matches() { return CALM.matches || SET.secousse === false; }, get f() { return SET.secousse === 'douce' ? .5 : 1; } };
 const inHor = () => !!(DG && save?.map === 'donjon' && DG.fl === CFG.special.horreur && !INTRO.on);
 THEMES[CFG.special.horreur].music = 'angoisse';
 function drone(on) {

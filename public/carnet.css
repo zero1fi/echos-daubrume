@@ -188,7 +188,7 @@ body:has(#chat:not(.min)) #cafebar { bottom: 260px; }
 /* ---------- 7. combat */
 #battle { background: #091318d9; }
 #battle .bframe { padding: 6px; background: url(img/ui/t-brume.png) padding-box; }
-.scene { overflow: hidden; }
+.scene { overflow: hidden; } .scene.ouvre #bcv { animation: paupiere .46s steps(9); } @keyframes paupiere { from { clip-path: inset(49% 0); } to { clip-path: inset(0); } }
 #bcv { border: 2px solid #060d10; }
 /* plaques de combat : la même brume que le HUD, PV et PM nommés et chiffrés */
 .plate { width: 34%; padding: 8px 12px 10px; border: 0; border-image: none; border-radius: 0; color: var(--papier); background: var(--voile); box-shadow: var(--biseau), var(--reflet); text-shadow: var(--ombre); }
