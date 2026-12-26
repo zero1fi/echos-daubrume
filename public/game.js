@@ -940,7 +940,7 @@ function drawWorld() {
     if (DG && save.map === 'donjon') { for (const c of DG.chests) ents.push({ y: c.y * 16, chest: c }); for (const o of DG.mobs) ents.push({ y: mobPos(o)[1], mob: o }); }
   }
   if (save.map === 'nuit') for (const p of LAMPS) ents.push({ y: p[1] * 16, lamp: p });
-  m.ents?.(ents, T);
+  m.ents?.(ents, T); if (solZone()) solGrains(ents);
   for (const n of npcs()) if (!n.dedans && !(m.city && horsVue(n))) ents.push({ x: n.px ?? n.x * 16, y: n.py ?? n.y * 16, skin: n.skin, dir: n.dir, f: n.f ?? 1, name: n.nolabel ? '' : n.name + (n.role ? ', ' + n.role : ''), n0: n.name, bu: n.bu, npc: true, quete: n.quete && n.quete(), alert: n.alert && tick - n.alert < 70, foe: n.trainer && !save.flags?.[n.id] });
   for (const o of Object.values(net.others)) if (o.map === netMap()) ents.push({ x: o.px, y: o.py, skin: cosSkinOf(o), velo: o.bk, aura: cosAura(o.cs), titre: o.gt, dir: o.dir || 'down', f: o.mov ? [0, 1, 2, 1][Math.floor(o.step * 2) % 4] : 1, name: o.name, b: o.b, dr: o.dr });
   if (save.team.length && !P.hide) ents.push({ x: ppx / Z, y: ppy / Z, skin: cosMoi(), velo: veloOn() && cosDe('b'), aura: cosDe('a'), titre: gTitre(), dir: P.dir, f: P.pas ? [0, 1, 2, 1][(tick >> 2) % 4] : P.moving ? [0, 1, 2, 1][Math.floor((P.step * 16 + P.prog) / 8) % 4] : 1, name: save.name, me: true, dr: CAFE.drink && Date.now() < CAFE.drinkEnd ? CAFE.drink : '' });

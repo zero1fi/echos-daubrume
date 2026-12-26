@@ -24,6 +24,7 @@ const SONS = {
   gagne: () => { for (const [i, f] of [523, 659, 784].entries()) an(f, i * .09, i === 2 ? .7 : .25, .05, 'triangle'); an(1568, .2, .5, .012); },
   bossin: () => { an(73, 0, 2.2, .16, 'sine', 55); an(110, 0, 1.6, .06, 'triangle', 98); nz(160, 0, 1.8, .22, 1, 70, 'lowpass'); an(311, .25, 1.4, .02, 'sine', 294); },
   bossfin: () => { for (const [i, f] of [220, 330, 440, 523, 659].entries()) { an(f, i * .14, 1.8 - i * .1, .05, 'triangle'); an(f * 2.01, i * .14, 1, .012); } an(110, 0, 2, .07); },
+  sonnette: () => { for (const d of [0, .13]) { an(2093, d, .5, .035, 'triangle'); an(2794, d, .4, .02); an(4186, d, .2, .008); } },
   roue: () => { nz(3400, 0, .03, .16, 3); },
 };
 const SONUI = ['ouvre', 'ferme', 'erreur', 'parle'], SONT = {}, SONLOG = [];
@@ -35,17 +36,18 @@ function son(k) {
 
 // ---------- pas : une foulée toutes les deux cases, jamais en vélo ni pendant l'intro et la fête, qui ont les leurs
 // [fréquence, durée, volume, étroitesse, fréquence d'arrivée]
-const PASSOL = { herbe: [900, .09, .14, .8, 600], hautes: [2600, .13, .11, .8, 1700], terre: [420, .08, .36, 1, 260], pierre: [1100, .05, .34, 1.6, 700], bois: [260, .07, .8, 1.8, 170], neige: [1700, .13, .1, .6, 1100], sable: [1300, .12, .1, .5, 800], eau: [800, .15, .16, 1.2, 1700] };
+const PASSOL = { herbe: [900, .09, .14, .8, 600], hautes: [2600, .13, .11, .8, 1700], terre: [420, .08, .36, 1, 260], pierre: [1100, .05, .34, 1.6, 700], bois: [260, .07, .8, 1.8, 170], neige: [1700, .13, .1, .6, 1100], sable: [1300, .12, .1, .5, 800], eau: [800, .15, .16, 1.2, 1700],
+  gue: [800, .15, .16, 1.2, 1700], gadoue: [520, .13, .3, 1.4, 210], boue: [380, .17, .42, 1.8, 130], glace: [3600, .06, .1, 4, 2600], cristal: [2900, .05, .12, 6, 3300], feuilles: [3100, .12, .12, .7, 1500], cendre: [900, .13, .13, .5, 420], chair: [240, .16, .4, 2, 110], pont: [210, .09, .9, 2.2, 130], marche: [1000, .05, .34, 1.6, 620] };
 function solIci() {
-  const m = map(), c = tileAt(P.x, P.y), B = ATMO.B;
-  if (m.inside) return 'bois'; if (c === '~') return 'eau'; if (ATMO.rain && B && m.gc && puddle(m, P.x * 16 + 8, P.y * 16 + 14)) return 'eau';
-  if (c === ',') return 'hautes'; if (B?.snow) return 'neige'; if (c === '=') return cityOf(save.map) || m.pave?.has(P.x + ',' + P.y) ? 'pierre' : 'terre';
-  return { pierre: 'pierre', dalle: 'pierre', pave: 'pierre', miroir: 'pierre', brise: 'pierre', sable: 'sable', vase: 'terre' }[B?.mat] || 'herbe';
+  const m = map(), s = solDe(P.x, P.y); return s === 'gue' || (s !== 'glace' && tileAt(P.x, P.y) === '~') || (ATMO.rain && ATMO.B && !m.inside && (m.gc || m.wetAt) && s !== 'hautes' && puddle(m, P.x * 16 + 8, P.y * 16 + 14)) ? 'eau' : s;
 }
 let pasN = 0;
 function pasSon() {
   if (window.FAST || INTRO.on || FF.on || mode !== 'world') return; if (veloOn()) return void canal('vs', SONS.roue); if (++pasN % 2) return;
-  const k = solIci(), [f, d, v, q, f2] = PASSOL[k], r = .9 + Math.random() * .2; SONT.sol = k; canal('vs', () => nz(f * r, 0, d, v, q, f2 * r));
+  const k = solIci(), [f, d, v, q, f2] = PASSOL[k], r = .9 + Math.random() * .2; SONT.sol = k; const loin = save.map === 'donjon' && ['pierre', 'cristal'].includes(k); canal('vs', () => {
+    nz(f * r, 0, d, v, q, f2 * r); if (loin) nz(f * r * .8, .17, d * 1.6, v * .28, q, f2 * r * .8); // la salle répond
+    if (k === 'cristal' || k === 'glace') an((k === 'glace' ? 1760 : 1319) * r, 0, .16, .012); if (k === 'pont' && Math.random() < .3) an(150 * r, .02, .14, .03, 'sawtooth', 118); if (k === 'boue') nz(240, .09, .09, .2, 2, 620);
+  });
 }
 const _arrivedS = arrived; arrived = () => { let w = 0; try { w = map().warp(P.x, P.y); } catch {} if (w) son('porte'); else pasSon(); return _arrivedS(); };
 

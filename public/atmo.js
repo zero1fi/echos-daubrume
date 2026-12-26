@@ -192,7 +192,7 @@ function lightsNow(m, B, T) {
 function groundLife(m, B, T, x0, y0, x1, y1) {
   if (m.emiC) emissive(m, .5 + Math.sin(tick / 34) * .22, false);
   for (const f of ATMO.prints) { const a = 1 - (tick - f.t) / 620; if (a <= 0) continue; g.fillStyle = `rgba(${B.snow ? '90,110,160' : '10,8,20'},${a * (B.snow ? .45 : .3)})`; const X = Math.round(f.x * Z - cam.x), Y = Math.round(f.y * Z - cam.y); g.fillRect(X, Y, 2 * Z, 2 * Z); g.fillRect(X + (f.v ? 4 : 1) * Z, Y + (f.v ? 2 : 5) * Z, 2 * Z, 2 * Z); }
-  for (const [k, t] of ATMO.crush) { const a = 1 - (tick - t) / 260; if (a <= 0) { ATMO.crush.delete(k); continue; } const [x, y] = k.split(',').map(Number); g.fillStyle = `rgba(8,30,20,${a * .34})`; g.beginPath(); g.ellipse(x * T - cam.x + T / 2, y * T - cam.y + T * .7, T * .42, T * .24, 0, 0, 7); g.fill(); }
+  herbeDessin(T); // sols et matières : matieres.js
   for (let y = Math.max(0, y0); y <= Math.min(m.h - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(m.w - 1, x1); x++) if (m.rows[y][x] === '~') {
     const s = hsh(x, y) % 97, k = Math.sin(tick / 26 + s); if (k < .1 || !puddle(m, x * 16 + s % 9 + 2, y * 16 + 3 + s % 10) || !puddle(m, x * 16 + s % 9 + 8, y * 16 + 3 + s % 10)) continue;
     g.fillStyle = `rgba(214,240,255,${k * .42})`; const X = x * T - cam.x + ((s % 9) + Math.sin(tick / 40 + s) * 2 | 0) * Z, Y = y * T - cam.y + (3 + s % 10) * Z; g.fillRect(X, Y, (4 + s % 4) * Z, Z / 2); g.fillRect(X + 2 * Z, Y + Z, 2 * Z, Z / 2);
